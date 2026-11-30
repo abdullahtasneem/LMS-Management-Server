@@ -1,0 +1,410 @@
+<!-- Multi-Template Student ID Card (Front & Back) -->
+<%
+  const tpl = (typeof settings !== 'undefined' && settings.idCardTemplate) ? settings.idCardTemplate : 'TEMPLATE_1';
+  const showPhoto = (typeof settings !== 'undefined' && typeof settings.showPhotoIdCard !== 'undefined') ? settings.showPhotoIdCard : true;
+  const lang = (typeof settings !== 'undefined' && settings.languageIdCard) ? settings.languageIdCard : 'BILINGUAL';
+  const pColor = (typeof settings !== 'undefined' && settings.idCardPrimaryColor) ? settings.idCardPrimaryColor : (tenant.primaryColor || '#4f46e5');
+  const sColor = (typeof settings !== 'undefined' && settings.idCardSecondaryColor) ? settings.idCardSecondaryColor : (tenant.secondaryColor || '#1e1b4b');
+  const valText = (typeof settings !== 'undefined' && settings.idCardValidityText) ? settings.idCardValidityText : `মেয়াদ: ${student.validUntil || 'December 2026'}`;
+  const signUrl = (typeof settings !== 'undefined' && settings.principalSignatureUrl) ? settings.principalSignatureUrl : '';
+  const signTitle = (typeof settings !== 'undefined' && settings.signatoryTitle) ? settings.signatoryTitle : 'Principal / Head';
+  const signTitleBn = (typeof settings !== 'undefined' && settings.signatoryTitleBn) ? settings.signatoryTitleBn : 'অধ্যক্ষের স্বাক্ষর';
+  const rules = (typeof settings !== 'undefined' && settings.idCardInstructions) ? settings.idCardInstructions : null;
+
+  // Language helper
+  function lbl(bn, en) {
+    if (lang === 'BANGLA') return bn;
+    if (lang === 'ENGLISH') return en;
+    return `${bn} / ${en}`;
+  }
+  function val(bn, en) {
+    if (lang === 'BANGLA') return bn || en;
+    if (lang === 'ENGLISH') return en || bn;
+    return bn || en;
+  }
+%>
+
+<div class="print-page flex flex-col md:flex-row items-center justify-center gap-8 py-6" data-template-id="<%= tpl %>">
+
+  <!-- ======================================================== -->
+  <!-- TEMPLATE 1: CLASSIC VERTICAL PORTRAIT (MODERN WAVE)      -->
+  <!-- ======================================================== -->
+  <% if (tpl === 'TEMPLATE_1') { %>
+    
+    <!-- FRONT -->
+    <div class="w-[340px] h-[520px] bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 flex flex-col justify-between relative" data-template-id="TEMPLATE_1" style="box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);">
+      <!-- Top Header Ribbon -->
+      <div class="p-4 text-center text-white relative" style="background: linear-gradient(135deg, <%= pColor %> 0%, <%= sColor %> 100%);">
+        <div class="flex items-center justify-center space-x-2 mb-1">
+          <div class="w-8 h-8 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center font-bold text-sm">
+            <%= tenant.code.substring(0, 2) %>
+          </div>
+          <div class="text-left">
+            <h2 class="text-xs font-bold leading-tight truncate max-w-[230px]"><%= val(tenant.nameBn, tenant.name) %></h2>
+            <p class="text-[10px] text-white/80 font-mono"><%= tenant.name %></p>
+          </div>
+        </div>
+        <div class="inline-block px-2.5 py-0.5 rounded text-[9px] font-semibold bg-white/10 tracking-widest uppercase mt-1">
+          <%= lbl('ছাত্র পরিচয়পত্র', 'STUDENT IDENTITY CARD') %>
+        </div>
+      </div>
+
+      <!-- Student Visual Identity (Respects showPhotoIdCard toggle) -->
+      <div class="flex flex-col items-center px-4 -mt-2">
+        <% if (showPhoto && student.avatarUrl) { %>
+          <div class="w-24 h-24 rounded-2xl overflow-hidden border-4 border-white shadow-md mb-2 bg-slate-100">
+            <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover">
+          </div>
+        <% } else if (showPhoto) { %>
+          <div class="w-24 h-24 rounded-2xl overflow-hidden border-4 border-white shadow-md mb-2 bg-slate-50 flex items-center justify-center">
+            <%- renderAvatar(student, { size: '2xl', shape: '2xl' }) %>
+          </div>
+        <% } else { %>
+          <div class="w-24 h-24 rounded-2xl overflow-hidden border-4 border-white shadow-md mb-2 bg-slate-50 border-dashed flex flex-col items-center justify-center text-slate-400">
+            <span class="text-3xl">🎓</span>
+            <span class="text-[9px] font-bold text-slate-500 mt-1"><%= lbl('ছবি প্রযোজ্য নয়', 'NO PHOTO') %></span>
+          </div>
+        <% } %>
+
+        <h3 class="font-bold text-base text-slate-900 text-center leading-tight">
+          <%= val(student.fullNameBn, student.fullName) %>
+        </h3>
+        <% if (lang !== 'BANGLA' && student.fullName) { %>
+          <p class="text-xs text-slate-500 font-medium"><%= student.fullName %></p>
+        <% } %>
+
+        <!-- ID Code Pill -->
+        <div class="mt-2 font-mono font-bold text-xs px-3 py-1 rounded-full border" style="background-color: <%= pColor %>15; color: <%= pColor %>; border-color: <%= pColor %>40;">
+          <%= student.studentIdCode %>
+        </div>
+      </div>
+
+      <!-- Info Table -->
+      <div class="px-6 py-2 text-xs space-y-1.5 text-slate-700">
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-400"><%= lbl('শ্রেণি', 'Class') %>:</span>
+          <span class="font-bold text-slate-800"><%= val(student.classNameBn, student.className) %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-400"><%= lbl('রোল', 'Roll') %>:</span>
+          <span class="font-bold text-slate-800"><%= student.sectionName %> • <%= val(student.rollNumberBn, String(student.rollNumber)) %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-400"><%= lbl('রক্তের গ্রুপ', 'Blood Group') %>:</span>
+          <span class="font-bold text-red-600"><%= student.bloodGroup %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-400"><%= lbl('জরুরি যোগাযোগ', 'Emergency') %>:</span>
+          <span class="font-bold font-mono text-slate-800"><%= student.emergencyPhone %></span>
+        </div>
+      </div>
+
+      <!-- Signature & Footer -->
+      <div class="px-6 pb-4 pt-1 flex items-end justify-between">
+        <div class="text-[9px] text-slate-400 max-w-[150px] truncate">
+          <span><%= valText %></span>
+        </div>
+        <div class="text-center">
+          <% if (signUrl) { %>
+            <img src="<%= signUrl %>" alt="Signature" class="h-6 mx-auto mb-0.5 object-contain">
+          <% } %>
+          <div class="font-serif-title text-[11px] italic font-semibold border-b border-slate-400 pb-0.5 px-2" style="color: <%= pColor %>;">
+            <%= signTitle %>
+          </div>
+          <div class="text-[8px] text-slate-500 mt-0.5"><%= signTitleBn %></div>
+        </div>
+      </div>
+
+      <!-- Bottom colored stripe -->
+      <div class="h-2 w-full" style="background-color: <%= pColor %>;"></div>
+    </div>
+
+
+  <!-- ======================================================== -->
+  <!-- TEMPLATE 2: CORPORATE MINIMALIST VERTICAL (CLEAN BORDER) -->
+  <!-- ======================================================== -->
+  <% } else if (tpl === 'TEMPLATE_2') { %>
+
+    <!-- FRONT -->
+    <div class="w-[340px] h-[520px] bg-white rounded-2xl shadow-xl overflow-hidden border-2 flex flex-col justify-between p-5 relative" style="border-color: <%= pColor %>; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);">
+      <!-- Top Brand Header -->
+      <div class="flex items-center justify-between pb-3 border-b-2" style="border-color: <%= pColor %>25;">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg text-white font-bold flex items-center justify-center text-sm shadow-sm" style="background-color: <%= pColor %>;">
+            <%= tenant.code.substring(0, 2) %>
+          </div>
+          <div>
+            <h2 class="text-xs font-bold text-slate-900 leading-tight truncate max-w-[200px]"><%= val(tenant.nameBn, tenant.name) %></h2>
+            <p class="text-[9px] text-slate-400 font-mono">EIIN: <%= tenant.eiinNumber || '132450' %></p>
+          </div>
+        </div>
+        <span class="px-2 py-0.5 rounded text-[9px] font-bold font-mono text-white" style="background-color: <%= pColor %>;">
+          ACTIVE
+        </span>
+      </div>
+
+      <!-- Photo & Info Row -->
+      <div class="flex items-center space-x-4 my-auto py-2">
+        <% if (showPhoto && student.avatarUrl) { %>
+          <div class="w-24 h-28 rounded-xl overflow-hidden border-2 shadow-sm shrink-0" style="border-color: <%= pColor %>;">
+            <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover">
+          </div>
+        <% } else if (showPhoto) { %>
+          <div class="w-24 h-28 rounded-xl overflow-hidden border-2 shadow-sm shrink-0 flex items-center justify-center" style="border-color: <%= pColor %>;">
+            <%- renderAvatar(student, { size: '2xl', shape: 'square' }) %>
+          </div>
+        <% } else { %>
+          <div class="w-24 h-28 rounded-xl border-2 border-dashed border-slate-300 shadow-sm shrink-0 flex flex-col items-center justify-center text-slate-400 bg-slate-50">
+            <span class="text-3xl">🎓</span>
+            <span class="text-[9px] font-bold text-slate-500"><%= lbl('ছবি প্রযোজ্য নয়', 'NO PHOTO') %></span>
+          </div>
+        <% } %>
+
+        <div class="space-y-1.5 flex-1 min-w-0">
+          <h3 class="font-bold text-sm text-slate-900 leading-tight truncate">
+            <%= val(student.fullNameBn, student.fullName) %>
+          </h3>
+          <p class="text-[11px] text-slate-500 font-medium truncate"><%= student.fullName %></p>
+          <div class="font-mono font-bold text-[10px] px-2 py-0.5 rounded text-white inline-block mt-0.5" style="background-color: <%= pColor %>;">
+            <%= student.studentIdCode %>
+          </div>
+          <div class="text-[11px] text-slate-600 pt-1 space-y-0.5">
+            <div><%= lbl('শ্রেণি', 'Class') %>: <strong><%= val(student.classNameBn, student.className) %></strong></div>
+            <div><%= lbl('রোল', 'Roll') %>: <strong><%= student.rollNumber %></strong> • <%= lbl('রক্ত', 'Blood') %>: <strong class="text-red-600"><%= student.bloodGroup %></strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scannable Front QR strip for automated gates -->
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+        <div class="space-y-0.5">
+          <span class="text-[8px] text-slate-400 font-mono block">GATE ACCESS / VERIFY</span>
+          <span class="text-[10px] font-bold text-slate-800 font-mono"><%= student.rfidCardNumber || student.studentIdCode %></span>
+          <span class="text-[9px] text-slate-400 block truncate max-w-[170px]"><%= valText %></span>
+        </div>
+        <img src="<%= qrCodeDataURI %>" alt="QR Code" class="w-14 h-14 bg-white p-1 rounded-lg border border-slate-200 shadow-sm">
+      </div>
+
+      <!-- Signature Strip -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[9px] text-slate-500">
+        <span class="truncate max-w-[160px]"><%= tenant.name %></span>
+        <div class="text-right">
+          <% if (signUrl) { %>
+            <img src="<%= signUrl %>" alt="Signature" class="h-5 ml-auto mb-0.5 object-contain">
+          <% } %>
+          <span class="font-bold block text-slate-800"><%= signTitle %></span>
+        </div>
+      </div>
+    </div>
+
+
+  <!-- ======================================================== -->
+  <!-- TEMPLATE 3: HORIZONTAL LANDSCAPE BADGE                   -->
+  <!-- ======================================================== -->
+  <% } else if (tpl === 'TEMPLATE_3') { %>
+
+    <!-- FRONT -->
+    <div class="w-[500px] h-[330px] bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 flex flex-col justify-between relative" style="box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);">
+      <!-- Top Brand Strip -->
+      <div class="px-5 py-3 text-white flex items-center justify-between" style="background: linear-gradient(90deg, <%= pColor %> 0%, <%= sColor %> 100%);">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-7 h-7 rounded bg-white/20 flex items-center justify-center font-bold text-xs">
+            <%= tenant.code.substring(0, 2) %>
+          </div>
+          <div>
+            <h2 class="text-xs font-bold leading-tight"><%= val(tenant.nameBn, tenant.name) %></h2>
+            <p class="text-[9px] text-white/80 font-mono"><%= tenant.name %></p>
+          </div>
+        </div>
+        <span class="text-[9px] font-mono tracking-widest uppercase bg-white/20 px-2 py-0.5 rounded">STUDENT BADGE</span>
+      </div>
+
+      <!-- 2-Column Content Grid -->
+      <div class="p-5 grid grid-cols-12 gap-5 items-center my-auto">
+        <!-- Left: Photo & QR -->
+        <div class="col-span-4 flex flex-col items-center justify-center space-y-2 border-r border-slate-100 pr-4">
+          <% if (showPhoto && student.avatarUrl) { %>
+            <div class="w-22 h-26 rounded-xl overflow-hidden border-2 shadow-sm" style="border-color: <%= pColor %>;">
+              <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover">
+            </div>
+          <% } else if (showPhoto) { %>
+            <div class="w-22 h-26 rounded-xl overflow-hidden border-2 shadow-sm flex items-center justify-center" style="border-color: <%= pColor %>;">
+              <%- renderAvatar(student, { size: 'xl', shape: 'square' }) %>
+            </div>
+          <% } else { %>
+            <div class="w-22 h-26 rounded-xl border-2 border-dashed border-slate-300 shadow-sm flex flex-col items-center justify-center text-slate-400 bg-slate-50">
+              <span class="text-2xl">🎓</span>
+              <span class="text-[8px] font-bold"><%= lbl('ছবি প্রযোজ্য নয়', 'NO PHOTO') %></span>
+            </div>
+          <% } %>
+
+          <span class="text-[9px] font-mono font-bold bg-slate-100 px-2 py-0.5 rounded text-slate-700">
+            <%= student.studentIdCode %>
+          </span>
+        </div>
+
+        <!-- Right: Student Details -->
+        <div class="col-span-8 space-y-2 pl-1">
+          <div>
+            <h3 class="font-bold text-base text-slate-900 leading-tight">
+              <%= val(student.fullNameBn, student.fullName) %>
+            </h3>
+            <% if (lang !== 'BANGLA' && student.fullName) { %>
+              <p class="text-[11px] text-slate-500 font-medium"><%= student.fullName %></p>
+            <% } %>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-700 pt-1">
+            <div><%= lbl('শ্রেণি', 'Class') %>: <strong class="text-slate-900"><%= val(student.classNameBn, student.className) %></strong></div>
+            <div><%= lbl('রোল', 'Roll') %>: <strong class="text-slate-900 font-mono"><%= student.rollNumber %></strong></div>
+            <div><%= lbl('শাখা', 'Section') %>: <strong class="text-slate-900"><%= student.sectionName %></strong></div>
+            <div><%= lbl('রক্ত', 'Blood') %>: <strong class="text-red-600"><%= student.bloodGroup %></strong></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+            <div class="text-[9px] text-slate-400"><%= valText %></div>
+            <div class="text-right">
+              <% if (signUrl) { %>
+                <img src="<%= signUrl %>" alt="Signature" class="h-5 ml-auto mb-0.5 object-contain">
+              <% } %>
+              <span class="text-[9px] font-bold text-slate-800 block"><%= signTitle %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom colored stripe -->
+      <div class="h-2 w-full" style="background-color: <%= pColor %>;"></div>
+    </div>
+
+
+  <!-- ======================================================== -->
+  <!-- TEMPLATE 4: MADRASA / ISLAMIC GEOMETRIC STYLE           -->
+  <!-- ======================================================== -->
+  <% } else { %>
+
+    <!-- FRONT -->
+    <div class="w-[340px] h-[520px] bg-[#fbfdfa] rounded-2xl shadow-xl overflow-hidden border-2 flex flex-col justify-between relative" style="border-color: <%= pColor %>; box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);">
+      <!-- Islamic Calligraphy Header Ribbon -->
+      <div class="p-3 text-center text-white relative shadow-sm" style="background: linear-gradient(135deg, <%= pColor %> 0%, <%= sColor %> 100%);">
+        <p class="text-[11px] font-serif text-amber-300 font-bold tracking-widest">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <h2 class="text-xs font-bold leading-tight mt-1 text-white truncate max-w-[240px] mx-auto"><%= val(tenant.nameBn, tenant.name) %></h2>
+        <span class="inline-block px-3 py-0.5 rounded-full text-[9px] font-bold bg-amber-400 text-emerald-950 mt-1 uppercase tracking-wider shadow-sm">
+          <%= lbl('ছাত্র পরিচয়পত্র', 'STUDENT IDENTITY CARD') %>
+        </span>
+      </div>
+
+      <!-- Mirhab / Arched Frame Photo (Respects showPhotoIdCard toggle) -->
+      <div class="flex flex-col items-center px-4 -mt-2">
+        <% if (showPhoto && student.avatarUrl) { %>
+          <div class="w-22 h-26 rounded-t-full rounded-b-xl overflow-hidden border-2 border-amber-400 shadow-md mb-1 bg-white p-0.5">
+            <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover rounded-t-full rounded-b-lg">
+          </div>
+        <% } else if (showPhoto) { %>
+          <div class="w-22 h-26 rounded-t-full rounded-b-xl overflow-hidden border-2 border-amber-400 shadow-md mb-1 bg-white p-0.5 flex items-center justify-center">
+            <%- renderAvatar(student, { size: 'xl', shape: 'rounded-t-full rounded-b-xl' }) %>
+          </div>
+        <% } else { %>
+          <div class="w-22 h-26 rounded-t-full rounded-b-xl border-2 border-amber-400 shadow-sm mb-1 bg-emerald-50/50 flex flex-col items-center justify-center text-emerald-800">
+            <span class="text-3xl">🕌</span>
+            <span class="text-[8px] font-bold text-emerald-900 mt-1"><%= lbl('ছবি প্রযোজ্য নয়', 'NO PHOTO') %></span>
+          </div>
+        <% } %>
+
+        <h3 class="font-bold text-sm text-emerald-950 text-center leading-tight">
+          <%= val(student.fullNameBn, student.fullName) %>
+        </h3>
+        <div class="font-mono font-bold text-[10px] px-2.5 py-0.5 rounded text-amber-900 bg-amber-100 border border-amber-200 mt-1">
+          দাখিলা নং: <%= student.studentIdCode %>
+        </div>
+      </div>
+
+      <!-- Madrasa Specific Info Grid -->
+      <div class="px-6 py-2 text-xs space-y-1.5 text-slate-800">
+        <div class="flex justify-between border-b border-emerald-100 pb-1">
+          <span class="text-slate-500"><%= lbl('আল-মারহালা', 'Class / Marhala') %>:</span>
+          <span class="font-bold text-emerald-900"><%= val(student.classNameBn, student.className) %></span>
+        </div>
+        <div class="flex justify-between border-b border-emerald-100 pb-1">
+          <span class="text-slate-500"><%= lbl('রোল নম্বর', 'Roll') %>:</span>
+          <span class="font-bold font-mono text-emerald-900"><%= val(student.rollNumberBn, String(student.rollNumber)) %></span>
+        </div>
+        <div class="flex justify-between border-b border-emerald-100 pb-1">
+          <span class="text-slate-500"><%= lbl('পিতার নাম', 'Father') %>:</span>
+          <span class="font-medium text-slate-800 truncate max-w-[170px]"><%= student.fatherName || 'অভিভাবক' %></span>
+        </div>
+        <div class="flex justify-between border-b border-emerald-100 pb-1">
+          <span class="text-slate-500"><%= lbl('জরুরি যোগাযোগ', 'Contact') %>:</span>
+          <span class="font-bold font-mono text-slate-800"><%= student.emergencyPhone %></span>
+        </div>
+      </div>
+
+      <!-- Signature & Hijri Session Footer -->
+      <div class="px-6 pb-3 flex items-end justify-between">
+        <div class="text-[9px] text-slate-500 max-w-[140px] truncate"><%= valText %></div>
+        <div class="text-center">
+          <% if (signUrl) { %>
+            <img src="<%= signUrl %>" alt="Signature" class="h-6 mx-auto mb-0.5 object-contain">
+          <% } %>
+          <div class="text-[9px] font-bold border-b border-emerald-700 pb-0.5 px-1 text-emerald-900"><%= signTitleBn %></div>
+          <div class="text-[8px] text-slate-400 mt-0.5"><%= signTitle %></div>
+        </div>
+      </div>
+
+      <!-- Bottom Islamic geometric decorative strip -->
+      <div class="h-2 w-full bg-gradient-to-r from-emerald-800 via-amber-400 to-emerald-800"></div>
+    </div>
+  <% } %>
+
+
+  <!-- ======================================================== -->
+  <!-- BACK OF CARD (SHARED ACROSS ALL TEMPLATES)               -->
+  <!-- ======================================================== -->
+  <div class="w-[340px] h-[520px] bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-300 flex flex-col justify-between p-6 relative text-center" style="box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);">
+    
+    <div>
+      <h3 class="font-bold text-xs uppercase tracking-wider text-slate-800">
+        <%= lbl('কার্ড ব্যবহারের সাধারণ নিয়মাবলী', 'TERMS & INSTRUCTIONS') %>
+      </h3>
+      <% if (rules) { %>
+        <div class="text-[10px] text-slate-600 text-left mt-2 space-y-1.5 whitespace-pre-line leading-relaxed">
+          <%= rules %>
+        </div>
+      <% } else { %>
+        <ul class="text-[10px] text-slate-500 text-left list-disc list-inside mt-2 space-y-1.5 leading-relaxed">
+          <li>এই কার্ডটি প্রতিষ্ঠানের সম্পত্তি, সর্বদা বহন করা বাধ্যতামূলক।</li>
+          <li>কার্ডটি হস্তান্তরযোগ্য নয়। কোনো অনিয়ম পরিলক্ষিত হলে কার্ড বাজেয়াপ্ত করা হবে।</li>
+          <li>কার্ড হারিয়ে গেলে দ্রুত অফিস কর্তৃপক্ষকে অবহিত করতে হবে।</li>
+        </ul>
+      <% } %>
+    </div>
+
+    <!-- QR Code Section with Live Verification -->
+    <div class="flex flex-col items-center justify-center my-auto py-2">
+      <div class="p-2 bg-white rounded-xl shadow-md border border-slate-200">
+        <img src="<%= qrCodeDataURI %>" alt="Verification QR Code" class="w-32 h-32">
+      </div>
+      <p class="text-[9px] font-mono text-slate-400 mt-2">স্ক্যান করে সতত্য যাচাই করুন</p>
+      <% if (typeof verifyUrl !== 'undefined' && verifyUrl) { %>
+        <span class="text-[8px] font-mono text-slate-400 truncate max-w-[200px] block mt-0.5"><%= verifyUrl %></span>
+      <% } %>
+      <% if (student.rfidCardNumber) { %>
+        <span class="mt-1 font-mono text-[10px] bg-slate-100 px-2.5 py-0.5 rounded text-slate-600 border border-slate-200">
+          RFID: <%= student.rfidCardNumber %>
+        </span>
+      <% } %>
+    </div>
+
+    <!-- Return Address & Institution Contact -->
+    <div class="border-t border-slate-200 pt-3 text-[10px] text-slate-600">
+      <p class="font-bold text-slate-800">কার্ডটি পাওয়া গেলে ফেরত পাঠানোর ঠিকানা:</p>
+      <p class="truncate"><%= tenant.name %></p>
+      <p><%= tenant.address || tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %></p>
+      <p class="font-mono mt-0.5 text-indigo-600">হটলাইন: <%= tenant.phone || '01700-000000' %></p>
+    </div>
+
+    <!-- Bottom colored stripe -->
+    <div class="absolute bottom-0 left-0 right-0 h-2" style="background-color: <%= pColor %>;"></div>
+  </div>
+
+</div>

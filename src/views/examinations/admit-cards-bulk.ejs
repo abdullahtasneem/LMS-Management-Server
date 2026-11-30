@@ -1,0 +1,161 @@
+<!-- Printable Bulk Examination Admit Cards (Multi-Candidate Page) -->
+<%
+  const showPhoto = (typeof settings !== 'undefined' && typeof settings.showPhotoAdmitCard !== 'undefined') ? settings.showPhotoAdmitCard : true;
+  const lang = (typeof settings !== 'undefined' && settings.languageAdmitCard) ? settings.languageAdmitCard : 'BANGLA';
+  const isEn = lang === 'ENGLISH';
+  const isBilingual = lang === 'BILINGUAL';
+%>
+<div class="space-y-12 my-6">
+  <% if (admitCards && admitCards.length > 0) { %>
+    <% admitCards.forEach((item, index) => { 
+        const student = item.student;
+    %>
+      <div class="print-page w-[800px] min-h-[540px] bg-white p-7 shadow-xl rounded-2xl border-2 border-slate-300 mx-auto relative flex flex-col justify-between break-after-page">
+        <!-- Header -->
+        <div>
+          <div class="flex items-center justify-between pb-3 border-b-2 border-indigo-900 gap-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 rounded-2xl bg-indigo-900 text-white font-bold flex items-center justify-center text-lg shadow-md">
+                <%= tenant.code.substring(0, 2) %>
+              </div>
+              <div>
+                <h1 class="text-lg font-bold font-siliguri text-slate-900 leading-tight">
+                  <%= isEn ? tenant.name : (tenant.nameBn || tenant.name) %>
+                </h1>
+                <p class="text-[11px] text-slate-600 font-medium"><%= tenant.name %></p>
+                <p class="text-[10px] text-slate-500"><%= tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %> • <%= isEn ? 'Phone:' : 'ফোন:' %> <%= tenant.phone || '01700000000' %></p>
+              </div>
+            </div>
+
+            <div class="text-right">
+              <span class="inline-block px-3.5 py-1 rounded-xl bg-indigo-900 text-white font-bold text-xs uppercase tracking-wider shadow-sm">
+                <%= isEn ? 'ADMIT CARD' : (isBilingual ? 'প্রবেশপত্র (ADMIT CARD)' : 'প্রবেশপত্র') %>
+              </span>
+              <p class="text-xs font-bold text-indigo-700 mt-0.5"><%= exam ? exam.title : '' %></p>
+            </div>
+          </div>
+
+          <!-- Student Info & QR Grid -->
+          <div class="grid grid-cols-12 gap-5 pt-4">
+            <!-- Student Photo & ID -->
+            <div class="col-span-3 flex flex-col items-center justify-start space-y-2">
+              <% if (showPhoto) { %>
+                <% if (student.avatarUrl) { %>
+                  <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-indigo-600 shadow-md bg-slate-100 flex items-center justify-center">
+                    <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover">
+                  </div>
+                <% } else { %>
+                  <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-indigo-600 shadow-md bg-slate-50 flex items-center justify-center">
+                    <%- renderAvatar(student, { size: '2xl', shape: '2xl' }) %>
+                  </div>
+                <% } %>
+              <% } else { %>
+                <div class="w-24 h-24 rounded-2xl border-2 border-dashed border-indigo-400 bg-indigo-50/50 flex flex-col items-center justify-center text-center p-1.5 shadow-inner">
+                  <span class="text-[9px] font-bold text-indigo-900 leading-tight">
+                    <%= isEn ? 'Candidate Signature' : 'পরীক্ষার্থীর স্বাক্ষর ও টিপসই' %>
+                  </span>
+                  <span class="text-[8px] text-slate-500 mt-0.5">
+                    <%= isEn ? '(Exempt)' : '(ছবি প্রযোজ্য নয়)' %>
+                  </span>
+                </div>
+              <% } %>
+              <div class="text-center">
+                <span class="text-[9px] text-slate-400 block font-mono"><%= isEn ? 'ID CODE' : 'আইডি কোড' %></span>
+                <span class="font-mono font-bold text-[11px] text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">
+                  <%= student.studentIdCode %>
+                </span>
+              </div>
+            </div>
+
+            <!-- Credentials Table -->
+            <div class="col-span-6 space-y-1.5 text-xs text-slate-700">
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500"><%= isEn ? 'Student Name:' : (isBilingual ? 'শিক্ষার্থীর নাম (Name):' : 'শিক্ষার্থীর নাম:') %></span>
+                <span class="font-bold text-slate-900"><%= isEn ? student.fullName : (student.fullNameBn || student.fullName) %></span>
+              </div>
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500"><%= isEn ? 'Class & Sec:' : (isBilingual ? 'শ্রেণি ও শাখা (Class & Sec):' : 'শ্রেণি ও শাখা:') %></span>
+                <span class="font-bold text-slate-800"><%= isEn ? student.className : (student.classNameBn || student.className) %> • <%= isEn ? 'Sec:' : 'শাখা:' %> <%= student.sectionName %></span>
+              </div>
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500"><%= isEn ? 'Class Roll:' : (isBilingual ? 'শ্রেণি রোল (Roll):' : 'শ্রেণি রোল:') %></span>
+                <span class="font-bold font-mono text-slate-900"><%= isEn ? student.rollNumber : (student.rollNumberBn || student.rollNumber) %></span>
+              </div>
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500"><%= isEn ? 'Guardian:' : (isBilingual ? 'অভিভাবক (Guardian):' : 'অভিভাবক:') %></span>
+                <span class="font-medium text-slate-800"><%= student.fatherName %></span>
+              </div>
+              <div class="flex justify-between border-b border-slate-100 pb-1">
+                <span class="text-slate-500"><%= isEn ? 'Academic Year:' : (isBilingual ? 'শিক্ষাবর্ষ (Year):' : 'শিক্ষাবর্ষ:') %></span>
+                <span class="font-bold font-mono text-indigo-700"><%= exam ? exam.academicYear : '' %></span>
+              </div>
+            </div>
+
+            <!-- QR Verification -->
+            <div class="col-span-3 flex flex-col items-center justify-center p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <img src="<%= item.qrCodeDataURI %>" alt="QR Verification" class="w-20 h-20 rounded-lg shadow-sm">
+              <span class="text-[9px] text-slate-500 mt-1 font-mono"><%= isEn ? 'Scan to verify' : 'স্ক্যান করে নিশ্চিত হন' %></span>
+              <span class="text-[9px] font-bold text-emerald-600"><%= isEn ? '✓ Digital Admit' : '✓ ডিজিটাল প্রবেশপত্র' %></span>
+            </div>
+          </div>
+
+          <!-- Routine Table for this candidate -->
+          <% if (routines && routines.length > 0) { %>
+            <div class="mt-4 border border-slate-200 rounded-xl overflow-hidden text-[10px]">
+              <table class="w-full text-left">
+                <thead class="bg-indigo-950 text-white font-semibold uppercase">
+                  <tr>
+                    <th class="py-1 px-3"><%= isEn ? 'Date' : 'তারিখ' %></th>
+                    <th class="py-1 px-3"><%= isEn ? 'Schedule' : 'সময়সূচি' %></th>
+                    <th class="py-1 px-3"><%= isEn ? 'Sub Code' : 'বিষয় কোড' %></th>
+                    <th class="py-1 px-3"><%= isEn ? 'Subject Name' : 'পাঠ্য বিষয়' %></th>
+                    <th class="py-1 px-3"><%= isEn ? 'Room' : 'কক্ষ' %></th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                  <% routines.forEach((rt, rIdx) => { %>
+                    <tr class="<%= rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60' %>">
+                      <td class="py-1 px-3 font-mono font-bold"><%= rt.examDate %></td>
+                      <td class="py-1 px-3 font-mono text-indigo-700"><%= rt.startTime %> - <%= rt.endTime %></td>
+                      <td class="py-1 px-3 font-mono"><%= rt.subjectCode %></td>
+                      <td class="py-1 px-3 font-medium"><%= rt.subjectName %></td>
+                      <td class="py-1 px-3"><%= rt.roomNumber %></td>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Rules & Signatures -->
+        <div>
+          <div class="mt-3 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[10px] text-amber-900 leading-tight">
+            <strong><%= isEn ? 'Instructions:' : 'বিশেষ নির্দেশনাবলী:' %></strong> <%= isEn ? 'Admit card is mandatory for entry. Mobile phones & digital devices are strictly prohibited.' : 'পরীক্ষার হলে প্রবেশপত্র প্রদর্শন বাধ্যতামূলক। যেকোনো মোবাইল ফোন বা ডিজিটাল ডিভাইস সম্পূর্ণরূপে নিষিদ্ধ।' %>
+          </div>
+
+          <div class="pt-6 flex justify-between items-end border-t border-slate-200 mt-4 text-[11px] text-slate-600">
+            <div class="text-center">
+              <div class="w-32 border-b border-slate-400 mb-0.5"></div>
+              <span><%= isEn ? 'Class Teacher' : 'শ্রেণি শিক্ষক' %></span>
+            </div>
+            <div class="text-center">
+              <div class="w-32 border-b border-slate-400 mb-0.5"></div>
+              <span><%= isEn ? 'Exam Controller' : 'পরীক্ষা নিয়ন্ত্রক' %></span>
+            </div>
+            <div class="text-center">
+              <% if (typeof settings !== 'undefined' && settings.principalSignatureUrl) { %>
+                <img src="<%= settings.principalSignatureUrl %>" alt="Principal Signature" class="h-8 max-w-[120px] mx-auto object-contain mb-0.5">
+              <% } else { %>
+                <div class="w-36 border-b border-slate-400 mb-0.5"></div>
+              <% } %>
+              <span class="font-bold text-slate-900"><%= isEn ? 'Principal / Head' : (isBilingual ? 'অধ্যক্ষ / প্রধান শিক্ষক (Principal)' : 'অধ্যক্ষ / প্রধান শিক্ষক') %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="p-12 text-center text-slate-400 italic">কোনো শিক্ষার্থী পাওয়া যায়নি।</div>
+  <% } %>
+</div>

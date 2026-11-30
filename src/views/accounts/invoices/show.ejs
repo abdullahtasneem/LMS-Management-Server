@@ -1,0 +1,314 @@
+<!-- Invoice Details & Cash Collection View -->
+<div class="max-w-4xl mx-auto space-y-6" x-data="{ cashModal: false, printDropdown: false, cashAmount: <%= invoice.dueBalance %> }">
+
+  <!-- Header & Status -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div class="flex items-center space-x-4">
+      <a href="/accounts/invoices" class="p-2 bg-white rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition">
+        ← ফিরে যান
+      </a>
+      <div>
+        <div class="flex items-center space-x-3">
+          <h1 class="text-2xl font-bold font-mono text-slate-900"><%= invoice.invoiceNumber %></h1>
+          <% if (invoice.status === 'PAID') { %>
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">পরিশোধিত (PAID)</span>
+          <% } else if (invoice.status === 'PARTIAL') { %>
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">আংশিক (PARTIAL)</span>
+          <% } else { %>
+            <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">বকেয়া (UNPAID)</span>
+          <% } %>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5"><%= invoice.titleBn || invoice.title %> • মেয়াদ: <%= formatDate(invoice.dueDate) %></p>
+      </div>
+    </div>
+
+    <!-- Quick Receipt & Pay Action Buttons -->
+    <div class="flex flex-wrap items-center gap-2">
+      <% if (invoice.dueBalance > 0) { %>
+        <!-- Pay Online Link (Parents) -->
+        <a href="/payment/checkout/<%= invoice.id %>" target="_blank" class="inline-flex items-center space-x-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+          <span>অনলাইন পেমেন্ট</span>
+        </a>
+
+        <!-- Collect Cash Button -->
+        <button type="button" @click="cashModal = true" class="inline-flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+          <span>+ নগদ ক্যাশ গ্রহণ</span>
+        </button>
+      <% } %>
+
+      <!-- 1-Click Print Dropdown -->
+      <div class="relative" @click.away="printDropdown = false">
+        <button 
+          type="button" 
+          @click="printDropdown = !printDropdown"
+          class="inline-flex items-center space-x-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow transition"
+        >
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+          <span>🖨️ রসিদ প্রিন্ট করুন</span>
+          <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+
+        <!-- Dropdown Menu -->
+        <div 
+          x-show="printDropdown" 
+          x-transition
+          class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-xs"
+          style="display: none;"
+        >
+          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+            রসিদ প্রিন্ট বিকল্প
+          </div>
+
+          <!-- Print Thermal Receipt -->
+          <a 
+            href="/accounts/invoices/<%= invoice.id %>/receipt-thermal" 
+            target="_blank"
+            class="flex items-center space-x-2 px-3.5 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-medium transition"
+          >
+            <span class="text-base">🧾</span>
+            <div>
+              <span class="font-bold block">Print Thermal Receipt</span>
+              <span class="text-[10px] text-slate-400">৮০মিমি / ৫৮মিমি পিওএস রসিদ</span>
+            </div>
+          </a>
+
+          <!-- Print Half-A4 Receipt -->
+          <a 
+            href="/accounts/invoices/<%= invoice.id %>/receipt-a4" 
+            target="_blank"
+            class="flex items-center space-x-2 px-3.5 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-medium transition"
+          >
+            <span class="text-base">📄</span>
+            <div>
+              <span class="font-bold block">Print Half-A4 Receipt</span>
+              <span class="text-[10px] text-slate-400">এ৪/এ৫ ডুয়াল শিক্ষার্থী ও অফিস কপি</span>
+            </div>
+          </a>
+
+          <div class="border-t border-slate-100 my-1"></div>
+
+          <!-- Settings Link -->
+          <a 
+            href="/settings/receipt" 
+            class="flex items-center space-x-2 px-3.5 py-2 text-slate-500 hover:bg-slate-50 text-[11px] transition"
+          >
+            <span>⚙️</span>
+            <span>রসিদ প্রিন্ট কনফিগারেশন</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Flash Notification with 1-Click Print Receipt Actions -->
+  <% if (typeof flash !== 'undefined' && flash && flash.message) { %>
+    <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex items-center space-x-3 text-emerald-900 font-bold text-sm">
+        <span class="text-xl">✅</span>
+        <span><%= flash.message %></span>
+      </div>
+      <div class="pt-2 border-t border-emerald-200 flex flex-wrap items-center gap-3">
+        <span class="text-xs text-emerald-800 font-semibold">তাৎক্ষণিক রসিদ প্রিন্ট করুন:</span>
+        <a 
+          href="/accounts/invoices/<%= invoice.id %>/receipt-thermal" 
+          target="_blank"
+          class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition"
+        >
+          <span>🧾 Print Thermal Receipt (৮০মিমি/৫৮মিমি)</span>
+        </a>
+        <a 
+          href="/accounts/invoices/<%= invoice.id %>/receipt-a4" 
+          target="_blank"
+          class="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-sm transition"
+        >
+          <span>📄 Print Half-A4 Receipt (ডুয়াল কপি)</span>
+        </a>
+      </div>
+    </div>
+  <% } %>
+
+  <!-- Student & Invoice Meta Card -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs">
+    <div>
+      <span class="text-slate-400 block">শিক্ষার্থীর নাম:</span>
+      <a href="/students/<%= invoice.studentId %>" class="font-bold text-slate-900 text-sm hover:text-indigo-600 hover:underline transition"><%= invoice.studentNameBn || invoice.studentName %></a>
+    </div>
+    <div>
+      <span class="text-slate-400 block">আইডি কোড:</span>
+      <a href="/students/<%= invoice.studentId %>" class="font-mono font-bold text-indigo-700 text-sm hover:underline transition"><%= invoice.studentIdCode %></a>
+    </div>
+    <div>
+      <span class="text-slate-400 block">শ্রেণি ও রোল:</span>
+      <span class="font-bold text-slate-800"><%= invoice.className %> • রোল: <%= invoice.rollNumber %></span>
+    </div>
+    <div>
+      <span class="text-slate-400 block">বিলিং মাস ও বছর:</span>
+      <span class="font-bold text-slate-800"><%= invoice.month %> / <%= invoice.year %></span>
+    </div>
+  </div>
+
+  <!-- Itemized Breakdown Table -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900">
+      ফি বিবরণী (Fee Head Breakdown)
+    </div>
+
+    <table class="w-full text-left text-xs border-collapse">
+      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold">
+        <tr>
+          <th class="py-3 px-6">খাত / বিবরণ</th>
+          <th class="py-3 px-6 text-right">মূল ফি (Base Fee)</th>
+          <th class="py-3 px-6 text-right">ছাড় / মওকুফ (Discount)</th>
+          <th class="py-3 px-6 text-right">নিট প্রদেয় (Net Payable)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-slate-700">
+        <% (invoice.items || []).forEach(it => { %>
+          <tr>
+            <td class="py-3 px-6 font-medium text-slate-900">
+              <%= it.title %>
+              <% if (it.discountRemarks) { %>
+                <span class="block text-[11px] text-emerald-600 font-normal">🏷️ <%= it.discountRemarks %></span>
+              <% } %>
+            </td>
+            <td class="py-3 px-6 text-right font-mono text-slate-600">
+              <%= formatCurrency(it.baseAmount !== undefined ? it.baseAmount : it.amount) %>
+            </td>
+            <td class="py-3 px-6 text-right font-mono text-emerald-700 font-semibold">
+              <% if (it.discountAmount > 0) { %>
+                - <%= formatCurrency(it.discountAmount) %>
+              <% } else { %>
+                <span class="text-slate-300 font-normal">—</span>
+              <% } %>
+            </td>
+            <td class="py-3 px-6 text-right font-mono font-bold text-slate-900">
+              <%= formatCurrency(it.amount) %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot class="bg-slate-50/80 border-t border-slate-200 text-slate-800 font-semibold">
+        <tr>
+          <td colspan="3" class="py-2.5 px-6 text-right">মূল ফি সাবটোটাল (Base Subtotal):</td>
+          <td class="py-2.5 px-6 text-right font-mono"><%= formatCurrency(invoice.subtotal) %></td>
+        </tr>
+        <% if (invoice.waiverAmount > 0) { %>
+          <tr class="text-emerald-700 bg-emerald-50/50">
+            <td colspan="3" class="py-2.5 px-6 text-right font-bold">বিশেষ ওয়েভার / পুনরাবৃত্ত ছাড় (Total Waiver):</td>
+            <td class="py-2.5 px-6 text-right font-mono font-bold">- <%= formatCurrency(invoice.waiverAmount) %></td>
+          </tr>
+        <% } %>
+        <% if (invoice.lateFee > 0) { %>
+          <tr class="text-rose-600">
+            <td colspan="3" class="py-2.5 px-6 text-right">বিলম্ব ফি (Late Fee):</td>
+            <td class="py-2.5 px-6 text-right font-mono">+ <%= formatCurrency(invoice.lateFee) %></td>
+          </tr>
+        <% } %>
+        <tr class="text-sm font-extrabold text-slate-950 border-t">
+          <td colspan="3" class="py-3 px-6 text-right">সর্বমোট নিট প্রদেয় (Net Total Payable):</td>
+          <td class="py-3 px-6 text-right font-mono text-base text-emerald-800"><%= formatCurrency(invoice.totalAmount) %></td>
+        </tr>
+        <tr class="text-emerald-700">
+          <td colspan="3" class="py-2.5 px-6 text-right">পরিশোধিত পরিমাণ (Paid):</td>
+          <td class="py-2.5 px-6 text-right font-mono"><%= formatCurrency(invoice.paidAmount) %></td>
+        </tr>
+        <tr class="text-sm font-bold <%= invoice.dueBalance > 0 ? 'text-rose-600' : 'text-slate-400' %>">
+          <td colspan="3" class="py-3 px-6 text-right">অবশিষ্ট বকেয়া (Due Balance):</td>
+          <td class="py-3 px-6 text-right font-mono"><%= formatCurrency(invoice.dueBalance) %></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- Payment Transactions History -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900">
+      পরিশোধ ইতিহাস ও ট্রানজেকশন লগ
+    </div>
+
+    <table class="w-full text-left text-xs border-collapse">
+      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold">
+        <tr>
+          <th class="py-3 px-6">রসিদ নং</th>
+          <th class="py-3 px-6">মাধ্যম</th>
+          <th class="py-3 px-6">ট্রানজেকশন আইডি</th>
+          <th class="py-3 px-6">তারিখ ও সময়</th>
+          <th class="py-3 px-6 text-right">পরিমাণ</th>
+          <th class="py-3 px-6 text-center">রসিদ প্রিন্ট</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 text-slate-700">
+        <% if (invoice.transactions && invoice.transactions.length > 0) { %>
+          <% invoice.transactions.forEach(t => { %>
+            <tr>
+              <td class="py-3 px-6 font-mono font-bold text-indigo-700"><%= t.receiptNumber %></td>
+              <td class="py-3 px-6">
+                <span class="px-2 py-0.5 rounded font-bold text-[10px] <%= t.method === 'BKASH' ? 'bg-pink-100 text-pink-800' : (t.method === 'NAGAD' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700') %>">
+                  <%= t.method %>
+                </span>
+              </td>
+              <td class="py-3 px-6 font-mono text-slate-500"><%= t.gatewayTrxId || 'N/A' %></td>
+              <td class="py-3 px-6 text-slate-400"><%= new Date(t.paidAt).toLocaleString('en-US') %></td>
+              <td class="py-3 px-6 text-right font-mono font-bold text-emerald-700"><%= formatCurrency(t.amount) %></td>
+              <td class="py-3 px-6 text-center">
+                <div class="inline-flex items-center space-x-1.5">
+                  <a 
+                    href="/accounts/invoices/<%= invoice.id %>/receipt-thermal?receiptNumber=<%= t.receiptNumber %>" 
+                    target="_blank" 
+                    title="Print Thermal Receipt"
+                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition"
+                  >
+                    🧾
+                  </a>
+                  <a 
+                    href="/accounts/invoices/<%= invoice.id %>/receipt-a4?receiptNumber=<%= t.receiptNumber %>" 
+                    target="_blank" 
+                    title="Print Half-A4 Receipt"
+                    class="p-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 transition"
+                  >
+                    📄
+                  </a>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="6" class="py-8 text-center text-slate-400">এখনও কোনো পরিশোধ রেকর্ড নেই</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Cash Payment Modal -->
+  <div x-show="cashModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="cashModal = false">
+      <h3 class="font-bold text-base text-slate-900">কাউন্টারে নগদ টাকা গ্রহণ (Collect Cash)</h3>
+      
+      <form action="/accounts/invoices/<%= invoice.id %>/collect-cash" method="POST" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">গ্রহণের পরিমাণ (BDT) *</label>
+          <input type="number" name="amount" x-model="cashAmount" required max="<%= invoice.dueBalance %>" class="w-full text-base font-bold font-mono px-3 py-2 rounded-lg border border-slate-300">
+          <span class="text-[11px] text-slate-400 mt-1 block">বকেয়া: <%= formatCurrency(invoice.dueBalance) %></span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাশিয়ার মন্তব্য / নোট</label>
+          <input type="text" name="notes" placeholder="যেমন: সম্পূর্ণ পরিশোধ" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300">
+        </div>
+
+        <div class="flex justify-end space-x-2 pt-2 border-t">
+          <button type="button" @click="cashModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+            বাতিল
+          </button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">
+            ✓ ক্যাশ গ্রহণ সম্পন্ন করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>

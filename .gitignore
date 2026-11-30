@@ -1,0 +1,22 @@
+# Node Dependencies
+/node_modules
+
+# Environment Variables
+.env
+.env.production
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Runtime / Temp Files
+/uploads
+*.sqlite
+*.sqlite3
+*.db
+
+# OS Files
+.DS_Store
+Thumbs.db

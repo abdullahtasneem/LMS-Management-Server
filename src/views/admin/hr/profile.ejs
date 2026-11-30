@@ -1,0 +1,442 @@
+<!-- 360-Degree Staff Profile View (Step 28) -->
+<!-- Safe JSON Data Injection -->
+<script id="profile-init-data" type="application/json">
+  <%- JSON.stringify({
+    staff: staff || {},
+    leaves: leaves || [],
+    attendanceSummary: attendanceSummary || {},
+    leaveBalances: leaveBalances || {},
+    selectableRoles: selectableRoles || []
+  }) %>
+</script>
+
+<div class="max-w-7xl mx-auto space-y-6" x-data="hrStaffProfile">
+  
+  <!-- Back Link & Action Bar -->
+  <div class="flex items-center justify-between flex-wrap gap-4">
+    <a href="/admin/hr" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      <span>স্টাফ ডিরেক্টরিতে ফিরে যান</span>
+    </a>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-2 flex-wrap">
+      <a :href="'/admin/hr/staff/' + staff.id + '/id-card'" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+        </svg>
+        <span>আইডি কার্ড (ID Card)</span>
+      </a>
+
+      <a :href="'/admin/hr/staff/' + staff.id + '/appointment-letter'" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 hover:bg-teal-100 transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>নিয়োগপত্র (Appointment)</span>
+      </a>
+
+      <a :href="'/admin/hr/staff/' + staff.id + '/experience-letter'" target="_blank" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4" />
+        </svg>
+        <span>অভিজ্ঞতা সনদ (Experience)</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Staff Header Profile Card -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-6 relative overflow-hidden">
+    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      
+      <!-- Avatar & Identity Info -->
+      <div class="flex items-center gap-5">
+        <!-- Photo or Silhouette -->
+        <div class="w-20 h-20 rounded-2xl flex-shrink-0 flex items-center justify-center font-bold text-xl overflow-hidden border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 shadow-inner">
+          <template x-if="staff.photoUrl">
+            <img :src="staff.photoUrl" :alt="staff.fullName" class="w-full h-full object-cover" />
+          </template>
+          <template x-if="!staff.photoUrl">
+            <div class="flex items-center justify-center w-full h-full" :class="staff.gender === 'FEMALE' ? 'bg-pink-100 dark:bg-pink-950/40 text-pink-600' : 'bg-indigo-100 dark:bg-indigo-950/40 text-indigo-600'">
+              <template x-if="staff.gender === 'FEMALE'">
+                <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2a5 5 0 0 1 5 5c0 2.21-1.43 4.09-3.41 4.75C16.8 12.63 19 15.06 19 18v3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-3c0-2.94 2.2-5.37 5.41-6.25C8.43 11.09 7 9.21 7 7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3c0 1.66 1.34 3 3 3s3-1.34 3-3a3 3 0 0 0-3-3zm0 9c-2.67 0-6 1.34-6 4v1h12v-1c0-2.66-3.33-4-6-4z"/>
+                </svg>
+              </template>
+              <template x-if="staff.gender !== 'FEMALE'">
+                <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 12c-4.42 0-8 2.24-8 5v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2c0-2.76-3.58-5-8-5z"/>
+                </svg>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <!-- Name & Badges -->
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl font-black text-slate-900 dark:text-white" x-text="staff.fullName"></h1>
+            <span class="text-xs px-2 py-0.5 rounded font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" x-text="staff.employeeId"></span>
+            <span 
+              class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
+              :class="staff.category === 'TEACHING' ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300' : 'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300'"
+              x-text="staff.category === 'TEACHING' ? 'শিক্ষক (Teaching)' : 'নন-টিচিং (Staff)'"
+            ></span>
+          </div>
+
+          <div class="text-sm font-semibold text-slate-600 dark:text-slate-400 mt-1">
+            <span x-text="staff.designation"></span>
+            <template x-if="staff.department">
+              <span> · <span class="text-slate-500" x-text="staff.department"></span></span>
+            </template>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-2 flex-wrap">
+            <span class="flex items-center gap-1">
+              📞 <span x-text="staff.phone"></span>
+            </span>
+            <template x-if="staff.email">
+              <span class="flex items-center gap-1">
+                ✉️ <span x-text="staff.email"></span>
+              </span>
+            </template>
+            <span class="flex items-center gap-1">
+              🩸 রক্তের গ্রুপ: <span class="font-bold text-rose-500" x-text="staff.bloodGroup || 'N/A'"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Access Card Badge -->
+      <div class="p-4 rounded-xl border flex flex-col items-start gap-2 bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700 w-full md:w-auto">
+        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">সফটওয়্যার লগইন স্ট্যাটাস</div>
+        
+        <template x-if="staff.hasSystemAccess">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>লগইন সক্রিয় (<span x-text="staff.role"></span>)</span>
+            </div>
+            <div class="text-[11px] text-slate-500">ইউজার আইডি লিঙ্ক করা রয়েছে</div>
+          </div>
+        </template>
+
+        <template x-if="!staff.hasSystemAccess">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+              <span>⚪ অফলাইন / শুধুমাত্র HR</span>
+            </div>
+            <div class="text-[11px] text-slate-400">এই কর্মীর কোনো সফটওয়্যার একাউন্ট নেই</div>
+          </div>
+        </template>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Profile Tabs Navigation -->
+  <div class="flex border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 rounded-2xl px-4 shadow-sm text-xs font-bold">
+    <button 
+      type="button" 
+      @click="activeTab = 'OVERVIEW'" 
+      :class="activeTab === 'OVERVIEW' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'" 
+      class="py-3.5 px-4 transition flex items-center gap-2"
+    >
+      <span>👤 সার্বিক তথ্য (Overview)</span>
+    </button>
+    <button 
+      type="button" 
+      @click="activeTab = 'SALARY'" 
+      :class="activeTab === 'SALARY' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'" 
+      class="py-3.5 px-4 transition flex items-center gap-2"
+    >
+      <span>💳 বেতন ও ব্যাংক (Salary & Banking)</span>
+    </button>
+    <button 
+      type="button" 
+      @click="activeTab = 'ATTENDANCE'" 
+      :class="activeTab === 'ATTENDANCE' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'" 
+      class="py-3.5 px-4 transition flex items-center gap-2"
+    >
+      <span>📅 চলতি মাসের হাজিরা (Attendance)</span>
+    </button>
+    <button 
+      type="button" 
+      @click="activeTab = 'LEAVES'" 
+      :class="activeTab === 'LEAVES' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2' : 'text-slate-500 hover:text-slate-800 dark:hover:text-white'" 
+      class="py-3.5 px-4 transition flex items-center gap-2"
+    >
+      <span>🏖️ ছুটির ইতিহাস ও ব্যালেন্স (Leaves)</span>
+    </button>
+  </div>
+
+  <!-- Tab 1: Overview -->
+  <div x-show="activeTab === 'OVERVIEW'" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Employment Details -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">চাকরি ও প্রাতিষ্ঠানিক তথ্য</h3>
+      
+      <div class="grid grid-cols-2 gap-4 text-xs">
+        <div>
+          <span class="text-slate-400 block mb-0.5">কর্মীর আইডি (Employee ID)</span>
+          <span class="font-mono font-bold text-slate-800 dark:text-slate-200" x-text="staff.employeeId"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">ক্যাটাগরি</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.category"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">পদবী (Designation)</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.designation"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">বিভাগ (Department)</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.department || 'N/A'"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">চাকরির ধরন</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.employmentType"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">যোগদানের তারিখ</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.joiningDate ? new Date(staff.joiningDate).toLocaleDateString() : 'N/A'"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">ডিভাইস পাঞ্চ কোড (Biometric Code)</span>
+          <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400" x-text="staff.deviceCode || 'Not Set'"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">কর্মীর স্ট্যাটাস</span>
+          <span class="font-bold text-emerald-600" x-text="staff.status"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Personal Details -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-800 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">ব্যক্তিগত ও যোগাযোগ তথ্য</h3>
+      
+      <div class="grid grid-cols-2 gap-4 text-xs">
+        <div>
+          <span class="text-slate-400 block mb-0.5">পূর্ণ নাম (বাংলা)</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.fullNameBn || staff.fullName"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">লিঙ্গ (Gender)</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.gender"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">মোবাইল নম্বর</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.phone"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">ইমেইল</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.email || 'N/A'"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">জাতীয় পরিচয়পত্র / জন্মনিবন্ধন</span>
+          <span class="font-mono font-bold text-slate-800 dark:text-slate-200" x-text="staff.nidNumber || 'N/A'"></span>
+        </div>
+        <div>
+          <span class="text-slate-400 block mb-0.5">জন্ম তারিখ</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200" x-text="staff.dateOfBirth ? new Date(staff.dateOfBirth).toLocaleDateString() : 'N/A'"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Salary & Banking -->
+  <div x-show="activeTab === 'SALARY'" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-6">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white">মাসিক বেতন ও ভাতা কাঠামো (Salary Breakdown)</h3>
+        <p class="text-xs text-slate-400">প্রতি মাসে স্বয়ংক্রিয় পেরোল শিটে এই হিসেব প্রযোজ্য হবে।</p>
+      </div>
+      <div class="text-right">
+        <span class="text-[11px] font-bold text-slate-400 uppercase">সর্বমোট গ্রস বেতন (Gross Salary)</span>
+        <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+          ৳<span x-text="totalGrossSalary().toLocaleString()"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-[11px] text-slate-400 font-medium">মূল বেতন (Basic)</span>
+        <div class="text-base font-bold text-slate-800 dark:text-white mt-1 font-mono">৳<span x-text="Number(staff.basicSalary || 0).toLocaleString()"></span></div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-[11px] text-slate-400 font-medium">বাড়ি ভাড়া ভাতা</span>
+        <div class="text-base font-bold text-slate-800 dark:text-white mt-1 font-mono">৳<span x-text="Number(staff.houseRent || 0).toLocaleString()"></span></div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-[11px] text-slate-400 font-medium">চিকিৎসা ভাতা</span>
+        <div class="text-base font-bold text-slate-800 dark:text-white mt-1 font-mono">৳<span x-text="Number(staff.medicalAllowance || 0).toLocaleString()"></span></div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-[11px] text-slate-400 font-medium">যাতায়াত ভাতা</span>
+        <div class="text-base font-bold text-slate-800 dark:text-white mt-1 font-mono">৳<span x-text="Number(staff.transportAllowance || 0).toLocaleString()"></span></div>
+      </div>
+
+      <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-[11px] text-slate-400 font-medium">বিশেষ ভাতা</span>
+        <div class="text-base font-bold text-slate-800 dark:text-white mt-1 font-mono">৳<span x-text="Number(staff.specialAllowance || 0).toLocaleString()"></span></div>
+      </div>
+    </div>
+
+    <!-- Banking & MFS Details -->
+    <div class="pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">🏦 ব্যাংক হিসাব তথ্য (Bank Account)</span>
+        <span class="text-sm font-mono text-slate-800 dark:text-slate-200" x-text="staff.bankAccountNo || 'ব্যাংক হিসাব যুক্ত করা নেই'"></span>
+      </div>
+
+      <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-300 block mb-1">📱 মোবাইল ব্যাংকিং (bKash/Nagad)</span>
+        <span class="text-sm font-mono text-slate-800 dark:text-slate-200" x-text="staff.mobileBankingNo || 'মোবাইল ওয়ালেট যুক্ত করা নেই'"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 3: Attendance Summary -->
+  <div x-show="activeTab === 'ATTENDANCE'" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 dark:text-white">চলতি মাসের হাজিরা সারসংক্ষেপ</h3>
+        <p class="text-xs text-slate-400">ডিভাইস পাঞ্চ ও ম্যানুয়াল হাজিরার সমন্বিত রিপোর্ট</p>
+      </div>
+      <a href="/admin/hr/attendance" class="text-xs text-emerald-600 hover:underline font-bold">দৈনিক হাজিরা শীট দেখুন →</a>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
+        <span class="text-xs font-bold text-emerald-700 dark:text-emerald-400 uppercase">উপস্থিত (Present)</span>
+        <div class="text-2xl font-black text-emerald-800 dark:text-emerald-200 mt-1" x-text="attendanceSummary.present || 0"></div>
+        <div class="text-[10px] text-emerald-600 mt-0.5">মোট দিন</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800">
+        <span class="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase">দেরিতে উপস্থিতি (Late)</span>
+        <div class="text-2xl font-black text-amber-800 dark:text-amber-200 mt-1" x-text="attendanceSummary.late || 0"></div>
+        <div class="text-[10px] text-amber-600 mt-0.5">দিন</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800">
+        <span class="text-xs font-bold text-rose-700 dark:text-rose-400 uppercase">অনুপস্থিত (Absent)</span>
+        <div class="text-2xl font-black text-rose-800 dark:text-rose-200 mt-1" x-text="attendanceSummary.absent || 0"></div>
+        <div class="text-[10px] text-rose-600 mt-0.5">অননুমোদিত ছুটি</div>
+      </div>
+
+      <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800">
+        <span class="text-xs font-bold text-indigo-700 dark:text-indigo-400 uppercase">অনুমোদিত ছুটি (Leave)</span>
+        <div class="text-2xl font-black text-indigo-800 dark:text-indigo-200 mt-1" x-text="attendanceSummary.leave || 0"></div>
+        <div class="text-[10px] text-indigo-600 mt-0.5">ছুটি মঞ্জুরকৃত দিন</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 4: Leaves -->
+  <div x-show="activeTab === 'LEAVES'" class="space-y-6">
+    <!-- Balances Strip -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase">নৈমিত্তিক ছুটি (Casual Leave)</span>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span class="text-2xl font-black text-indigo-600 dark:text-indigo-400" x-text="leaveBalances.casual?.remaining || 14"></span>
+          <span class="text-xs text-slate-400" x-text="'/ ' + (leaveBalances.casual?.total || 14) + ' দিন বাকি'"></span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase">অসুস্থতাজনিত ছুটি (Sick Leave)</span>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span class="text-2xl font-black text-teal-600 dark:text-teal-400" x-text="leaveBalances.sick?.remaining || 14"></span>
+          <span class="text-xs text-slate-400" x-text="'/ ' + (leaveBalances.sick?.total || 14) + ' দিন বাকি'"></span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <span class="text-xs font-bold text-slate-500 uppercase">অর্জিত ছুটি (Earned Leave)</span>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span class="text-2xl font-black text-amber-600 dark:text-amber-400" x-text="leaveBalances.earned?.remaining || 20"></span>
+          <span class="text-xs text-slate-400" x-text="'/ ' + (leaveBalances.earned?.total || 20) + ' দিন বাকি'"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Leave Requests Table -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 dark:border-slate-800 font-bold text-xs text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+        সাম্প্রতিক ছুটির আবেদনসমূহ (Leave Applications)
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase">
+            <tr>
+              <th class="px-5 py-3">ছুটির ধরন</th>
+              <th class="px-4 py-3">সময়সীমা (Date Range)</th>
+              <th class="px-4 py-3">মোট দিন</th>
+              <th class="px-4 py-3">কারণ (Reason)</th>
+              <th class="px-4 py-3">স্ট্যাটাস</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <template x-for="l in leaves" :key="l.id">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="px-5 py-3 font-bold" x-text="l.leaveType"></td>
+                <td class="px-4 py-3 text-slate-500" x-text="new Date(l.startDate).toLocaleDateString() + ' - ' + new Date(l.endDate).toLocaleDateString()"></td>
+                <td class="px-4 py-3 font-mono font-bold" x-text="l.totalDays + ' দিন'"></td>
+                <td class="px-4 py-3 text-slate-600 dark:text-slate-400" x-text="l.reason || 'N/A'"></td>
+                <td class="px-4 py-3">
+                  <span 
+                    class="px-2 py-0.5 rounded text-[10px] font-bold uppercase"
+                    :class="{
+                      'bg-emerald-100 text-emerald-700': l.status === 'APPROVED',
+                      'bg-amber-100 text-amber-700': l.status === 'PENDING',
+                      'bg-rose-100 text-rose-700': l.status === 'REJECTED'
+                    }"
+                    x-text="l.status"
+                  ></span>
+                </td>
+              </tr>
+            </template>
+            <tr x-show="leaves.length === 0">
+              <td colspan="5" class="px-5 py-8 text-center text-slate-400">কোনো ছুটির আবেদন পাওয়া যায়নি</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('hrStaffProfile', () => {
+      const initData = JSON.parse(document.getElementById('profile-init-data').textContent || '{}');
+
+      return {
+        staff: initData.staff || {},
+        leaves: initData.leaves || [],
+        attendanceSummary: initData.attendanceSummary || {},
+        leaveBalances: initData.leaveBalances || {},
+        selectableRoles: initData.selectableRoles || [],
+        activeTab: 'OVERVIEW',
+
+        totalGrossSalary() {
+          return (Number(this.staff.basicSalary) || 0) +
+            (Number(this.staff.houseRent) || 0) +
+            (Number(this.staff.medicalAllowance) || 0) +
+            (Number(this.staff.transportAllowance) || 0) +
+            (Number(this.staff.specialAllowance) || 0);
+        }
+      };
+    });
+  });
+</script>

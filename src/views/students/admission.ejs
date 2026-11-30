@@ -1,0 +1,775 @@
+<!-- Dynamic Admission Form with Alpine.js Wizard & Conditional Fields -->
+<div class="max-w-5xl mx-auto" x-data="admissionWizard" x-cloak>
+
+  <!-- Header & Steps Progress -->
+  <div class="mb-8">
+    <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900"><%= __('nav.admissions') %></h1>
+        <p class="text-sm text-slate-500 mt-1">
+          <%= tenant.name %> • <%= meta.nameBn || meta.name %>
+        </p>
+      </div>
+      <!-- ID Preview Pill -->
+      <div class="mt-4 md:mt-0 flex items-center space-x-2 bg-indigo-50 border border-indigo-200 px-4 py-2 rounded-xl">
+        <span class="text-xs text-indigo-700 font-medium">প্রত্যাশিত শিক্ষার্থী আইডি:</span>
+        <span class="text-sm font-bold font-mono text-indigo-900" x-text="studentIdPreview"></span>
+      </div>
+    </div>
+
+    <!-- Quota Alert Banner (Step 27) -->
+    <% if (typeof studentQuota !== 'undefined' && studentQuota && studentQuota.limit > 0) { 
+        const toBnQ = (n) => String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[d]);
+    %>
+      <% if (studentQuota.isQuotaFull) { %>
+        <div class="mt-4 p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 text-xs font-semibold flex items-center justify-between shadow-sm">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">⚠️</span>
+            <span>আপনার প্যাকেজের সর্বোচ্চ শিক্ষার্থী সীমা (<%= toBnQ(studentQuota.limit) %> জন / <%= studentQuota.limit %> জন) পূর্ণ হয়ে গেছে। আরও শিক্ষার্থী যুক্ত করতে অনুগ্রহ করে RizeX সাপোর্টের সাথে যোগাযোগ করে প্যাকেজ আপগ্রেড করুন।</span>
+          </div>
+          <span class="px-2.5 py-1 bg-rose-600 text-white font-bold rounded-lg font-mono">কোটা পূর্ণ (<%= studentQuota.current %>/<%= studentQuota.limit %>)</span>
+        </div>
+      <% } else { %>
+        <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-indigo-600 font-bold">📊 শিক্ষার্থী কোটা ব্যবহার:</span>
+            <span class="font-mono font-bold text-slate-900"><%= studentQuota.current %> / <%= studentQuota.limit %> জন</span>
+            <span class="text-[11px] text-slate-500">(অবশিষ্ট: <%= studentQuota.remaining %> জন)</span>
+          </div>
+          <div class="w-32 bg-slate-200 rounded-full h-1.5 overflow-hidden">
+            <div class="bg-indigo-600 h-1.5 rounded-full" style="width: <%= studentQuota.percentage %>%"></div>
+          </div>
+        </div>
+      <% } %>
+    <% } %>
+
+    <!-- Stepper Navigation -->
+    <div class="grid grid-cols-4 gap-2 mt-6">
+      <div :class="step >= 1 ? 'border-indigo-600 text-indigo-600' : 'border-slate-200 text-slate-400'" class="border-t-4 pt-2 font-medium text-xs">
+        ১. ব্যক্তিগত তথ্য
+      </div>
+      <div :class="step >= 2 ? 'border-indigo-600 text-indigo-600' : 'border-slate-200 text-slate-400'" class="border-t-4 pt-2 font-medium text-xs">
+        ২. শ্রেণি ও ফি নির্ধারণ
+      </div>
+      <div :class="step >= 3 ? 'border-indigo-600 text-indigo-600' : 'border-slate-200 text-slate-400'" class="border-t-4 pt-2 font-medium text-xs">
+        ৩. অভিভাবক ও যোগাযোগ
+      </div>
+      <div :class="step >= 4 ? 'border-indigo-600 text-indigo-600' : 'border-slate-200 text-slate-400'" class="border-t-4 pt-2 font-medium text-xs">
+        ৪. ডিভাইস আইডি ও নিশ্চিতকরণ
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Start -->
+  <form action="/students/admission" method="POST" enctype="multipart/form-data" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    
+    <!-- STEP 1: Personal Details -->
+    <div x-show="step === 1" class="p-8 space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b pb-3">শিক্ষার্থীর প্রাথমিক তথ্য ও ছবি (Personal Details & Photo)</h2>
+
+      <!-- Live Photo Upload Widget -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5">
+        <div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-indigo-200 shadow-sm bg-white flex items-center justify-center shrink-0">
+          <template x-if="photoPreview">
+            <img :src="photoPreview" alt="Preview" class="w-full h-full object-cover">
+          </template>
+          <template x-if="!photoPreview">
+            <div class="w-full h-full flex items-center justify-center">
+              <!-- Female Silhouette Icon -->
+              <template x-if="gender === 'FEMALE'">
+                <div class="w-full h-full bg-gradient-to-b from-rose-50 to-slate-100 flex items-center justify-center text-rose-500/80 p-2" title="ছবি নেই (ছাত্রী) - Female Silhouette" role="img" aria-label="No Photo Uploaded - Female">
+                  <svg class="w-full h-full" viewBox="0 0 64 64" fill="currentColor">
+                    <circle cx="32" cy="22" r="8" fill="currentColor" opacity="0.85"/>
+                    <path d="M24 24c0 4.418 2.5 8 8 8s8-3.582 8-8c0-5-3-9-8-9s-8 4-8 9z" fill="currentColor" opacity="0.9"/>
+                    <path d="M22 22c0-6 4-11 10-11s10 5 10 11c0 5-1.5 10-3 13-1-3-1.5-6-1.5-7 0-3-2-6-5.5-6s-5.5 3-5.5 6c0 1-.5 4-1.5 7-1.5-3-3-8-3-13z" fill="currentColor" opacity="0.75"/>
+                    <path d="M18 52c0-7.18 5.82-13 13-13h2c7.18 0 13 5.82 13 13 0 1.1-.9 2-2 2H20c-1.1 0-2-.9-2-2z" fill="currentColor" opacity="0.85"/>
+                  </svg>
+                </div>
+              </template>
+              <!-- Male Silhouette Icon -->
+              <template x-if="gender !== 'FEMALE'">
+                <div class="w-full h-full bg-gradient-to-b from-indigo-50 to-slate-100 flex items-center justify-center text-indigo-500/80 p-2" title="ছবি নেই (ছাত্র) - Male Silhouette" role="img" aria-label="No Photo Uploaded - Male">
+                  <svg class="w-full h-full" viewBox="0 0 64 64" fill="currentColor">
+                    <circle cx="32" cy="22" r="8.5" fill="currentColor" opacity="0.9"/>
+                    <path d="M23.5 21c0-5 3.8-9 8.5-9s8.5 4 8.5 9c0 1.5-.5 3-1.5 4-1-3-3-5-7-5s-6 2-7 5c-1-1-1.5-2.5-1.5-4z" fill="currentColor" opacity="0.95"/>
+                    <path d="M29 29h6v4h-6z" fill="currentColor" opacity="0.8"/>
+                    <path d="M17 52c0-7.732 6.268-14 14-14h2c7.732 0 14 6.268 14 14 0 1.1-.9 2-2 2H19c-1.1 0-2-.9-2-2z" fill="currentColor" opacity="0.85"/>
+                    <path d="M32 38l3 5h-6l3-5z" fill="currentColor" opacity="0.2"/>
+                  </svg>
+                </div>
+              </template>
+            </div>
+          </template>
+        </div>
+
+        <div class="space-y-2 text-center sm:text-left flex-1">
+          <div>
+            <span class="text-xs font-bold text-slate-800 block">শিক্ষার্থীর ছবি আপলোড (ঐচ্ছিক)</span>
+            <span class="text-[11px] text-slate-500">ছবি আপলোড না করলে স্বয়ংক্রিয় জেন্ডার সিলুয়েট অবতার নির্ধারিত হবে। (JPG, PNG, WebP • সর্বোচ্চ ২MB)</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
+            <label for="admission-photo-input" class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+              <span>ছবি পছন্দ করুন</span>
+            </label>
+            <input 
+              type="file" 
+              id="admission-photo-input" 
+              name="photo" 
+              accept="image/jpeg,image/png,image/webp" 
+              @change="handlePhotoChange" 
+              class="hidden"
+            >
+
+            <button 
+              type="button" 
+              @click="resetPhoto" 
+              x-show="photoPreview" 
+              class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium transition"
+            >
+              বাতিল
+            </button>
+          </div>
+
+          <div x-show="fileName" class="text-xs text-indigo-700 font-mono">
+            নির্বাচিত ফাইল: <span x-text="fileName" class="font-bold"></span>
+          </div>
+          <div x-show="photoError" class="text-xs text-rose-500 font-medium" x-text="photoError"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পূর্ণ নাম (ইংরেজি) *</label>
+          <input type="text" name="fullName" x-model="studentName" required placeholder="e.g. Abdullah Al Mamun" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পূর্ণ নাম (বাংলা) *</label>
+          <input type="text" name="fullNameBn" required placeholder="যেমন: আব্দুল্লাহ আল মামুন" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">জন্ম তারিখ (Date of Birth) *</label>
+          <input type="date" name="dateOfBirth" required value="2012-05-10" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">লিঙ্গ (Gender) *</label>
+          <select name="gender" x-model="gender" required class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+            <option value="MALE">ছাত্র (Male)</option>
+            <option value="FEMALE">ছাত্রী (Female)</option>
+            <option value="OTHER">অন্যান্য (Other)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">শিক্ষার্থীর নিজস্ব ইমেইল (Student Email)</label>
+          <input type="email" name="student_email" placeholder="student@example.com" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">শিক্ষার্থী পোর্টাল ও গুগল লগইনে ব্যবহৃত হবে (ঐচ্ছিক)</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">রক্তের গ্রুপ (Blood Group)</label>
+          <select name="bloodGroup" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+            <option value="A_POSITIVE">A+ (A Positive)</option>
+            <option value="A_NEGATIVE">A- (A Negative)</option>
+            <option value="B_POSITIVE" selected>B+ (B Positive)</option>
+            <option value="B_NEGATIVE">B- (B Negative)</option>
+            <option value="O_POSITIVE">O+ (O Positive)</option>
+            <option value="O_NEGATIVE">O- (O Negative)</option>
+            <option value="AB_POSITIVE">AB+ (AB Positive)</option>
+            <option value="AB_NEGATIVE">AB- (AB Negative)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ধর্ম (Religion)</label>
+          <select name="religion" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+            <option value="ISLAM" selected>ইসলাম (Islam)</option>
+            <option value="HINDUISM">হিন্দু (Hinduism)</option>
+            <option value="BUDDHISM">বৌদ্ধ (Buddhism)</option>
+            <option value="CHRISTIANITY">খ্রিস্টান (Christianity)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t">
+        <button type="button" @click="if(studentName) step = 2; else alert('অনুগ্রহ করে শিক্ষার্থীর নাম পূরণ করুন');" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition">
+          পরবর্তী ধাপ →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: Academic, Conditional Fields & Dynamic Fee/Waiver Setup -->
+    <div x-show="step === 2" class="p-8 space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b pb-3">একাডেমিক তথ্য ও শর্তসাপেক্ষ বিবরণ (Academic Details)</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি / মারহালা (Class) *</label>
+          <select name="classId" x-model="selectedClassId" @change="onClassChange($event)" required class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+            <% classes.forEach(c => { %>
+              <option value="<%= c.id %>"><%= locale === 'bn' ? (c.nameBn || c.name) : c.name %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">শাখা / সেকশন (Section)</label>
+          <select name="sectionId" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+            <option value="sec-01">শাখা - ক (Section A)</option>
+            <option value="sec-02">শাখা - খ (Section B)</option>
+            <option value="sec-03">শাখা - গ (Section C)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">রোল নম্বর (Roll Number)</label>
+          <input type="number" name="rollNumber" x-model="rollNumber" placeholder="স্বয়ংক্রিয় নির্ধারণ" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">খালি রাখলে স্বয়ংক্রিয় পরবর্তী ক্রমিক বসবে</p>
+        </div>
+      </div>
+
+      <!-- CONDITIONAL SECTION 1: Kindergarten / High School (Version & Groups for 9/10) -->
+      <% if (tenant.instituteType === 'KINDERGARTEN_HIGH_SCHOOL') { %>
+        <div class="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-4">
+          <div class="flex items-center space-x-2 text-emerald-800 font-bold text-sm">
+            <svg class="w-5 h-5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.99 10.99 0 01-.25 2.87c-.01.077-.02.155-.027.234l-1.393 2.787a1 1 0 00.894 1.448h11.052a1 1 0 00.894-1.448l-1.393-2.787a10.995 10.995 0 01-.277-3.104l2.644-1.133a1 1 0 000-1.84l-7-3zM5.5 13.918l.842-1.684a8.995 8.995 0 00.32-2.316l2.338.995a1 1 0 00.8 0l2.338-.995a8.995 8.995 0 00.32 2.316l.842 1.684H5.5z"/></svg>
+            <span>বিদ্যালয় বিশেষ তথ্য (School Specific Fields)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">মাধ্যমিক ভার্সন (Medium)</label>
+              <select name="version" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="BANGLA">বাংলা মাধ্যম (Bangla Medium)</option>
+                <option value="ENGLISH">ইংলিশ ভার্সন (English Version - NCTB)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">বিভাগ বা গ্রুপ (৯ম/১০ম শ্রেণির জন্য প্রযোজ্য)</label>
+              <select name="stream" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="GENERAL">সাধারণ / প্রযোজ্য নয় (Class 1-8)</option>
+                <option value="SCIENCE">বিজ্ঞান বিভাগ (Science)</option>
+                <option value="HUMANITIES">মানবিক বিভাগ (Humanities)</option>
+                <option value="BUSINESS_STUDIES">ব্যবসায় শিক্ষা (Business Studies)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- CONDITIONAL SECTION 2: College (HSC Streams, 4th Subject, Admission Roll) -->
+      <% if (tenant.instituteType === 'COLLEGE') { %>
+        <div class="p-5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-4">
+          <div class="flex items-center space-x-2 text-blue-900 font-bold text-sm">
+            <svg class="w-5 h-5 text-blue-600" fill="currentColor" viewBox="0 0 20 20"><path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a10.99 10.99 0 01-.25 2.87c-.01.077-.02.155-.027.234l-1.393 2.787a1 1 0 00.894 1.448h11.052a1 1 0 00.894-1.448l-1.393-2.787a10.995 10.995 0 01-.277-3.104l2.644-1.133a1 1 0 000-1.84l-7-3z"/></svg>
+            <span>কলেজ উচ্চ মাধ্যমিক বিশেষ তথ্য (College HSC Stream & 4th Subject)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">উচ্চ মাধ্যমিক বিভাগ (HSC Stream) *</label>
+              <select name="stream" x-model="selectedStream" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="SCIENCE">বিজ্ঞান বিভাগ (Science)</option>
+                <option value="HUMANITIES">মানবিক বিভাগ (Humanities)</option>
+                <option value="BUSINESS_STUDIES">ব্যবসায় শিক্ষা (Business Studies)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">৪র্থ ঐচ্ছিক বিষয় (4th Subject for GPA Bonus)</label>
+              <select name="fourthSubject" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="BIOLOGY">জীববিজ্ঞান (Biology)</option>
+                <option value="HIGHER_MATH">উচ্চতর গণিত (Higher Mathematics)</option>
+                <option value="AGRICULTURE">কৃষি শিক্ষা (Agriculture)</option>
+                <option value="STATISTICS">পরিসংখ্যান (Statistics)</option>
+                <option value="FINANCE">ফাইন্যান্স ও ব্যাংকিং (Finance)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">এসএসসি পরীক্ষার জিপিএ (SSC GPA)</label>
+              <input type="text" name="sscGpa" placeholder="e.g. 5.00" value="5.00" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- CONDITIONAL SECTION 3: Alia Madrasa (Stream & Arabic Name) -->
+      <% if (tenant.instituteType === 'ALIA_MADRASA') { %>
+        <div class="p-5 rounded-xl bg-purple-50/70 border border-purple-200 space-y-4">
+          <div class="flex items-center space-x-2 text-purple-900 font-bold text-sm">
+            <svg class="w-5 h-5 text-purple-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>
+            <span>আলিয়া মাদ্রাসা তথ্য (Alia Madrasa Stream & Arabic Name)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">আরবি নাম (Arabic Full Name)</label>
+              <input type="text" name="fullNameAr" placeholder="যেমন: محمد عبد الله" dir="rtl" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">দাখিল / আলিম বিভাগ (Stream)</label>
+              <select name="stream" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="GENERAL">সাধারণ বিভাগ (General)</option>
+                <option value="MUZABBID">মুজাব্বিদ মাহেরুল কুরআন (Muzabbid)</option>
+                <option value="SCIENCE">বিজ্ঞান বিভাগ (Science)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- CONDITIONAL SECTION 4: Qawmi Madrasa (Marhala, Hifz, Kitab) -->
+      <% if (tenant.instituteType === 'QAWMI_MADRASA') { %>
+        <div class="p-5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-4">
+          <div class="flex items-center space-x-2 text-amber-900 font-bold text-sm">
+            <svg class="w-5 h-5 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 015.5 14c1.669 0 3.218.51 4.5 1.385A7.962 7.962 0 0114.5 14c1.255 0 2.443.29 3.5.804v-10A7.968 7.968 0 0014.5 4c-1.255 0-2.443.29-3.5.804V12a1 1 0 11-2 0V4.804z"/></svg>
+            <span>কওমি মাদ্রাসা মারহালা ও হিফজ বিবরণ (Qawmi Marhala & Hifz Division)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">মারহালা / বিভাগ (Marhala)</label>
+              <select name="marhala" x-model="marhala" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+                <option value="HIFZUL_QURAN">হিফজুল কুরআন বিভাগ (Hifz)</option>
+                <option value="NAZERA">নাজেরা বিভাগ (Nazera)</option>
+                <option value="IBTIDAIYAH">ইবতিদায়্যাহ (প্রাথমিক কিতাব)</option>
+                <option value="MUTAWASSITAH">মুতাওয়াসসিতাহ (মিডল কিতাব)</option>
+                <option value="SANAWIYAH_KHASSAH">সানাবিয়্যাহ আম্মাহ/খাসসাহ</option>
+                <option value="FAZILAT">ফজিলাত (মিশকাত জামাত)</option>
+                <option value="TAKMIL">তাকমীল ফিল হাদিস (দাওরায়ে হাদিস)</option>
+              </select>
+            </div>
+
+            <div x-show="marhala === 'HIFZUL_QURAN' || marhala === 'NAZERA'">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ইতোমধ্যে মুখস্থ পারা সংখ্যা</label>
+              <input type="number" name="totalParasMemorized" x-model="parasMemorized" min="0" max="30" value="0" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+            </div>
+
+            <div x-show="marhala === 'HIFZUL_QURAN' || marhala === 'NAZERA'">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">বর্তমান চলমান পারা (Current Para)</label>
+              <input type="number" name="currentPara" x-model="currentPara" min="1" max="30" value="1" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">বেফাক / বোর্ড রেজিস্ট্রেশন নং (ঐচ্ছিক)</label>
+              <input type="text" name="boardRegistrationNo" placeholder="যেমন: BEFAQ-2026-9042" class="w-full px-3 py-2 text-sm rounded-lg border border-slate-300 bg-white">
+            </div>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- STEP 24: Interactive Fee Structure & Recurring Waiver Assignment Card -->
+      <div class="bg-gradient-to-br from-indigo-50/60 via-white to-slate-50 rounded-2xl border-2 border-indigo-200/80 p-6 space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-indigo-100 gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-indigo-950 flex items-center space-x-2">
+              <span class="text-lg">💰</span>
+              <span>কাস্টম ফি ও ওয়েভার নির্ধারণ (Fee Structure & Recurring Waiver Assignment)</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">
+              নির্বাচিত শ্রেণির ডিফল্ট ফি অনুসারে স্বয়ংক্রিয়ভাবে লোড হয়েছে। শিক্ষার্থী বিশেষ পুনরাবৃত্ত ছাড় বা কাস্টম ফি নির্ধারণ করুন।
+            </p>
+          </div>
+          <!-- Live Net Monthly Badge -->
+          <div class="bg-emerald-50 border border-emerald-300 px-3.5 py-1.5 rounded-xl flex items-center space-x-2 shrink-0">
+            <span class="text-[11px] text-emerald-800 font-medium">নিট মাসিক বেতন:</span>
+            <span class="text-base font-extrabold text-emerald-900 font-mono">৳ <span x-text="netMonthlyPayable"></span></span>
+          </div>
+        </div>
+
+        <!-- Hidden input serializing configs to be submitted with form -->
+        <input type="hidden" name="feeConfigs" :value="JSON.stringify(getConfigsPayload())">
+
+        <!-- Table of class fee heads -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-indigo-100/50 text-indigo-900 uppercase font-semibold">
+              <tr>
+                <th class="py-2.5 px-3 rounded-l-lg">ফি খাত (Fee Head)</th>
+                <th class="py-2.5 px-3">মেয়াদ</th>
+                <th class="py-2.5 px-3 text-right">শ্রেণির মূল ফি</th>
+                <th class="py-2.5 px-3">ছাড়ের ধরন (Discount Type)</th>
+                <th class="py-2.5 px-3 text-right">ছাড় / কাস্টম ফি</th>
+                <th class="py-2.5 px-3">ওয়েভার মন্তব্য (Remarks)</th>
+                <th class="py-2.5 px-3 text-right rounded-r-lg">নিট প্রদেয় (Net)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-indigo-50 text-slate-700">
+              <template x-for="item in currentStructures" :key="item.id">
+                <tr class="hover:bg-indigo-50/30 transition">
+                  <td class="py-2.5 px-3 font-semibold text-slate-900">
+                    <span x-text="item.headNameBn || item.headName"></span>
+                    <span class="text-[10px] text-slate-400 font-mono block" x-text="item.headCode"></span>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <span 
+                      class="px-2 py-0.5 rounded text-[10px] font-semibold"
+                      :class="item.periodicity === 'MONTHLY' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-600'"
+                      x-text="item.periodicity === 'MONTHLY' ? 'মাসিক' : (item.periodicity === 'YEARLY' ? 'বাৎসরিক' : 'এককালীন')"
+                    ></span>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono font-medium text-slate-600">
+                    ৳ <span x-text="item.amount"></span>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <select 
+                      class="px-2.5 py-1 text-xs rounded-lg border border-slate-300 bg-white focus:ring-1 focus:ring-indigo-500"
+                      x-model="configsMap[item.feeHeadId].discountType"
+                    >
+                      <option value="NONE">কোনো ছাড় নেই (Regular)</option>
+                      <option value="FIXED_AMOUNT">নির্দিষ্ট টাকা ছাড় (Fixed BDT Off)</option>
+                      <option value="PERCENTAGE">শতকরা ছাড় (% Percent Off)</option>
+                      <option value="CUSTOM_FINAL_FEE">সরাসরি বিশেষ ফি (Custom Final Fee)</option>
+                    </select>
+                  </td>
+                  <td class="py-2.5 px-3 text-right">
+                    <template x-if="configsMap[item.feeHeadId].discountType !== 'NONE'">
+                      <div class="flex items-center justify-end space-x-1">
+                        <input 
+                          type="number" 
+                          min="0" 
+                          class="w-20 px-2 py-1 text-xs rounded-lg border border-slate-300 font-mono text-right focus:ring-1 focus:ring-indigo-500"
+                          x-model.number="configsMap[item.feeHeadId].amount"
+                          :placeholder="configsMap[item.feeHeadId].discountType === 'PERCENTAGE' ? '50%' : '500'"
+                        >
+                        <span class="text-[11px] text-slate-400 font-bold" x-text="configsMap[item.feeHeadId].discountType === 'PERCENTAGE' ? '%' : '৳'"></span>
+                      </div>
+                    </template>
+                    <template x-if="configsMap[item.feeHeadId].discountType === 'NONE'">
+                      <span class="text-slate-300">—</span>
+                    </template>
+                  </td>
+                  <td class="py-2.5 px-3">
+                    <template x-if="configsMap[item.feeHeadId].discountType !== 'NONE'">
+                      <input 
+                        type="text" 
+                        class="w-36 px-2 py-1 text-xs rounded-lg border border-slate-300 focus:ring-1 focus:ring-indigo-500"
+                        placeholder="যেমন: সহোদর ওয়েভার / হাফ ফ্রি"
+                        x-model="configsMap[item.feeHeadId].remarks"
+                      >
+                    </template>
+                    <template x-if="configsMap[item.feeHeadId].discountType === 'NONE'">
+                      <span class="text-slate-300">—</span>
+                    </template>
+                  </td>
+                  <td class="py-2.5 px-3 text-right font-mono font-bold">
+                    <span 
+                      :class="calcItemPayable(item) < item.amount ? 'text-emerald-700' : 'text-slate-900'"
+                      x-text="'৳ ' + calcItemPayable(item)"
+                    ></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+            <tfoot class="border-t-2 border-indigo-200 bg-indigo-50/40 text-xs font-bold text-slate-900">
+              <tr>
+                <td colspan="2" class="py-3 px-3">মাসিক বেতনের মোট সারসংক্ষেপ:</td>
+                <td class="py-3 px-3 text-right font-mono text-slate-600">৳ <span x-text="totalBaseMonthly"></span></td>
+                <td colspan="2" class="py-3 px-3 text-right text-emerald-700">
+                  মোট মাসিক ওয়েভার / ছাড়:
+                </td>
+                <td class="py-3 px-3 text-left font-mono text-emerald-800">
+                  - ৳ <span x-text="totalMonthlyDiscount"></span>
+                </td>
+                <td class="py-3 px-3 text-right font-mono text-emerald-900 text-sm">
+                  ৳ <span x-text="netMonthlyPayable"></span>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="flex justify-between pt-4 border-t">
+        <button type="button" @click="step = 1" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+          ← পূর্ববর্তী ধাপ
+        </button>
+        <button type="button" @click="step = 3" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition">
+          পরবর্তী ধাপ →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: Guardian Details -->
+    <div x-show="step === 3" class="p-8 space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b pb-3">অভিভাবক ও যোগাযোগের তথ্য (Guardian Details)</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পিতার নাম (ইংরেজি) *</label>
+          <input type="text" name="fatherName" required placeholder="e.g. Tariqul Islam" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পিতার নাম (বাংলা) *</label>
+          <input type="text" name="fatherNameBn" required placeholder="যেমন: তারিকুল ইসলাম" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পিতা / অভিভাবকের মোবাইল নম্বর *</label>
+          <input type="tel" name="fatherPhone" required placeholder="017XXXXXXXX" value="01711002233" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">অভিভাবকের ইমেইল (Guardian Email)</label>
+          <input type="email" name="guardian_email" placeholder="guardian@example.com" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">অভিভাবক পোর্টাল লগইন ও এসএমএস/ইমেইল নোটিফিকেশনে ব্যবহৃত হবে (ঐচ্ছিক)</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">মাতার নাম (বাংলা)</label>
+          <input type="text" name="motherNameBn" placeholder="যেমন: আয়েশা বেগম" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">বর্তমান ঠিকানা (Present Address)</label>
+          <input type="text" name="presentAddress" placeholder="গ্রাম/রোড, ডাকঘর, থানা, জেলা" value="মিরপুর-১০, ঢাকা-১২১৬" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+        </div>
+      </div>
+
+      <div class="flex justify-between pt-4 border-t">
+        <button type="button" @click="step = 2" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+          ← পূর্ববর্তী ধাপ
+        </button>
+        <button type="button" @click="step = 4" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold transition">
+          পরবর্তী ধাপ →
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 4: Hardware Enrollment & Review -->
+    <div x-show="step === 4" class="p-8 space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b pb-3">স্মার্ট ডিভাইস ট্যাগিং ও চূড়ান্ত নিশ্চিতকরণ (Hardware Enrollment & Confirm)</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-slate-50 p-6 rounded-xl border border-slate-200">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">RFID কার্ড নাম্বার (Smart RFID Tag)</label>
+          <input type="text" name="rfidCardNumber" placeholder="e.g. RFID-004921" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 font-mono bg-white">
+          <p class="text-[11px] text-slate-500 mt-1">কার্ড স্ক্যানার দিয়ে পাঞ্চ করলে স্বয়ংক্রিয় শনাক্ত হবে</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">বায়োমেট্রিক আইডি (Fingerprint / Machine ID)</label>
+          <input type="text" name="biometricId" placeholder="e.g. BIO-9921" class="w-full px-4 py-2.5 text-sm rounded-lg border border-slate-300 font-mono bg-white">
+          <p class="text-[11px] text-slate-500 mt-1">ZKTeco বা ফিঙ্গারপ্রিন্ট মেশিনে ব্যবহৃত ইউজার আইডি</p>
+        </div>
+      </div>
+
+      <!-- Admission Summary Review Card with Live Fee Calculation -->
+      <div class="p-5 rounded-xl border border-indigo-200 bg-indigo-50/50 space-y-3">
+        <h3 class="font-bold text-sm text-indigo-900">ভর্তি সারসংক্ষেপ (Review Summary)</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs pt-1">
+          <div>
+            <span class="text-slate-500 block">শিক্ষার্থীর নাম:</span>
+            <span class="font-bold text-slate-800" x-text="studentName || '—'"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">শ্রেণি:</span>
+            <span class="font-bold text-slate-800" x-text="selectedClassName"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">জেনারেটেড আইডি:</span>
+            <span class="font-bold text-indigo-700 font-mono" x-text="studentIdPreview"></span>
+          </div>
+          <div>
+            <span class="text-slate-500 block">শিক্ষাবর্ষ:</span>
+            <span class="font-bold text-slate-800" x-text="year"></span>
+          </div>
+        </div>
+
+        <!-- Live Fee Calculation in Review -->
+        <div class="pt-3 border-t border-indigo-200 flex flex-wrap items-center justify-between text-xs">
+          <div class="text-slate-600">
+            মাসিক মূল শ্রেণি ফি: <strong class="text-slate-800">৳ <span x-text="totalBaseMonthly"></span></strong>
+            <template x-if="totalMonthlyDiscount > 0">
+              <span class="text-emerald-700 font-semibold ml-2">(স্থায়ী ওয়েভার: -৳ <span x-text="totalMonthlyDiscount"></span>)</span>
+            </template>
+          </div>
+          <div class="text-right">
+            <span class="text-slate-500 font-medium">নিট প্রদেয় মাসিক ফি:</span>
+            <strong class="text-sm font-extrabold text-emerald-800 font-mono ml-1">৳ <span x-text="netMonthlyPayable"></span></strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between pt-4 border-t">
+        <button type="button" @click="step = 3" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-sm font-semibold transition">
+          ← পূর্ববর্তী ধাপ
+        </button>
+        <button type="submit" class="px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow-md hover:shadow-lg transition">
+          ✓ ভর্তি নিশ্চিত করুন (Confirm Admission)
+        </button>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<!-- Safe JSON Server Data Injection -->
+<script id="admission-structures-data" type="application/json"><%- JSON.stringify(defaultStructures || []) %></script>
+<script id="admission-feeheads-data" type="application/json"><%- JSON.stringify(feeHeads || []) %></script>
+
+<!-- Alpine.js Component Registration -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('admissionWizard', () => {
+    let allStructures = [];
+    let allFeeHeads = [];
+    try {
+      allStructures = JSON.parse(document.getElementById('admission-structures-data')?.textContent || '[]');
+      allFeeHeads = JSON.parse(document.getElementById('admission-feeheads-data')?.textContent || '[]');
+    } catch (e) {
+      console.error('Failed to parse structures JSON in admission view:', e);
+    }
+
+    const defaultClassId = '<%= (classes && classes[0] && classes[0].id) || "c-01" %>';
+    const defaultClassName = '<%= (classes && classes[0] && (locale === "bn" ? (classes[0].nameBn || classes[0].name) : classes[0].name)) || "Class" %>';
+    const tenantCode = '<%= tenant.code || "SCH" %>';
+    const currentYear = <%= typeof year !== 'undefined' ? year : 2026 %>;
+
+    // Build initial configs map for all fee heads
+    const initialConfigsMap = {};
+    allFeeHeads.forEach(h => {
+      initialConfigsMap[h.id] = {
+        discountType: 'NONE',
+        amount: 0,
+        remarks: '',
+        academicYear: String(currentYear)
+      };
+    });
+
+    return {
+      step: 1,
+      studentName: '',
+      gender: 'MALE',
+      selectedClassId: defaultClassId,
+      selectedClassName: defaultClassName,
+      rollNumber: '',
+      tenantCode: tenantCode,
+      year: currentYear,
+      photoPreview: '',
+      photoError: '',
+      fileName: '',
+      selectedStream: 'SCIENCE',
+      marhala: 'HIFZUL_QURAN',
+      parasMemorized: 0,
+      currentPara: 1,
+
+      structures: allStructures,
+      feeHeads: allFeeHeads,
+      configsMap: initialConfigsMap,
+
+      get studentIdPreview() {
+        const roll = this.rollNumber ? String(this.rollNumber).padStart(4, '0') : '0001';
+        return `${this.tenantCode}-${this.year}-${roll}`;
+      },
+
+      get currentStructures() {
+        const clsId = this.selectedClassId;
+        return this.structures.filter(s => s.classId === clsId);
+      },
+
+      onClassChange(event) {
+        const sel = event.target;
+        this.selectedClassName = sel.options[sel.selectedIndex]?.text || '';
+      },
+
+      calcItemPayable(item) {
+        const base = Number(item.amount || 0);
+        const cfg = this.configsMap[item.feeHeadId];
+        if (!cfg || cfg.discountType === 'NONE') return base;
+
+        const val = Number(cfg.amount || 0);
+        if (cfg.discountType === 'FIXED_AMOUNT') {
+          return Math.max(0, base - Math.min(base, val));
+        } else if (cfg.discountType === 'PERCENTAGE') {
+          const discount = Math.round(base * (val / 100));
+          return Math.max(0, base - discount);
+        } else if (cfg.discountType === 'CUSTOM_FINAL_FEE') {
+          return Math.max(0, val);
+        }
+        return base;
+      },
+
+      calcItemDiscount(item) {
+        const base = Number(item.amount || 0);
+        const payable = this.calcItemPayable(item);
+        return Math.max(0, base - payable);
+      },
+
+      get totalBaseMonthly() {
+        const monthly = this.currentStructures.filter(s => s.periodicity === 'MONTHLY');
+        return monthly.reduce((sum, s) => sum + Number(s.amount || 0), 0);
+      },
+
+      get netMonthlyPayable() {
+        const monthly = this.currentStructures.filter(s => s.periodicity === 'MONTHLY');
+        return monthly.reduce((sum, s) => sum + this.calcItemPayable(s), 0);
+      },
+
+      get totalMonthlyDiscount() {
+        return Math.max(0, this.totalBaseMonthly - this.netMonthlyPayable);
+      },
+
+      getConfigsPayload() {
+        const payload = [];
+        this.currentStructures.forEach(str => {
+          const cfg = this.configsMap[str.feeHeadId];
+          if (cfg && cfg.discountType !== 'NONE') {
+            payload.push({
+              feeHeadId: str.feeHeadId,
+              discountType: cfg.discountType,
+              amount: Number(cfg.amount || 0),
+              remarks: cfg.remarks || '',
+              academicYear: String(this.year)
+            });
+          }
+        });
+        return payload;
+      },
+
+      handlePhotoChange(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (file.size > 2 * 1024 * 1024) {
+          this.photoError = 'ছবির সাইজ ২ মেগাবাইট (2MB) এর বেশি হতে পারবে না।';
+          event.target.value = '';
+          return;
+        }
+
+        const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+        if (!validTypes.includes(file.type)) {
+          this.photoError = 'শুধুমাত্র JPG, PNG বা WebP ফরম্যাটের ছবি গ্রহণযোগ্য।';
+          event.target.value = '';
+          return;
+        }
+
+        this.photoError = '';
+        this.fileName = file.name;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          this.photoPreview = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      resetPhoto() {
+        this.photoPreview = '';
+        this.photoError = '';
+        this.fileName = '';
+        const input = document.getElementById('admission-photo-input');
+        if (input) input.value = '';
+      }
+    };
+  });
+});
+</script>

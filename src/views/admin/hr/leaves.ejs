@@ -1,0 +1,381 @@
+<!-- Leave Management Console (Step 28) -->
+<style>
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(4px);
+  }
+</style>
+
+<!-- Safe JSON Data Injection -->
+<script id="leaves-init-data" type="application/json">
+  <%- JSON.stringify({
+    applications: applications || [],
+    staffList: staffList || [],
+    filters: filters || {}
+  }) %>
+</script>
+
+<div class="max-w-7xl mx-auto space-y-6" x-data="hrLeaveManager">
+  
+  <!-- Header Banner -->
+  <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+    <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            Workforce Leave Portal
+          </span>
+          <span class="text-xs text-slate-400">Step 28 Upgrade</span>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <svg class="w-7 h-7 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>ছুটি ব্যবস্থাপনা ও অনুমোদন (Leave Management)</span>
+        </h1>
+        <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+          নৈমিত্তিক, অসুস্থতাজনিত ও অর্জিত ছুটির আবেদন প্রক্রিয়াকরণ এবং প্রশাসন কর্তৃক তাৎক্ষণিক অনুমোদন কনসোল।
+        </p>
+      </div>
+
+      <!-- Action Button -->
+      <button 
+        type="button" 
+        @click="openApplyModal()" 
+        class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shadow-lg shadow-amber-900/40 flex items-center gap-2 transition"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>ছুটির আবেদন দাখিল (Apply Leave)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Metrics Strip -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-slate-500 uppercase">মোট আবেদন (Total)</div>
+      <div class="text-2xl font-black text-slate-800 dark:text-white mt-1" x-text="applications.length"></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">চলতি মেয়াদের আবেদন</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-amber-400 transition" @click="activeStatus = 'PENDING'">
+      <div class="text-[11px] font-bold text-amber-500 uppercase">অপেক্ষমাণ (Pending)</div>
+      <div class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1" x-text="countStatus('PENDING')"></div>
+      <div class="text-[10px] text-amber-500 mt-0.5">অনুমোদনের অপেক্ষায়</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-emerald-400 transition" @click="activeStatus = 'APPROVED'">
+      <div class="text-[11px] font-bold text-emerald-500 uppercase">অনুমোদিত (Approved)</div>
+      <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1" x-text="countStatus('APPROVED')"></div>
+      <div class="text-[10px] text-emerald-500 mt-0.5">ছুটি মঞ্জুর করা হয়েছে</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-rose-400 transition" @click="activeStatus = 'REJECTED'">
+      <div class="text-[11px] font-bold text-rose-500 uppercase">প্রত্যাখ্যাত (Rejected)</div>
+      <div class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1" x-text="countStatus('REJECTED')"></div>
+      <div class="text-[10px] text-rose-500 mt-0.5">বাতিলকৃত আবেদন</div>
+    </div>
+  </div>
+
+  <!-- Filter Strip -->
+  <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4 flex-wrap">
+    <div class="flex items-center gap-2">
+      <button 
+        type="button" 
+        @click="activeStatus = 'ALL'" 
+        :class="activeStatus === 'ALL' ? 'bg-slate-800 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+        class="px-3 py-1.5 rounded-lg text-xs transition"
+      >
+        সকল আবেদন (<span x-text="applications.length"></span>)
+      </button>
+
+      <button 
+        type="button" 
+        @click="activeStatus = 'PENDING'" 
+        :class="activeStatus === 'PENDING' ? 'bg-amber-600 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+        class="px-3 py-1.5 rounded-lg text-xs transition"
+      >
+        অপেক্ষমাণ (<span x-text="countStatus('PENDING')"></span>)
+      </button>
+
+      <button 
+        type="button" 
+        @click="activeStatus = 'APPROVED'" 
+        :class="activeStatus === 'APPROVED' ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+        class="px-3 py-1.5 rounded-lg text-xs transition"
+      >
+        অনুমোদিত (<span x-text="countStatus('APPROVED')"></span>)
+      </button>
+
+      <button 
+        type="button" 
+        @click="activeStatus = 'REJECTED'" 
+        :class="activeStatus === 'REJECTED' ? 'bg-rose-600 text-white font-bold' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
+        class="px-3 py-1.5 rounded-lg text-xs transition"
+      >
+        প্রত্যাখ্যাত (<span x-text="countStatus('REJECTED')"></span>)
+      </button>
+    </div>
+
+    <!-- Staff Filter Dropdown -->
+    <select 
+      x-model="selectedStaffFilter" 
+      class="text-xs px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 focus:outline-none"
+    >
+      <option value="ALL">সকল কর্মী (All Staff)</option>
+      <template x-for="s in staffList" :key="s.id">
+        <option :value="s.id" x-text="s.fullName + ' (' + s.designation + ')'"></option>
+      </template>
+    </select>
+  </div>
+
+  <!-- Applications Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
+          <tr>
+            <th class="px-5 py-3.5 font-bold">কর্মী পরিচিতি (Staff Member)</th>
+            <th class="px-4 py-3.5 font-bold">ছুটির ধরন</th>
+            <th class="px-4 py-3.5 font-bold">সময়সীমা ও মোট দিন</th>
+            <th class="px-4 py-3.5 font-bold">ছুটির কারণ (Reason)</th>
+            <th class="px-4 py-3.5 font-bold">স্ট্যাটাস</th>
+            <th class="px-5 py-3.5 font-bold text-right">কার্যক্রম (Approval Actions)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+          <template x-for="app in filteredApplications" :key="app.id">
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+              
+              <td class="px-5 py-3.5">
+                <div class="font-bold text-slate-800 dark:text-slate-100" x-text="getStaffName(app.staffId)"></div>
+                <div class="text-[11px] text-slate-400" x-text="getStaffDesignation(app.staffId)"></div>
+              </td>
+
+              <td class="px-4 py-3.5">
+                <span 
+                  class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                  :class="{
+                    'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300': app.leaveType === 'CASUAL',
+                    'bg-teal-100 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300': app.leaveType === 'SICK',
+                    'bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300': app.leaveType === 'EARNED',
+                    'bg-purple-100 text-purple-700 dark:bg-purple-950/60 dark:text-purple-300': app.leaveType === 'SPECIAL' || app.leaveType === 'MATERNITY'
+                  }"
+                  x-text="app.leaveType"
+                ></span>
+              </td>
+
+              <td class="px-4 py-3.5">
+                <div class="text-slate-700 dark:text-slate-300 font-medium" x-text="new Date(app.startDate).toLocaleDateString() + ' - ' + new Date(app.endDate).toLocaleDateString()"></div>
+                <div class="text-[10px] text-slate-400 mt-0.5">মোট <span class="font-bold text-slate-700 dark:text-slate-200" x-text="app.totalDays"></span> দিন</div>
+              </td>
+
+              <td class="px-4 py-3.5 text-slate-600 dark:text-slate-400" x-text="app.reason || 'N/A'"></td>
+
+              <td class="px-4 py-3.5">
+                <span 
+                  class="px-2.5 py-1 rounded-full text-xs font-bold"
+                  :class="{
+                    'bg-emerald-100 text-emerald-700 border border-emerald-200': app.status === 'APPROVED',
+                    'bg-amber-100 text-amber-700 border border-amber-200 animate-pulse': app.status === 'PENDING',
+                    'bg-rose-100 text-rose-700 border border-rose-200': app.status === 'REJECTED'
+                  }"
+                  x-text="app.status"
+                ></span>
+              </td>
+
+              <!-- Action Buttons -->
+              <td class="px-5 py-3.5 text-right">
+                <template x-if="app.status === 'PENDING'">
+                  <div class="flex items-center justify-end gap-2">
+                    <button 
+                      type="button" 
+                      @click="updateStatus(app.id, 'APPROVED')" 
+                      class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm"
+                    >
+                      মঞ্জুর (Approve)
+                    </button>
+                    <button 
+                      type="button" 
+                      @click="updateStatus(app.id, 'REJECTED')" 
+                      class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition shadow-sm"
+                    >
+                      বাতিল (Reject)
+                    </button>
+                  </div>
+                </template>
+                <template x-if="app.status !== 'PENDING'">
+                  <span class="text-[11px] text-slate-400 italic">প্রক্রিয়াকৃত</span>
+                </template>
+              </td>
+
+            </tr>
+          </template>
+
+          <tr x-show="filteredApplications.length === 0">
+            <td colspan="6" class="px-6 py-12 text-center text-slate-400">কোনো ছুটির আবেদন পাওয়া যায়নি</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Apply Leave Modal -->
+  <dialog 
+    id="applyModal" 
+    x-ref="applyModal" 
+    class="p-0 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 backdrop:bg-slate-950/75 max-w-lg w-full overflow-hidden text-slate-800 dark:text-slate-200"
+  >
+    <div class="flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">ছুটির আবেদন দাখিল করুন</h2>
+        <button type="button" @click="$refs.applyModal.close()" class="text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <form @submit.prevent="submitLeaveApplication" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase mb-1">কর্মী নির্বাচন করুন *</label>
+          <select x-model="applyForm.staffId" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <option value="">নির্বাচন করুন</option>
+            <template x-for="s in staffList" :key="s.id">
+              <option :value="s.id" x-text="s.fullName + ' (' + s.designation + ')'"></option>
+            </template>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase mb-1">ছুটির ধরন *</label>
+          <select x-model="applyForm.leaveType" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <option value="CASUAL">নৈমিত্তিক ছুটি (Casual Leave)</option>
+            <option value="SICK">অসুস্থতাজনিত ছুটি (Sick Leave)</option>
+            <option value="EARNED">অর্জিত ছুটি (Earned Leave)</option>
+            <option value="SPECIAL">বিশেষ ছুটি (Special Leave)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1">শুরুর তারিখ *</label>
+            <input type="date" x-model="applyForm.startDate" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase mb-1">শেষের তারিখ *</label>
+            <input type="date" x-model="applyForm.endDate" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase mb-1">ছুটির কারণ *</label>
+          <textarea x-model="applyForm.reason" rows="3" required placeholder="ছুটির কারণ বিস্তারিত লিখুন..." class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+        </div>
+
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" @click="$refs.applyModal.close()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 shadow-md">দাখিল করুন</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+</div>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('hrLeaveManager', () => {
+      const initData = JSON.parse(document.getElementById('leaves-init-data').textContent || '{}');
+
+      return {
+        applications: initData.applications || [],
+        staffList: initData.staffList || [],
+        activeStatus: 'ALL',
+        selectedStaffFilter: 'ALL',
+
+        applyForm: {
+          staffId: '',
+          leaveType: 'CASUAL',
+          startDate: new Date().toISOString().split('T')[0],
+          endDate: new Date().toISOString().split('T')[0],
+          reason: ''
+        },
+
+        get filteredApplications() {
+          return this.applications.filter(a => {
+            if (this.activeStatus !== 'ALL' && a.status !== this.activeStatus) return false;
+            if (this.selectedStaffFilter !== 'ALL' && a.staffId !== this.selectedStaffFilter) return false;
+            return true;
+          });
+        },
+
+        countStatus(status) {
+          return this.applications.filter(a => a.status === status).length;
+        },
+
+        getStaffName(staffId) {
+          const s = this.staffList.find(st => st.id === staffId);
+          return s ? s.fullName : 'Staff Member';
+        },
+
+        getStaffDesignation(staffId) {
+          const s = this.staffList.find(st => st.id === staffId);
+          return s ? s.designation : '';
+        },
+
+        openApplyModal() {
+          this.applyForm.staffId = this.staffList[0]?.id || '';
+          this.$refs.applyModal.showModal();
+        },
+
+        async submitLeaveApplication() {
+          try {
+            const res = await fetch('/admin/hr/leaves', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(this.applyForm)
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to submit leave application');
+
+            this.applications.unshift(data.leave);
+            this.$refs.applyModal.close();
+            alert('ছুটির আবেদন সফলভাবে দাখিল করা হয়েছে!');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          }
+        },
+
+        async updateStatus(leaveId, status) {
+          const remarks = prompt(status === 'APPROVED' ? 'অনুমোদনের মন্তব্য (ঐচ্ছিক):' : 'বাতিলের কারণ লিখুন:');
+          if (remarks === null) return;
+
+          try {
+            const res = await fetch(`/admin/hr/leaves/${leaveId}/status`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ status, adminRemarks: remarks })
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to update leave status');
+
+            const idx = this.applications.findIndex(a => a.id === leaveId);
+            if (idx !== -1) {
+              this.applications[idx] = data.leave;
+            }
+            alert(`ছুটির আবেদন ${status === 'APPROVED' ? 'অনুমোদিত' : 'প্রত্যাখ্যাত'} হয়েছে!`);
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          }
+        }
+      };
+    });
+  });
+</script>

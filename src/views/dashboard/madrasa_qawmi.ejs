@@ -1,0 +1,273 @@
+<!-- Qawmi Madrasa & Hifz Dashboard (100% Dynamic Live DB Metrics) -->
+<div class="space-y-6">
+  <!-- Banner -->
+  <div class="bg-gradient-to-r from-amber-700 via-amber-800 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+    <div class="relative z-10">
+      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-xs font-semibold mb-3">
+        <span>বেফাকুল মাদারিসিল আরাবিয়া বাংলাদেশ (কওমি মাদ্রাসা ও হিফজখানা)</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-ping"></span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+        <%= tenant.nameBn || tenant.name %>
+      </h1>
+      <p class="text-sm text-amber-100 mt-1 max-w-xl">
+        হিফজুল কুরআন (ছবক, ছবকী ও মনজিল ট্র্যাকার), কিতাব বিভাগ (ইবতেদাইয়্যাহ হতে দাওরায়ে হাদিস) ও লিল্লাহ বোর্ডিং হিসাব ড্যাশবোর্ড।
+      </p>
+
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="/hifz" class="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-bold text-xs shadow-md transition flex items-center space-x-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>হিফজ ছবক ট্র্যাকারে প্রবেশ</span>
+        </a>
+        <a href="/students/admission" class="px-4 py-2 bg-white text-slate-900 rounded-xl font-bold text-xs shadow hover:bg-slate-100 transition flex items-center space-x-1.5">
+          <span>+ নতুন তালিবুল ইলম ভর্তি</span>
+        </a>
+        <a href="/attendance" class="px-4 py-2 bg-amber-900/60 hover:bg-amber-900 text-white rounded-xl font-semibold text-xs border border-white/20 transition flex items-center space-x-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          <span>দৈনিক জামাত হাজিরা</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Statistics KPI Cards (Clickable & Live) -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <a href="/hifz" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-amber-600 transition">হিফজ শিক্ষার্থী</span>
+        <div class="text-2xl font-extrabold text-amber-700 mt-1 font-mono">
+          <%= analytics.studentStats.hifzStats.hifzCountBn %> জন
+        </div>
+        <span class="text-[11px] text-emerald-600 font-medium">গড় মুখস্থ পারা: <%= toBanglaNumber(analytics.studentStats.hifzStats.avgParas) %></span>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-amber-600 group-hover:text-white transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      </div>
+    </a>
+
+    <a href="/attendance?status=PRESENT" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition">জামাত হাজিরা হার</span>
+        <div class="text-2xl font-extrabold text-emerald-600 mt-1 font-mono">
+          <%= analytics.attendanceToday.percentageBn %>
+        </div>
+        <span class="text-[11px] text-slate-500">উপস্থিত: <%= analytics.attendanceToday.presentBn %> জন</span>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+    </a>
+
+    <a href="/attendance?status=ABSENT" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-rose-600 transition">আজ অনুপস্থিত ছাত্র</span>
+        <div class="text-2xl font-extrabold text-rose-600 mt-1 font-mono">
+          <%= analytics.attendanceToday.absentBn %> জন
+        </div>
+        <span class="text-[11px] text-rose-500 font-medium">দেরি করেছে: <%= analytics.attendanceToday.lateBn %> জন →</span>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-rose-600 group-hover:text-white transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+    </a>
+
+    <a href="/accounts/payroll" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-purple-600 transition">উস্তাদ ও মুহাদ্দিস</span>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">
+          <%= analytics.staffStats.totalBn %> জন
+        </div>
+        <span class="text-[11px] text-indigo-600 font-medium">উপস্থিত: <%= analytics.staffStats.presentTodayBn %> | মাসিক হাদিয়া</span>
+      </div>
+      <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-purple-600 group-hover:text-white transition">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      </div>
+    </a>
+  </div>
+
+  <!-- Financial Live Snapshot Row -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <a href="/accounts/invoices?status=PAID" class="group bg-gradient-to-br from-amber-950 to-slate-900 p-5 rounded-2xl text-white shadow-sm hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-bold text-amber-300 uppercase tracking-wider">আজকের ফি ও খোরাকি আদায়</span>
+        <div class="text-xl font-extrabold mt-1 text-white font-mono">
+          <%= analytics.financialSnapshot.todayCollectionFormatted %>
+        </div>
+        <span class="text-[11px] text-amber-200">বিকাশ ও মেস ক্যাশ</span>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+    </a>
+
+    <a href="/accounts/invoices" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition">চলতি মাসের মোট আদায়</span>
+        <div class="text-xl font-extrabold text-emerald-600 mt-1 font-mono">
+          <%= analytics.financialSnapshot.monthCollectionFormatted %>
+        </div>
+        <span class="text-[11px] text-slate-400">খোরাকি, বোর্ডিং ও লিল্লাহ</span>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"/></svg>
+      </div>
+    </a>
+
+    <a href="/accounts/invoices?status=UNPAID" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-amber-600 transition">বকেয়া খোরাকি ও ফি</span>
+        <div class="text-xl font-extrabold text-amber-600 mt-1 font-mono">
+          <%= analytics.financialSnapshot.pendingDuesFormatted %>
+        </div>
+        <span class="text-[11px] text-amber-700 font-medium">অনাদায়ী তালিকা দেখুন →</span>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+    </a>
+
+    <a href="/accounts/expenses" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-rose-600 transition">মাদ্রাসার মেস ও অন্যান্য খরচ</span>
+        <div class="text-xl font-extrabold text-rose-600 mt-1 font-mono">
+          <%= analytics.financialSnapshot.monthlyExpensesFormatted %>
+        </div>
+        <span class="text-[11px] text-slate-500">তহবিল সারপ্লাস: <%= analytics.financialSnapshot.netSurplusFormatted %></span>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      </div>
+    </a>
+  </div>
+
+  <!-- Interactive Live Charts Component (Chart.js + Alpine.js) -->
+  <%- include('partials/charts') %>
+
+  <!-- Live Upcoming Exams & Notices Row -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Upcoming Qawmi Exams Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">আসন্ন ইমতিহান ও ছবক মূল্যায়ন</h3>
+              <span class="text-[11px] text-slate-400">হিফজ ও কিতাবাত পরীক্ষা</span>
+            </div>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+            <%= analytics.upcomingExams.length %> টি ইমতিহান
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          <% analytics.upcomingExams.forEach(ex => { %>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-300 transition flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-900"><%= ex.title %></h4>
+                <div class="text-[11px] text-slate-500 mt-0.5">হলকা/জামাত: <%= ex.classRange %></div>
+              </div>
+              <div class="text-right">
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                  তারিখ: <%= ex.startDate %>
+                </span>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+        <a href="/hifz" class="text-xs font-semibold text-amber-700 hover:underline">হিফজ ট্র্যাকার ও রেজাল্ট →</a>
+      </div>
+    </div>
+
+    <!-- Qawmi Notices Card -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">মাদ্রাসার নোটিশ ও ঘোষণা</h3>
+              <span class="text-[11px] text-slate-400">লাইভ নোটিশ বোর্ড</span>
+            </div>
+          </div>
+          <a href="/settings/cms" class="text-xs font-semibold text-indigo-600 hover:underline">+ নতুন নোটিশ</a>
+        </div>
+
+        <div class="space-y-3">
+          <% if (analytics.recentNotices && analytics.recentNotices.length > 0) { %>
+            <% analytics.recentNotices.forEach(n => { %>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition flex items-center justify-between">
+                <div class="max-w-[75%]">
+                  <h4 class="text-xs font-bold text-slate-900 line-clamp-1"><%= n.title %></h4>
+                  <div class="text-[11px] text-slate-500 mt-0.5"><%= n.publishedAtFormatted %> • <%= n.category %></div>
+                </div>
+                <% if (n.attachmentUrl) { %>
+                  <a href="<%= n.attachmentUrl %>" target="_blank" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded hover:bg-indigo-100 transition">পিডিএফ</a>
+                <% } else { %>
+                  <span class="text-[10px] text-slate-400">সাধারণ</span>
+                <% } %>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div class="text-center py-6 text-slate-400 text-xs">বর্তমানে কোনো নোটিশ নেই</div>
+          <% } %>
+        </div>
+      </div>
+      <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+        <a href="/site/notices" class="text-xs font-semibold text-indigo-600 hover:underline">পাবলিক নোটিশ বোর্ড →</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Quick Access Hub (Qawmi Specific) -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <h2 class="text-base font-bold text-slate-900">কওমি মাদ্রাসা ও হিফজখানা পরিচালনা মডিউল</h2>
+      <span class="text-xs text-amber-600 font-semibold">বেফাক কারিকুলাম ও কিতাবাত</span>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      <a href="/hifz" class="p-4 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100/60 transition group">
+        <div class="text-sm font-bold text-amber-950">হিফজ ছবক ট্র্যাকার</div>
+        <div class="text-[11px] text-amber-800 mt-0.5">দৈনিক ছবক, ছবকী ও মনজিল</div>
+      </a>
+      <a href="/students" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">তালিবুল ইলম তালিকা</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">মারহালাভিত্তিক ছাত্র ডিরেক্টরি</div>
+      </a>
+      <a href="/attendance" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">জামাত হাজিরা</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">সবক ও হালকাভিত্তিক উপস্থিতি</div>
+      </a>
+      <a href="/accounts/invoices" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">মাসিক খোরাকি ও ফি</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">খোরাকি, বোর্ডিং ও ইনভয়েস</div>
+      </a>
+      <a href="/accounts/expenses" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">দৈনিক খরচ ও খাবার বিল</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">বাজার ও বাবুর্চি খরচের ভাউচার</div>
+      </a>
+      <a href="/accounts/payroll" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">উস্তাদ ও মুহাদ্দিস হাদিয়া</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">মাসিক সম্মানী ও পে-স্লিপ</div>
+      </a>
+      <a href="/accounts/balance-sheet" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-400 hover:bg-purple-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">বার্ষিক আয়-ব্যয় হিসাব</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">তহবিল সারপ্লাস ও অডিট রিপোর্ট</div>
+      </a>
+      <a href="/academic/classes" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition group">
+        <div class="text-sm font-bold text-slate-900">মারহালা ও জামাতসমূহ</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">ইবতেদাইয়্যাহ হতে দাওরায়ে হাদিস</div>
+      </a>
+    </div>
+  </div>
+</div>

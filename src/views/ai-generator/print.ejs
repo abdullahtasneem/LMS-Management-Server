@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= item.title %> - <%= tenant.name %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    @media print {
+      body {
+        background-color: #ffffff;
+        color: #000000;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-page {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-8">
+
+  <!-- Print Action Bar -->
+  <div class="no-print max-w-4xl mx-auto mb-6 flex items-center justify-between bg-slate-900 text-white p-4 rounded-xl shadow-md">
+    <div class="flex items-center gap-2">
+      <span class="text-xs bg-indigo-500 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Print Preview</span>
+      <span class="text-sm font-medium"><%= item.title %></span>
+    </div>
+    <div class="flex items-center gap-3">
+      <button onclick="window.print()" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        প্রিন্ট করুন (Ctrl + P)
+      </button>
+      <button onclick="window.close()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium rounded-lg">
+        বন্ধ করুন
+      </button>
+    </div>
+  </div>
+
+  <!-- A4 Printable Sheet -->
+  <div class="print-page max-w-4xl mx-auto bg-white p-10 rounded-2xl shadow-lg border border-slate-200">
+    <% if (item.type === 'QUESTION_PAPER') { %>
+      <!-- Standard Question Paper Header -->
+      <div class="border-b-2 border-slate-900 pb-3 text-center space-y-1">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-950 font-siliguri"><%= item.generatedContent.instituteName || tenant.name %></h1>
+        <h2 class="text-base font-bold text-slate-800"><%= item.generatedContent.examTitle || 'সাময়িক মূল্যায়ন পরীক্ষা ২০২৬' %></h2>
+        <div class="text-sm font-semibold text-slate-900 pt-1">
+          <span>শ্রেণি: <%= item.classLevel %></span> &nbsp;|&nbsp; <span>বিষয়: <%= item.subject %></span>
+        </div>
+        <div class="flex items-center justify-between text-xs font-bold text-slate-900 pt-2 border-t border-slate-300 mt-2">
+          <span>সময়: <%= item.generatedContent.timeAllowed || (item.durationMinutes + ' মিনিট') %></span>
+          <span>বিষয় কোড: ১০১</span>
+          <span>পূর্ণমান: <%= item.totalMarks %></span>
+        </div>
+        <% if (item.generatedContent.instructions) { %>
+          <p class="text-xs text-slate-700 italic pt-1">[<%= item.generatedContent.instructions %>]</p>
+        <% } %>
+      </div>
+
+      <!-- Question List -->
+      <div class="py-6 space-y-5 text-justify">
+        <% if (item.questionCategory === 'CQ') { %>
+          <% (item.generatedContent.questions || []).forEach((q, index) => { %>
+            <div class="space-y-1.5 break-inside-avoid">
+              <div class="flex items-start gap-2">
+                <span class="font-bold text-slate-950 text-sm"><%= q.questionNo || (index + 1) %>।</span>
+                <p class="text-sm text-slate-900 leading-relaxed font-siliguri">
+                  <%= q.stimulus %>
+                </p>
+              </div>
+              <div class="pl-6 space-y-1 text-sm text-slate-900">
+                <% (q.parts || []).forEach(part => { %>
+                  <div class="flex items-center justify-between">
+                    <span><strong>(<%= part.label %>)</strong> <%= part.text %></span>
+                    <span class="text-xs font-bold shrink-0 ml-4"><%= part.marks %></span>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          <% }) %>
+        <% } else if (item.questionCategory === 'MCQ') { %>
+          <div class="grid grid-cols-2 gap-4">
+            <% (item.generatedContent.questions || []).forEach((q, index) => { %>
+              <div class="text-xs space-y-1 break-inside-avoid">
+                <div class="font-bold text-slate-950"><%= q.questionNo || (index + 1) %>। <%= q.text %></div>
+                <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-slate-800 pl-2">
+                  <% (q.options || []).forEach(opt => { %>
+                    <span><%= opt %></span>
+                  <% }) %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <% (item.generatedContent.questions || []).forEach((q, index) => { %>
+            <div class="space-y-1.5 text-sm break-inside-avoid">
+              <div class="font-bold text-slate-950"><%= q.questionNo || (index + 1) %>। <%= q.arabicText || q.stimulus %></div>
+              <div class="pl-4 space-y-1">
+                <% (q.parts || []).forEach(p => { %>
+                  <div class="flex justify-between">
+                    <span>(<%= p.label %>) <%= p.text %></span>
+                    <span class="font-bold text-xs"><%= p.marks %></span>
+                  </div>
+                <% }) %>
+              </div>
+            </div>
+          <% }) %>
+        <% } %>
+      </div>
+
+    <% } else { %>
+      <!-- Standard Lesson Plan Printout -->
+      <div class="border-b-2 border-slate-900 pb-3 mb-6">
+        <div class="text-xs font-bold text-indigo-700 uppercase tracking-wider mb-1">অফিসিয়াল শিক্ষক পাঠ পরিকল্পনা (Lesson Plan)</div>
+        <h1 class="text-2xl font-bold font-siliguri text-slate-950"><%= item.generatedContent.lessonTopic || item.chapterTopic %></h1>
+        <div class="flex items-center gap-6 text-xs font-bold text-slate-800 mt-2">
+          <span>প্রতিষ্ঠান: <%= tenant.name %></span>
+          <span>শ্রেণি: <%= item.classLevel %></span>
+          <span>বিষয়: <%= item.subject %></span>
+          <span>ক্লাস ব্যপ্তিকাল: <%= item.generatedContent.time || '৫০ মিনিট' %></span>
+        </div>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg">
+          <strong class="text-slate-950 text-sm">শিখনফল (Learning Outcomes):</strong>
+          <ul class="list-disc list-inside mt-1 space-y-0.5 text-slate-800">
+            <% (item.generatedContent.learningOutcomes || []).forEach(out => { %>
+              <li><%= out %></li>
+            <% }) %>
+          </ul>
+        </div>
+
+        <div class="border border-slate-300 rounded-lg overflow-hidden">
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-slate-200 text-slate-900 font-bold border-b border-slate-300">
+              <tr>
+                <th class="p-2.5 w-1/4 border-r border-slate-300">পর্যায় ও সময়</th>
+                <th class="p-2.5 w-3/8 border-r border-slate-300">শিক্ষকের কার্যক্রম</th>
+                <th class="p-2.5 w-3/8">শিক্ষার্থীর কার্যক্রম</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-300 text-slate-900">
+              <% (item.generatedContent.steps || []).forEach(step => { %>
+                <tr>
+                  <td class="p-2.5 font-bold border-r border-slate-300 bg-slate-50/50">
+                    <%= step.phase %> (<%= step.duration %>)
+                  </td>
+                  <td class="p-2.5 border-r border-slate-300"><%= step.teacherActivity %></td>
+                  <td class="p-2.5"><%= step.studentActivity %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- Footer Signatures -->
+    <div class="pt-16 mt-8 flex justify-between text-xs font-bold text-slate-800 border-t border-slate-200">
+      <div class="text-center">
+        <div class="w-36 border-t border-slate-900 pt-1">বিষয় শিক্ষক / পরীক্ষক</div>
+      </div>
+      <div class="text-center">
+        <div class="w-36 border-t border-slate-900 pt-1">পরীক্ষা নিয়ন্ত্রক</div>
+      </div>
+      <div class="text-center">
+        <div class="w-36 border-t border-slate-900 pt-1">অধ্যক্ষ / প্রধান শিক্ষক</div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!-- Smart Attendance System with Alpine.js Speed Controls -->
+<div class="space-y-6" x-data="{
+  date: '<%= date %>',
+  classId: '<%= selectedClassId %>',
+  sectionId: '<%= selectedSectionId || '' %>',
+  records: <%= JSON.stringify((sheet.students || []).map(s => ({
+    studentId: s.studentId,
+    status: s.status || 'PRESENT',
+    method: s.method || 'MANUAL',
+    remarks: s.remarks || '',
+    inTime: s.inTime || ''
+  }))) %>,
+
+  markAll(status) {
+    this.records.forEach(r => r.status = status);
+  },
+
+  setStatus(index, status) {
+    this.records[index].status = status;
+  },
+
+  get countPresent() {
+    return this.records.filter(r => r.status === 'PRESENT').length;
+  },
+  get countAbsent() {
+    return this.records.filter(r => r.status === 'ABSENT').length;
+  },
+  get countLate() {
+    return this.records.filter(r => r.status === 'LATE').length;
+  },
+  get countLeave() {
+    return this.records.filter(r => r.status === 'LEAVE').length;
+  }
+}">
+
+  <!-- Header & Live Attendance Counters -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900"><%= __('nav.attendance') %></h1>
+      <p class="text-sm text-slate-500">
+        <%= tenant.name %> • তারিখ: <strong class="text-slate-800"><%= date %></strong>
+      </p>
+    </div>
+
+    <!-- Live Status Badges -->
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
+        মোট: <span class="font-bold text-slate-900"><%= sheet.totalStudents %></span>
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
+        উপস্থিত: <span class="font-bold font-mono" x-text="countPresent"></span>
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+        অনুপস্থিত: <span class="font-bold font-mono" x-text="countAbsent"></span>
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-800">
+        বিলম্ব: <span class="font-bold font-mono" x-text="countLate"></span>
+      </div>
+      <div class="px-3 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-xs font-semibold text-blue-800">
+        ছুটি: <span class="font-bold font-mono" x-text="countLeave"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hardware Biometric Punch Webhook Notice -->
+  <div class="bg-gradient-to-r from-slate-900 to-indigo-950 p-4 rounded-2xl text-white shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 rounded-xl bg-indigo-600/60 flex items-center justify-center flex-shrink-0">
+        <svg class="w-6 h-6 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+      </div>
+      <div>
+        <div class="text-sm font-bold flex items-center space-x-2">
+          <span>রিয়েল-টাইম RFID ও বায়োমেট্রিক পাঞ্চ সক্রিয়</span>
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">
+          ডিভাইস ওয়েবহুক: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-indigo-300 font-mono">POST /api/v1/attendance/device-punch</code>
+        </p>
+      </div>
+    </div>
+    <div class="text-xs text-slate-300 bg-white/10 px-3 py-1.5 rounded-lg border border-white/10 font-mono">
+      সকাল ০৮:৩০ এর পর স্বয়ংক্রিয় LATE চিহ্নিতকরণ
+    </div>
+  </div>
+
+  <!-- Class & Date Selection Bar + Bulk Speed Toggles -->
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <form action="/attendance" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ (Date)</label>
+        <input type="date" name="date" value="<%= date %>" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">শ্রেণি / মারহালা</label>
+        <select name="classId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+          <% classes.forEach(c => { %>
+            <option value="<%= c.id %>" <%= selectedClassId === c.id ? 'selected' : '' %>><%= locale === 'bn' ? c.nameBn : c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">শাখা / সেকশন</label>
+        <select name="sectionId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+          <option value="">সকল সেকশন (All)</option>
+          <option value="sec-01">শাখা - ক (Section A)</option>
+          <option value="sec-02">শাখা - খ (Section B)</option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition">
+          হাজিরা তালিকা লোড করুন
+        </button>
+      </div>
+    </form>
+
+    <!-- Speed Bulk Toggle Buttons -->
+    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-2">
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">দ্রুত নিয়ন্ত্রণ (Speed Toggle):</span>
+        <button type="button" @click="markAll('PRESENT')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          ✓ সবাইকে উপস্থিত করুন (All Present)
+        </button>
+        <button type="button" @click="markAll('ABSENT')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+          ✕ সবাইকে অনুপস্থিত করুন (All Absent)
+        </button>
+      </div>
+
+      <!-- Save Form Trigger Button -->
+      <button type="button" @click="$refs.attendanceForm.submit()" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow-md hover:shadow-lg transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span>হাজিরা সংরক্ষণ করুন (Save Attendance)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Attendance Sheet Table -->
+  <form x-ref="attendanceForm" action="/attendance" method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <input type="hidden" name="date" value="<%= date %>">
+    <input type="hidden" name="classId" value="<%= selectedClassId %>">
+    <input type="hidden" name="sectionId" value="<%= selectedSectionId || '' %>">
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold">
+          <tr>
+            <th class="py-3.5 px-4 w-16">রোল</th>
+            <th class="py-3.5 px-4">শিক্ষার্থী</th>
+            <th class="py-3.5 px-4">আইডি ও মেথড</th>
+            <th class="py-3.5 px-4 text-center w-72">হাজিরা স্ট্যাটাস (Alpine.js ৪-স্টেট কন্ট্রোল)</th>
+            <th class="py-3.5 px-4">প্রবেশের সময়</th>
+            <th class="py-3.5 px-4">মন্তব্য (Remarks)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <% if (sheet.students && sheet.students.length > 0) { %>
+            <% sheet.students.forEach((s, idx) => { %>
+              <tr class="hover:bg-slate-50/60 transition">
+                <input type="hidden" :name="`records[${<%= idx %>}][studentId]`" x-model="records[<%= idx %>].studentId">
+                <input type="hidden" :name="`records[${<%= idx %>}][status]`" x-model="records[<%= idx %>].status">
+
+                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
+                  <%= s.rollNumber %>
+                </td>
+
+                <td class="py-3.5 px-4">
+                  <div class="flex items-center space-x-3">
+                    <%- renderAvatar(s, { size: 'sm' }) %>
+                    <div>
+                      <div class="font-semibold text-slate-900 leading-tight">
+                        <%= locale === 'bn' && s.fullNameBn ? s.fullNameBn : s.fullName %>
+                      </div>
+                      <span class="text-[11px] text-slate-400 font-mono"><%= s.studentIdCode %></span>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-semibold <%= s.method === 'RFID_CARD' ? 'bg-purple-100 text-purple-800' : (s.method === 'BIOMETRIC_FINGERPRINT' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-600') %>">
+                    <%= s.method || 'MANUAL' %>
+                  </span>
+                </td>
+
+                <!-- 4-State Toggle Pills -->
+                <td class="py-3.5 px-4 text-center">
+                  <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 space-x-0.5">
+                    
+                    <!-- Present -->
+                    <button type="button" @click="setStatus(<%= idx %>, 'PRESENT')" :class="records[<%= idx %>].status === 'PRESENT' ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-200'" class="px-3 py-1 rounded-md text-xs transition">
+                      উপস্থিত (P)
+                    </button>
+
+                    <!-- Absent -->
+                    <button type="button" @click="setStatus(<%= idx %>, 'ABSENT')" :class="records[<%= idx %>].status === 'ABSENT' ? 'bg-rose-600 text-white font-bold shadow-sm' : 'text-slate-600 hover:text-rose-700 hover:bg-slate-200'" class="px-3 py-1 rounded-md text-xs transition">
+                      অনুপস্থিত (A)
+                    </button>
+
+                    <!-- Late -->
+                    <button type="button" @click="setStatus(<%= idx %>, 'LATE')" :class="records[<%= idx %>].status === 'LATE' ? 'bg-amber-500 text-white font-bold shadow-sm' : 'text-slate-600 hover:text-amber-700 hover:bg-slate-200'" class="px-2.5 py-1 rounded-md text-xs transition">
+                      বিলম্ব (L)
+                    </button>
+
+                    <!-- Leave -->
+                    <button type="button" @click="setStatus(<%= idx %>, 'LEAVE')" :class="records[<%= idx %>].status === 'LEAVE' ? 'bg-blue-600 text-white font-bold shadow-sm' : 'text-slate-600 hover:text-blue-700 hover:bg-slate-200'" class="px-2.5 py-1 rounded-md text-xs transition">
+                      ছুটি (LV)
+                    </button>
+                  </div>
+                </td>
+
+                <td class="py-3.5 px-4 font-mono text-xs text-slate-600">
+                  <%= s.inTime ? new Date(s.inTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '—' %>
+                </td>
+
+                <td class="py-3.5 px-4">
+                  <input type="text" :name="`records[${<%= idx %>}][remarks]`" x-model="records[<%= idx %>].remarks" placeholder="ঐচ্ছিক নোট..." class="w-full text-xs px-2.5 py-1 rounded border border-slate-200 bg-white focus:ring-1 focus:ring-indigo-500">
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="py-12 text-center text-slate-400">
+                এই শ্রেণিতে কোনো শিক্ষার্থী অন্তর্ভুক্ত নেই
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Bottom Save Action -->
+    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+      <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow transition">
+        ✓ সমস্ত পরিবর্তন সংরক্ষণ করুন
+      </button>
+    </div>
+  </form>
+
+</div>

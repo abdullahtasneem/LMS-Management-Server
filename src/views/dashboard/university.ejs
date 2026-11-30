@@ -1,0 +1,168 @@
+<!-- University & Higher Academia Dashboard (UGC OBE Semester System) -->
+<div class="space-y-6">
+  <!-- Top Banner -->
+  <div class="bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 rounded-3xl p-6 md:p-8 text-white shadow-xl relative overflow-hidden border border-purple-800/40">
+    <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-400/30">
+            UGC BANGLADESH • OBE SEMESTER SYSTEM
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+            CGPA 4.00 SCALE
+          </span>
+        </div>
+        <h1 class="text-2xl md:text-3xl font-black tracking-tight"><%= tenant ? tenant.name : 'University Academia' %></h1>
+        <p class="text-sm text-purple-200 max-w-xl">
+          উচ্চশিক্ষা ব্যবস্থাপনা কনসোল — বিভাগসমূহ, ব্যাচ ও সেমিস্টার ভিত্তিক ক্রেডিট আওয়ার ট্র্যাকিং, কোর্স তালিকাভুক্তি এবং ফ্যাকাল্টি পোর্টাল
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/academic/classes" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-600/30 transition flex items-center gap-1.5">
+          <i class="bi bi-mortarboard-fill"></i>
+          <span>বিভাগ ও সেমিস্টার</span>
+        </a>
+        <a href="/students/admission" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-semibold text-xs border border-white/20 transition flex items-center gap-1.5">
+          <i class="bi bi-person-plus-fill"></i>
+          <span>নতুন শিক্ষার্থী ভর্তি</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key University Metrics -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <!-- Total Departments -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <span class="font-semibold uppercase tracking-wider">বিভাগ ও অনুষদ (Departments)</span>
+        <div class="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
+          <i class="bi bi-building"></i>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-gray-900 dark:text-white mt-2 font-mono">
+        8 <span class="text-xs font-normal text-gray-500">অনুষদ</span>
+      </div>
+      <div class="text-[11px] text-purple-600 dark:text-purple-400 mt-1 flex items-center gap-1">
+        <span>CSE, EEE, BBA, Law, English, Pharmacy</span>
+      </div>
+    </div>
+
+    <!-- Active Undergraduates -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <span class="font-semibold uppercase tracking-wider">নথিভুক্ত শিক্ষার্থী (Students)</span>
+        <div class="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold">
+          <i class="bi bi-people-fill"></i>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-gray-900 dark:text-white mt-2 font-mono">
+        1,480 <span class="text-xs font-normal text-gray-500">শিক্ষার্থী</span>
+      </div>
+      <div class="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1">
+        <span>আন্ডারগ্র্যাজুয়েট ও পোস্টগ্র্যাজুয়েট</span>
+      </div>
+    </div>
+
+    <!-- Active Semester Credits -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <span class="font-semibold uppercase tracking-wider">রানিং সেমিস্টার ক্রেডিট</span>
+        <div class="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+          <i class="bi bi-journal-bookmark-fill"></i>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-gray-900 dark:text-white mt-2 font-mono">
+        144 <span class="text-xs font-normal text-gray-500">Credit Hours</span>
+      </div>
+      <div class="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1">
+        <span>ফল সেমিস্টার ২০২৬ (Fall 2026)</span>
+      </div>
+    </div>
+
+    <!-- Faculty & Grading -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-gray-200 dark:border-gray-700 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+        <span class="font-semibold uppercase tracking-wider">গড় সিজিপিএ (Average CGPA)</span>
+        <div class="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+          <i class="bi bi-award-fill"></i>
+        </div>
+      </div>
+      <div class="text-2xl font-black text-gray-900 dark:text-white mt-2 font-mono">
+        3.48 <span class="text-xs font-normal text-gray-500">/ 4.00</span>
+      </div>
+      <div class="text-[11px] text-amber-600 dark:text-amber-400 mt-1">
+        <span>UGC গ্রেডিং স্ট্যান্ডার্ড অনুযায়ী</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Departments & Courses Table -->
+  <div class="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden shadow-sm">
+    <div class="p-5 border-b border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div>
+        <h3 class="font-bold text-gray-900 dark:text-white text-base">বিশ্ববিদ্যালয় প্রোগ্রাম ও ডিপার্টমেন্টসমূহ</h3>
+        <p class="text-xs text-gray-500 dark:text-gray-400">আন্ডারগ্র্যাজুয়েট ও পোস্টগ্র্যাজুয়েট একাডেমিক বিভাগের বর্তমান অবস্থা</p>
+      </div>
+      <span class="text-xs text-purple-600 dark:text-purple-400 font-semibold bg-purple-50 dark:bg-purple-950 px-3 py-1 rounded-full border border-purple-200 dark:border-purple-800">
+        OBE কারিকুলাম মানদণ্ড
+      </span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-gray-50 dark:bg-gray-900/50 uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-gray-200 dark:border-gray-700">
+          <tr>
+            <th class="py-3.5 px-4">বিভাগের নাম (Department)</th>
+            <th class="py-3.5 px-4">অনুষদ (Faculty)</th>
+            <th class="py-3.5 px-4">মোট ক্রেডিট</th>
+            <th class="py-3.5 px-4">রানিং ব্যাচ</th>
+            <th class="py-3.5 px-4 text-right">কার্যক্রম</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-200 dark:divide-gray-700 text-gray-800 dark:text-gray-200">
+          <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/30">
+            <td class="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
+              Computer Science & Engineering (B.Sc. in CSE)
+            </td>
+            <td class="py-3.5 px-4 text-gray-600 dark:text-gray-400">Faculty of Science & Information Technology</td>
+            <td class="py-3.5 px-4 font-mono font-semibold text-purple-600 dark:text-purple-400">148 Credits</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-medium">Batch 48 - 56</span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <a href="/academic/classes" class="text-purple-600 hover:text-purple-700 dark:text-purple-400 font-semibold">কোর্স দেখুন →</a>
+            </td>
+          </tr>
+          <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/30">
+            <td class="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
+              Business Administration (BBA)
+            </td>
+            <td class="py-3.5 px-4 text-gray-600 dark:text-gray-400">Faculty of Business Studies</td>
+            <td class="py-3.5 px-4 font-mono font-semibold text-purple-600 dark:text-purple-400">130 Credits</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-medium">Batch 32 - 40</span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <a href="/academic/classes" class="text-purple-600 hover:text-purple-700 dark:text-purple-400 font-semibold">কোর্স দেখুন →</a>
+            </td>
+          </tr>
+          <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/30">
+            <td class="py-3.5 px-4 font-bold text-gray-900 dark:text-white">
+              Electrical & Electronic Engineering (B.Sc. in EEE)
+            </td>
+            <td class="py-3.5 px-4 text-gray-600 dark:text-gray-400">Faculty of Engineering</td>
+            <td class="py-3.5 px-4 font-mono font-semibold text-purple-600 dark:text-purple-400">150 Credits</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2 py-0.5 rounded text-[11px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-medium">Batch 20 - 28</span>
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <a href="/academic/classes" class="text-purple-600 hover:text-purple-700 dark:text-purple-400 font-semibold">কোর্স দেখুন →</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

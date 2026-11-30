@@ -1,0 +1,103 @@
+<!-- Printable Official Monthly Staff Salary Slip -->
+<div class="print-page w-[720px] bg-white p-8 shadow-xl rounded-sm border-2 border-slate-300 mx-auto text-slate-800 text-xs font-sans">
+  
+  <!-- Header -->
+  <div class="flex items-center justify-between pb-4 border-b-2 border-slate-900">
+    <div>
+      <h1 class="text-xl font-extrabold text-slate-900 font-serif-title"><%= tenant.nameBn || tenant.name %></h1>
+      <h2 class="text-xs font-semibold text-slate-600"><%= tenant.name %></h2>
+      <p class="text-[10px] text-slate-500"><%= tenant.address %> <% if (tenant.eiinNumber) { %>• EIIN: <%= tenant.eiinNumber %><% } %></p>
+    </div>
+    <div class="text-right">
+      <span class="px-3 py-1 bg-slate-900 text-white font-bold font-mono text-xs rounded uppercase">
+        MONTHLY SALARY SLIP
+      </span>
+      <p class="text-[10px] text-slate-500 mt-1 font-mono">মাস: <%= sheet.salaryMonthYear %></p>
+    </div>
+  </div>
+
+  <!-- Staff Metadata -->
+  <div class="grid grid-cols-3 gap-4 py-4 border-b border-slate-200 text-xs">
+    <div>
+      <span class="text-slate-400 block text-[10px]">কর্মকর্তা / শিক্ষকের নাম:</span>
+      <strong class="text-slate-900 text-sm"><%= sheet.staffName %></strong>
+    </div>
+    <div>
+      <span class="text-slate-400 block text-[10px]">পদবি ও বিভাগ:</span>
+      <strong class="text-slate-800"><%= sheet.designationBn || sheet.designation %></strong>
+    </div>
+    <div>
+      <span class="text-slate-400 block text-[10px]">পে-স্লিপ নম্বর:</span>
+      <strong class="font-mono text-indigo-700"><%= sheet.payslipNumber %></strong>
+    </div>
+  </div>
+
+  <!-- Earnings vs Deductions Table -->
+  <div class="grid grid-cols-2 gap-6 py-4">
+    
+    <!-- Earnings -->
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+      <div class="bg-emerald-50 px-4 py-2 font-bold text-xs text-emerald-900 border-b border-emerald-200">
+        ১. প্রাপ্তি ও ভাতাসমূহ (Earnings)
+      </div>
+      <table class="w-full text-xs">
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="py-2 px-4">মূল বেতন (Basic Salary):</td><td class="py-2 px-4 text-right font-mono font-bold"><%= formatCurrency(sheet.baseEarnings) %></td></tr>
+          <tr><td class="py-2 px-4">বাড়ি ভাড়া ও আনুষঙ্গিক ভাতা:</td><td class="py-2 px-4 text-right font-mono font-bold"><%= formatCurrency(sheet.allowancesTotal) %></td></tr>
+        </tbody>
+        <tfoot class="bg-slate-50 border-t font-bold">
+          <tr><td class="py-2 px-4">সর্বমোট গ্রস আয়:</td><td class="py-2 px-4 text-right font-mono text-emerald-800"><%= formatCurrency(sheet.grossSalary) %></td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Deductions -->
+    <div class="border border-slate-200 rounded-xl overflow-hidden">
+      <div class="bg-rose-50 px-4 py-2 font-bold text-xs text-rose-900 border-b border-rose-200">
+        ২. কর্তন ও জরিমানা (Deductions)
+      </div>
+      <table class="w-full text-xs">
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="py-2 px-4">অনুপস্থিতি কর্তন (<%= sheet.absentDaysCount %> দিন):</td><td class="py-2 px-4 text-right font-mono font-bold text-rose-600"><%= formatCurrency(sheet.attendanceDeduction) %></td></tr>
+          <tr><td class="py-2 px-4">অগ্রিম লোন / প্রভিডেন্ট ফান্ড:</td><td class="py-2 px-4 text-right font-mono font-bold text-rose-600"><%= formatCurrency(sheet.advanceLoanDeduction) %></td></tr>
+        </tbody>
+        <tfoot class="bg-slate-50 border-t font-bold">
+          <tr><td class="py-2 px-4">সর্বমোট কর্তন:</td><td class="py-2 px-4 text-right font-mono text-rose-800">- <%= formatCurrency(sheet.totalDeductions) %></td></tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Net Payable Ribbon -->
+  <div class="bg-teal-50 border border-teal-200 rounded-xl p-4 flex items-center justify-between my-2">
+    <div>
+      <span class="text-xs font-bold text-teal-900 block">পরিশোধযোগ্য নিট বেতন (Net Payable Salary)</span>
+      <span class="text-[10px] text-teal-700">পরিশোধ মাধ্যম: <%= sheet.paymentMethod || 'BANK_TRANSFER' %></span>
+    </div>
+    <div class="text-2xl font-black font-mono text-teal-900">
+      <%= formatCurrency(sheet.netPayable) %>
+    </div>
+  </div>
+
+  <!-- Signatures & Verification -->
+  <div class="flex items-end justify-between pt-8 mt-4 border-t border-slate-200">
+    <div class="flex items-center space-x-2">
+      <img src="<%= qrCodeDataURI %>" alt="QR" class="w-14 h-14">
+      <div class="text-[9px] text-slate-400 font-mono">
+        ✓ Cryptographically Certified Payslip<br>
+        Portal: <%= verifyUrl %>
+      </div>
+    </div>
+
+    <div class="flex space-x-12 text-center text-[10px]">
+      <div>
+        <div class="border-t border-slate-600 w-28 font-semibold">কর্মকর্তার স্বাক্ষর</div>
+      </div>
+      <div>
+        <div class="border-t border-slate-600 w-28 font-semibold">অধ্যক্ষ / হেডমাস্টার</div>
+      </div>
+    </div>
+  </div>
+
+</div>

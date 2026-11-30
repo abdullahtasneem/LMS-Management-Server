@@ -1,0 +1,603 @@
+<!-- Class-Level Fee Structure & Auto-Sync Management (Step 23) -->
+<div class="space-y-6" x-data="feeStructureManager" x-cloak>
+
+  <!-- Page Header & Action Bar -->
+  <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+        <a href="/admin/accounts" class="hover:text-emerald-600 transition">হিসাব ও অর্থায়ন</a>
+        <span>&rsaquo;</span>
+        <span class="text-slate-700 font-medium">শ্রেণিভিত্তিক ফি কাঠামো</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+        <span>শ্রেণিভিত্তিক ফি কাঠামো ও স্বয়ংক্রিয় সমন্বয়</span>
+        <span class="text-xs bg-emerald-100 text-emerald-800 font-semibold px-2.5 py-0.5 rounded-full border border-emerald-200">
+          Step 23
+        </span>
+      </h1>
+      <p class="text-xs text-slate-500 mt-0.5">
+        <%= tenant.name %> • শ্রেণি ও মারহালাভিত্তিক ডিফল্ট ফি কনফিগারেশন এবং বকেয়া ইনভয়েসে স্মার্ট প্রপাগেশন অপশন
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <button type="button" @click="openAddModal()" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>নতুন ফি খাত কনফিগার করুন</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Realtime Toast Banner -->
+  <div x-show="toast.show" x-transition.opacity.duration.300ms class="rounded-xl p-4 shadow-sm border flex items-center justify-between"
+       :class="toast.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'">
+    <div class="flex items-center space-x-3 text-xs font-medium">
+      <span x-show="toast.type === 'success'" class="text-emerald-600 font-bold text-base">&check;</span>
+      <span x-show="toast.type !== 'success'" class="text-rose-600 font-bold text-base">&cross;</span>
+      <span x-text="toast.message"></span>
+    </div>
+    <button type="button" @click="toast.show = false" class="text-xs text-slate-400 hover:text-slate-600 font-bold">&times;</button>
+  </div>
+
+  <!-- Metric Summary Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+      <p class="text-xs text-slate-500 font-medium">মোট কনফিগারেশন</p>
+      <p class="text-2xl font-bold text-slate-900 mt-1 font-mono" x-text="structures.length"><%= stats.totalStructures %></p>
+      <span class="text-[11px] text-slate-400 mt-1 block">নির্ধারিত ফি খাতের সংখ্যা</span>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+      <p class="text-xs text-slate-500 font-medium">সক্রিয় শ্রেণি / মারহালা</p>
+      <p class="text-2xl font-bold text-emerald-600 mt-1 font-mono" x-text="classes.length"><%= stats.totalClasses %></p>
+      <span class="text-[11px] text-emerald-700 mt-1 block">প্রতিষ্ঠান টাইপ অনুমোদিত</span>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+      <p class="text-xs text-slate-500 font-medium">গড় মাসিক টিউশন ফি</p>
+      <p class="text-2xl font-bold text-indigo-600 mt-1 font-mono">৳ <%= stats.avgTuition.toLocaleString() %></p>
+      <span class="text-[11px] text-indigo-700 mt-1 block">সকল শ্রেণির গড় বেতন</span>
+    </div>
+
+    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200">
+      <p class="text-xs text-slate-500 font-medium">চলতি মাসের বকেয়া ইনভয়েস</p>
+      <p class="text-2xl font-bold text-amber-600 mt-1 font-mono" x-text="unpaidInvoicesCount"><%= stats.unpaidInvoicesCount %></p>
+      <span class="text-[11px] text-amber-700 mt-1 block">স্মার্ট প্রপাগেশনে আপডেটযোগ্য</span>
+    </div>
+  </div>
+
+  <!-- Filter & Control Toolbar -->
+  <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+      <div class="w-full sm:w-64">
+        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">শ্রেণি / মারহালা ফিল্টার</label>
+        <select x-model="selectedClassId" @change="onFilterChange()" class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50 text-slate-800">
+          <option value="">সকল শ্রেণি ও মারহালা (<%= structures.length %>)</option>
+          <template x-for="c in classes" :key="c.id">
+            <option :value="c.id" x-text="(c.nameBn || c.name) + ' (' + c.name + ')'"></option>
+          </template>
+        </select>
+      </div>
+
+      <div class="w-full sm:w-64">
+        <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">ফি হেড অনুসন্ধান</label>
+        <div class="relative">
+          <input type="text" x-model="searchQuery" placeholder="ফি খাতের নাম লিখুন..." class="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50">
+          <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 self-end md:self-center">
+      <span class="text-xs text-slate-500" x-text="'প্রদর্শিত: ' + filteredStructures().length + 'টি'"></span>
+      <button type="button" @click="resetFilters()" x-show="selectedClassId || searchQuery" class="text-xs text-slate-500 hover:text-slate-800 font-semibold px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-50 transition">
+        রিসেট
+      </button>
+    </div>
+  </div>
+
+  <!-- Class-wise Fee Structure Matrix Table -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900 flex justify-between items-center bg-slate-50/50">
+      <div class="flex items-center space-x-2">
+        <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>শ্রেণিভিত্তিক ডিফল্ট ফি তালিকা (Class Fee Matrix)</span>
+      </div>
+      <span class="text-xs text-slate-500 font-normal">যেকোনো ফি পরিমাণ যেকোনো সময় এডিটযোগ্য</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b border-slate-200">
+          <tr>
+            <th class="py-3 px-6">শ্রেণি / মারহালা</th>
+            <th class="py-3 px-6">ফি খাত ও কোড</th>
+            <th class="py-3 px-6 text-center">সময়কাল (Periodicity)</th>
+            <th class="py-3 px-6 text-right">নির্ধারিত ফি (BDT)</th>
+            <th class="py-3 px-6 text-right">বিলম্ব ফি (দৈনিক)</th>
+            <th class="py-3 px-6 text-center">গ্রেস পিরিয়ড</th>
+            <th class="py-3 px-6 text-center">স্ট্যাটাস</th>
+            <th class="py-3 px-6 text-center">অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <template x-for="item in filteredStructures()" :key="item.id">
+            <tr class="hover:bg-slate-50/70 transition">
+              <!-- Class Name -->
+              <td class="py-3.5 px-6">
+                <div class="font-bold text-slate-900 text-xs" x-text="item.classNameBn || item.className"></div>
+                <div class="text-[11px] text-slate-400 font-mono" x-text="item.className"></div>
+              </td>
+
+              <!-- Fee Head & Code -->
+              <td class="py-3.5 px-6">
+                <div class="font-medium text-slate-900" x-text="item.headNameBn || item.headName"></div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="font-mono text-[10px] bg-indigo-50 text-indigo-700 font-bold px-1.5 py-0.5 rounded border border-indigo-200" x-text="item.headCode"></span>
+                  <span class="text-[10px] text-slate-400" x-text="item.headName"></span>
+                </div>
+              </td>
+
+              <!-- Periodicity Badge -->
+              <td class="py-3.5 px-6 text-center">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"
+                      :class="{
+                        'bg-blue-50 text-blue-700 border border-blue-200': item.periodicity === 'MONTHLY',
+                        'bg-purple-50 text-purple-700 border border-purple-200': item.periodicity === 'TERM_WISE',
+                        'bg-amber-50 text-amber-700 border border-amber-200': item.periodicity === 'YEARLY',
+                        'bg-slate-100 text-slate-700 border border-slate-200': item.periodicity === 'ONE_TIME'
+                      }"
+                      x-text="getPeriodicityLabel(item.periodicity)">
+                </span>
+              </td>
+
+              <!-- Amount (BDT) -->
+              <td class="py-3.5 px-6 text-right font-mono font-bold text-sm text-slate-900">
+                <span class="text-emerald-700">৳</span> <span x-text="Number(item.amount).toLocaleString()"></span>
+              </td>
+
+              <!-- Late Fee -->
+              <td class="py-3.5 px-6 text-right font-mono text-rose-600">
+                <span x-show="Number(item.lateFeeDaily) > 0" x-text="'৳ ' + Number(item.lateFeeDaily) + ' / দিন'"></span>
+                <span x-show="!Number(item.lateFeeDaily)" class="text-slate-400 text-[11px]">—</span>
+              </td>
+
+              <!-- Grace Period -->
+              <td class="py-3.5 px-6 text-center font-mono">
+                <span x-show="item.gracePeriodDays > 0" x-text="item.gracePeriodDays + ' দিন'"></span>
+                <span x-show="!item.gracePeriodDays" class="text-slate-400 text-[11px]">—</span>
+              </td>
+
+              <!-- Status -->
+              <td class="py-3.5 px-6 text-center">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1"></span>
+                  সক্রিয়
+                </span>
+              </td>
+
+              <!-- Actions: Edit Button -->
+              <td class="py-3.5 px-6 text-center">
+                <button type="button" @click="openEditModal(item)" class="inline-flex items-center space-x-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-700 font-medium px-3 py-1.5 rounded-xl text-xs border border-slate-200 shadow-sm transition">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                  <span>এডিট ফি</span>
+                </button>
+              </td>
+            </tr>
+          </template>
+
+          <template x-if="filteredStructures().length === 0">
+            <tr>
+              <td colspan="8" class="py-12 text-center text-slate-400">
+                <div class="text-sm font-semibold">কোনো ফি কাঠামো পাওয়া যায়নি</div>
+                <p class="text-xs mt-1">অনুসন্ধান বা শ্রেণি ফিল্টার পরিবর্তন করুন অথবা নতুন ফি খাত যোগ করুন</p>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Standard Fee Heads Reference Cards -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wider text-slate-500">অনুমোদিত ফি খাতের মাস্টার তালিকা (Fee Heads)</h2>
+      <span class="text-xs text-slate-400" x-text="feeHeads.length + 'টি ফি খাত নিবন্ধিত'"></span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <template x-for="h in feeHeads" :key="h.id">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-slate-300 transition">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-[10px] bg-indigo-50 text-indigo-700 font-bold px-1.5 py-0.5 rounded border border-indigo-200" x-text="h.code"></span>
+            <span class="text-[10px] font-semibold text-slate-400" x-text="getPeriodicityLabel(h.periodicity)"></span>
+          </div>
+          <h3 class="font-bold text-xs text-slate-900 mt-2" x-text="h.nameBn || h.name"></h3>
+          <p class="text-[11px] text-slate-500 truncate" x-text="h.name"></p>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- EDIT FEE MODAL WITH SMART PROPAGATION CHOICES (STEP 23 CORE) -->
+  <div x-show="editModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 my-8" @click.away="editModalOpen = false">
+      
+      <!-- Modal Header -->
+      <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+            ফি রেট সম্পাদনা (Edit Rate)
+          </span>
+          <h3 class="font-bold text-lg text-slate-900 mt-1">
+            <span x-text="editItem.classNameBn || editItem.className"></span> — <span x-text="editItem.headNameBn || editItem.headName"></span>
+          </h3>
+          <p class="text-xs text-slate-500">শ্রেণিভিত্তিক ডিফল্ট রেট পরিবর্তন এবং বকেয়া ইনভয়েসে স্বয়ংক্রিয় সমন্বয়</p>
+        </div>
+        <button type="button" @click="editModalOpen = false" class="text-slate-400 hover:text-slate-600 text-xl font-bold">&times;</button>
+      </div>
+
+      <!-- Edit Form -->
+      <form @submit.prevent="submitEditFee()" class="space-y-4">
+        
+        <!-- Fee Amount Input -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">
+            নির্ধারিত ফি পরিমাণ (BDT) *
+          </label>
+          <div class="relative">
+            <span class="absolute left-3 top-2.5 text-sm font-bold text-slate-400">৳</span>
+            <input type="number" x-model="editForm.amount" required min="0" step="10"
+                   class="w-full text-base font-mono font-bold pl-8 pr-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50 text-slate-900">
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1" x-show="editItem.amount !== editForm.amount">
+            পূর্বের ফি রেট ছিল: <span class="font-mono font-bold text-slate-600">৳ <span x-text="editItem.amount"></span></span>
+          </p>
+        </div>
+
+        <!-- Late fee & Grace period -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">দৈনিক বিলম্ব ফি (৳)</label>
+            <input type="number" x-model="editForm.lateFeeDaily" min="0"
+                   class="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">গ্রেস পিরিয়ড (দিন)</label>
+            <input type="number" x-model="editForm.gracePeriodDays" min="0" max="60"
+                   class="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50">
+          </div>
+        </div>
+
+        <!-- SMART PROPAGATION CHOICES BOX (Option A vs Option B) -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50/70 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              <span>ফি আপডেট প্রয়োগের অপশন (Propagation Choice)</span>
+            </label>
+            <span class="text-[10px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">আবশ্যক</span>
+          </div>
+
+          <!-- Option A (Default) -->
+          <label class="block p-3 rounded-xl border cursor-pointer transition"
+                 :class="editForm.propagationChoice === 'OPTION_A' ? 'bg-emerald-50/70 border-emerald-400 ring-1 ring-emerald-400' : 'bg-white border-slate-200 hover:border-slate-300'">
+            <div class="flex items-start space-x-3">
+              <input type="radio" name="propagationChoice" value="OPTION_A" x-model="editForm.propagationChoice" class="mt-1 text-emerald-600 focus:ring-emerald-500">
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-900">অপশন ক: নতুন ও ভবিষ্যত ইনভয়েসের জন্য প্রযোজ্য (Upcoming Only)</span>
+                  <span class="text-[10px] font-semibold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">ডিফল্ট নিরাপদ</span>
+                </div>
+                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                  পূর্বের বা চলতি মাসের তৈরিকৃত কোনো ইনভয়েস পরিবর্তন হবে না। শুধুমাত্র নতুন ভর্তি হওয়া শিক্ষার্থী ও পরবর্তী মাসের ইনভয়েস এই নতুন রেটে জেনারেট হবে।
+                </p>
+              </div>
+            </div>
+          </label>
+
+          <!-- Option B (Smart Bulk Propagation) -->
+          <label class="block p-3 rounded-xl border cursor-pointer transition"
+                 :class="editForm.propagationChoice === 'OPTION_B' ? 'bg-amber-50/80 border-amber-400 ring-1 ring-amber-400' : 'bg-white border-slate-200 hover:border-slate-300'">
+            <div class="flex items-start space-x-3">
+              <input type="radio" name="propagationChoice" value="OPTION_B" x-model="editForm.propagationChoice" class="mt-1 text-amber-600 focus:ring-amber-500">
+              <div class="flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-amber-900">অপশন খ: চলতি মাসের বকেয়া ইনভয়েসও আপডেট করুন (Update Current Unpaid)</span>
+                  <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-200">স্মার্ট সমন্বয়</span>
+                </div>
+                <p class="text-[11px] text-amber-800 mt-1 leading-relaxed">
+                  চলতি মাসের সকল বকেয়া (Unpaid, Overdue, Partial) ইনভয়েসের ফি নতুন রেটে পুনঃগণনা করা হবে। শিক্ষার্থীদের ব্যক্তিগত ছাড় বা বৃত্তি (Waiver %) হুবহু বহাল থাকবে।
+                </p>
+
+                <!-- Live Unpaid Invoices Counter Badge -->
+                <div class="mt-2 text-[11px] bg-amber-100 text-amber-900 p-2 rounded-lg border border-amber-300 flex items-center space-x-2">
+                  <span class="font-bold text-amber-700">⚡ সতর্কতা:</span>
+                  <span>এই শ্রেণির চলতি মাসের বকেয়া ইনভয়েসগুলোতে নতুন রেট তাৎক্ষণিকভাবে সমন্বয় করা হবে।</span>
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+
+        <!-- Submit & Cancel Buttons -->
+        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
+          <button type="button" @click="editModalOpen = false" class="text-xs text-slate-600 hover:text-slate-800 px-4 py-2 rounded-xl border border-slate-300 font-medium transition">
+            বাতিল
+          </button>
+          <button type="submit" :disabled="isSubmitting" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium px-5 py-2 rounded-xl text-xs shadow-sm transition">
+            <span x-show="!isSubmitting">সংরক্ষণ ও প্রয়োগ করুন</span>
+            <span x-show="isSubmitting">সমন্বয় হচ্ছে...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD NEW FEE HEAD CONFIGURATION MODAL -->
+  <div x-show="addModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 my-8" @click.away="addModalOpen = false">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="font-bold text-base text-slate-900">নতুন শ্রেণি ফি কনফিগার করুন</h3>
+        <button type="button" @click="addModalOpen = false" class="text-slate-400 hover:text-slate-600 font-bold text-lg">&times;</button>
+      </div>
+
+      <form @submit.prevent="submitAddFee()" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ফি খাত (Fee Head) *</label>
+          <select x-model="addForm.feeHeadId" required class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50">
+            <option value="">ফি খাত নির্বাচন করুন</option>
+            <template x-for="h in feeHeads" :key="h.id">
+              <option :value="h.id" x-text="(h.nameBn || h.name) + ' (' + h.code + ')'"></option>
+            </template>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি / মারহালা *</label>
+          <select x-model="addForm.classId" required class="w-full text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50">
+            <option value="">শ্রেণি নির্বাচন করুন</option>
+            <template x-for="c in classes" :key="c.id">
+              <option :value="c.id" x-text="(c.nameBn || c.name) + ' (' + c.name + ')'"></option>
+            </template>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">নির্ধারিত টাকার পরিমাণ (BDT) *</label>
+          <input type="number" x-model="addForm.amount" required min="0" placeholder="1500" class="w-full text-sm font-mono px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 bg-slate-50">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">দৈনিক বিলম্ব ফি (৳)</label>
+            <input type="number" x-model="addForm.lateFeeDaily" min="0" class="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">গ্রেস পিরিয়ড (দিন)</label>
+            <input type="number" x-model="addForm.gracePeriodDays" min="0" class="w-full text-xs font-mono px-3 py-2 rounded-xl border border-slate-300">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end space-x-3 pt-3 border-t border-slate-200">
+          <button type="button" @click="addModalOpen = false" class="text-xs text-slate-600 hover:text-slate-800 px-4 py-2 rounded-xl border border-slate-300 font-medium">
+            বাতিল
+          </button>
+          <button type="submit" :disabled="isSubmitting" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm">
+            সংরক্ষণ করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- JSON Data Payload Tags for Clean Safe Interpolation -->
+<script id="initial-structures-data" type="application/json"><%- JSON.stringify(structures || []) %></script>
+<script id="initial-classes-data" type="application/json"><%- JSON.stringify(classes || []) %></script>
+<script id="initial-feeheads-data" type="application/json"><%- JSON.stringify(feeHeads || []) %></script>
+
+<!-- Clean Alpine.js Component Script (Defending Against Leaked Raw JS Code) -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('feeStructureManager', () => ({
+    structures: [],
+    classes: [],
+    feeHeads: [],
+    selectedClassId: '<%= selectedClassId || "" %>',
+    searchQuery: '',
+    unpaidInvoicesCount: <%= stats.unpaidInvoicesCount || 0 %>,
+    isSubmitting: false,
+
+    // Edit Modal State
+    editModalOpen: false,
+    editItem: {},
+    editForm: {
+      id: '',
+      amount: 0,
+      lateFeeDaily: 0,
+      gracePeriodDays: 10,
+      propagationChoice: 'OPTION_A',
+    },
+
+    // Add Modal State
+    addModalOpen: false,
+    addForm: {
+      feeHeadId: '',
+      classId: '',
+      amount: 1500,
+      lateFeeDaily: 10,
+      gracePeriodDays: 10,
+    },
+
+    // Toast State
+    toast: {
+      show: false,
+      message: '',
+      type: 'success',
+    },
+
+    init() {
+      try {
+        const rawStruct = document.getElementById('initial-structures-data');
+        const rawClasses = document.getElementById('initial-classes-data');
+        const rawHeads = document.getElementById('initial-feeheads-data');
+
+        if (rawStruct) this.structures = JSON.parse(rawStruct.textContent || '[]');
+        if (rawClasses) this.classes = JSON.parse(rawClasses.textContent || '[]');
+        if (rawHeads) this.feeHeads = JSON.parse(rawHeads.textContent || '[]');
+      } catch (err) {
+        console.error('Error parsing initial fee structures payload:', err);
+      }
+    },
+
+    getPeriodicityLabel(p) {
+      switch (p) {
+        case 'MONTHLY': return 'মাসিক';
+        case 'TERM_WISE': return 'টার্মভিত্তিক';
+        case 'YEARLY': return 'বার্ষিক';
+        case 'ONE_TIME': return 'এককালীন';
+        default: return p || 'মাসিক';
+      }
+    },
+
+    filteredStructures() {
+      let list = this.structures;
+      if (this.selectedClassId) {
+        list = list.filter(s => s.classId === this.selectedClassId || s.className === this.selectedClassId);
+      }
+      if (this.searchQuery && this.searchQuery.trim()) {
+        const q = this.searchQuery.toLowerCase().trim();
+        list = list.filter(s =>
+          (s.headName && s.headName.toLowerCase().includes(q)) ||
+          (s.headNameBn && s.headNameBn.includes(q)) ||
+          (s.headCode && s.headCode.toLowerCase().includes(q)) ||
+          (s.className && s.className.toLowerCase().includes(q)) ||
+          (s.classNameBn && s.classNameBn.includes(q))
+        );
+      }
+      return list;
+    },
+
+    async onFilterChange() {
+      if (this.selectedClassId) {
+        try {
+          const res = await fetch(`/admin/accounts/fee-structure/json?classId=${encodeURIComponent(this.selectedClassId)}`);
+          const data = await res.json();
+          if (data.success) {
+            this.unpaidInvoicesCount = data.unpaidCount || 0;
+          }
+        } catch (e) {
+          console.warn('Could not refresh unpaid count:', e);
+        }
+      }
+    },
+
+    resetFilters() {
+      this.selectedClassId = '';
+      this.searchQuery = '';
+    },
+
+    openEditModal(item) {
+      this.editItem = item;
+      this.editForm = {
+        id: item.id,
+        amount: Number(item.amount),
+        lateFeeDaily: Number(item.lateFeeDaily || 0),
+        gracePeriodDays: Number(item.gracePeriodDays || 10),
+        propagationChoice: 'OPTION_A',
+      };
+      this.editModalOpen = true;
+    },
+
+    openAddModal() {
+      this.addForm = {
+        feeHeadId: this.feeHeads.length > 0 ? this.feeHeads[0].id : '',
+        classId: this.selectedClassId || (this.classes.length > 0 ? this.classes[0].id : ''),
+        amount: 1500,
+        lateFeeDaily: 10,
+        gracePeriodDays: 10,
+      };
+      this.addModalOpen = true;
+    },
+
+    showToast(message, type = 'success') {
+      this.toast.message = message;
+      this.toast.type = type;
+      this.toast.show = true;
+      setTimeout(() => { this.toast.show = false; }, 6000);
+    },
+
+    async submitEditFee() {
+      this.isSubmitting = true;
+      try {
+        const res = await fetch(`/admin/accounts/fee-structure/${this.editForm.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({
+            amount: this.editForm.amount,
+            lateFeeDaily: this.editForm.lateFeeDaily,
+            gracePeriodDays: this.editForm.gracePeriodDays,
+            propagationChoice: this.editForm.propagationChoice,
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          // Update local memory list
+          const idx = this.structures.findIndex(s => s.id === this.editForm.id);
+          if (idx >= 0) {
+            this.structures[idx].amount = Number(this.editForm.amount);
+            this.structures[idx].lateFeeDaily = Number(this.editForm.lateFeeDaily);
+            this.structures[idx].gracePeriodDays = Number(this.editForm.gracePeriodDays);
+          }
+          this.editModalOpen = false;
+          this.showToast(data.message, 'success');
+        } else {
+          this.showToast(data.message || 'আপডেট করতে ব্যর্থ হয়েছে', 'error');
+        }
+      } catch (err) {
+        this.showToast('সার্ভার যোগাযোগে সমস্যা হয়েছে', 'error');
+      } finally {
+        this.isSubmitting = false;
+      }
+    },
+
+    async submitAddFee() {
+      this.isSubmitting = true;
+      try {
+        const selectedCls = this.classes.find(c => c.id === this.addForm.classId);
+        const res = await fetch('/admin/accounts/fee-structure', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({
+            ...this.addForm,
+            className: selectedCls ? selectedCls.name : '',
+            classNameBn: selectedCls ? (selectedCls.nameBn || selectedCls.name) : '',
+          }),
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          this.structures.unshift(data.structure);
+          this.addModalOpen = false;
+          this.showToast('নতুন ফি কাঠামো সফলভাবে যুক্ত হয়েছে!', 'success');
+        } else {
+          this.showToast(data.message || 'যোগ করতে ব্যর্থ হয়েছে', 'error');
+        }
+      } catch (err) {
+        this.showToast('সার্ভার যোগাযোগে সমস্যা হয়েছে', 'error');
+      } finally {
+        this.isSubmitting = false;
+      }
+    },
+  }));
+});
+</script>

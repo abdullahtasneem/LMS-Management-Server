@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
+  <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
+</head>
+<body class="min-h-full flex flex-col justify-between p-4 sm:p-6" x-data="{
+  selectedGateway: 'BKASH',
+  payerPhone: '',
+  isProcessing: false,
+
+  async payNow() {
+    this.isProcessing = true;
+    try {
+      const res = await fetch(`/api/v1/payment/${this.selectedGateway.toLowerCase()}/initiate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          invoiceId: '<%= invoice.id %>',
+          payerPhone: this.payerPhone
+        })
+      });
+      const data = await res.json();
+      if (data.redirectURL || data.GatewayPageURL) {
+        window.location.href = data.redirectURL || data.GatewayPageURL;
+      } else {
+        alert(data.message || 'পেমেন্ট শুরু করতে সমস্যা হয়েছে');
+        this.isProcessing = false;
+      }
+    } catch (e) {
+      alert('সংযোগ ত্রুটি, অনুগ্রহ করে পুনরায় চেষ্টা করুন');
+      this.isProcessing = false;
+    }
+  }
+}">
+
+  <div class="max-w-lg w-full mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+    
+    <!-- Top Header -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white text-center">
+      <div class="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur mx-auto flex items-center justify-center font-bold text-lg mb-2">
+        <%= tenant.code.substring(0, 2) %>
+      </div>
+      <h1 class="text-base font-bold leading-tight"><%= tenant.nameBn || tenant.name %></h1>
+      <p class="text-xs text-indigo-300 font-mono mt-0.5">নিরাপদ অনলাইন ফি পরিশোধ পোর্টাল</p>
+    </div>
+
+    <!-- Bill Summary Card -->
+    <div class="p-6 bg-slate-50 border-b border-slate-200 space-y-3">
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span>ইনভয়েস: <strong class="font-mono text-slate-800"><%= invoice.invoiceNumber %></strong></span>
+        <span>তারিখ: <strong class="text-slate-800"><%= new Date(invoice.dueDate).toLocaleDateString('en-GB') %></strong></span>
+      </div>
+
+      <div class="flex items-center space-x-3 bg-white p-3 rounded-2xl border border-slate-200">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm">
+          <%= invoice.rollNumber %>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-sm leading-tight"><%= invoice.studentNameBn || invoice.studentName %></h3>
+          <p class="text-[11px] text-slate-500">আইডি: <span class="font-mono font-semibold"><%= invoice.studentIdCode %></span> • <%= invoice.className %></p>
+        </div>
+      </div>
+
+      <!-- Itemized list preview -->
+      <div class="text-xs space-y-1 pt-1 text-slate-600">
+        <% (invoice.items || []).forEach(it => { %>
+          <div class="flex justify-between">
+            <span>• <%= it.title %></span>
+            <span class="font-mono font-semibold text-slate-800">৳ <%= it.amount %></span>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+        <span class="text-xs font-bold text-slate-700">পরিশোধের জন্য নির্ধারিত পরিমাণ:</span>
+        <span class="text-2xl font-extrabold text-emerald-700 font-mono">৳ <%= invoice.dueBalance %></span>
+      </div>
+    </div>
+
+    <!-- Payment Gateway Selection -->
+    <div class="p-6 space-y-4">
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">পেমেন্ট মেথড নির্বাচন করুন:</label>
+
+      <div class="grid grid-cols-1 gap-3">
+        
+        <!-- bKash Option -->
+        <label @click="selectedGateway = 'BKASH'" :class="selectedGateway === 'BKASH' ? 'border-pink-500 bg-pink-50/50 ring-2 ring-pink-500' : 'border-slate-200 hover:border-slate-300'" class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-pink-600 flex items-center justify-center text-white font-bold text-sm">
+              বিকাশ
+            </div>
+            <div>
+              <div class="font-bold text-sm text-slate-900">bKash (বিকাশ)</div>
+              <p class="text-[11px] text-slate-500">টোকেনাইজড ডিরেক্ট চেকআউট পেমেন্ট</p>
+            </div>
+          </div>
+          <input type="radio" name="gateway" value="BKASH" x-model="selectedGateway" class="text-pink-600 focus:ring-pink-500">
+        </label>
+
+        <!-- Nagad Option -->
+        <label @click="selectedGateway = 'NAGAD'" :class="selectedGateway === 'NAGAD' ? 'border-amber-500 bg-amber-50/50 ring-2 ring-amber-500' : 'border-slate-200 hover:border-slate-300'" class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-amber-600 flex items-center justify-center text-white font-bold text-sm">
+              নগদ
+            </div>
+            <div>
+              <div class="font-bold text-sm text-slate-900">Nagad (নগদ)</div>
+              <p class="text-[11px] text-slate-500">নগদ অনলাইন গেটওয়ে চেকআউট</p>
+            </div>
+          </div>
+          <input type="radio" name="gateway" value="NAGAD" x-model="selectedGateway" class="text-amber-600 focus:ring-amber-500">
+        </label>
+
+        <!-- SSLCommerz Option -->
+        <label @click="selectedGateway = 'SSLCOMMERZ'" :class="selectedGateway === 'SSLCOMMERZ' ? 'border-blue-500 bg-blue-50/50 ring-2 ring-blue-500' : 'border-slate-200 hover:border-slate-300'" class="flex items-center justify-between p-4 rounded-2xl border cursor-pointer transition">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center text-white font-bold text-xs text-center leading-none">
+              CARD<br>BANK
+            </div>
+            <div>
+              <div class="font-bold text-sm text-slate-900">SSLCommerz (কার্ড ও নেট ব্যাংকিং)</div>
+              <p class="text-[11px] text-slate-500">ভিসা, মাস্টারকার্ড, রকেট, উপায় ও ২০+ ব্যাংক</p>
+            </div>
+          </div>
+          <input type="radio" name="gateway" value="SSLCOMMERZ" x-model="selectedGateway" class="text-blue-600 focus:ring-blue-500">
+        </label>
+
+      </div>
+
+      <!-- Action Button -->
+      <button type="button" @click="payNow()" :disabled="isProcessing" class="w-full mt-4 py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-400 text-white font-bold rounded-2xl text-sm shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2">
+        <span x-show="!isProcessing">পরিশোধ সম্পন্ন করতে এগিয়ে যান (Pay ৳ <%= invoice.dueBalance %>) →</span>
+        <span x-show="isProcessing" x-cloak>গেটওয়ে কানেক্ট হচ্ছে...</span>
+      </button>
+
+      <div class="text-center text-[11px] text-slate-400 font-mono mt-3">
+        🔒 256-Bit SSL Encrypted & Bank Secured
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="text-center text-xs text-slate-400 py-4">
+    <%= tenant.name %> • Powered by RizeX Multi-Tenant SaaS Engine
+  </footer>
+
+</body>
+</html>

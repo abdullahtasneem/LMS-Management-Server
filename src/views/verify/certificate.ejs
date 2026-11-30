@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100">
+
+  <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-4">
+    
+    <!-- Verified Certificate Header -->
+    <div class="bg-gradient-to-r from-amber-600 via-amber-700 to-yellow-700 p-6 text-white text-center relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md mx-auto flex items-center justify-center shadow-lg border border-white/40 mb-3 animate-pulse">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/30 border border-amber-400/40 text-[11px] font-bold tracking-widest uppercase mb-1">
+          <span>✓ AUTHENTIC CERTIFICATE</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">অফিসিয়াল প্রশংসাপত্র / সনদ যাচাই</h1>
+        <p class="text-xs text-amber-100 mt-0.5">Testimonial & Character Certificate</p>
+      </div>
+    </div>
+
+    <!-- Institution Info -->
+    <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 text-center">
+      <h2 class="font-bold text-base text-white leading-tight"><%= tenant.nameBn || tenant.name %></h2>
+      <p class="text-xs text-slate-400 mt-0.5"><%= tenant.name %></p>
+      <div class="mt-2 text-xs font-mono font-bold text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full inline-block border border-amber-500/30">
+        স্মারক নং: <%= certificate.certificateSerial %>
+      </div>
+    </div>
+
+    <!-- Certificate Details Grid -->
+    <div class="p-6 space-y-4">
+      <div class="bg-slate-950/40 rounded-2xl p-4 border border-slate-800/80 divide-y divide-slate-800/60 text-xs">
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">শিক্ষার্থীর নাম:</span>
+          <span class="font-bold text-white"><%= certificate.studentNameBn || certificate.studentName %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">আইডি কোড:</span>
+          <span class="font-mono text-indigo-400 font-bold"><%= certificate.studentIdCode %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">পিতার নাম:</span>
+          <span class="font-medium text-slate-200"><%= certificate.fatherName %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">মাতার নাম:</span>
+          <span class="font-medium text-slate-200"><%= certificate.motherName %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">শ্রেণি / মারহালা:</span>
+          <span class="font-bold text-white"><%= certificate.classNameBn %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">শিক্ষাবর্ষ / সেশন:</span>
+          <span class="font-mono text-slate-300"><%= certificate.session %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">ফলাফল (GPA):</span>
+          <span class="font-mono font-extrabold text-amber-400 text-sm">GPA <%= certificate.gpaBn %> (<%= certificate.gpa %>)</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">আচরণ ও চরিত্র:</span>
+          <span class="font-bold text-emerald-400"><%= certificate.conduct %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">ইস্যুর তারিখ:</span>
+          <span class="font-medium text-slate-300"><%= certificate.issueDate %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">বৈধতা স্ট্যাটাস:</span>
+          <span class="font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+            ✓ <%= certificate.statusBn %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Verification Timestamp -->
+      <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-900/50 flex items-center justify-between text-[11px]">
+        <span class="text-slate-400">ডিজিটাল সত্যতা যাচাই সময়:</span>
+        <span class="font-mono text-amber-300"><%= new Date(verifiedAt).toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }) %> (BST)</span>
+      </div>
+    </div>
+
+    <!-- Security Footer -->
+    <div class="bg-slate-950 p-4 border-t border-slate-800 text-center space-y-1">
+      <div class="text-amber-400 text-xs font-mono font-semibold flex items-center justify-center gap-1.5">
+        <span>✓ অধ্যক্ষ ও প্রধান কর্তৃক ডিজিটাল রেকর্ডে সংরক্ষিত সনদ</span>
+      </div>
+      <p class="text-[10px] text-slate-500">
+        <%= tenant.name %> • হেল্পলাইন: <%= tenant.phone %>
+      </p>
+    </div>
+
+  </div>
+
+</body>
+</html>

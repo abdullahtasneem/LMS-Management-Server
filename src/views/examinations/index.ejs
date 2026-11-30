@@ -1,0 +1,464 @@
+<!-- Examination Dashboard & Exam Terms Management -->
+<div 
+  x-data="examTermsManager()" 
+  x-init="init()" 
+  class="space-y-6 pb-12"
+>
+  <!-- Top Navigation & Summary Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="p-2 bg-purple-50 text-purple-600 rounded-xl">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight"><%= __('nav.examinations') %> ও ফলাফল ব্যবস্থাপনা</h1>
+          <p class="text-xs text-slate-500 font-medium mt-0.5"><%= tenant.name %> • পরীক্ষার টার্ম সেটআপ, রুটিন, প্রবেশপত্র, নম্বর এন্ট্রি ও ফলাফল বিশ্লেষণ</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div class="flex items-center gap-2.5">
+      <a 
+        href="/examinations/routine"
+        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-purple-500"
+      >
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>রুটিন শিডিউলার</span>
+      </a>
+
+      <button 
+        type="button" 
+        @click="openCreateExamModal()"
+        class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-purple-500"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>+ নতুন পরীক্ষা টার্ম</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Operations Quick Navigator Cards -->
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <a href="/examinations/routine" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-purple-300 hover:shadow-md transition text-center group">
+      <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      </div>
+      <span class="block text-xs font-bold text-slate-800">পরীক্ষার রুটিন</span>
+      <span class="text-[10px] text-slate-400">শিডিউল ও কক্ষ</span>
+    </a>
+
+    <a href="/examinations/admit-cards" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-300 hover:shadow-md transition text-center group">
+      <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+      </div>
+      <span class="block text-xs font-bold text-slate-800">প্রবেশপত্র (Admit)</span>
+      <span class="text-[10px] text-slate-400">QR সহ প্রিন্ট</span>
+    </a>
+
+    <a href="/examinations/seat-plan" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition text-center group">
+      <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      </div>
+      <span class="block text-xs font-bold text-slate-800">আসন বিন্যাস</span>
+      <span class="text-[10px] text-slate-400">বেঞ্চ স্টিকার</span>
+    </a>
+
+    <a href="/examinations/hall-sheet" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-sky-300 hover:shadow-md transition text-center group">
+      <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <span class="block text-xs font-bold text-slate-800">হল স্বাক্ষর শিট</span>
+      <span class="text-[10px] text-slate-400">উপস্থিতি তালিকা</span>
+    </a>
+
+    <a href="/examinations/marks-entry" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-amber-300 hover:shadow-md transition text-center group">
+      <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      </div>
+      <span class="block text-xs font-bold text-slate-800">নম্বর এন্ট্রি</span>
+      <span class="text-[10px] text-slate-400">CQ, MCQ, Prac</span>
+    </a>
+
+    <a href="/examinations/tabulation" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-rose-300 hover:shadow-md transition text-center group">
+      <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      </div>
+      <span class="block text-xs font-bold text-slate-800">টেবুলেশন শিট</span>
+      <span class="text-[10px] text-slate-400">ব্রডশিট ও ফলাফল</span>
+    </a>
+  </div>
+
+  <!-- Examination Terms List -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
+      <h3 class="text-base font-bold text-slate-900">পরীক্ষার টার্ম ও সেশনসমূহ</h3>
+      <span class="text-xs text-slate-500 font-mono">মোট পরীক্ষা: <span class="font-bold text-purple-700" x-text="exams.length"></span> টি</span>
+    </div>
+
+    <div class="divide-y divide-slate-100">
+      <template x-for="exam in exams" :key="exam.id">
+        <div class="p-6 hover:bg-slate-50/70 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1.5 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-mono text-xs font-bold px-2.5 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200" x-text="exam.academicYear"></span>
+              <span 
+                class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border"
+                :class="{
+                  'bg-emerald-50 text-emerald-700 border-emerald-200': exam.status === 'COMPLETED',
+                  'bg-blue-50 text-blue-700 border-blue-200': exam.status === 'ACTIVE',
+                  'bg-slate-50 text-slate-600 border-slate-200': exam.status === 'UPCOMING'
+                }"
+                x-text="exam.status === 'COMPLETED' ? 'সম্পন্ন (Completed)' : (exam.status === 'ACTIVE' ? 'চলমান (Active)' : 'আসন্ন')"
+              ></span>
+              <template x-if="exam.isPublished">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 inline-flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                  <span>ফলাফল প্রকাশিত</span>
+                </span>
+              </template>
+              <template x-if="!exam.isPublished">
+                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                  অপ্রকাশিত (খসড়া)
+                </span>
+              </template>
+            </div>
+
+            <h4 class="text-lg font-bold text-slate-900" x-text="exam.title"></h4>
+            <p class="text-xs text-slate-500 font-medium" x-text="exam.titleEn || ''"></p>
+
+            <div class="flex items-center gap-4 text-xs text-slate-600 pt-1">
+              <span>সময়সূচি: <strong class="font-mono" x-text="exam.startDate + ' থেকে ' + exam.endDate"></strong></span>
+              <span>•</span>
+              <span>নির্ধারিত রুটিন: <strong class="font-mono text-purple-700" x-text="exam.routineCount || 0"></strong> টি</span>
+            </div>
+          </div>
+
+          <!-- Actions & 1-Click Publish Toggle -->
+          <div class="flex items-center flex-wrap gap-2 pt-2 md:pt-0">
+            <!-- 1-Click Publish Toggle -->
+            <button 
+              type="button" 
+              @click="togglePublishExam(exam)"
+              :disabled="isSubmitting"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-sm inline-flex items-center gap-1.5"
+              :class="exam.isPublished 
+                ? 'bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300' 
+                : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'"
+            >
+              <template x-if="!exam.isPublished">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+              </template>
+              <template x-if="exam.isPublished">
+                <svg class="w-4 h-4 text-amber-700" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </template>
+              <span x-text="exam.isPublished ? 'ফলাফল প্রত্যাহার' : 'ফলাফল প্রকাশ করুন'"></span>
+            </button>
+
+            <!-- Links Dropdown / Buttons -->
+            <a 
+              :href="'/examinations/tabulation?examId=' + exam.id"
+              class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition"
+            >
+              টেবুলেশন শিট
+            </a>
+
+            <a 
+              :href="'/examinations/merit-list?examId=' + exam.id"
+              class="px-3 py-2 text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition"
+            >
+              মেধাতালিকা
+            </a>
+
+            <button 
+              type="button" 
+              @click="openEditExamModal(exam)"
+              class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+              title="সম্পাদনা"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+            </button>
+
+            <button 
+              type="button" 
+              @click="deleteExam(exam)"
+              class="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+              title="মুছুন"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- MODAL: Add / Edit Exam Term -->
+  <div 
+    x-show="examModalOpen" 
+    x-cloak 
+    @keydown.escape.window="examModalOpen = false"
+    class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+  >
+    <div 
+      @click.away="examModalOpen = false"
+      class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 overflow-hidden transform transition-all"
+    >
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <h3 class="text-base font-bold text-slate-900" x-text="examModalMode === 'create' ? 'নতুন পরীক্ষার টার্ম তৈরি' : 'পরীক্ষার তথ্য সম্পাদনা'"></h3>
+        <button type="button" @click="examModalOpen = false" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form @submit.prevent="submitExamForm()" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পরীক্ষার নাম (বাংলায়) <span class="text-rose-500">*</span></label>
+          <input 
+            type="text" 
+            x-model="examForm.title" 
+            required 
+            placeholder="যেমন: অর্ধ-বার্ষিক মূল্যায়ন পরীক্ষা ২০২৬" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:bg-white"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ইংরেজি নাম (Name in English)</label>
+          <input 
+            type="text" 
+            x-model="examForm.titleEn" 
+            placeholder="e.g. Half-Yearly Assessment Examination 2026" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:bg-white"
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">পরীক্ষার ধরন</label>
+            <select 
+              x-model="examForm.type" 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+            >
+              <option value="TERMINAL">সাময়িক (Terminal)</option>
+              <option value="HALF_YEARLY">অর্ধ-বার্ষিক (Half-Yearly)</option>
+              <option value="ANNUAL">বার্ষিক (Annual Assessment)</option>
+              <option value="TEST">টেস্ট পরীক্ষা (Test Exam)</option>
+              <option value="PRE_TEST">প্রাক-নির্বাচনী (Pre-Test)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">শিক্ষাবর্ষ (Academic Year)</label>
+            <input 
+              type="number" 
+              x-model="examForm.academicYear" 
+              required 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono"
+            >
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">শুরুর তারিখ</label>
+            <input 
+              type="date" 
+              x-model="examForm.startDate" 
+              required 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">সমাপ্তির তারিখ</label>
+            <input 
+              type="date" 
+              x-model="examForm.endDate" 
+              required 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">অবস্থা (Status)</label>
+          <select 
+            x-model="examForm.status" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+          >
+            <option value="ACTIVE">চলমান (Active)</option>
+            <option value="UPCOMING">আসন্ন (Upcoming)</option>
+            <option value="COMPLETED">সম্পন্ন (Completed)</option>
+          </select>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button 
+            type="button" 
+            @click="examModalOpen = false" 
+            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+          >
+            বাতিল
+          </button>
+          <button 
+            type="submit" 
+            :disabled="isSubmitting" 
+            class="px-5 py-2 text-xs font-semibold text-white bg-purple-600 hover:bg-purple-700 rounded-lg shadow-sm transition disabled:opacity-50 inline-flex items-center gap-2"
+          >
+            <span x-show="!isSubmitting" x-text="examModalMode === 'create' ? 'সংরক্ষণ করুন' : 'আপডেট করুন'"></span>
+            <span x-show="isSubmitting">সংরক্ষণ হচ্ছে...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function examTermsManager() {
+    return {
+      exams: <%- JSON.stringify(exams || []).replace(/</g, '\\u003c') %>,
+      classes: <%- JSON.stringify(classes || []).replace(/</g, '\\u003c') %>,
+
+      examModalOpen: false,
+      examModalMode: 'create',
+      examForm: {
+        id: '',
+        title: '',
+        titleEn: '',
+        type: 'TERMINAL',
+        academicYear: new Date().getFullYear(),
+        startDate: new Date().toISOString().split('T')[0],
+        endDate: new Date().toISOString().split('T')[0],
+        status: 'ACTIVE',
+      },
+
+      isSubmitting: false,
+
+      init() {},
+
+      openCreateExamModal() {
+        this.examModalMode = 'create';
+        const y = new Date().getFullYear();
+        this.examForm = {
+          id: '',
+          title: '',
+          titleEn: '',
+          type: 'TERMINAL',
+          academicYear: y,
+          startDate: `${y}-11-20`,
+          endDate: `${y}-12-05`,
+          status: 'ACTIVE',
+        };
+        this.examModalOpen = true;
+      },
+
+      openEditExamModal(exam) {
+        this.examModalMode = 'edit';
+        this.examForm = {
+          id: exam.id,
+          title: exam.title,
+          titleEn: exam.titleEn || '',
+          type: exam.type,
+          academicYear: exam.academicYear,
+          startDate: exam.startDate,
+          endDate: exam.endDate,
+          status: exam.status,
+        };
+        this.examModalOpen = true;
+      },
+
+      async submitExamForm() {
+        this.isSubmitting = true;
+        try {
+          const isCreate = this.examModalMode === 'create';
+          const url = isCreate ? '/examinations/terms' : `/examinations/terms/${this.examForm.id}`;
+          const method = isCreate ? 'POST' : 'PUT';
+
+          const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(this.examForm),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'সংরক্ষণ করা যায়নি');
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message || 'সফল হয়েছে।' }
+          }));
+
+          this.examModalOpen = false;
+          setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+
+      async togglePublishExam(exam) {
+        this.isSubmitting = true;
+        try {
+          const res = await fetch(`/examinations/terms/${exam.id}/publish`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ isPublished: !exam.isPublished }),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'স্ট্যাটাস পরিবর্তন করা যায়নি');
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message }
+          }));
+
+          exam.isPublished = data.isPublished;
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+
+      async deleteExam(exam) {
+        if (!confirm(`আপনি কি নিশ্চিতভাবে '${exam.title}' পরীক্ষাটি মুছে ফেলতে চান?`)) return;
+
+        this.isSubmitting = true;
+        try {
+          const res = await fetch(`/examinations/terms/${exam.id}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'মুছে ফেলা যায়নি');
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message }
+          }));
+
+          setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+    };
+  }
+</script>

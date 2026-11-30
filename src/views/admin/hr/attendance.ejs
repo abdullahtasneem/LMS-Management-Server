@@ -1,0 +1,309 @@
+<!-- Daily Staff Attendance Sheet (Step 28) -->
+<!-- Safe JSON Data Injection -->
+<script id="attendance-init-data" type="application/json">
+  <%- JSON.stringify({
+    date: date || new Date().toISOString().split('T')[0],
+    records: records || []
+  }) %>
+</script>
+
+<div class="max-w-7xl mx-auto space-y-6" x-data="hrDailyAttendance">
+  
+  <!-- Header Banner -->
+  <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+    <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            Workforce Attendance
+          </span>
+          <span class="text-xs text-slate-400">Step 28 Smart Daily Sheet</span>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>স্টাফ ও শিক্ষক দৈনিক ক্লাসহাজিরা</span>
+        </h1>
+        <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+          সকল শিক্ষক ও কর্মচারীদের দৈনিক উপস্থিতি গ্রহণ ও বায়োমেট্রিক পাঞ্চ মনিটরিং। মাস শেষে সরাসরি পেরোল শিটে অ্যাডজাস্ট হবে।
+        </p>
+      </div>
+
+      <!-- Date Selector & Quick Actions -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2 bg-slate-800/80 p-1.5 rounded-xl border border-slate-700">
+          <label class="text-xs text-slate-400 font-bold px-2">তারিখ:</label>
+          <input 
+            type="date" 
+            x-model="selectedDate" 
+            @change="changeDate()" 
+            class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-900 text-white border border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+          />
+        </div>
+
+        <button 
+          type="button" 
+          @click="markAllPresent()" 
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5 shadow-md shadow-emerald-900/40"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>সকলকে উপস্থিত করুন (Mark All Present)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Counters Strip -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-slate-500 uppercase">মোট স্টাফ (Total)</div>
+      <div class="text-2xl font-black text-slate-800 dark:text-white mt-1" x-text="records.length"></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">তালিকায় অন্তর্ভুক্ত</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-emerald-500 uppercase">উপস্থিত (Present)</div>
+      <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1" x-text="countStatus('PRESENT')"></div>
+      <div class="text-[10px] text-emerald-500 mt-0.5">সময়মতো উপস্থিত</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-amber-500 uppercase">বিলম্ব (Late)</div>
+      <div class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1" x-text="countStatus('LATE')"></div>
+      <div class="text-[10px] text-amber-500 mt-0.5">দেরিতে আগমন</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-rose-500 uppercase">অনুপস্থিত (Absent)</div>
+      <div class="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1" x-text="countStatus('ABSENT')"></div>
+      <div class="text-[10px] text-rose-500 mt-0.5">বিনা অনুমতিতে অনুপস্থিত</div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-indigo-500 uppercase">ছুটিতে (Leave)</div>
+      <div class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1" x-text="countStatus('LEAVE')"></div>
+      <div class="text-[10px] text-indigo-500 mt-0.5">মঞ্জুরকৃত ছুটি</div>
+    </div>
+  </div>
+
+  <!-- Attendance Sheet Form -->
+  <form @submit.prevent="saveAttendanceSheet" class="space-y-4">
+    
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase tracking-wider text-[11px] border-b border-slate-200 dark:border-slate-800">
+            <tr>
+              <th class="px-5 py-3.5 font-bold">কর্মী পরিচিতি (Staff Member)</th>
+              <th class="px-4 py-3.5 font-bold">ক্যাটাগরি ও আইডি</th>
+              <th class="px-4 py-3.5 font-bold text-center">উপস্থিতি স্ট্যাটাস (Status)</th>
+              <th class="px-4 py-3.5 font-bold">আসার সময় (In Time)</th>
+              <th class="px-4 py-3.5 font-bold">যাওয়ার সময় (Out Time)</th>
+              <th class="px-5 py-3.5 font-bold">মন্তব্য (Remarks)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+            <template x-for="(row, index) in records" :key="row.staff.id">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                
+                <!-- Staff Identity -->
+                <td class="px-5 py-3.5">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-xs overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                      <template x-if="row.staff.photoUrl">
+                        <img :src="row.staff.photoUrl" :alt="row.staff.fullName" class="w-full h-full object-cover" />
+                      </template>
+                      <template x-if="!row.staff.photoUrl">
+                        <div class="flex items-center justify-center w-full h-full" :class="row.staff.gender === 'FEMALE' ? 'bg-pink-100 text-pink-600' : 'bg-indigo-100 text-indigo-600'">
+                          <template x-if="row.staff.gender === 'FEMALE'">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 1 5 5c0 2.21-1.43 4.09-3.41 4.75C16.8 12.63 19 15.06 19 18v3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-3c0-2.94 2.2-5.37 5.41-6.25C8.43 11.09 7 9.21 7 7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3c0 1.66 1.34 3 3 3s3-1.34 3-3a3 3 0 0 0-3-3zm0 9c-2.67 0-6 1.34-6 4v1h12v-1c0-2.66-3.33-4-6-4z"/></svg>
+                          </template>
+                          <template x-if="row.staff.gender !== 'FEMALE'">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 12c-4.42 0-8 2.24-8 5v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2c0-2.76-3.58-5-8-5z"/></svg>
+                          </template>
+                        </div>
+                      </template>
+                    </div>
+
+                    <div>
+                      <div class="font-bold text-slate-800 dark:text-slate-100" x-text="row.staff.fullName"></div>
+                      <div class="text-[11px] text-slate-400" x-text="row.staff.designation"></div>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Category & ID -->
+                <td class="px-4 py-3.5">
+                  <div class="font-mono text-slate-600 dark:text-slate-300 font-bold text-[11px]" x-text="row.staff.employeeId"></div>
+                  <div class="text-[10px] text-slate-400" x-text="row.staff.category"></div>
+                </td>
+
+                <!-- Status Radio Buttons / Pill Group -->
+                <td class="px-4 py-3.5 text-center">
+                  <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                    
+                    <button 
+                      type="button" 
+                      @click="row.status = 'PRESENT'" 
+                      :class="row.status === 'PRESENT' ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'" 
+                      class="px-2.5 py-1 rounded-lg text-xs transition"
+                    >
+                      P (উপস্থিত)
+                    </button>
+
+                    <button 
+                      type="button" 
+                      @click="row.status = 'LATE'" 
+                      :class="row.status === 'LATE' ? 'bg-amber-500 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'" 
+                      class="px-2.5 py-1 rounded-lg text-xs transition"
+                    >
+                      L (বিলম্ব)
+                    </button>
+
+                    <button 
+                      type="button" 
+                      @click="row.status = 'ABSENT'" 
+                      :class="row.status === 'ABSENT' ? 'bg-rose-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'" 
+                      class="px-2.5 py-1 rounded-lg text-xs transition"
+                    >
+                      A (অনুপস্থিত)
+                    </button>
+
+                    <button 
+                      type="button" 
+                      @click="row.status = 'LEAVE'" 
+                      :class="row.status === 'LEAVE' ? 'bg-indigo-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'" 
+                      class="px-2.5 py-1 rounded-lg text-xs transition"
+                    >
+                      LV (ছুটি)
+                    </button>
+
+                  </div>
+                </td>
+
+                <!-- In Time -->
+                <td class="px-4 py-3.5">
+                  <input 
+                    type="time" 
+                    x-model="row.inTime" 
+                    class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  />
+                </td>
+
+                <!-- Out Time -->
+                <td class="px-4 py-3.5">
+                  <input 
+                    type="time" 
+                    x-model="row.outTime" 
+                    class="px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  />
+                </td>
+
+                <!-- Remarks -->
+                <td class="px-5 py-3.5">
+                  <input 
+                    type="text" 
+                    x-model="row.remarks" 
+                    placeholder="ঐচ্ছিক মন্তব্য..." 
+                    class="w-full px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                  />
+                </td>
+
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Floating Save Bar -->
+    <div class="flex items-center justify-between p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-xs text-slate-500">
+        বায়োমেট্রিক ডিভাইসে পাঞ্চ করলে তা স্বয়ংক্রিয়ভাবে এখানে সিঙ্ক হয় (<code class="font-mono text-emerald-600">/api/v1/attendance/device-punch</code>)।
+      </div>
+
+      <button 
+        type="submit" 
+        :disabled="isSubmitting" 
+        class="px-6 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition flex items-center gap-2"
+      >
+        <span x-text="isSubmitting ? 'সংরক্ষণ হচ্ছে...' : 'হাজিরা শীট সংরক্ষণ করুন (Save Attendance)'"></span>
+      </button>
+    </div>
+
+  </form>
+
+</div>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('hrDailyAttendance', () => {
+      const initData = JSON.parse(document.getElementById('attendance-init-data').textContent || '{}');
+
+      // Normalize records
+      const normalizedRecords = (initData.records || []).map(r => ({
+        staff: r.staff || {},
+        status: r.attendance?.status || 'PRESENT',
+        inTime: r.attendance?.inTime || '08:30',
+        outTime: r.attendance?.outTime || '14:30',
+        remarks: r.attendance?.remarks || ''
+      }));
+
+      return {
+        selectedDate: initData.date,
+        records: normalizedRecords,
+        isSubmitting: false,
+
+        countStatus(status) {
+          return this.records.filter(r => r.status === status).length;
+        },
+
+        changeDate() {
+          window.location.href = `/admin/hr/attendance?date=${this.selectedDate}`;
+        },
+
+        markAllPresent() {
+          this.records.forEach(r => {
+            r.status = 'PRESENT';
+            if (!r.inTime) r.inTime = '08:30';
+          });
+        },
+
+        async saveAttendanceSheet() {
+          this.isSubmitting = true;
+          try {
+            const payload = {
+              date: this.selectedDate,
+              records: this.records.map(r => ({
+                staffId: r.staff.id,
+                status: r.status,
+                inTime: r.inTime,
+                outTime: r.outTime,
+                remarks: r.remarks
+              }))
+            };
+
+            const res = await fetch('/admin/hr/attendance', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save attendance');
+
+            alert('দৈনিক ক্লাসহাজিরা সফলভাবে সংরক্ষণ করা হয়েছে!');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          } finally {
+            this.isSubmitting = false;
+          }
+        }
+      };
+    });
+  });
+</script>

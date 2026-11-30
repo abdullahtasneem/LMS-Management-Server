@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100">
+
+  <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-4">
+    
+    <!-- Verified Header Banner -->
+    <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 p-6 text-white text-center relative overflow-hidden">
+      <!-- Decorative circle rings -->
+      <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+      <div class="absolute -left-8 -bottom-8 w-32 h-32 rounded-full bg-teal-400/10 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md mx-auto flex items-center justify-center shadow-lg border border-white/40 mb-3 animate-pulse">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-bold tracking-widest uppercase mb-1">
+          <span>✓ OFFICIAL VERIFIED</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">যাচাইকৃত শিক্ষার্থী পরিচয়পত্র</h1>
+        <p class="text-xs text-emerald-100 mt-0.5">Authentic Institutional Student ID Card</p>
+      </div>
+    </div>
+
+    <!-- Institution Info -->
+    <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 text-center">
+      <h2 class="font-bold text-base text-white leading-tight"><%= tenant.nameBn || tenant.name %></h2>
+      <p class="text-xs text-slate-400 font-medium mt-0.5"><%= tenant.name %></p>
+      <div class="flex items-center justify-center gap-2 mt-2 text-[11px] text-slate-400">
+        <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-400 font-bold">
+          CODE: <%= tenant.code %>
+        </span>
+        <% if (tenant.eiinNumber) { %>
+          <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">
+            EIIN: <%= tenant.eiinNumber %>
+          </span>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Student Profile Section -->
+    <div class="p-6 space-y-5">
+      <!-- Avatar & Primary Info -->
+      <div class="flex items-center space-x-4 bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80">
+        <div class="w-18 h-18 rounded-2xl overflow-hidden border-2 border-emerald-500 shadow-md bg-slate-800 flex-shrink-0">
+          <img class="w-full h-full object-cover" src="<%= student.avatarUrl %>" alt="<%= student.fullName %>">
+        </div>
+        <div class="overflow-hidden">
+          <h3 class="font-bold text-white text-base leading-tight truncate">
+            <%= student.fullNameBn || student.fullName %>
+          </h3>
+          <p class="text-xs text-slate-400 font-mono truncate"><%= student.fullName %></p>
+          <div class="mt-2 inline-block">
+            <span class="font-mono text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+              <%= student.studentIdCode %>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credentials Grid -->
+      <div class="bg-slate-950/40 rounded-2xl p-4 border border-slate-800/80 divide-y divide-slate-800/60 text-xs">
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">শ্রেণি / বিভাগ:</span>
+          <span class="font-bold text-white text-right"><%= enrollment.classNameBn %> (<%= enrollment.className %>)</span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">শাখা ও রোল:</span>
+          <span class="font-bold text-white">
+            শাখা: <%= enrollment.sectionName %> • রোল: <span class="font-mono text-indigo-400"><%= enrollment.rollNumberBn %> (<%= enrollment.rollNumber %>)</span>
+          </span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">ব্লাড গ্রুপ:</span>
+          <span class="font-mono font-bold text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/20">
+            <%= student.bloodGroup %>
+          </span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">পিতার নাম:</span>
+          <span class="font-medium text-slate-200"><%= student.fatherName %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">জরুরি যোগাযোগ:</span>
+          <span class="font-mono font-semibold text-slate-300"><%= student.emergencyPhone %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">এনরোলমেন্ট স্ট্যাটাস:</span>
+          <span class="inline-flex items-center gap-1 font-semibold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <%= enrollment.statusBn %>
+          </span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">মেয়াদকাল:</span>
+          <span class="font-medium text-slate-300"><%= validUntil %></span>
+        </div>
+      </div>
+
+      <!-- Verification Timestamp Stamp -->
+      <div class="p-3 rounded-xl bg-indigo-950/40 border border-indigo-900/50 flex items-center justify-between text-[11px]">
+        <div class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span class="text-slate-400">স্ক্যানিং সময়:</span>
+        </div>
+        <span class="font-mono text-indigo-300 font-medium">
+          <%= new Date(verifiedAt).toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }) %> (BST)
+        </span>
+      </div>
+    </div>
+
+    <!-- Security & Anti-Forgery Footer -->
+    <div class="bg-slate-950 p-4 border-t border-slate-800 text-center space-y-1">
+      <div class="flex items-center justify-center gap-1.5 text-emerald-400 text-xs font-mono font-semibold">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.999A11.954 11.954 0 0010 1.944 11.954 11.954 0 0017.834 5c.11.65.166 1.32.166 2.001 0 5.225-3.34 9.67-8 11.317C5.34 16.67 2 12.225 2 7c0-.682.057-1.35.166-2.001zm11.541 3.708a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+        <span>কিপ্টোগ্রাফিকভাবে সুরক্ষিত ও যাচাইকৃত রেকর্ড</span>
+      </div>
+      <p class="text-[10px] text-slate-500">
+        <%= tenant.name %> • হেল্পলাইন: <%= tenant.phone %>
+      </p>
+    </div>
+
+  </div>
+
+</body>
+</html>

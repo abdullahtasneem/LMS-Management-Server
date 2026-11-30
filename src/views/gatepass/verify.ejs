@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>গেট পাস ভেরিফিকেশন - RizeX EduCloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; background-color: #f8fafc; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <div class="max-w-md w-full bg-white rounded-3xl shadow-xl border border-slate-200 p-8 text-center space-y-6">
+    <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center <%= isValid ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600' %>">
+      <% if (isValid) { %>
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />
+        </svg>
+      <% } else { %>
+        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      <% } %>
+    </div>
+
+    <div>
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-bold <%= isValid ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' %>">
+        <%= isValid ? 'বৈধ ও অনুমোদিত ডিজিটাল গেট পাস' : 'অবৈধ / অপেক্ষমাণ পাস' %>
+      </span>
+      <h1 class="text-2xl font-bold text-slate-900 mt-2 font-siliguri">স্মার্ট গেট পাস সত্যতা নিশ্চিতকরণ</h1>
+      <p class="text-xs text-slate-500 mt-1">RizeX Multi-Tenant EMS Security Verification</p>
+    </div>
+
+    <% if (pass) { %>
+      <div class="bg-slate-50 rounded-2xl p-4 text-left text-xs space-y-2 border border-slate-200">
+        <div class="flex justify-between">
+          <span class="text-slate-500">পাস নম্বর:</span>
+          <span class="font-mono font-bold text-slate-900"><%= pass.passNumber %></span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">শিক্ষার্থী:</span>
+          <strong class="text-slate-900"><%= pass.studentName %> (<%= pass.studentIdCode %>)</strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">শ্রেণি:</span>
+          <strong class="text-slate-900"><%= pass.className %></strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">প্রস্থানের কারণ:</span>
+          <strong class="text-slate-900"><%= pass.reason %></strong>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-500">গ্রহণকারী:</span>
+          <strong class="text-slate-900"><%= pass.pickupPersonName || pass.guardianName %></strong>
+        </div>
+        <% if (pass.exitTimestamp) { %>
+          <div class="flex justify-between border-t border-slate-200 pt-2 text-emerald-800">
+            <span>প্রস্থান সময়:</span>
+            <strong><%= new Date(pass.exitTimestamp).toLocaleString('bn-BD') %></strong>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <div class="pt-2 text-slate-400 text-[11px]">
+      সার্ভার সিকিউরিটি প্রোটোকল দ্বারা এনক্রিপ্ট ও ভেরিফাইড।
+    </div>
+  </div>
+
+</body>
+</html>

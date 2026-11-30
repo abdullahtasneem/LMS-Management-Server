@@ -1,0 +1,106 @@
+<!-- Institutional Official Testimonial Certificate (প্রশংসাপত্র / Character Certificate) -->
+<div class="print-page w-[800px] min-h-[1050px] bg-white p-12 shadow-2xl rounded-sm border-8 border-double border-amber-700/80 mx-auto relative flex flex-col justify-between" style="background-image: radial-gradient(circle at center, rgba(254, 243, 199, 0.15) 0%, rgba(255, 255, 255, 1) 70%);">
+
+  <!-- Watermark Background Emblem -->
+  <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none">
+    <div class="text-[120px] font-bold font-serif-title uppercase text-center">
+      <%= tenant.code %>
+    </div>
+  </div>
+
+  <!-- Header Section -->
+  <div>
+    <!-- Top Metadata: Serial & Date -->
+    <div class="flex justify-between items-center text-xs text-slate-600 pb-4 border-b border-amber-700/30 font-medium">
+      <div>স্মারক নং: <span class="font-mono font-bold text-slate-900"><%= certificateSerial %></span></div>
+      <div>তারিখ: <span class="font-bold text-slate-900"><%= issueDateBn %> খ্রি. (<%= issueDateEn %>)</span></div>
+    </div>
+
+    <!-- Institution Branding -->
+    <div class="text-center mt-6">
+      <h1 class="text-3xl font-extrabold text-amber-950 tracking-wide font-serif-title leading-tight">
+        <%= tenant.nameBn || tenant.name %>
+      </h1>
+      <h2 class="text-sm font-semibold text-slate-600 uppercase tracking-widest mt-1">
+        <%= tenant.name %>
+      </h2>
+      <p class="text-xs text-slate-500 mt-1">
+        <%= tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %> 
+        <% if (tenant.eiinNumber) { %> • <span class="font-mono">EIIN: <%= tenant.eiinNumber %></span><% } %>
+      </p>
+
+      <!-- Certificate Title Plaque -->
+      <div class="inline-block my-6">
+        <div class="px-8 py-2 rounded-lg bg-gradient-to-r from-amber-800 via-amber-700 to-amber-800 text-white font-bold text-xl tracking-wider shadow-md border border-amber-600">
+          প্রশংসাপত্র (TESTIMONIAL)
+        </div>
+      </div>
+    </div>
+
+    <!-- Authentic Bengali Formal Testimonial Statement -->
+    <div class="text-justify text-base leading-relaxed text-slate-800 space-y-4 px-4 font-normal mt-2">
+      <p>
+        এই মর্মে প্রত্যয়ন করা যাইতেছে যে, 
+        <strong class="text-slate-950 font-bold border-b border-dotted border-slate-700 px-2"><%= student.user.fullNameBn || student.user.fullName %></strong>, 
+        পিতা: <strong class="text-slate-950 font-semibold"><%= guardian ? (guardian.fatherNameBn || guardian.fatherName) : 'তারিকুল ইসলাম' %></strong>, 
+        মাতা: <strong class="text-slate-950 font-semibold"><%= guardian ? (guardian.motherNameBn || guardian.motherName) : 'আয়েশা বেগম' %></strong>, 
+        বর্তমান ঠিকানা: <span class="text-slate-700"><%= student.presentAddress || 'মিরপুর, ঢাকা' %></span>; 
+        সে এই শিক্ষা প্রতিষ্ঠানের <strong class="text-indigo-900 font-bold"><%= classNameBn %></strong> শ্রেণির একজন নিয়মিত ও মনোযোগী শিক্ষার্থী ছিল। তাহার প্রাতিষ্ঠানিক শিক্ষার্থী শনাক্তকরণ কোড <strong class="font-mono text-slate-900"><%= student.studentIdCode %></strong>।
+      </p>
+
+      <p>
+        সে অত্র প্রতিষ্ঠান হইতে <strong class="font-semibold text-slate-900"><%= session %></strong> শিক্ষাবর্ষে কৃতিত্বের সহিত শিক্ষা সমাপ্ত করিয়াছে। সমাপনী ফলাফলে তাহার অর্জিত গ্রেড পয়েন্ট এভারেজ (জিপিএ) <strong class="font-bold text-amber-900 text-lg font-mono"><%= gpaBn %></strong> (GPA: <%= gpa %>)।
+      </p>
+
+      <p>
+        অধ্যয়নকালীন সময়ে তাহার স্বভাব ও নৈতিক চরিত্র <strong class="font-bold text-emerald-800"><%= conduct %></strong> ছিল। অত্র প্রতিষ্ঠানে অবস্থানকালে সে রাষ্ট্র বা প্রতিষ্ঠান পরিপন্থী কোনো ধরনের কার্যকলাপে জড়িত ছিল না।
+      </p>
+
+      <p class="font-medium pt-2 text-slate-700">
+        আমি তাহার ভবিষ্যৎ জীবনের সর্বাঙ্গীন মঙ্গল, সুস্বাস্থ্য ও উত্তরোত্তর সমৃদ্ধি কামনা করি।
+      </p>
+    </div>
+  </div>
+
+  <!-- Bottom Section: Official Seals, Signatures & Digital Verification -->
+  <div class="pt-10 border-t border-amber-700/30">
+    <div class="flex items-end justify-between px-4">
+      
+      <!-- Controller of Examinations -->
+      <div class="text-center w-48">
+        <div class="h-14 flex items-end justify-center">
+          <span class="font-serif-title italic text-sm text-slate-600">Exam Controller</span>
+        </div>
+        <div class="border-t-2 border-slate-600 pt-1 text-xs font-bold text-slate-800">
+          পরীক্ষা নিয়ন্ত্রক
+        </div>
+      </div>
+
+      <!-- Scannable Verification QR Code -->
+      <div class="flex flex-col items-center">
+        <div class="p-2 bg-white rounded-lg border border-amber-400 shadow-sm">
+          <img src="<%= qrCodeDataURI %>" alt="QR Code" class="w-24 h-24">
+        </div>
+        <span class="text-[9px] font-mono text-slate-500 mt-1">ডিজিটাল সত্যতা যাচাই QR</span>
+      </div>
+
+      <!-- Head of Institution / Principal -->
+      <div class="text-center w-48">
+        <div class="h-14 flex items-end justify-center">
+          <span class="font-serif-title italic text-sm text-amber-950 font-bold">Principal / Head</span>
+        </div>
+        <div class="border-t-2 border-slate-600 pt-1 text-xs font-bold text-slate-800">
+          অধ্যক্ষ / প্রতিষ্ঠান প্রধান
+        </div>
+        <div class="text-[10px] text-slate-500"><%= tenant.nameBn || tenant.name %></div>
+      </div>
+
+    </div>
+
+    <!-- Anti-fraud Verification Footer -->
+    <div class="text-center text-[10px] text-slate-400 mt-6 font-mono">
+      This is a system-generated authentic testimonial issued under RizeX EduCloud platform. Verification URL: <%= verifyUrl %>
+    </div>
+  </div>
+
+</div>

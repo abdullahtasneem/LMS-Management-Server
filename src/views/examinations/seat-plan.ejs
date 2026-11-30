@@ -1,0 +1,52 @@
+<!-- Printable Exam Seat Plan Labels (Bench & Room-wise) -->
+<div class="print-page w-[800px] min-h-[950px] bg-white p-8 shadow-xl rounded-2xl border-2 border-slate-300 mx-auto my-6">
+  <!-- Header -->
+  <div class="text-center pb-4 border-b-2 border-indigo-900">
+    <h1 class="text-xl font-bold font-siliguri text-slate-900 leading-tight">
+      <%= tenant.nameBn || tenant.name %>
+    </h1>
+    <span class="inline-block px-4 py-1 rounded-lg bg-indigo-900 text-white font-bold text-xs uppercase tracking-wider mt-1">
+      পরীক্ষার আসন বিন্যাস (EXAM SEAT PLAN LABELS)
+    </span>
+    <p class="text-xs font-bold text-indigo-800 mt-1"><%= exam ? exam.title : '' %> • শ্রেণি: <%= targetClass ? (targetClass.nameBn || targetClass.name) : '' %></p>
+  </div>
+
+  <!-- Seat Plan Grid (2 cards per row, ready for scissor cutout & bench paste) -->
+  <div class="grid grid-cols-2 gap-4 mt-6">
+    <% if (seatCards && seatCards.length > 0) { %>
+      <% seatCards.forEach(card => { %>
+        <div class="p-4 rounded-xl border-2 border-dashed border-slate-400 bg-slate-50 flex flex-col justify-between space-y-3 relative overflow-hidden">
+          <div class="flex items-center justify-between border-b border-slate-300 pb-2">
+            <span class="font-bold text-xs text-indigo-900"><%= card.roomNumber %></span>
+            <span class="font-mono font-extrabold text-sm text-purple-800 bg-purple-100 px-2 py-0.5 rounded border border-purple-300">
+              বেঞ্চ নং: <%= card.benchNumberBn %> (<%= card.benchNumber %>)
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <span class="text-[10px] text-slate-500 font-semibold uppercase block">শ্রেণি: <%= card.className %></span>
+            <div class="grid grid-cols-2 gap-2">
+              <% card.students.forEach((st, idx) => { %>
+                <div class="p-2 rounded-lg bg-white border border-slate-200">
+                  <span class="text-[9px] text-slate-400 font-mono block">শিক্ষার্থী <%= idx + 1 %></span>
+                  <strong class="text-xs text-slate-900 block truncate"><%= st.name %></strong>
+                  <div class="flex items-center justify-between text-[11px] font-mono mt-1">
+                    <span class="font-bold text-indigo-700">রোল: <%= st.rollBn %></span>
+                    <span class="text-slate-500 text-[10px]"><%= st.studentIdCode %></span>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-400">
+            <span><%= tenant.code %> • আসন স্টিকার</span>
+            <span>নিয়ম মেনে বসুন</span>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <div class="col-span-2 p-12 text-center text-slate-400 italic">কোনো আসন বিন্যাস ডাটা পাওয়া যায়নি।</div>
+    <% } %>
+  </div>
+</div>

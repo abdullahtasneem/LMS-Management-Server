@@ -1,0 +1,1127 @@
+<!-- Staff & HR Management Directory (Step 28) -->
+<style>
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(4px);
+  }
+</style>
+
+<!-- Safe JSON Data Injection -->
+<script id="hr-init-data" type="application/json">
+  <%- JSON.stringify({
+    staffList: staffList || [],
+    counts: counts || {},
+    selectableRoles: selectableRoles || [],
+    modules: modules || [],
+    filters: filters || {}
+  }) %>
+</script>
+
+<div class="max-w-7xl mx-auto space-y-6" x-data="hrStaffDirectory">
+  
+  <!-- Header Banner -->
+  <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+    <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            HR & Workforce Engine
+          </span>
+          <span class="text-xs text-slate-400">Step 28 Upgrade</span>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span>স্টাফ ও শিক্ষক ব্যবস্থাপনা (HR & Staff Management)</span>
+        </h1>
+        <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+          সকল শিক্ষক ও নন-টিচিং স্টাফদের সেন্ট্রাল এইচআর প্রোফাইল, হাজিরা ও বেতন ব্যবস্থাপনা। সফটওয়্যার অ্যাক্সেস সম্পূর্ণ অন-ডিমান্ড ও ইচ্ছাধীন।
+        </p>
+      </div>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <a href="/admin/hr/attendance" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>দৈনিক ক্লাসহাজিরা</span>
+        </a>
+        <a href="/admin/hr/leaves" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 flex items-center gap-1.5 transition">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          <span>ছুটি ব্যবস্থাপনা</span>
+        </a>
+        <button 
+          type="button" 
+          @click="openAddModal()" 
+          class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-900/40 flex items-center gap-2 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>নতুন স্টাফ যোগ করুন (Add Staff)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Metrics Strip -->
+  <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
+    <!-- Total Staff -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">মোট কর্মী (Total)</div>
+      <div class="text-2xl font-black text-slate-800 dark:text-white mt-1" x-text="counts.total || 0"></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">সকল শিক্ষক ও স্টাফ</div>
+    </div>
+
+    <!-- Teaching Staff -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-indigo-400 transition" @click="setCategory('TEACHING')">
+      <div class="text-[11px] font-bold text-indigo-500 uppercase tracking-wider">শিক্ষকবৃন্দ (Teaching)</div>
+      <div class="text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1" x-text="counts.teaching || 0"></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">অনুষদ সদস্য ও শিক্ষক</div>
+    </div>
+
+    <!-- Non-Teaching Staff -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-teal-400 transition" @click="setCategory('NON_TEACHING')">
+      <div class="text-[11px] font-bold text-teal-500 uppercase tracking-wider">নন-টিচিং (Staff)</div>
+      <div class="text-2xl font-black text-teal-600 dark:text-teal-400 mt-1" x-text="counts.nonTeaching || 0"></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">অফিস, হিসাব ও সহায়ক</div>
+    </div>
+
+    <!-- Software Access Enabled -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-emerald-400 transition" @click="setAccess('WITH_ACCESS')">
+      <div class="text-[11px] font-bold text-emerald-500 uppercase tracking-wider">সফটওয়্যার লগইন সক্রিয়</div>
+      <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1" x-text="counts.withAccess || 0"></div>
+      <div class="text-[10px] text-emerald-500/80 mt-0.5 font-medium">সিস্টেম ইউজার যুক্ত</div>
+    </div>
+
+    <!-- HR Only / Offline -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm cursor-pointer hover:border-amber-400 transition" @click="setAccess('HR_ONLY')">
+      <div class="text-[11px] font-bold text-amber-500 uppercase tracking-wider">শুধুমাত্র HR (অফলাইন)</div>
+      <div class="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1" x-text="counts.hrOnly || 0"></div>
+      <div class="text-[10px] text-amber-500/80 mt-0.5 font-medium">লগইনহীন কর্মী</div>
+    </div>
+
+    <!-- Active Now -->
+    <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">কর্মরত (Active)</div>
+      <div class="text-2xl font-black text-slate-800 dark:text-white mt-1" x-text="counts.active || 0"></div>
+      <div class="text-[10px] text-slate-400 mt-0.5">ছুটিতে আছেন: <span x-text="counts.onLeave || 0" class="font-bold text-rose-500"></span></div>
+    </div>
+  </div>
+
+  <!-- Filters & Controls Bar -->
+  <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    
+    <!-- Category & Access Filter Tabs -->
+    <div class="flex items-center gap-1.5 flex-wrap">
+      <!-- Category Filter -->
+      <button 
+        type="button" 
+        @click="setCategory('ALL')" 
+        :class="activeCategory === 'ALL' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        class="px-3 py-1.5 rounded-lg text-xs transition"
+      >
+        সকল ক্যাটাগরি (<span x-text="counts.total || 0"></span>)
+      </button>
+
+      <button 
+        type="button" 
+        @click="setCategory('TEACHING')" 
+        :class="activeCategory === 'TEACHING' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
+      >
+        <span>👨‍🏫 শিক্ষকবৃন্দ</span>
+        <span class="text-[10px] opacity-80" x-text="'(' + (counts.teaching || 0) + ')'"></span>
+      </button>
+
+      <button 
+        type="button" 
+        @click="setCategory('NON_TEACHING')" 
+        :class="activeCategory === 'NON_TEACHING' ? 'bg-teal-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
+      >
+        <span>🛠️ নন-টিচিং স্টাফ</span>
+        <span class="text-[10px] opacity-80" x-text="'(' + (counts.nonTeaching || 0) + ')'"></span>
+      </button>
+
+      <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1 hidden sm:block"></div>
+
+      <!-- Access Status Filter Dropdown / Pill -->
+      <select 
+        x-model="activeAccess" 
+        class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      >
+        <option value="ALL">অ্যাক্সেস: সকল (All Access)</option>
+        <option value="WITH_ACCESS">🟢 সফটওয়্যার লগইন আছে (With Login)</option>
+        <option value="HR_ONLY">⚪ অফলাইন / শুধুমাত্র HR (No Login)</option>
+      </select>
+    </div>
+
+    <!-- Search Input -->
+    <div class="relative w-full md:w-72">
+      <input 
+        type="text" 
+        x-model="searchQuery" 
+        placeholder="নাম, আইডি, ফোন, পদবী দিয়ে খুঁজুন..." 
+        class="w-full pl-9 pr-4 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white dark:focus:bg-slate-900 transition"
+      />
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <button 
+        type="button" 
+        x-show="searchQuery" 
+        @click="searchQuery = ''" 
+        class="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-600"
+      >✕</button>
+    </div>
+
+  </div>
+
+  <!-- Staff Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider border-b border-slate-200 dark:border-slate-800">
+          <tr>
+            <th class="px-5 py-3.5 font-bold">কর্মী পরিচিতি (Staff Member)</th>
+            <th class="px-4 py-3.5 font-bold">ক্যাটাগরি ও পদবী</th>
+            <th class="px-4 py-3.5 font-bold">চাকরির ধরন ও শিফট</th>
+            <th class="px-4 py-3.5 font-bold">সফটওয়্যার লগইন স্ট্যাটাস</th>
+            <th class="px-4 py-3.5 font-bold">স্ট্যাটাস</th>
+            <th class="px-5 py-3.5 font-bold text-right">কার্যক্রম (Actions)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+          <template x-for="staff in filteredStaff" :key="staff.id">
+            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+              
+              <!-- Staff Member Info with Silhouette Fallback -->
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <!-- Avatar or Silhouette -->
+                  <div class="w-11 h-11 rounded-full flex-shrink-0 flex items-center justify-center font-bold text-sm overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                    <template x-if="staff.photoUrl">
+                      <img :src="staff.photoUrl" :alt="staff.fullName" class="w-full h-full object-cover" />
+                    </template>
+                    <template x-if="!staff.photoUrl">
+                      <div class="flex items-center justify-center w-full h-full" :class="staff.gender === 'FEMALE' ? 'bg-pink-100 dark:bg-pink-950/40 text-pink-600' : 'bg-indigo-100 dark:bg-indigo-950/40 text-indigo-600'">
+                        <template x-if="staff.gender === 'FEMALE'">
+                          <!-- Female Silhouette SVG -->
+                          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2a5 5 0 0 1 5 5c0 2.21-1.43 4.09-3.41 4.75C16.8 12.63 19 15.06 19 18v3a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-3c0-2.94 2.2-5.37 5.41-6.25C8.43 11.09 7 9.21 7 7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3c0 1.66 1.34 3 3 3s3-1.34 3-3a3 3 0 0 0-3-3zm0 9c-2.67 0-6 1.34-6 4v1h12v-1c0-2.66-3.33-4-6-4z"/>
+                          </svg>
+                        </template>
+                        <template x-if="staff.gender !== 'FEMALE'">
+                          <!-- Male/General Silhouette SVG -->
+                          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 12c-4.42 0-8 2.24-8 5v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2c0-2.76-3.58-5-8-5z"/>
+                          </svg>
+                        </template>
+                      </div>
+                    </template>
+                  </div>
+
+                  <!-- Name and Identifiers -->
+                  <div>
+                    <div class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                      <a :href="'/admin/hr/staff/' + staff.id" class="hover:text-emerald-500 transition" x-text="staff.fullName"></a>
+                      <span class="text-[10px] px-1.5 py-0.2 rounded font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-500" x-text="staff.employeeId"></span>
+                    </div>
+                    <div class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
+                      <span x-text="staff.phone"></span>
+                      <template x-if="staff.email">
+                        <span class="text-slate-400">· <span x-text="staff.email"></span></span>
+                      </template>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Category & Designation -->
+              <td class="px-4 py-4">
+                <div class="flex flex-col items-start gap-1">
+                  <span 
+                    class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                    :class="staff.category === 'TEACHING' ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800' : 'bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800'"
+                    x-text="staff.category === 'TEACHING' ? 'শিক্ষক (Teaching)' : 'নন-টিচিং (Staff)'"
+                  ></span>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-300" x-text="staff.designation"></span>
+                  <template x-if="staff.department">
+                    <span class="text-[10px] text-slate-400" x-text="staff.department"></span>
+                  </template>
+                </div>
+              </td>
+
+              <!-- Employment Type & Shift -->
+              <td class="px-4 py-4">
+                <div class="text-xs font-medium text-slate-700 dark:text-slate-300" x-text="staff.employmentType || 'PERMANENT'"></div>
+                <div class="text-[11px] text-slate-400 mt-0.5">
+                  <span x-text="staff.shift ? staff.shift + ' Shift' : 'General'"></span> · 
+                  মূল বেতন: ৳<span x-text="Number(staff.basicSalary || 0).toLocaleString()"></span>
+                </div>
+              </td>
+
+              <!-- On-Demand Software Access Status -->
+              <td class="px-4 py-4">
+                <template x-if="staff.hasSystemAccess">
+                  <div class="flex flex-col items-start gap-1">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
+                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                      <span>লগইন সক্রিয় (<span x-text="staff.role"></span>)</span>
+                    </span>
+                    <button 
+                      type="button" 
+                      @click="openManageAccessModal(staff)" 
+                      class="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
+                    >
+                      অ্যাক্সেস বা পাসওয়ার্ড পরিবর্তন
+                    </button>
+                  </div>
+                </template>
+
+                <template x-if="!staff.hasSystemAccess">
+                  <div class="flex flex-col items-start gap-1.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+                      <span>⚪ অফলাইন / শুধুমাত্র HR</span>
+                    </span>
+                    <button 
+                      type="button" 
+                      @click="openGrantAccessModal(staff)" 
+                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 transition flex items-center gap-1"
+                    >
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                      </svg>
+                      <span>লগইন দিন (Grant Access)</span>
+                    </button>
+                  </div>
+                </template>
+              </td>
+
+              <!-- Status -->
+              <td class="px-4 py-4">
+                <span 
+                  class="px-2.5 py-1 rounded-full text-xs font-bold"
+                  :class="{
+                    'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800': staff.status === 'ACTIVE',
+                    'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800': staff.status === 'ON_LEAVE',
+                    'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800': staff.status === 'SUSPENDED' || staff.status === 'TERMINATED',
+                    'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400': staff.status === 'RESIGNED'
+                  }"
+                  x-text="staff.status"
+                ></span>
+              </td>
+
+              <!-- Actions -->
+              <td class="px-5 py-4 text-right">
+                <div class="flex items-center justify-end gap-1.5">
+                  
+                  <!-- View Profile -->
+                  <a 
+                    :href="'/admin/hr/staff/' + staff.id" 
+                    title="সম্পূর্ণ প্রোফাইল দেখুন" 
+                    class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    </svg>
+                  </a>
+
+                  <!-- Print ID Card -->
+                  <a 
+                    :href="'/admin/hr/staff/' + staff.id + '/id-card'" 
+                    target="_blank" 
+                    title="স্টাফ ডিজিটাল আইডি কার্ড" 
+                    class="p-1.5 rounded-lg text-purple-500 hover:text-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+                    </svg>
+                  </a>
+
+                  <!-- Appointment Letter -->
+                  <a 
+                    :href="'/admin/hr/staff/' + staff.id + '/appointment-letter'" 
+                    target="_blank" 
+                    title="নিয়োগপত্র প্রিন্ট করুন" 
+                    class="p-1.5 rounded-lg text-teal-500 hover:text-teal-700 hover:bg-teal-50 dark:hover:bg-teal-950/50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </a>
+
+                  <!-- Edit Staff Details -->
+                  <button 
+                    type="button" 
+                    @click="openEditModal(staff)" 
+                    title="স্টাফ তথ্য সম্পাদনা" 
+                    class="p-1.5 rounded-lg text-indigo-500 hover:text-indigo-700 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+
+                  <!-- Delete Staff -->
+                  <button 
+                    type="button" 
+                    @click="deleteStaff(staff)" 
+                    title="স্টাফ রেকর্ড মুছে ফেলুন" 
+                    class="p-1.5 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+
+                </div>
+              </td>
+
+            </tr>
+          </template>
+
+          <!-- Empty State -->
+          <tr x-show="filteredStaff.length === 0">
+            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+              <div class="text-4xl mb-2">🔍</div>
+              <div class="font-bold text-base text-slate-700 dark:text-slate-300">কোনো স্টাফ বা শিক্ষক রেকর্ড পাওয়া যায়নি</div>
+              <div class="text-xs text-slate-400 mt-1">অনুগ্রহ করে ফিল্টার পরিবর্তন করুন অথবা নতুন স্টাফ যোগ করুন।</div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add / Edit Staff Modal -->
+  <dialog 
+    id="staffFormModal" 
+    x-ref="staffFormModal" 
+    class="p-0 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 backdrop:bg-slate-950/75 max-w-4xl w-full max-h-[92vh] overflow-hidden text-slate-800 dark:text-slate-200"
+  >
+    <div class="flex flex-col h-full max-h-[92vh]">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white" x-text="isEditMode ? 'স্টাফ তথ্য সম্পাদনা (Edit Staff)' : 'নতুন স্টাফ / শিক্ষক যোগ করুন (Add New Staff)'"></h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">মৌলিক তথ্য, পদবী, চাকরির ধরন এবং বেতন নির্ধারণ করুন।</p>
+        </div>
+        <button 
+          type="button" 
+          @click="closeStaffModal()" 
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-lg text-lg leading-none"
+        >✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex border-b border-slate-200 dark:border-slate-800 px-6 bg-slate-100/60 dark:bg-slate-900 text-xs font-semibold">
+        <button 
+          type="button" 
+          @click="formTab = 'BASIC'" 
+          :class="formTab === 'BASIC' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2 font-bold' : 'text-slate-500 hover:text-slate-700'" 
+          class="py-3 px-4 transition"
+        >
+          ১. ব্যক্তিগত ও পরিচিতি
+        </button>
+        <button 
+          type="button" 
+          @click="formTab = 'EMPLOYMENT'" 
+          :class="formTab === 'EMPLOYMENT' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2 font-bold' : 'text-slate-500 hover:text-slate-700'" 
+          class="py-3 px-4 transition"
+        >
+          ২. চাকরি ও পদবী
+        </button>
+        <button 
+          type="button" 
+          @click="formTab = 'SALARY'" 
+          :class="formTab === 'SALARY' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2 font-bold' : 'text-slate-500 hover:text-slate-700'" 
+          class="py-3 px-4 transition"
+        >
+          ৩. বেতন ও ব্যাংক হিসাব
+        </button>
+        <template x-if="!isEditMode">
+          <button 
+            type="button" 
+            @click="formTab = 'ACCESS'" 
+            :class="formTab === 'ACCESS' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 border-b-2 font-bold' : 'text-slate-500 hover:text-slate-700'" 
+            class="py-3 px-4 transition flex items-center gap-1.5"
+          >
+            <span>৪. সফটওয়্যার লগইন (ঐচ্ছিক)</span>
+            <span class="w-2 h-2 rounded-full" :class="staffForm.grantLoginNow ? 'bg-emerald-500' : 'bg-slate-400'"></span>
+          </button>
+        </template>
+      </div>
+
+      <!-- Form Content -->
+      <form @submit.prevent="submitStaffForm" class="flex-1 overflow-y-auto p-6 space-y-5">
+        
+        <!-- Tab 1: Basic Information -->
+        <div x-show="formTab === 'BASIC'" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পূর্ণ নাম (ইংরেজি) *</label>
+              <input type="text" x-model="staffForm.fullName" required placeholder="e.g. Mohammad Harun-ur-Rashid" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পূর্ণ নাম (বাংলা)</label>
+              <input type="text" x-model="staffForm.fullNameBn" placeholder="যেমন: মোহাম্মদ হারুন-অর-রশীদ" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">মোবাইল নম্বর *</label>
+              <input type="text" x-model="staffForm.phone" required placeholder="017XXXXXXXX" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">ইমেইল ঠিকানা (ঐচ্ছিক)</label>
+              <input type="email" x-model="staffForm.email" placeholder="staff@institution.edu.bd" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লিঙ্গ (Gender) *</label>
+              <select x-model="staffForm.gender" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="MALE">পুরুষ (Male)</option>
+                <option value="FEMALE">মহিলা (Female)</option>
+                <option value="OTHER">অন্যান্য (Other)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">রক্তের গ্রুপ (Blood Group)</label>
+              <select x-model="staffForm.bloodGroup" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="">নির্বাচন করুন</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">জাতীয় পরিচয়পত্র / জন্ম নিবন্ধন (NID)</label>
+              <input type="text" x-model="staffForm.nidNumber" placeholder="NID Number" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">জন্ম তারিখ (Date of Birth)</label>
+              <input type="date" x-model="staffForm.dateOfBirth" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 2: Employment & Designation -->
+        <div x-show="formTab === 'EMPLOYMENT'" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">স্টাফ ক্যাটাগরি *</label>
+              <select x-model="staffForm.category" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold">
+                <option value="TEACHING">👨‍🏫 TEACHING (শিক্ষক / অনুষদ)</option>
+                <option value="NON_TEACHING">🛠️ NON_TEACHING (অফিস ও অন্যান্য স্টাফ)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পদবী (Designation) *</label>
+              <input type="text" x-model="staffForm.designation" required placeholder="e.g. Senior Teacher / Assistant Accountant / Security Guard" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">বিভাগ / অনুষদ (Department)</label>
+              <input type="text" x-model="staffForm.department" placeholder="e.g. Science / Accounts / Administration / Hifz" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">চাকরির ধরন (Employment Type)</label>
+              <select x-model="staffForm.employmentType" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                <option value="PERMANENT">স্থায়ী (Permanent)</option>
+                <option value="PART_TIME">খণ্ডকালীন (Part-Time)</option>
+                <option value="CONTRACTUAL">চুক্তিভিত্তিক (Contractual)</option>
+                <option value="PROBATIONARY">শিক্ষানবিস (Probationary)</option>
+                <option value="GUEST">অতিথি শিক্ষক / ভিজিটিং (Guest)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">যোগদানের তারিখ (Joining Date)</label>
+              <input type="date" x-model="staffForm.joiningDate" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">বায়োমেট্রিক ডিভাইস কোড / RFID (Device Punch Code)</label>
+              <input type="text" x-model="staffForm.deviceCode" placeholder="যেমন: 1005 (ডিভাইস ইউজার আইডি)" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+              <p class="text-[10px] text-slate-400 mt-0.5">ডিজিটাল হাজিরা মেশিনে যে আইডি পাঞ্চ হবে</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 3: Salary & Banking -->
+        <div x-show="formTab === 'SALARY'" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">মূল বেতন (Basic Salary) *</label>
+              <input type="number" x-model.number="staffForm.basicSalary" min="0" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">বাড়ি ভাড়া ভাতা (House Rent)</label>
+              <input type="number" x-model.number="staffForm.houseRent" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">চিকিৎসা ভাতা (Medical)</label>
+              <input type="number" x-model.number="staffForm.medicalAllowance" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">যাতায়াত ভাতা (Transport)</label>
+              <input type="number" x-model.number="staffForm.transportAllowance" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">বিশেষ ভাতা (Special Allowance)</label>
+              <input type="number" x-model.number="staffForm.specialAllowance" min="0" placeholder="0.00" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+            </div>
+
+            <div class="bg-emerald-50 dark:bg-emerald-950/40 p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 flex flex-col justify-center">
+              <span class="text-[10px] font-bold text-emerald-600 uppercase">সর্বমোট মাসিক বেতন (Gross Salary)</span>
+              <span class="text-xl font-black text-emerald-700 dark:text-emerald-300 font-mono mt-0.5">
+                ৳<span x-text="calculateGrossSalary().toLocaleString()"></span>
+              </span>
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">ব্যাংক একাউন্ট নম্বর ও ব্যাংকের নাম</label>
+              <input type="text" x-model="staffForm.bankAccountNo" placeholder="যেমন: Dutch-Bangla Bank - 123.456.7890" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">মোবাইল ব্যাংকিং (bKash/Nagad/Rocket)</label>
+              <input type="text" x-model="staffForm.mobileBankingNo" placeholder="017XXXXXXXX (Personal)" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 4: Optional Initial System Login (Add Mode Only) -->
+        <template x-if="!isEditMode">
+          <div x-show="formTab === 'ACCESS'" class="space-y-4">
+            
+            <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+              <label class="flex items-center gap-3 cursor-pointer">
+                <input type="checkbox" x-model="staffForm.grantLoginNow" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+                <div>
+                  <div class="text-sm font-bold text-slate-800 dark:text-white">এখনই সফটওয়্যার লগইন একাউন্ট সক্রিয় করুন (Grant Software Login Now)</div>
+                  <div class="text-xs text-slate-500 dark:text-slate-400">ডিফল্টভাবে বন্ধ থাকে। টিক দিলে ইনিশিয়ালি লগইন ইউজার তৈরি হবে। পরে যেকোনো সময়ও দেওয়া বা প্রত্যাহার করা যায়।</div>
+                </div>
+              </label>
+            </div>
+
+            <div x-show="staffForm.grantLoginNow" class="space-y-4 pt-2">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">সফটওয়্যার রোল (Role) *</label>
+                  <select x-model="staffForm.role" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold">
+                    <template x-for="r in selectableRoles" :key="r.key">
+                      <option :value="r.key" x-text="r.nameEn + ' (' + r.nameBn + ')'"></option>
+                    </template>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন পাসওয়ার্ড *</label>
+                  <input type="text" x-model="staffForm.password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </template>
+
+        <!-- Form Actions -->
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button 
+            type="button" 
+            @click="closeStaffModal()" 
+            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+          >
+            বাতিল (Cancel)
+          </button>
+          <button 
+            type="submit" 
+            :disabled="isSubmitting" 
+            class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition flex items-center gap-2"
+          >
+            <span x-text="isSubmitting ? 'সংরক্ষণ হচ্ছে...' : (isEditMode ? 'পরিবর্তন সংরক্ষণ করুন' : 'স্টাফ রেকর্ড তৈরি করুন')"></span>
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </dialog>
+
+  <!-- On-Demand Software Access Modal -->
+  <dialog 
+    id="accessModal" 
+    x-ref="accessModal" 
+    class="p-0 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 backdrop:bg-slate-950/75 max-w-xl w-full overflow-hidden text-slate-800 dark:text-slate-200"
+  >
+    <div class="flex flex-col">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <div>
+          <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+            <span>সফটওয়্যার অ্যাক্সেস কন্ট্রোল (Software Access)</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            <span class="font-bold text-slate-700 dark:text-slate-200" x-text="selectedStaff?.fullName"></span> - <span x-text="selectedStaff?.designation"></span>
+          </p>
+        </div>
+        <button 
+          type="button" 
+          @click="closeAccessModal()" 
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-lg text-lg leading-none"
+        >✕</button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 space-y-5">
+        
+        <!-- Case A: Currently No Access (Grant Flow) -->
+        <template x-if="selectedStaff && !selectedStaff.hasSystemAccess">
+          <form @submit.prevent="submitGrantAccess" class="space-y-4">
+            <div class="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl text-xs text-amber-700 dark:text-amber-300">
+              💡 এই কর্মী বর্তমানে অফলাইনে আছেন। আপনি এখন সফটওয়্যার লগইন আইডি প্রদান করতে পারেন।
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন রোল (System Role) *</label>
+              <select x-model="accessForm.role" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold">
+                <template x-for="r in selectableRoles" :key="r.key">
+                  <option :value="r.key" x-text="r.nameEn + ' (' + r.nameBn + ')'"></option>
+                </template>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন ইমেইল (বা ইউজারনেম) *</label>
+              <input type="email" x-model="accessForm.email" required placeholder="login@institution.edu.bd" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন পাসওয়ার্ড *</label>
+              <input type="text" x-model="accessForm.password" required placeholder="পাসওয়ার্ড প্রদান করুন" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
+            </div>
+
+            <div class="pt-3 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
+              <button type="button" @click="closeAccessModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">বাতিল</button>
+              <button type="submit" :disabled="isSubmitting" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition">
+                লগইন সক্রিয় করুন (Grant Access)
+              </button>
+            </div>
+          </form>
+        </template>
+
+        <!-- Case B: Currently Has Access (Manage / Revoke / Password Reset) -->
+        <template x-if="selectedStaff && selectedStaff.hasSystemAccess">
+          <div class="space-y-4">
+            <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300">সফটওয়্যার লগইন সক্রিয় রয়েছে</div>
+                <div class="text-[11px] text-emerald-600 dark:text-emerald-400">রোল: <span class="font-bold" x-text="selectedStaff.role"></span> · ইমেইল: <span x-text="selectedStaff.email"></span></div>
+              </div>
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+            </div>
+
+            <!-- Password Reset Form -->
+            <form @submit.prevent="submitPasswordReset" class="space-y-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40">
+              <div class="text-xs font-bold text-slate-700 dark:text-slate-300">পাসওয়ার্ড রিসেট করুন (Reset Password)</div>
+              <div class="flex gap-2">
+                <input type="text" x-model="passwordResetInput" required placeholder="নতুন পাসওয়ার্ড টাইপ করুন" class="flex-1 px-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+                <button type="submit" :disabled="isSubmitting" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
+                  রিসেট
+                </button>
+              </div>
+            </form>
+
+            <!-- Revoke Access Block -->
+            <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20 space-y-2">
+              <div class="text-xs font-bold text-rose-700 dark:text-rose-400">সফটওয়্যার অ্যাক্সেস প্রত্যাহার (Revoke Access)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                অ্যাক্সেস প্রত্যাহার করলে এই কর্মীর পোর্টাল লগইন নিষ্ক্রিয় হবে কিন্তু তাঁর এইচআর প্রোফাইল, উপস্থিতি ও বেতনের ইতিহাস ১০০% অক্ষুণ্ণ থাকবে।
+              </p>
+              <button 
+                type="button" 
+                @click="submitRevokeAccess" 
+                :disabled="isSubmitting" 
+                class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5"
+              >
+                <span>অ্যাক্সেস বন্ধ করুন (Revoke Login)</span>
+              </button>
+            </div>
+          </div>
+        </template>
+
+      </div>
+
+    </div>
+  </dialog>
+
+</div>
+
+<script>
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('hrStaffDirectory', () => {
+      const initData = JSON.parse(document.getElementById('hr-init-data').textContent || '{}');
+
+      return {
+        staffList: initData.staffList || [],
+        counts: initData.counts || {},
+        selectableRoles: initData.selectableRoles || [],
+        modules: initData.modules || [],
+        activeCategory: initData.filters?.category || 'ALL',
+        activeAccess: initData.filters?.accessStatus || 'ALL',
+        searchQuery: initData.filters?.search || '',
+        
+        // Modal states
+        isEditMode: false,
+        formTab: 'BASIC',
+        isSubmitting: false,
+        selectedStaff: null,
+        passwordResetInput: '',
+        
+        staffForm: {
+          id: null,
+          fullName: '',
+          fullNameBn: '',
+          phone: '',
+          email: '',
+          gender: 'MALE',
+          bloodGroup: '',
+          nidNumber: '',
+          dateOfBirth: '',
+          category: 'TEACHING',
+          designation: '',
+          department: '',
+          employmentType: 'PERMANENT',
+          joiningDate: '',
+          deviceCode: '',
+          basicSalary: 0,
+          houseRent: 0,
+          medicalAllowance: 0,
+          transportAllowance: 0,
+          specialAllowance: 0,
+          bankAccountNo: '',
+          mobileBankingNo: '',
+          grantLoginNow: false,
+          role: 'TEACHER',
+          password: ''
+        },
+
+        accessForm: {
+          role: 'TEACHER',
+          email: '',
+          password: ''
+        },
+
+        get filteredStaff() {
+          return this.staffList.filter(s => {
+            // Category filter
+            if (this.activeCategory !== 'ALL' && s.category !== this.activeCategory) return false;
+
+            // Access filter
+            if (this.activeAccess === 'WITH_ACCESS' && !s.hasSystemAccess) return false;
+            if (this.activeAccess === 'HR_ONLY' && s.hasSystemAccess) return false;
+
+            // Search query
+            if (this.searchQuery) {
+              const q = this.searchQuery.toLowerCase();
+              const name = (s.fullName || '').toLowerCase();
+              const nameBn = (s.fullNameBn || '').toLowerCase();
+              const empId = (s.employeeId || '').toLowerCase();
+              const phone = (s.phone || '').toLowerCase();
+              const desig = (s.designation || '').toLowerCase();
+              if (!name.includes(q) && !nameBn.includes(q) && !empId.includes(q) && !phone.includes(q) && !desig.includes(q)) {
+                return false;
+              }
+            }
+            return true;
+          });
+        },
+
+        setCategory(cat) {
+          this.activeCategory = cat;
+        },
+
+        setAccess(acc) {
+          this.activeAccess = acc;
+        },
+
+        calculateGrossSalary() {
+          return (Number(this.staffForm.basicSalary) || 0) +
+            (Number(this.staffForm.houseRent) || 0) +
+            (Number(this.staffForm.medicalAllowance) || 0) +
+            (Number(this.staffForm.transportAllowance) || 0) +
+            (Number(this.staffForm.specialAllowance) || 0);
+        },
+
+        openAddModal() {
+          this.isEditMode = false;
+          this.formTab = 'BASIC';
+          this.staffForm = {
+            id: null,
+            fullName: '',
+            fullNameBn: '',
+            phone: '',
+            email: '',
+            gender: 'MALE',
+            bloodGroup: '',
+            nidNumber: '',
+            dateOfBirth: '',
+            category: this.activeCategory === 'NON_TEACHING' ? 'NON_TEACHING' : 'TEACHING',
+            designation: '',
+            department: '',
+            employmentType: 'PERMANENT',
+            joiningDate: new Date().toISOString().split('T')[0],
+            deviceCode: '',
+            basicSalary: 0,
+            houseRent: 0,
+            medicalAllowance: 0,
+            transportAllowance: 0,
+            specialAllowance: 0,
+            bankAccountNo: '',
+            mobileBankingNo: '',
+            grantLoginNow: false,
+            role: 'TEACHER',
+            password: ''
+          };
+          this.$refs.staffFormModal.showModal();
+        },
+
+        openEditModal(staff) {
+          this.isEditMode = true;
+          this.formTab = 'BASIC';
+          this.staffForm = {
+            id: staff.id,
+            fullName: staff.fullName,
+            fullNameBn: staff.fullNameBn || '',
+            phone: staff.phone,
+            email: staff.email || '',
+            gender: staff.gender || 'MALE',
+            bloodGroup: staff.bloodGroup || '',
+            nidNumber: staff.nidNumber || '',
+            dateOfBirth: staff.dateOfBirth ? staff.dateOfBirth.split('T')[0] : '',
+            category: staff.category || 'TEACHING',
+            designation: staff.designation,
+            department: staff.department || '',
+            employmentType: staff.employmentType || 'PERMANENT',
+            joiningDate: staff.joiningDate ? staff.joiningDate.split('T')[0] : '',
+            deviceCode: staff.deviceCode || '',
+            basicSalary: Number(staff.basicSalary || 0),
+            houseRent: Number(staff.houseRent || 0),
+            medicalAllowance: Number(staff.medicalAllowance || 0),
+            transportAllowance: Number(staff.transportAllowance || 0),
+            specialAllowance: Number(staff.specialAllowance || 0),
+            bankAccountNo: staff.bankAccountNo || '',
+            mobileBankingNo: staff.mobileBankingNo || '',
+            grantLoginNow: false,
+            role: staff.role || 'TEACHER',
+            password: ''
+          };
+          this.$refs.staffFormModal.showModal();
+        },
+
+        closeStaffModal() {
+          this.$refs.staffFormModal.close();
+        },
+
+        async submitStaffForm() {
+          this.isSubmitting = true;
+          try {
+            const url = this.isEditMode ? `/admin/hr/staff/${this.staffForm.id}` : '/admin/hr/staff';
+            const method = this.isEditMode ? 'PUT' : 'POST';
+
+            const res = await fetch(url, {
+              method,
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(this.staffForm)
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to save staff record');
+
+            // Refresh or update local state
+            if (this.isEditMode) {
+              const idx = this.staffList.findIndex(s => s.id === this.staffForm.id);
+              if (idx !== -1) this.staffList[idx] = data.staff;
+            } else {
+              this.staffList.unshift(data.staff);
+              this.counts.total = (this.counts.total || 0) + 1;
+              if (data.staff.category === 'TEACHING') this.counts.teaching = (this.counts.teaching || 0) + 1;
+              else this.counts.nonTeaching = (this.counts.nonTeaching || 0) + 1;
+              if (data.staff.hasSystemAccess) this.counts.withAccess = (this.counts.withAccess || 0) + 1;
+              else this.counts.hrOnly = (this.counts.hrOnly || 0) + 1;
+            }
+
+            this.closeStaffModal();
+            alert(data.message || 'স্টাফ রেকর্ড সফলভাবে সংরক্ষিত হয়েছে!');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          } finally {
+            this.isSubmitting = false;
+          }
+        },
+
+        openGrantAccessModal(staff) {
+          this.selectedStaff = staff;
+          this.accessForm = {
+            role: staff.category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF',
+            email: staff.email || `${(staff.employeeId || 'staff').toLowerCase()}@institution.edu`,
+            password: 'TempPassword123!'
+          };
+          this.$refs.accessModal.showModal();
+        },
+
+        openManageAccessModal(staff) {
+          this.selectedStaff = staff;
+          this.passwordResetInput = '';
+          this.$refs.accessModal.showModal();
+        },
+
+        closeAccessModal() {
+          this.$refs.accessModal.close();
+        },
+
+        async submitGrantAccess() {
+          if (!this.selectedStaff) return;
+          this.isSubmitting = true;
+          try {
+            const res = await fetch(`/admin/hr/staff/${this.selectedStaff.id}/grant-access`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(this.accessForm)
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to grant access');
+
+            const idx = this.staffList.findIndex(s => s.id === this.selectedStaff.id);
+            if (idx !== -1) {
+              this.staffList[idx] = data.staff;
+              this.counts.withAccess = (this.counts.withAccess || 0) + 1;
+              this.counts.hrOnly = Math.max(0, (this.counts.hrOnly || 0) - 1);
+            }
+
+            this.closeAccessModal();
+            alert('সফটওয়্যার লগইন সফলভাবে সক্রিয় করা হয়েছে!');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          } finally {
+            this.isSubmitting = false;
+          }
+        },
+
+        async submitRevokeAccess() {
+          if (!this.selectedStaff || !confirm(`আপনি কি নিশ্চিত যে ${this.selectedStaff.fullName}-এর সফটওয়্যার লগইন প্রত্যাহার করতে চান?\n\n(উপস্থিতি ও বেতনের ডাটা অক্ষুণ্ণ থাকবে)`)) return;
+          this.isSubmitting = true;
+          try {
+            const res = await fetch(`/admin/hr/staff/${this.selectedStaff.id}/revoke-access`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to revoke access');
+
+            const idx = this.staffList.findIndex(s => s.id === this.selectedStaff.id);
+            if (idx !== -1) {
+              this.staffList[idx] = data.staff;
+              this.counts.withAccess = Math.max(0, (this.counts.withAccess || 0) - 1);
+              this.counts.hrOnly = (this.counts.hrOnly || 0) + 1;
+            }
+
+            this.closeAccessModal();
+            alert('লগইন অ্যাক্সেস প্রত্যাহার করা হয়েছে।');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          } finally {
+            this.isSubmitting = false;
+          }
+        },
+
+        async submitPasswordReset() {
+          if (!this.selectedStaff || !this.passwordResetInput) return;
+          this.isSubmitting = true;
+          try {
+            const res = await fetch(`/admin/hr/staff/${this.selectedStaff.id}/reset-password`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ password: this.passwordResetInput })
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to reset password');
+
+            alert('পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে!');
+            this.passwordResetInput = '';
+            this.closeAccessModal();
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          } finally {
+            this.isSubmitting = false;
+          }
+        },
+
+        async deleteStaff(staff) {
+          if (!confirm(`আপনি কি নিশ্চিত যে ${staff.fullName}-এর রেকর্ড সম্পূর্ণ মুছে ফেলতে চান?`)) return;
+          try {
+            const res = await fetch(`/admin/hr/staff/${staff.id}`, {
+              method: 'DELETE',
+              headers: { 'Accept': 'application/json' }
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to delete staff member');
+
+            this.staffList = this.staffList.filter(s => s.id !== staff.id);
+            this.counts.total = Math.max(0, (this.counts.total || 0) - 1);
+            alert('স্টাফ রেকর্ড মুছে ফেলা হয়েছে।');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          }
+        }
+
+      };
+    });
+  });
+</script>

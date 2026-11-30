@@ -1,0 +1,246 @@
+<!-- Thermal POS Money Receipt Template (80mm & 58mm Multi-Paper Support) -->
+<%
+  const pSize = (typeof settings !== 'undefined' && settings.paperSize) ? settings.paperSize : 'THERMAL_80MM';
+  const is58mm = pSize === 'THERMAL_58MM';
+  const showPhoto = (typeof settings !== 'undefined' && typeof settings.showStudentPhoto !== 'undefined') ? settings.showStudentPhoto : false;
+  const showGuardian = (typeof settings !== 'undefined' && typeof settings.showGuardianName !== 'undefined') ? settings.showGuardianName : true;
+  const showClass = (typeof settings !== 'undefined' && typeof settings.showClassRoll !== 'undefined') ? settings.showClassRoll : true;
+  const showDue = (typeof settings !== 'undefined' && typeof settings.showPreviousDue !== 'undefined') ? settings.showPreviousDue : true;
+  const showMethod = (typeof settings !== 'undefined' && typeof settings.showPaymentMethod !== 'undefined') ? settings.showPaymentMethod : true;
+  const showCollected = (typeof settings !== 'undefined' && typeof settings.showCollectedBy !== 'undefined') ? settings.showCollectedBy : true;
+  const showQR = (typeof settings !== 'undefined' && typeof settings.showQrCode !== 'undefined') ? settings.showQrCode : true;
+  const footerNote = (typeof settings !== 'undefined' && settings.customFooterNote) ? settings.customFooterNote : 'Paid fees are non-refundable / জমাকৃত ফি কোনো অবস্থাতেই অফেরতযোগ্য নয়।';
+  const customNote = (typeof settings !== 'undefined' && settings.customNote) ? settings.customNote : 'ধন্যবাদ! সফটওয়্যার পরিচালনায় RizeX EduCloud.';
+  const signTitle = (typeof settings !== 'undefined' && settings.signatoryTitleBn) ? settings.signatoryTitleBn : 'হিসাবরক্ষক / ক্যাশিয়ার';
+  const cashierSig = (typeof settings !== 'undefined' && settings.cashierSignatureUrl) ? settings.cashierSignatureUrl : '';
+%>
+
+<style>
+  @media print {
+    @page {
+      size: <%= is58mm ? '58mm auto' : '80mm auto' %>;
+      margin: 0;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      background: white !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-page {
+      box-shadow: none !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: <%= is58mm ? '8px 4px' : '12px 8px' %> !important;
+      width: 100% !important;
+      max-width: <%= is58mm ? '58mm' : '80mm' %> !important;
+    }
+    .no-print {
+      display: none !important;
+    }
+  }
+</style>
+
+<!-- Floating Print Controls (Hidden in Print) -->
+<div class="no-print max-w-sm mx-auto mb-4 flex items-center justify-between gap-2 bg-slate-900 text-white p-2.5 rounded-xl text-xs shadow-lg">
+  <div class="flex items-center space-x-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+    <span class="font-bold"><%= is58mm ? '৫৮মিমি থার্মাল' : '৮০মিমি থার্মাল' %></span>
+  </div>
+  <div class="flex items-center space-x-1.5">
+    <button onclick="window.print()" class="px-3 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-lg transition">
+      🖨️ প্রিন্ট করুন
+    </button>
+    <a href="/accounts/invoices/<%= invoice.id %>/receipt-a4" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded-lg transition">
+      A4/A5
+    </a>
+  </div>
+</div>
+
+<div 
+  class="print-page bg-white mx-auto text-slate-900 font-mono border border-dashed border-slate-300 shadow-sm transition-all"
+  data-paper-size="<%= pSize %>"
+  style="width: <%= is58mm ? '220px' : '300px' %>; padding: <%= is58mm ? '10px 8px' : '16px' %>; font-size: <%= is58mm ? '10px' : '11px' %>; font-family: 'Courier New', Courier, monospace;"
+>
+  
+  <!-- Header with Optional Photo -->
+  <div class="text-center pb-2.5 border-b border-dashed border-slate-400">
+    <% if (showPhoto && (invoice.studentAvatarUrl || invoice.avatarUrl)) { %>
+      <div class="w-12 h-12 rounded-full overflow-hidden mx-auto mb-1 border border-slate-300">
+        <img src="<%= invoice.studentAvatarUrl || invoice.avatarUrl %>" alt="Student" class="w-full h-full object-cover">
+      </div>
+    <% } else if (showPhoto) { %>
+      <div class="w-12 h-12 rounded-full overflow-hidden mx-auto mb-1 border border-slate-300 flex items-center justify-center">
+        <%- renderAvatar(invoice, { size: 'sm' }) %>
+      </div>
+    <% } %>
+
+    <h1 class="font-bold uppercase tracking-wide leading-tight <%= is58mm ? 'text-xs' : 'text-sm' %>"><%= tenant.name %></h1>
+    <% if (tenant.nameBn) { %>
+      <p class="text-[9px] text-slate-600 mt-0.5"><%= tenant.nameBn %></p>
+    <% } %>
+    <p class="text-[9px] text-slate-500"><%= tenant.address %></p>
+    <p class="text-[9px] text-slate-500">ফোন: <%= tenant.phone %></p>
+    
+    <div class="text-[9px] font-bold mt-1.5 border border-slate-900 py-0.5 tracking-wider uppercase">
+      MONEY RECEIPT (মানি রসিদ)
+    </div>
+  </div>
+
+  <!-- Meta Information -->
+  <div class="py-2 border-b border-dashed border-slate-400 space-y-0.5 text-[10px]">
+    <div class="flex justify-between">
+      <span>রসিদ / RCT:</span>
+      <span class="font-bold"><%= transaction.receiptNumber %></span>
+    </div>
+    <div class="flex justify-between">
+      <span>ইনভয়েস / INV:</span>
+      <span><%= invoice.invoiceNumber %></span>
+    </div>
+    <div class="flex justify-between">
+      <span>তারিখ / Date:</span>
+      <span><%= new Date(transaction.paidAt || Date.now()).toLocaleDateString('en-GB') %></span>
+    </div>
+    <div class="flex justify-between">
+      <span>শিক্ষার্থী:</span>
+      <span class="font-bold truncate max-w-[140px]"><%= invoice.studentNameBn || invoice.studentName %></span>
+    </div>
+    <div class="flex justify-between">
+      <span>আইডি কোড:</span>
+      <span class="font-bold"><%= invoice.studentIdCode %></span>
+    </div>
+
+    <% if (showGuardian && (invoice.guardianName || invoice.guardianPhone)) { %>
+      <div class="flex justify-between">
+        <span>অভিভাবক:</span>
+        <span class="truncate max-w-[130px]"><%= invoice.guardianName || invoice.guardianPhone %></span>
+      </div>
+    <% } %>
+
+    <% if (showClass) { %>
+      <div class="flex justify-between">
+        <span>শ্রেণি ও রোল:</span>
+        <span><%= invoice.className %> (রোল: <%= invoice.rollNumber %>)</span>
+      </div>
+    <% } %>
+
+    <% if (showMethod) { %>
+      <div class="flex justify-between">
+        <span>মাধ্যম / Method:</span>
+        <span class="font-bold"><%= transaction.method %></span>
+      </div>
+      <% if (transaction.gatewayTrxId && transaction.gatewayTrxId !== 'N/A') { %>
+        <div class="flex justify-between text-[9px] text-slate-600">
+          <span>TrxID:</span>
+          <span class="truncate max-w-[140px] font-mono"><%= transaction.gatewayTrxId %></span>
+        </div>
+      <% } %>
+    <% } %>
+
+    <% if (showCollected && transaction.collectedBy) { %>
+      <div class="flex justify-between text-[9px] text-slate-600">
+        <span>আদায়কারী:</span>
+        <span><%= transaction.collectedBy %></span>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Line Items -->
+  <div class="py-2 border-b border-dashed border-slate-400 text-[10px]">
+    <div class="flex justify-between font-bold pb-1 mb-1 border-b border-slate-200">
+      <span>ফি খাত (Particulars)</span>
+      <span>টাকা (Tk)</span>
+    </div>
+    <% (invoice.items || []).forEach(it => { %>
+      <div class="flex justify-between py-0.5">
+        <span class="truncate max-w-[140px]"><%= it.title %></span>
+        <span>
+          <% if (it.discountAmount > 0) { %>
+            <span class="line-through text-slate-400 text-[9px] mr-1"><%= Number(it.baseAmount || it.amount).toFixed(0) %></span>
+          <% } %>
+          <%= Number(it.amount).toFixed(2) %>
+        </span>
+      </div>
+      <% if (it.discountAmount > 0) { %>
+        <div class="flex justify-between text-[9px] text-emerald-700 pl-2">
+          <span>↳ মওকুফ <%= it.discountRemarks ? `(${it.discountRemarks})` : '' %>:</span>
+          <span>-<%= Number(it.discountAmount).toFixed(2) %></span>
+        </div>
+      <% } %>
+    <% }) %>
+  </div>
+
+  <!-- Totals Section -->
+  <div class="py-2 border-b border-dashed border-slate-400 text-[10px] space-y-0.5">
+    <div class="flex justify-between">
+      <span>মোট মূল ফি (Subtotal):</span>
+      <span><%= Number(invoice.subtotal).toFixed(2) %></span>
+    </div>
+    <% if (invoice.waiverAmount > 0) { %>
+      <div class="flex justify-between text-slate-700 font-bold">
+        <span>মওকুফ / ছাড় (Waiver):</span>
+        <span class="text-emerald-700">-<%= Number(invoice.waiverAmount).toFixed(2) %></span>
+      </div>
+    <% } %>
+    <% if (invoice.lateFee > 0) { %>
+      <div class="flex justify-between text-slate-600">
+        <span>বিলম্ব ফি (Late Fee):</span>
+        <span>+<%= Number(invoice.lateFee).toFixed(2) %></span>
+      </div>
+    <% } %>
+    <div class="flex justify-between font-bold text-[11px] pt-1 border-t border-slate-300">
+      <span>নিট প্রদেয় (Net Amount):</span>
+      <span>৳ <%= Number(invoice.totalAmount).toFixed(2) %></span>
+    </div>
+    <div class="flex justify-between font-bold text-xs pt-0.5">
+      <span>গৃহীত টাকা (PAID):</span>
+      <span class="text-sm">৳ <%= Number(transaction.amount).toFixed(2) %></span>
+    </div>
+    <div class="flex justify-between text-[9px]">
+      <span>অবশিষ্ট বকেয়া:</span>
+      <span>৳ <%= Number(invoice.dueBalance).toFixed(2) %></span>
+    </div>
+    <% if (showDue && invoice.previousDue && Number(invoice.previousDue) > 0) { %>
+      <div class="flex justify-between text-[9px] text-rose-700 font-bold">
+        <span>পূর্বের বকেয়া ব্যালেন্স:</span>
+        <span>৳ <%= Number(invoice.previousDue).toFixed(2) %></span>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Verification QR Code -->
+  <% if (showQR && qrCodeDataURI) { %>
+    <div class="pt-2.5 flex flex-col items-center justify-center text-center">
+      <img src="<%= qrCodeDataURI %>" alt="QR Code" class="<%= is58mm ? 'w-16 h-16' : 'w-20 h-20' %>">
+      <span class="text-[8px] text-slate-400 mt-0.5">স্ক্যান করে সতত্য নিশ্চিত হন</span>
+    </div>
+  <% } %>
+
+  <!-- Footer & Signatures -->
+  <div class="pt-3 text-center space-y-2">
+    <% if (footerNote) { %>
+      <p class="text-[8px] text-slate-600 font-sans leading-tight"><%= footerNote %></p>
+    <% } %>
+
+    <div class="flex justify-between items-end px-1 pt-3 text-[9px]">
+      <div>
+        <div class="border-b border-slate-400 <%= is58mm ? 'w-14' : 'w-18' %>"></div>
+        <div class="text-[8px] mt-0.5">গ্রাহক স্বাক্ষর</div>
+      </div>
+      <div>
+        <% if (cashierSig) { %>
+          <img src="<%= cashierSig %>" alt="Cashier Sig" class="h-6 mx-auto object-contain mb-0.5">
+        <% } else { %>
+          <div class="border-b border-slate-400 <%= is58mm ? 'w-18' : 'w-22' %>"></div>
+        <% } %>
+        <div class="text-[8px] mt-0.5 font-bold"><%= signTitle %></div>
+      </div>
+    </div>
+
+    <% if (customNote) { %>
+      <p class="text-[8px] text-slate-400 font-sans pt-1"><%= customNote %></p>
+    <% } %>
+  </div>
+
+</div>

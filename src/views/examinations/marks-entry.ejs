@@ -1,0 +1,310 @@
+<!-- Fast Examination Marks Entry & Grading Console -->
+<div 
+  x-data="marksEntryManager()" 
+  x-init="init()" 
+  class="space-y-6 pb-12"
+>
+  <!-- Top Navigation & Summary Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <div class="flex items-center gap-2">
+        <a href="/examinations" class="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+        </a>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">নম্বর এন্ট্রি ও মূল্যায়ন কনসোল</h1>
+          <p class="text-xs text-slate-500 font-medium mt-0.5"><%= tenant.name %> • দ্রুত নম্বর এন্ট্রি, অনুপস্থিত ট্র্যাকিং ও স্বয়ংক্রিয় গ্রেড নির্ধারণ</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div class="flex items-center gap-2.5">
+      <a 
+        :href="'/examinations/tabulation?examId=' + selectedExamId + '&classId=' + selectedClassId"
+        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow"
+      >
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>টেবুলেশন শিট দেখুন</span>
+      </a>
+
+      <button 
+        type="button" 
+        @click="saveAllMarks()"
+        :disabled="isSubmitting"
+        class="inline-flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white font-medium px-5 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-purple-500 disabled:opacity-50"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        <span x-show="!isSubmitting">সংরক্ষণ করুন (Save Marks)</span>
+        <span x-show="isSubmitting">সংরক্ষণ হচ্ছে...</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter & Subject Specification Banner -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">পরীক্ষার নাম</label>
+      <select 
+        x-model="selectedExamId" 
+        @change="changeFilter()" 
+        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+      >
+        <template x-for="ex in exams" :key="ex.id">
+          <option :value="ex.id" x-text="ex.title" :selected="ex.id === selectedExamId"></option>
+        </template>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি / মারহালা</label>
+      <select 
+        x-model="selectedClassId" 
+        @change="changeFilter()" 
+        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+      >
+        <template x-for="c in classes" :key="c.id">
+          <option :value="c.id" x-text="c.nameBn || c.name" :selected="c.id === selectedClassId"></option>
+        </template>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-xs font-semibold text-slate-700 mb-1">পাঠ্য বিষয়</label>
+      <select 
+        x-model="selectedSubjectId" 
+        @change="changeFilter()" 
+        class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-medium text-slate-900"
+      >
+        <template x-for="s in subjects" :key="s.id">
+          <option :value="s.id" x-text="(s.nameBn || s.name) + ' (' + s.code + ')'" :selected="s.id === selectedSubjectId"></option>
+        </template>
+      </select>
+    </div>
+  </div>
+
+  <!-- Subject Specifications Badge -->
+  <template x-if="targetSubject">
+    <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-purple-950" x-text="targetSubject.nameBn || targetSubject.name"></span>
+        <span class="font-mono text-[11px] font-bold text-purple-800 bg-white px-2 py-0.5 rounded border border-purple-300" x-text="'কোড: ' + targetSubject.code"></span>
+        <span class="text-purple-700" x-text="'বিভাগ: ' + (targetSubject.department || 'সাধারণ')"></span>
+      </div>
+
+      <div class="flex items-center gap-3 font-mono font-bold text-purple-900">
+        <span>পূর্ণমান: <span x-text="targetSubject.fullMarks || 100"></span></span>
+        <span>•</span>
+        <span>CQ সীমা: <span class="text-indigo-700" x-text="targetSubject.cqMarks !== undefined ? targetSubject.cqMarks : 100"></span></span>
+        <span>•</span>
+        <span>MCQ সীমা: <span class="text-indigo-700" x-text="targetSubject.mcqMarks !== undefined ? targetSubject.mcqMarks : 0"></span></span>
+        <span>•</span>
+        <span>ব্যবহারিক: <span class="text-emerald-700" x-text="targetSubject.practicalMarks !== undefined ? targetSubject.practicalMarks : 0"></span></span>
+      </div>
+    </div>
+  </template>
+
+  <!-- Marks Entry Table -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold">
+          <tr>
+            <th class="py-3 px-4">রোল</th>
+            <th class="py-3 px-4">শিক্ষার্থী</th>
+            <th class="py-3 px-4 text-center">অনুপস্থিত? (Absent)</th>
+            <th class="py-3 px-4 text-center">রচনামূলক (CQ)</th>
+            <th class="py-3 px-4 text-center">নৈর্ব্যক্তিক (MCQ)</th>
+            <th class="py-3 px-4 text-center">ব্যবহারিক (Practical)</th>
+            <th class="py-3 px-4 text-center">প্রাপ্ত মোট নম্বর</th>
+            <th class="py-3 px-4 text-center">লেটার গ্রেড</th>
+            <th class="py-3 px-4 text-center">গ্রেড পয়েন্ট (GP)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <template x-for="(st, idx) in students" :key="st.studentId">
+            <tr class="hover:bg-slate-50/70 transition">
+              <!-- Roll -->
+              <td class="py-3.5 px-4 font-mono font-extrabold text-sm text-slate-900" x-text="st.rollNumberBn + ' (' + st.rollNumber + ')'"></td>
+
+              <!-- Student -->
+              <td class="py-3.5 px-4">
+                <div class="flex items-center space-x-3">
+                  <img class="w-8 h-8 rounded-full object-cover border border-slate-200" :src="st.avatarUrl" :alt="st.fullName">
+                  <div>
+                    <strong class="text-xs text-slate-900 block" x-text="st.fullNameBn || st.fullName"></strong>
+                    <span class="text-[10px] text-slate-400 font-mono" x-text="st.studentIdCode"></span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Absent Checkbox -->
+              <td class="py-3.5 px-4 text-center">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input 
+                    type="checkbox" 
+                    x-model="st.isAbsent" 
+                    @change="recalculateStudent(st)"
+                    class="rounded text-rose-600 focus:ring-rose-500 w-4 h-4"
+                  >
+                  <span class="text-xs" :class="st.isAbsent ? 'text-rose-600 font-bold' : 'text-slate-400'">অনুপস্থিত</span>
+                </label>
+              </td>
+
+              <!-- CQ Input -->
+              <td class="py-3.5 px-3 text-center">
+                <input 
+                  type="number" 
+                  x-model="st.cqMarks" 
+                  :disabled="st.isAbsent" 
+                  @input="recalculateStudent(st)"
+                  min="0" 
+                  :max="targetSubject ? (targetSubject.cqMarks || 100) : 100" 
+                  class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400"
+                >
+              </td>
+
+              <!-- MCQ Input -->
+              <td class="py-3.5 px-3 text-center">
+                <input 
+                  type="number" 
+                  x-model="st.mcqMarks" 
+                  :disabled="st.isAbsent" 
+                  @input="recalculateStudent(st)"
+                  min="0" 
+                  :max="targetSubject ? (targetSubject.mcqMarks || 100) : 100" 
+                  class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400"
+                >
+              </td>
+
+              <!-- Practical Input -->
+              <td class="py-3.5 px-3 text-center">
+                <input 
+                  type="number" 
+                  x-model="st.practicalMarks" 
+                  :disabled="st.isAbsent" 
+                  @input="recalculateStudent(st)"
+                  min="0" 
+                  :max="targetSubject ? (targetSubject.practicalMarks || 100) : 100" 
+                  class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400"
+                >
+              </td>
+
+              <!-- Total Marks -->
+              <td class="py-3.5 px-4 text-center font-mono font-extrabold text-sm" :class="st.isAbsent ? 'text-rose-500' : 'text-slate-900'">
+                <span x-text="st.isAbsent ? 'অনুপস্থিত' : st.totalMarks"></span>
+              </td>
+
+              <!-- Grade -->
+              <td class="py-3.5 px-4 text-center font-bold text-sm" :class="{
+                'text-emerald-600': st.grade === 'A+' || st.grade === 'A',
+                'text-blue-600': st.grade === 'A-' || st.grade === 'B',
+                'text-amber-600': st.grade === 'C' || st.grade === 'D',
+                'text-rose-600': st.grade === 'F' || st.grade === 'ABS'
+              }">
+                <span x-text="st.grade"></span>
+              </td>
+
+              <!-- GPA -->
+              <td class="py-3.5 px-4 text-center font-mono font-bold text-xs text-purple-700" x-text="Number(st.gpa).toFixed(2)"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <template x-if="students.length === 0">
+      <div class="p-12 text-center text-slate-400 italic">এই শ্রেণিতে কোনো সক্রিয় শিক্ষার্থী তালিকাভুক্ত নেই।</div>
+    </template>
+  </div>
+</div>
+
+<script>
+  function marksEntryManager() {
+    return {
+      selectedExamId: '<%= activeExamId %>',
+      selectedClassId: '<%= activeClassId %>',
+      selectedSubjectId: '<%= activeSubjectId %>',
+
+      exams: <%- JSON.stringify(exams || []).replace(/</g, '\\u003c') %>,
+      classes: <%- JSON.stringify(classes || []).replace(/</g, '\\u003c') %>,
+      subjects: <%- JSON.stringify(subjects || []).replace(/</g, '\\u003c') %>,
+      targetSubject: <%- JSON.stringify(targetSubject || null).replace(/</g, '\\u003c') %>,
+      students: <%- JSON.stringify(students || []).replace(/</g, '\\u003c') %>,
+
+      isSubmitting: false,
+
+      init() {},
+
+      changeFilter() {
+        window.location.href = `/examinations/marks-entry?examId=${this.selectedExamId}&classId=${this.selectedClassId}&subjectId=${this.selectedSubjectId}`;
+      },
+
+      recalculateStudent(st) {
+        if (st.isAbsent) {
+          st.cqMarks = 0;
+          st.mcqMarks = 0;
+          st.practicalMarks = 0;
+          st.totalMarks = 0;
+          st.grade = 'ABS';
+          st.gpa = 0.0;
+          return;
+        }
+
+        const cq = parseFloat(st.cqMarks) || 0;
+        const mcq = parseFloat(st.mcqMarks) || 0;
+        const prac = parseFloat(st.practicalMarks) || 0;
+        const total = cq + mcq + prac;
+        st.totalMarks = total;
+
+        const fullMarks = this.targetSubject ? (Number(this.targetSubject.fullMarks) || 100) : 100;
+        const pct = (total / fullMarks) * 100;
+
+        if (pct >= 80) { st.grade = 'A+'; st.gpa = 5.0; }
+        else if (pct >= 70) { st.grade = 'A'; st.gpa = 4.0; }
+        else if (pct >= 60) { st.grade = 'A-'; st.gpa = 3.5; }
+        else if (pct >= 50) { st.grade = 'B'; st.gpa = 3.0; }
+        else if (pct >= 40) { st.grade = 'C'; st.gpa = 2.0; }
+        else if (pct >= 33) { st.grade = 'D'; st.gpa = 1.0; }
+        else { st.grade = 'F'; st.gpa = 0.0; }
+      },
+
+      async saveAllMarks() {
+        this.isSubmitting = true;
+        try {
+          const payload = {
+            examId: this.selectedExamId,
+            classId: this.selectedClassId,
+            subjectId: this.selectedSubjectId,
+            marksList: this.students.map(st => ({
+              studentId: st.studentId,
+              cqMarks: st.cqMarks,
+              mcqMarks: st.mcqMarks,
+              practicalMarks: st.practicalMarks,
+              isAbsent: st.isAbsent,
+            })),
+          };
+
+          const res = await fetch('/examinations/marks-entry', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.message || 'নম্বর সংরক্ষণ করা যায়নি');
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message }
+          }));
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+    };
+  }
+</script>

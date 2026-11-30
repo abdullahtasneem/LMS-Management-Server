@@ -1,0 +1,1019 @@
+<!-- Academic Structure Management: Classes & Sections -->
+<div 
+  x-data="classesManager()" 
+  x-init="init()" 
+  class="space-y-6 pb-12"
+>
+  <!-- Top Navigation & Summary Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <div class="flex items-center gap-2">
+        <span class="p-2 bg-indigo-50 text-indigo-600 rounded-xl">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+          </svg>
+        </span>
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight"><%= __('nav.classes') %> ও সেকশন ব্যবস্থাপনা</h1>
+          <p class="text-xs text-slate-500 font-medium mt-0.5"><%= tenant.name %> • সক্রিয় শ্রেণি, মারহালা ও সেকশনের পূর্ণাঙ্গ তালিকা</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Buttons -->
+    <div class="flex items-center gap-2.5">
+      <button 
+        type="button" 
+        @click="openCreateSectionModal()"
+        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-indigo-500"
+      >
+        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>+ নতুন সেকশন যোগ</span>
+      </button>
+
+      <button 
+        type="button" 
+        @click="openCreateClassModal()"
+        class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-indigo-500"
+      >
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>+ নতুন শ্রেণি / মারহালা</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI Stats Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">মোট শ্রেণি / মারহালা</span>
+        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" x-text="classes.length"></h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">প্রাতিষ্ঠানিক সিলেবাস স্তর</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">মোট সেকশন ও শাখা</span>
+        <h3 class="text-2xl font-extrabold text-slate-900 mt-1" x-text="sections.length"></h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">প্রভাতী, দিবা ও আবাসিক শাখা</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+      <div>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">মোট তালিকাভুক্ত শিক্ষার্থী</span>
+        <h3 class="text-2xl font-extrabold text-emerald-600 mt-1" x-text="totalEnrolledStudents"></h3>
+        <p class="text-[11px] text-slate-400 mt-0.5">সকল সক্রিয় শিক্ষার্থী গণনা</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Navigation -->
+  <div class="flex items-center gap-3 border-b border-slate-200">
+    <button 
+      type="button" 
+      @click="activeTab = 'classes'"
+      :class="activeTab === 'classes' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
+      class="pb-3 px-2 border-b-2 text-sm flex items-center gap-2 transition"
+    >
+      <span>শ্রেণি ও মারহালাসমূহ</span>
+      <span 
+        :class="activeTab === 'classes' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'"
+        class="text-xs px-2 py-0.5 rounded-full font-mono"
+        x-text="classes.length"
+      ></span>
+    </button>
+
+    <button 
+      type="button" 
+      @click="activeTab = 'sections'"
+      :class="activeTab === 'sections' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
+      class="pb-3 px-2 border-b-2 text-sm flex items-center gap-2 transition"
+    >
+      <span>সেকশন ও শাখা</span>
+      <span 
+        :class="activeTab === 'sections' ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-600'"
+        class="text-xs px-2 py-0.5 rounded-full font-mono"
+        x-text="sections.length"
+      ></span>
+    </button>
+  </div>
+
+  <!-- TAB 1: Classes & Marhalas -->
+  <div x-show="activeTab === 'classes'" class="space-y-4">
+    <!-- Filter Bar -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="relative w-full sm:w-80">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input 
+          type="text" 
+          x-model="classSearch" 
+          placeholder="শ্রেণির নাম বা কোড দিয়ে খুঁজুন..." 
+          class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+        >
+      </div>
+
+      <div class="text-xs text-slate-500">
+        মোট প্রদর্শিত: <span class="font-bold text-slate-800" x-text="filteredClasses.length"></span> টি শ্রেণি
+      </div>
+    </div>
+
+    <!-- Classes Grid / Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <template x-for="c in filteredClasses" :key="c.id">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-indigo-300 transition p-5 flex flex-col justify-between">
+          <div>
+            <!-- Header Badges -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md border border-indigo-100/60" x-text="'লেভেল: ' + (c.numericLevel || c.code)"></span>
+              <div class="flex items-center gap-1.5">
+                <template x-if="c.isCollegeLevel">
+                  <span class="text-[10px] font-semibold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full border border-purple-200">কলেজ</span>
+                </template>
+                <template x-if="c.isQawmiMarhala">
+                  <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">মারহালা</span>
+                </template>
+                <template x-if="c.isHifzClass">
+                  <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">হিফজ</span>
+                </template>
+                <span 
+                  class="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                  :class="c.status === 'ARCHIVED' ? 'text-amber-700 bg-amber-50 border border-amber-200' : 'text-emerald-700 bg-emerald-50 border border-emerald-200'"
+                  x-text="c.status === 'ARCHIVED' ? 'আর্কাইভড' : 'সক্রিয়'"
+                ></span>
+              </div>
+            </div>
+
+            <!-- Title & Code -->
+            <h3 class="text-lg font-bold text-slate-900 mt-3" x-text="c.nameBn || c.name"></h3>
+            <p class="text-xs text-slate-500 font-mono mt-0.5" x-text="c.name + ' (' + c.code + ')'"></p>
+
+            <!-- Metrics -->
+            <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <span class="text-slate-400 block text-[11px]">সক্রিয় শিক্ষার্থী</span>
+                <span 
+                  class="font-bold text-sm inline-flex items-center gap-1 mt-0.5"
+                  :class="c.studentCount > 0 ? 'text-emerald-600' : 'text-slate-500'"
+                >
+                  <span x-text="c.studentCount"></span> জন
+                </span>
+              </div>
+
+              <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                <span class="text-slate-400 block text-[11px]">মোট সেকশন</span>
+                <span class="font-bold text-sm text-slate-800 inline-flex items-center gap-1 mt-0.5">
+                  <span x-text="c.sectionsCount || getSectionsForClass(c.id).length"></span> টি
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions Footer -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+            <a 
+              :href="'/students?classId=' + c.id" 
+              class="text-indigo-600 hover:text-indigo-800 font-semibold inline-flex items-center gap-1 hover:underline"
+            >
+              <span>শিক্ষার্থী দেখুন</span>
+              <span>→</span>
+            </a>
+
+            <div class="flex items-center gap-1">
+              <button 
+                type="button" 
+                @click="openEditClassModal(c)"
+                class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
+                title="সম্পাদনা করুন"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+
+              <button 
+                type="button" 
+                @click="openDeleteGuardModal('class', c)"
+                class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                title="মুছুন অথবা আর্কাইভ করুন"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- Empty State -->
+    <template x-if="filteredClasses.length === 0">
+      <div class="bg-white rounded-2xl border border-slate-200 p-12 text-center">
+        <svg class="w-12 h-12 text-slate-300 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <p class="text-sm font-semibold text-slate-700 mt-3">কোনো শ্রেণি পাওয়া যায়নি</p>
+        <p class="text-xs text-slate-400 mt-1">অনুগ্রহ করে ভিন্ন কিওয়ার্ড দিয়ে সার্চ করুন অথবা নতুন শ্রেণি তৈরি করুন।</p>
+      </div>
+    </template>
+  </div>
+
+  <!-- TAB 2: Sections & Shifts -->
+  <div x-show="activeTab === 'sections'" class="space-y-4">
+    <!-- Filter & Parent Class Selector -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+      <div class="relative sm:col-span-2">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input 
+          type="text" 
+          x-model="sectionSearch" 
+          placeholder="সেকশনের নাম, শাখা বা শ্রেণি দিয়ে খুঁজুন..." 
+          class="w-full pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+        >
+      </div>
+
+      <div>
+        <select 
+          x-model="selectedClassFilter" 
+          class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500"
+        >
+          <option value="">সকল শ্রেণি / মারহালা</option>
+          <template x-for="c in classes" :key="c.id">
+            <option :value="c.id" x-text="c.nameBn || c.name"></option>
+          </template>
+        </select>
+      </div>
+    </div>
+
+    <!-- Sections Table -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold">
+            <tr>
+              <th class="py-3 px-4">সেকশন / শাখা</th>
+              <th class="py-3 px-4">মূল শ্রেণি</th>
+              <th class="py-3 px-4">শিফট</th>
+              <th class="py-3 px-4">ধারণক্ষমতা</th>
+              <th class="py-3 px-4">শ্রেণি শিক্ষক</th>
+              <th class="py-3 px-4">সক্রিয় শিক্ষার্থী</th>
+              <th class="py-3 px-4 text-right">কার্যক্রম</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700">
+            <template x-for="s in filteredSections" :key="s.id">
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="py-3.5 px-4">
+                  <div class="font-bold text-slate-900" x-text="s.nameBn || s.name"></div>
+                  <div class="text-xs text-slate-400 font-mono" x-text="s.name"></div>
+                </td>
+                <td class="py-3.5 px-4 font-medium text-slate-800" x-text="s.classNameBn || s.className || getClassName(s.classId)"></td>
+                <td class="py-3.5 px-4">
+                  <span 
+                    class="text-xs font-semibold px-2.5 py-1 rounded-full"
+                    :class="{
+                      'bg-amber-50 text-amber-800 border border-amber-200': s.shift && s.shift.includes('Morning'),
+                      'bg-sky-50 text-sky-800 border border-sky-200': s.shift && s.shift.includes('Day'),
+                      'bg-indigo-50 text-indigo-800 border border-indigo-200': s.shift && s.shift.includes('Residential')
+                    }"
+                    x-text="s.shift || 'সাধারণ শিফট'"
+                  ></span>
+                </td>
+                <td class="py-3.5 px-4 font-mono font-medium text-slate-600" x-text="(s.capacity || 50) + ' জন'"></td>
+                <td class="py-3.5 px-4 text-xs font-medium text-slate-700" x-text="s.classTeacherName || 'অ্যাসাইন করা হয়নি'"></td>
+                <td class="py-3.5 px-4">
+                  <span 
+                    class="px-2.5 py-1 rounded-full text-xs font-semibold border inline-flex items-center gap-1"
+                    :class="s.studentCount > 0 ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full" :class="s.studentCount > 0 ? 'bg-emerald-500' : 'bg-slate-400'"></span>
+                    <span x-text="s.studentCount + ' জন'"></span>
+                  </span>
+                </td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="flex items-center justify-end gap-1.5">
+                    <button 
+                      type="button" 
+                      @click="openEditSectionModal(s)"
+                      class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition"
+                      title="সম্পাদনা করুন"
+                    >
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                      </svg>
+                    </button>
+
+                    <button 
+                      type="button" 
+                      @click="openDeleteGuardModal('section', s)"
+                      class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                      title="সেকশন মুছুন"
+                    >
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <template x-if="filteredSections.length === 0">
+        <div class="p-10 text-center text-slate-500 text-xs">
+          কোনো সেকশন বা শাখা পাওয়া যায়নি।
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- MODAL 1: Create / Edit Class -->
+  <div 
+    x-show="classModalOpen" 
+    x-cloak 
+    @keydown.escape.window="classModalOpen = false"
+    class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+  >
+    <div 
+      @click.away="classModalOpen = false"
+      class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 overflow-hidden transform transition-all"
+    >
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <h3 class="text-base font-bold text-slate-900" x-text="classModalMode === 'create' ? 'নতুন শ্রেণি / মারহালা যোগ' : 'শ্রেণির তথ্য সম্পাদনা'"></h3>
+        <button type="button" @click="classModalOpen = false" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form @submit.prevent="submitClassForm()" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">বাংলা নাম (Name in Bangla) <span class="text-rose-500">*</span></label>
+          <input 
+            type="text" 
+            x-model="classForm.nameBn" 
+            required 
+            placeholder="যেমন: দশম শ্রেণি বা শরহে বেকায়া" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+          >
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ইংরেজি নাম (Name in English) <span class="text-rose-500">*</span></label>
+          <input 
+            type="text" 
+            x-model="classForm.name" 
+            required 
+            placeholder="e.g. Class 10 or HSC 1st Year" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি কোড (Code) <span class="text-rose-500">*</span></label>
+            <input 
+              type="text" 
+              x-model="classForm.code" 
+              required 
+              placeholder="e.g. CLS-10" 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg uppercase focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ক্রম / স্তর (Level) <span class="text-rose-500">*</span></label>
+            <input 
+              type="number" 
+              x-model="classForm.numericLevel" 
+              required 
+              min="1" 
+              max="20"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+          </div>
+        </div>
+
+        <!-- Specialization Toggles -->
+        <div class="pt-2 border-t border-slate-100 space-y-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">প্রাতিষ্ঠানিক বৈশিষ্ট্য</label>
+          <div class="flex flex-wrap gap-4 text-xs">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" x-model="classForm.isCollegeLevel" class="rounded text-indigo-600 focus:ring-indigo-500">
+              <span class="text-slate-700">কলেজ স্তর (HSC)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" x-model="classForm.isQawmiMarhala" class="rounded text-indigo-600 focus:ring-indigo-500">
+              <span class="text-slate-700">মাদ্রাসা মারহালা</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" x-model="classForm.isHifzClass" class="rounded text-indigo-600 focus:ring-indigo-500">
+              <span class="text-slate-700">হিফজুল কুরআন বিভাগ</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Initial Section (Only in create mode) -->
+        <template x-if="classModalMode === 'create'">
+          <div class="pt-2 border-t border-slate-100 bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
+            <span class="block text-xs font-bold text-indigo-900 mb-1">প্রাথমিক সেকশন স্বয়ংক্রিয়ভাবে তৈরি করুন</span>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <input 
+                type="text" 
+                x-model="classForm.initialSectionName" 
+                placeholder="সেকশন নাম (e.g. ক শাখা)" 
+                class="px-2.5 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              >
+              <select 
+                x-model="classForm.initialSectionShift" 
+                class="px-2.5 py-1.5 text-xs bg-white border border-indigo-200 rounded-lg focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="Morning Shift">প্রভাতী (Morning)</option>
+                <option value="Day Shift">দিবা (Day)</option>
+                <option value="Residential">আবাসিক (Residential)</option>
+              </select>
+            </div>
+          </div>
+        </template>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button 
+            type="button" 
+            @click="classModalOpen = false" 
+            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+          >
+            বাতিল
+          </button>
+          <button 
+            type="submit" 
+            :disabled="isSubmitting" 
+            class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition disabled:opacity-50 inline-flex items-center gap-2"
+          >
+            <span x-show="!isSubmitting" x-text="classModalMode === 'create' ? 'সংরক্ষণ করুন' : 'আপডেট করুন'"></span>
+            <span x-show="isSubmitting">সংরক্ষণ হচ্ছে...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Create / Edit Section -->
+  <div 
+    x-show="sectionModalOpen" 
+    x-cloak 
+    @keydown.escape.window="sectionModalOpen = false"
+    class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+  >
+    <div 
+      @click.away="sectionModalOpen = false"
+      class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 overflow-hidden transform transition-all"
+    >
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+        <h3 class="text-base font-bold text-slate-900" x-text="sectionModalMode === 'create' ? 'নতুন সেকশন / শাখা যোগ' : 'সেকশন সম্পাদনা'"></h3>
+        <button type="button" @click="sectionModalOpen = false" class="text-slate-400 hover:text-slate-600">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form @submit.prevent="submitSectionForm()" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">মূল শ্রেণি / মারহালা <span class="text-rose-500">*</span></label>
+          <select 
+            x-model="sectionForm.classId" 
+            required 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+          >
+            <option value="">শ্রেণি নির্বাচন করুন</option>
+            <template x-for="c in classes" :key="c.id">
+              <option :value="c.id" x-text="c.nameBn || c.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">বাংলা নাম <span class="text-rose-500">*</span></label>
+            <input 
+              type="text" 
+              x-model="sectionForm.nameBn" 
+              required 
+              placeholder="যেমন: পদ্মা (ক)" 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ইংরেজি নাম <span class="text-rose-500">*</span></label>
+            <input 
+              type="text" 
+              x-model="sectionForm.name" 
+              required 
+              placeholder="e.g. Padma (A)" 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">শিফট (Shift) <span class="text-rose-500">*</span></label>
+            <select 
+              x-model="sectionForm.shift" 
+              required 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+              <option value="Morning Shift">প্রভাতী (Morning Shift)</option>
+              <option value="Day Shift">দিবা (Day Shift)</option>
+              <option value="Evening Shift">সান্ধ্য (Evening Shift)</option>
+              <option value="Residential">আবাসিক (Residential)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ধারণক্ষমতা (Capacity)</label>
+            <input 
+              type="number" 
+              x-model="sectionForm.capacity" 
+              min="10" 
+              max="200" 
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+            >
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">দায়িত্বপ্রাপ্ত শ্রেণি শিক্ষক (Class Teacher)</label>
+          <select 
+            x-model="sectionForm.classTeacherId" 
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:bg-white"
+          >
+            <option value="">শিক্ষক নির্বাচন করুন (ঐচ্ছিক)</option>
+            <template x-for="t in teachers" :key="t.id">
+              <option :value="t.id" x-text="(t.nameBn || t.name) + ' (' + (t.designation || 'শিক্ষক') + ')'"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+          <button 
+            type="button" 
+            @click="sectionModalOpen = false" 
+            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+          >
+            বাতিল
+          </button>
+          <button 
+            type="submit" 
+            :disabled="isSubmitting" 
+            class="px-5 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition disabled:opacity-50 inline-flex items-center gap-2"
+          >
+            <span x-show="!isSubmitting" x-text="sectionModalMode === 'create' ? 'সংরক্ষণ করুন' : 'আপডেট করুন'"></span>
+            <span x-show="isSubmitting">সংরক্ষণ হচ্ছে...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Safe-Delete & Archival Guard Modal -->
+  <div 
+    x-show="deleteGuardOpen" 
+    x-cloak 
+    @keydown.escape.window="deleteGuardOpen = false"
+    class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+  >
+    <div 
+      @click.away="deleteGuardOpen = false"
+      class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-100 overflow-hidden transform transition-all"
+    >
+      <!-- Guard State: Blocked due to active students -->
+      <template x-if="deleteTarget.studentCount > 0">
+        <div>
+          <div class="p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 mx-auto flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            </div>
+            
+            <h3 class="text-lg font-bold text-slate-900">মুছে ফেলা প্রতিহত করা হয়েছে (Safe-Delete Guard)</h3>
+            <p class="text-xs text-rose-600 font-semibold mt-1">সতর্কতা: সক্রিয় শিক্ষার্থী তালিকাভুক্ত রয়েছে!</p>
+
+            <div class="mt-4 p-3.5 bg-amber-50 rounded-xl border border-amber-200 text-left text-xs text-amber-900 space-y-1.5">
+              <p>
+                <strong>'<span x-text="deleteTarget.name"></span>'</strong>-এ বর্তমানে 
+                <span class="font-extrabold text-rose-700 font-mono text-sm" x-text="deleteTarget.studentCount"></span> জন সক্রিয় শিক্ষার্থী ভর্তি রয়েছে।
+              </p>
+              <p class="text-amber-800 text-[11px] leading-relaxed">
+                সরাসরি মুছে ফেললে শিক্ষার্থীদের ভর্তি, পরীক্ষার ফলাফল ও ফি সংক্রান্ত নথিপত্রে বিভ্রাট ঘটবে। অনুগ্রহ করে শিক্ষার্থীদের অন্য শ্রেণি/শাখায় স্থানান্তর করুন, অথবা এই শ্রেণিটি <strong>আর্কাইভ</strong> করুন।
+              </p>
+            </div>
+          </div>
+
+          <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col gap-2">
+            <template x-if="deleteTarget.type === 'class'">
+              <button 
+                type="button" 
+                @click="executeArchiveClass(deleteTarget.id)"
+                :disabled="isSubmitting"
+                class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-amber-900 bg-amber-400 hover:bg-amber-500 transition shadow-sm inline-flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                </svg>
+                <span>আর্কাইভ করুন (নিরাপদ বিকল্প)</span>
+              </button>
+            </template>
+
+            <a 
+              :href="'/students?' + (deleteTarget.type === 'class' ? 'classId=' : 'sectionId=') + deleteTarget.id"
+              class="w-full py-2 px-4 rounded-xl text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition text-center"
+            >
+              শিক্ষার্থীদের তালিকা দেখতে যান →
+            </a>
+
+            <button 
+              type="button" 
+              @click="deleteGuardOpen = false" 
+              class="w-full py-2 text-xs font-medium text-slate-500 hover:text-slate-800 transition"
+            >
+              বন্ধ করুন
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- Standard Confirmation (when studentCount === 0) -->
+      <template x-if="deleteTarget.studentCount === 0">
+        <div>
+          <div class="p-6 text-center">
+            <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 mx-auto flex items-center justify-center mb-4">
+              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            </div>
+            
+            <h3 class="text-lg font-bold text-slate-900">নিশ্চিতকরণ</h3>
+            <p class="text-xs text-slate-500 mt-2">
+              আপনি কি নিশ্চিতভাবে <strong class="text-slate-800">'<span x-text="deleteTarget.name"></span>'</strong> <span x-text="deleteTarget.type === 'class' ? 'শ্রেণিটি' : 'সেকশনটি'"></span> স্থায়ীভাবে মুছে ফেলতে চান?
+            </p>
+            <p class="text-[11px] text-slate-400 mt-1">এই পদক্ষেপে কোনো শিক্ষার্থী আক্রান্ত হবে না কারণ এতে কোনো শিক্ষার্থী নেই।</p>
+          </div>
+
+          <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-3">
+            <button 
+              type="button" 
+              @click="deleteGuardOpen = false" 
+              class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+            >
+              বাতিল
+            </button>
+            <button 
+              type="button" 
+              @click="executeSafeDelete()"
+              :disabled="isSubmitting"
+              class="px-5 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg shadow-sm transition disabled:opacity-50 inline-flex items-center gap-2"
+            >
+              <span x-show="!isSubmitting">মুছে ফেলুন</span>
+              <span x-show="isSubmitting">প্রক্রিয়াকরণ হচ্ছে...</span>
+            </button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+
+<script>
+  function classesManager() {
+    return {
+      activeTab: 'classes',
+      classSearch: '',
+      sectionSearch: '',
+      selectedClassFilter: '',
+      classes: <%- JSON.stringify(classes || []).replace(/</g, '\\u003c') %>,
+      sections: <%- JSON.stringify(sections || []).replace(/</g, '\\u003c') %>,
+      teachers: <%- JSON.stringify(teachers || []).replace(/</g, '\\u003c') %>,
+
+      // Modal controls
+      classModalOpen: false,
+      classModalMode: 'create',
+      classForm: {
+        id: '',
+        name: '',
+        nameBn: '',
+        code: '',
+        numericLevel: 1,
+        isCollegeLevel: false,
+        isQawmiMarhala: false,
+        isHifzClass: false,
+        initialSectionName: 'ক শাখা',
+        initialSectionShift: 'Morning Shift',
+      },
+
+      sectionModalOpen: false,
+      sectionModalMode: 'create',
+      sectionForm: {
+        id: '',
+        classId: '',
+        name: '',
+        nameBn: '',
+        shift: 'Morning Shift',
+        capacity: 50,
+        classTeacherId: '',
+      },
+
+      deleteGuardOpen: false,
+      deleteTarget: {
+        type: 'class',
+        id: '',
+        name: '',
+        studentCount: 0,
+      },
+
+      isSubmitting: false,
+
+      init() {
+        // Tab preservation or deep link handling if passed in query
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('tab') === 'sections') {
+          this.activeTab = 'sections';
+        }
+      },
+
+      get totalEnrolledStudents() {
+        return this.classes.reduce((acc, c) => acc + (Number(c.studentCount) || 0), 0);
+      },
+
+      get filteredClasses() {
+        const q = this.classSearch.toLowerCase().trim();
+        if (!q) return this.classes;
+        return this.classes.filter(c => 
+          (c.name && c.name.toLowerCase().includes(q)) ||
+          (c.nameBn && c.nameBn.toLowerCase().includes(q)) ||
+          (c.code && c.code.toLowerCase().includes(q))
+        );
+      },
+
+      get filteredSections() {
+        let list = this.sections;
+        if (this.selectedClassFilter) {
+          list = list.filter(s => s.classId === this.selectedClassFilter);
+        }
+        const q = this.sectionSearch.toLowerCase().trim();
+        if (q) {
+          list = list.filter(s => 
+            (s.name && s.name.toLowerCase().includes(q)) ||
+            (s.nameBn && s.nameBn.toLowerCase().includes(q)) ||
+            (s.className && s.className.toLowerCase().includes(q)) ||
+            (s.shift && s.shift.toLowerCase().includes(q))
+          );
+        }
+        return list;
+      },
+
+      getSectionsForClass(classId) {
+        return this.sections.filter(s => s.classId === classId);
+      },
+
+      getClassName(classId) {
+        const cls = this.classes.find(c => c.id === classId);
+        return cls ? (cls.nameBn || cls.name) : 'অজানা শ্রেণি';
+      },
+
+      // --- Class Actions ---
+      openCreateClassModal() {
+        this.classModalMode = 'create';
+        const nextLevel = (this.classes.length > 0) ? Math.max(...this.classes.map(c => Number(c.numericLevel) || 0)) + 1 : 1;
+        this.classForm = {
+          id: '',
+          name: '',
+          nameBn: '',
+          code: 'CLS-' + (nextLevel < 10 ? '0' + nextLevel : nextLevel),
+          numericLevel: nextLevel,
+          isCollegeLevel: false,
+          isQawmiMarhala: false,
+          isHifzClass: false,
+          initialSectionName: 'ক শাখা',
+          initialSectionShift: 'Morning Shift',
+        };
+        this.classModalOpen = true;
+      },
+
+      openEditClassModal(c) {
+        this.classModalMode = 'edit';
+        this.classForm = {
+          id: c.id,
+          name: c.name || '',
+          nameBn: c.nameBn || '',
+          code: c.code || '',
+          numericLevel: c.numericLevel || 1,
+          isCollegeLevel: Boolean(c.isCollegeLevel),
+          isQawmiMarhala: Boolean(c.isQawmiMarhala),
+          isHifzClass: Boolean(c.isHifzClass),
+        };
+        this.classModalOpen = true;
+      },
+
+      async submitClassForm() {
+        this.isSubmitting = true;
+        try {
+          const isCreate = this.classModalMode === 'create';
+          const url = isCreate ? '/academic/classes' : `/academic/classes/${this.classForm.id}`;
+          const method = isCreate ? 'POST' : 'PUT';
+
+          const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(this.classForm),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'শ্রেণি সংরক্ষণে সমস্যা হয়েছে');
+          }
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message || 'শ্রেণি সফলভাবে সংরক্ষিত হয়েছে।' }
+          }));
+
+          this.classModalOpen = false;
+          // Refresh list via reload or page reload to guarantee fresh relations
+          setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+
+      // --- Section Actions ---
+      openCreateSectionModal() {
+        this.sectionModalMode = 'create';
+        this.sectionForm = {
+          id: '',
+          classId: this.classes[0]?.id || '',
+          name: '',
+          nameBn: '',
+          shift: 'Morning Shift',
+          capacity: 50,
+          classTeacherId: '',
+        };
+        this.sectionModalOpen = true;
+      },
+
+      openEditSectionModal(s) {
+        this.sectionModalMode = 'edit';
+        this.sectionForm = {
+          id: s.id,
+          classId: s.classId || '',
+          name: s.name || '',
+          nameBn: s.nameBn || '',
+          shift: s.shift || 'Morning Shift',
+          capacity: s.capacity || 50,
+          classTeacherId: s.classTeacherId || '',
+        };
+        this.sectionModalOpen = true;
+      },
+
+      async submitSectionForm() {
+        this.isSubmitting = true;
+        try {
+          const isCreate = this.sectionModalMode === 'create';
+          const url = isCreate ? '/academic/sections' : `/academic/sections/${this.sectionForm.id}`;
+          const method = isCreate ? 'POST' : 'PUT';
+
+          // Resolve teacher name
+          if (this.sectionForm.classTeacherId) {
+            const t = this.teachers.find(teacher => teacher.id === this.sectionForm.classTeacherId);
+            if (t) {
+              this.sectionForm.classTeacherName = t.nameBn || t.name;
+            }
+          }
+
+          const res = await fetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(this.sectionForm),
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'সেকশন সংরক্ষণে সমস্যা হয়েছে');
+          }
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message || 'সেকশন তথ্য সংরক্ষিত হয়েছে।' }
+          }));
+
+          this.sectionModalOpen = false;
+          setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+
+      // --- Safe Delete Guard Actions ---
+      openDeleteGuardModal(type, item) {
+        this.deleteTarget = {
+          type,
+          id: item.id,
+          name: item.nameBn || item.name,
+          studentCount: Number(item.studentCount) || 0,
+        };
+        this.deleteGuardOpen = true;
+      },
+
+      async executeArchiveClass(classId) {
+        this.isSubmitting = true;
+        try {
+          const res = await fetch(`/academic/classes/${classId}/archive`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'আর্কাইভ করা যায়নি');
+          }
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message }
+          }));
+
+          this.deleteGuardOpen = false;
+          setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+
+      async executeSafeDelete() {
+        this.isSubmitting = true;
+        try {
+          const { type, id } = this.deleteTarget;
+          const url = type === 'class' ? `/academic/classes/${id}` : `/academic/sections/${id}`;
+
+          const res = await fetch(url, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          });
+
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'মুছে ফেলা সম্ভব হয়নি');
+          }
+
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'success', message: data.message }
+          }));
+
+          this.deleteGuardOpen = false;
+          setTimeout(() => window.location.reload(), 400);
+        } catch (err) {
+          window.dispatchEvent(new CustomEvent('toast', {
+            detail: { type: 'error', message: err.message }
+          }));
+        } finally {
+          this.isSubmitting = false;
+        }
+      },
+    };
+  }
+</script>

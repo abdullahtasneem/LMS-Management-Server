@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>গেট পাস স্লিপ - <%= pass.passNumber %> - <%= tenant.name %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    @media print {
+      body {
+        background-color: #ffffff;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-box {
+        box-shadow: none !important;
+        border: 2px dashed #334155 !important;
+        padding: 24px !important;
+        margin: 0 auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-8">
+
+  <!-- Print Actions -->
+  <div class="no-print max-w-lg mx-auto mb-6 flex items-center justify-between bg-slate-900 text-white p-4 rounded-xl shadow-md">
+    <div class="flex items-center gap-2">
+      <span class="text-xs bg-emerald-500 px-2 py-0.5 rounded font-bold uppercase tracking-wider">Gate Exit Pass</span>
+      <span class="text-xs font-mono font-medium"><%= pass.passNumber %></span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="window.print()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-lg transition-colors flex items-center gap-1.5">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        প্রিন্ট করুন
+      </button>
+      <button onclick="window.close()" class="px-3 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium rounded-lg">
+        বন্ধ
+      </button>
+    </div>
+  </div>
+
+  <!-- Exit Pass Card (Thermal & Compact Design) -->
+  <div class="print-box max-w-lg mx-auto bg-white p-8 rounded-2xl shadow-xl border border-slate-300 space-y-5">
+    <!-- Institutional Header -->
+    <div class="text-center border-b-2 border-slate-900 pb-3 space-y-1">
+      <h1 class="text-xl font-bold font-siliguri text-slate-950"><%= tenant.name %></h1>
+      <p class="text-xs text-slate-600"><%= tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %></p>
+      <div class="inline-block mt-1 px-3 py-0.5 rounded-full bg-slate-900 text-white text-[11px] font-bold tracking-wider uppercase">
+        অফিসিয়াল ডিজিটাল গেট পাস (Student Exit Pass)
+      </div>
+    </div>
+
+    <!-- Pass Number & Status Stamp -->
+    <div class="flex items-center justify-between text-xs font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+      <div>
+        <span class="text-slate-500">পাস নম্বর:</span>
+        <strong class="font-mono text-slate-900 ml-1"><%= pass.passNumber %></strong>
+      </div>
+      <div>
+        <% if (pass.status === 'APPROVED') { %>
+          <span class="px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ অনুমোদিত (VERIFIED)</span>
+        <% } else { %>
+          <span class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800 border border-amber-300">অপেক্ষমাণ (PENDING)</span>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Student & Exit Information -->
+    <div class="space-y-2 text-xs">
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">শিক্ষার্থীর নাম:</span>
+        <strong class="text-slate-900 text-sm"><%= pass.studentName %></strong>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">আইডি কোড ও রোল:</span>
+        <span class="font-mono font-bold text-slate-900"><%= pass.studentIdCode %> (রোল: <%= pass.rollNumber %>)</span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">শ্রেণি:</span>
+        <strong class="text-slate-900"><%= pass.className %></strong>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">ছুটির কারণ:</span>
+        <strong class="text-rose-700"><%= pass.reason %></strong>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">গ্রহণকারী অভিভাবক:</span>
+        <strong class="text-slate-900"><%= pass.pickupPersonName || pass.guardianName %></strong>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">অভিভাবকের মোবাইল:</span>
+        <span class="font-mono text-slate-800"><%= pass.guardianPhone %></span>
+      </div>
+      <div class="flex justify-between py-1 border-b border-slate-100">
+        <span class="text-slate-500">প্রস্থান অনুমোদনের সময়:</span>
+        <strong class="text-emerald-700"><%= pass.exitTimestamp ? new Date(pass.exitTimestamp).toLocaleString('bn-BD') : new Date().toLocaleString('bn-BD') %></strong>
+      </div>
+    </div>
+
+    <!-- Security Officer Stamp & QR Code -->
+    <div class="flex items-center justify-between pt-3 border-t-2 border-dashed border-slate-300">
+      <div class="space-y-1">
+        <div class="text-[11px] text-slate-500">ভেরিফাইড বাই:</div>
+        <div class="text-xs font-bold text-slate-900"><%= pass.verifiedBy || 'নিরাপত্তা প্রধান, গেট ১' %></div>
+        <div class="text-[10px] text-slate-400">ডিজিটাল ওটিপি অথেনটিকেটেড</div>
+      </div>
+      <!-- QR Code Simulation -->
+      <div class="text-center">
+        <div class="w-16 h-16 bg-slate-900 text-white flex flex-col items-center justify-center rounded-lg p-1 text-[8px] font-mono leading-tight shadow-sm">
+          <div class="w-12 h-12 border-2 border-white flex items-center justify-center font-bold">
+            QR CODE
+          </div>
+        </div>
+        <span class="text-[9px] text-slate-400 block mt-0.5">স্ক্যান ভেরিফিকেশন</span>
+      </div>
+    </div>
+
+    <!-- Signatures -->
+    <div class="pt-8 flex justify-between text-[11px] font-bold text-slate-700">
+      <div class="text-center">
+        <div class="w-28 border-t border-slate-800 pt-1">গ্রহণকারীর স্বাক্ষর</div>
+      </div>
+      <div class="text-center">
+        <div class="w-28 border-t border-slate-800 pt-1">নিরাপত্তাকর্মীর স্বাক্ষর</div>
+      </div>
+    </div>
+
+    <p class="text-[10px] text-slate-400 text-center italic pt-2">
+      * এই পাসটি কেবল আজকের উল্লেখিত সময়ের জন্য বৈধ। ক্যাম্পাস ত্যাগের পূর্বে গেট সিকিউরিটিকে প্রদর্শন করতে হবে।
+    </p>
+  </div>
+
+</body>
+</html>

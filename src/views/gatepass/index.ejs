@@ -1,0 +1,291 @@
+<div class="space-y-6" x-data="{
+  studentIdCode: 'RMSC-2026-0001',
+  student: null,
+  isSearching: false,
+  reason: 'অসুস্থতা (Illness)',
+  reasonNotes: '',
+  pickupPersonName: '',
+  activePassId: null,
+  activePassNumber: null,
+  enteredOtp: '',
+  otpDispatched: false,
+  otpCodeHint: '',
+  guardianPhoneMasked: '',
+  statusMessage: '',
+  errorMessage: '',
+
+  async searchStudent() {
+    if (!this.studentIdCode) return;
+    this.isSearching = true;
+    this.errorMessage = '';
+    try {
+      const res = await fetch(`/gatepass/student-lookup?studentIdCode=${encodeURIComponent(this.studentIdCode)}`);
+      const data = await res.json();
+      if (data.success) {
+        this.student = data.student;
+        this.pickupPersonName = data.student.guardianName;
+      } else {
+        this.student = null;
+        this.errorMessage = data.message || 'শিক্ষার্থী পাওয়া যায়নি।';
+      }
+    } catch (e) {
+      this.errorMessage = 'সার্ভার যোগাযোগে ত্রুটি।';
+    } finally {
+      this.isSearching = false;
+    }
+  },
+
+  async submitOtpRequest() {
+    if (!this.studentIdCode || !this.reason) return;
+    this.errorMessage = '';
+    try {
+      const res = await fetch('/gatepass/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          studentIdCode: this.studentIdCode,
+          reason: this.reason,
+          reasonNotes: this.reasonNotes,
+          pickupPersonName: this.pickupPersonName
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        this.activePassId = data.passId;
+        this.activePassNumber = data.passNumber;
+        this.guardianPhoneMasked = data.guardianPhoneMasked;
+        this.otpCodeHint = data.otpCode;
+        this.otpDispatched = true;
+        this.statusMessage = data.message;
+      } else {
+        this.errorMessage = data.message;
+      }
+    } catch (e) {
+      this.errorMessage = 'ওটিপি পাঠাতে সমস্যা হয়েছে।';
+    }
+  },
+
+  async verifyOtpCode() {
+    if (!this.activePassId || !this.enteredOtp) return;
+    this.errorMessage = '';
+    try {
+      const res = await fetch('/gatepass/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({
+          passId: this.activePassId,
+          otpCode: this.enteredOtp
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        window.location.href = `/gatepass/${this.activePassId}/slip`;
+      } else {
+        this.errorMessage = data.message;
+      }
+    } catch (e) {
+      this.errorMessage = 'ওটিপি যাচাইয়ে ত্রুটি।';
+    }
+  }
+}">
+  <!-- Header Bar -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 rounded-2xl text-white shadow-lg">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/30 text-indigo-200 text-xs font-semibold mb-2 backdrop-blur-sm border border-indigo-400/20">
+        <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        Campus Security & Smart Exit Management
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold font-siliguri">ডিজিটাল ওটিপি গেট পাস সিস্টেম (Smart Gate Pass)</h1>
+      <p class="text-indigo-200 text-sm mt-1">শিক্ষার্থীকে ছুটি দেওয়ার পূর্বে অভিভাবকের মোবাইলে ৪ ডিজিট ওটিপি নিশ্চিতকরণ এবং টাইমস্ট্যাম্পড এক্সিট স্লিপ জেনারেট।</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold border border-white/10">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        সিকিউরিটি গেট ১ লাইভ
+      </span>
+    </div>
+  </div>
+
+  <!-- Error / Flash Notices -->
+  <template x-if="errorMessage">
+    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-center justify-between">
+      <span x-text="errorMessage"></span>
+      <button type="button" @click="errorMessage = ''" class="text-rose-500 hover:text-rose-700 font-bold">&times;</button>
+    </div>
+  </template>
+
+  <!-- Pass Creation Terminal -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Fast Issue Terminal -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <h2 class="text-lg font-bold text-slate-800 font-siliguri flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+          <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          শিক্ষার্থী ছাড়পত্র ও ওটিপি জেনারেট
+        </h2>
+
+        <!-- Step 1: Student Lookup -->
+        <div class="space-y-4">
+          <div>
+            <label for="studentIdCode" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">শিক্ষার্থী আইডি (Student ID / RFID) *</label>
+            <div class="flex gap-2">
+              <input type="text" id="studentIdCode" x-model="studentIdCode" placeholder="e.g. RMSC-2026-0001" class="flex-1 text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+              <button type="button" @click="searchStudent()" :disabled="isSearching" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition-colors">
+                <span x-show="!isSearching">যাচাই</span>
+                <span x-show="isSearching">...</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Student Profile Card (Appears upon lookup) -->
+          <div x-show="student" class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100 space-y-2">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center shrink-0">
+                <span x-text="student ? student.fullName.charAt(0) : 'S'"></span>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-slate-900" x-text="student?.fullName"></h4>
+                <p class="text-xs text-slate-600" x-text="student?.className + ' • রোল: ' + student?.rollNumber"></p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-indigo-100/80 text-xs text-indigo-950 grid grid-cols-2 gap-2">
+              <div>অভিভাবক: <strong x-text="student?.guardianName"></strong></div>
+              <div>ফোন: <strong x-text="student?.guardianPhone"></strong></div>
+            </div>
+          </div>
+
+          <!-- Reason & Pickup Person -->
+          <div>
+            <label for="reason" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">প্রস্থানের কারণ *</label>
+            <select id="reason" x-model="reason" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+              <option value="অসুস্থতা (Illness)">অসুস্থতা (Illness)</option>
+              <option value="পারিবারিক জরুরি কাজ (Family Emergency)">পারিবারিক জরুরি কাজ (Family Emergency)</option>
+              <option value="ডাক্তারের অ্যাপয়েন্টমেন্ট (Doctor Appointment)">ডাক্তারের অ্যাপয়েন্টমেন্ট (Doctor Appointment)</option>
+              <option value="বিশেষ প্রাতিষ্ঠানিক ছুটি (Official Leave)">বিশেষ প্রাতিষ্ঠানিক ছুটি (Official Leave)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="pickupPersonName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">কে নিতে এসেছেন? (Pickup Person)</label>
+            <input type="text" id="pickupPersonName" x-model="pickupPersonName" placeholder="e.g. মোঃ রফিকুল ইসলাম (অভিভাবক)" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          </div>
+
+          <div>
+            <label for="reasonNotes" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">অতিরিক্ত নোট / বিবরণ</label>
+            <textarea id="reasonNotes" x-model="reasonNotes" rows="2" placeholder="প্রয়োজনীয় মন্তব্য..." class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+          </div>
+
+          <!-- Dispatch OTP Button -->
+          <div x-show="!otpDispatched">
+            <button type="button" @click="submitOtpRequest()" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+              অভিভাবকের ফোনে ওটিপি পাঠান (SMS + WhatsApp)
+            </button>
+          </div>
+
+          <!-- Step 2: OTP Verification Terminal -->
+          <div x-show="otpDispatched" class="p-5 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-4">
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 font-bold">✓</div>
+              <div>
+                <h4 class="text-sm font-bold text-emerald-950">ওটিপি পাঠানো হয়েছে!</h4>
+                <p class="text-xs text-emerald-800" x-text="'অভিভাবকের নম্বর: ' + guardianPhoneMasked"></p>
+                <!-- Sandbox Demo Hint -->
+                <div class="mt-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold inline-block" x-text="'স্যান্ডবক্স ওটিপি কোড: ' + otpCodeHint"></div>
+              </div>
+            </div>
+
+            <div>
+              <label for="enteredOtp" class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-1">অভিভাবকের প্রাপ্ত ৪ ডিজিট ওটিপি লিখুন *</label>
+              <!-- Single input per modern-web-guidance for accessible OTP -->
+              <input 
+                type="text" 
+                id="enteredOtp" 
+                x-model="enteredOtp" 
+                inputmode="numeric" 
+                autocomplete="one-time-code" 
+                maxlength="4" 
+                placeholder="4-Digit OTP"
+                class="w-full text-center text-2xl font-mono tracking-widest font-bold border-emerald-300 rounded-xl p-2.5 focus:border-emerald-600 focus:ring-emerald-600"
+              >
+            </div>
+
+            <button type="button" @click="verifyOtpCode()" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold shadow-md transition-all">
+              ওটিপি যাচাই ও প্রস্থান স্লিপ অনুমোদন
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Gate Passes & Recent History -->
+    <div class="lg:col-span-7 space-y-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800 font-siliguri">আজকের ইস্যুকৃত গেট পাস সমূহ</h2>
+            <p class="text-xs text-slate-500">অনুমোদিত ও অপেক্ষমাণ প্রস্থান ছাড়পত্রের তালিকা</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/gatepass" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= !currentStatus ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100' %>">সকল</a>
+            <a href="/gatepass?status=APPROVED" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= currentStatus === 'APPROVED' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100' %>">অনুমোদিত</a>
+            <a href="/gatepass?status=PENDING_OTP" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= currentStatus === 'PENDING_OTP' ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100' %>">অপেক্ষমাণ</a>
+          </div>
+        </div>
+
+        <% if (passes.length === 0) { %>
+          <div class="text-center py-12 text-slate-400">
+            <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <p class="text-sm font-semibold text-slate-700">কোনো গেট পাস পাওয়া যায়নি</p>
+          </div>
+        <% } else { %>
+          <div class="divide-y divide-slate-100">
+            <% passes.forEach(p => { %>
+              <div class="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/50 p-3 rounded-xl transition-colors">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded"><%= p.passNumber %></span>
+                    <% if (p.status === 'APPROVED') { %>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">✓ অনুমোদিত</span>
+                    <% } else { %>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 animate-pulse">অপেক্ষমাণ OTP</span>
+                    <% } %>
+                    <span class="text-xs text-slate-500"><%= p.className %> (রোল: <%= p.rollNumber %>)</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-900">
+                    <%= p.studentName %> (<%= p.studentIdCode %>)
+                  </h3>
+                  <p class="text-xs text-slate-600">
+                    কারণ: <strong class="text-slate-800"><%= p.reason %></strong> • গ্রহণকারী: <%= p.pickupPersonName || p.guardianName %>
+                  </p>
+                  <% if (p.exitTimestamp) { %>
+                    <p class="text-[11px] text-emerald-700 font-medium">
+                      প্রস্থান সময়: <%= new Date(p.exitTimestamp).toLocaleTimeString('bn-BD') %> (<%= p.verifiedBy %>)
+                    </p>
+                  <% } %>
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <a href="/gatepass/<%= p.id %>/slip" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold inline-flex items-center gap-1.5 transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                    </svg>
+                    গেট পাস স্লিপ
+                  </a>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,199 @@
+<div class="space-y-6">
+  <!-- Top Bar -->
+  <div class="flex items-center justify-between">
+    <div class="flex items-center gap-2 text-sm text-slate-500">
+      <a href="/lms" class="hover:text-emerald-700 transition-colors">ডিজিটাল ক্লাসরুম</a>
+      <span>/</span>
+      <span class="text-slate-800 font-medium truncate max-w-sm"><%= material.title %></span>
+    </div>
+    <a href="/lms" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold">
+      ← ক্লাসরুমে ফিরে যান
+    </a>
+  </div>
+
+  <!-- Main Material Content -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="p-6 md:p-8 space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <span class="px-3 py-1 rounded-full text-xs font-bold <%= material.materialType === 'PDF_DOCUMENT' ? 'bg-rose-100 text-rose-800' : material.materialType === 'VIDEO_LINK' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900' %>">
+          <%= material.materialType === 'PDF_DOCUMENT' ? '📄 লেকচার নোট (PDF)' : material.materialType === 'VIDEO_LINK' ? '🎥 অনলাইন ভিডিও ক্লাস' : '📝 অ্যাসাইনমেন্ট' %>
+        </span>
+        <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full"><%= material.className %></span>
+        <span class="text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full"><%= material.subjectName %></span>
+      </div>
+
+      <h1 class="text-2xl md:text-3xl font-bold font-siliguri text-slate-900 leading-snug">
+        <%= material.title %>
+      </h1>
+
+      <div class="text-xs text-slate-500 flex flex-wrap items-center gap-4 pt-1">
+        <span>শিক্ষক: <strong class="text-slate-800"><%= material.teacherName %></strong></span>
+        <span>•</span>
+        <span>প্রকাশকাল: <%= new Date(material.createdAt).toLocaleDateString('bn-BD') %></span>
+        <% if (material.dueDate) { %>
+          <span>•</span>
+          <span class="text-rose-600 font-bold">জমার শেষ সময়: <%= new Date(material.dueDate).toLocaleDateString('bn-BD') %></span>
+        <% } %>
+      </div>
+
+      <!-- Description Body -->
+      <div class="prose max-w-none text-slate-700 text-sm leading-relaxed pt-3 border-t border-slate-100 font-siliguri">
+        <%= material.description %>
+      </div>
+
+      <!-- Media Display Area -->
+      <% if (material.materialType === 'VIDEO_LINK' && material.youtubeUrl) { %>
+        <!-- Embedded Responsive YouTube Video Player -->
+        <div class="pt-4">
+          <div class="relative w-full overflow-hidden rounded-2xl aspect-video bg-black shadow-lg border border-slate-200">
+            <iframe 
+              class="absolute top-0 left-0 w-full h-full"
+              src="<%= material.youtubeUrl %>" 
+              title="<%= material.title %>" 
+              frameborder="0" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      <% } else if (material.materialType === 'PDF_DOCUMENT' && material.fileUrl) { %>
+        <!-- PDF Document Showcase -->
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 mt-4">
+          <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">লেকচার হ্যান্ডআউট ও নোটস ফাইল</h4>
+              <p class="text-xs text-slate-500">অফলাইন অধ্যয়নের জন্য সম্পূর্ণ ফাইলটি ডাউনলোড করুন</p>
+            </div>
+          </div>
+          <a href="<%= material.fileUrl %>" target="_blank" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm inline-flex items-center gap-2 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            পিডিএফ ডাউনলোড (PDF)
+          </a>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Assignment Submissions & Homework Section -->
+  <% if (material.materialType === 'ASSIGNMENT') { %>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Student Online Submission Form -->
+      <div class="lg:col-span-5 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <h3 class="text-base font-bold text-slate-900 font-siliguri flex items-center gap-2 mb-4 pb-3 border-b border-slate-100">
+            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            অনলাইন বাড়ির কাজ জমা দিন (Student Submission)
+          </h3>
+
+          <form action="/lms/<%= material.id %>/submit" method="POST" class="space-y-4">
+            <div>
+              <label for="studentIdCode" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">শিক্ষার্থী আইডি (Student ID) *</label>
+              <input type="text" id="studentIdCode" name="studentIdCode" required placeholder="e.g. RMSC-2026-0001" value="RMSC-2026-0001" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+            </div>
+
+            <div>
+              <label for="studentName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">শিক্ষার্থীর নাম</label>
+              <input type="text" id="studentName" name="studentName" placeholder="e.g. তাহমিদুর রহমান" value="তাহমিদুর রহমান" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+            </div>
+
+            <div>
+              <label for="submissionText" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">লিখিত উত্তর বা নোটস *</label>
+              <textarea id="submissionText" name="submissionText" rows="4" required placeholder="আপনার সমাধান বা ব্যাখ্যা এখানে লিখুন..." class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-emerald-500 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div>
+              <label for="attachmentUrl" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">ফাইল বা ড্রাইভার লিংক (ঐচ্ছিক)</label>
+              <input type="text" id="attachmentUrl" name="attachmentUrl" placeholder="https://drive.google.com/... বা ফাইল লিংক" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-emerald-500 focus:ring-emerald-500">
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md transition-all">
+              অ্যাসাইনমেন্ট জমা দিন
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Teacher's Review & Grading Table -->
+      <div class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+            <h3 class="text-base font-bold text-slate-900 font-siliguri">জমা হওয়া অ্যাসাইনমেন্ট ও খাতা মূল্যায়ন</h3>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+              মোট জমা: <%= material.submissions ? material.submissions.length : 0 %>
+            </span>
+          </div>
+
+          <% if (!material.submissions || material.submissions.length === 0) { %>
+            <div class="text-center py-8 text-slate-400">
+              <p class="text-xs">এখনো কোনো শিক্ষার্থী এই অ্যাসাইনমেন্ট জমা দেয়নি।</p>
+            </div>
+          <% } else { %>
+            <div class="space-y-4">
+              <% material.submissions.forEach(sub => { %>
+                <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                  <div class="flex items-center justify-between">
+                    <div>
+                      <h4 class="text-sm font-bold text-slate-900"><%= sub.studentName %></h4>
+                      <span class="text-xs text-slate-500"><%= sub.studentIdCode %> • <%= new Date(sub.submittedAt).toLocaleDateString('bn-BD') %></span>
+                    </div>
+                    <% if (sub.status === 'GRADED') { %>
+                      <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800">
+                        মূল্যায়িত: <%= sub.marksObtained %> / <%= material.maxMarks %>
+                      </span>
+                    <% } else { %>
+                      <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-800">
+                        অপেক্ষমাণ
+                      </span>
+                    <% } %>
+                  </div>
+
+                  <div class="text-xs text-slate-700 bg-white p-3 rounded-lg border border-slate-200 font-siliguri">
+                    <%= sub.submissionText %>
+                  </div>
+
+                  <% if (sub.attachmentUrl) { %>
+                    <div class="text-xs">
+                      <a href="<%= sub.attachmentUrl %>" target="_blank" class="text-indigo-600 hover:underline font-semibold flex items-center gap-1">
+                        📎 সংযুক্ত ফাইল দেখুন
+                      </a>
+                    </div>
+                  <% } %>
+
+                  <% if (sub.teacherFeedback) { %>
+                    <div class="text-xs bg-emerald-50 text-emerald-900 p-2.5 rounded-lg border border-emerald-100">
+                      <strong>শিক্ষকের মন্তব্য:</strong> <%= sub.teacherFeedback %>
+                    </div>
+                  <% } %>
+
+                  <!-- Grading Form for Teacher -->
+                  <div class="pt-2 border-t border-slate-200">
+                    <form action="/lms/<%= material.id %>/submissions/<%= sub.id %>/grade" method="POST" class="flex flex-wrap items-center gap-3">
+                      <div class="w-24">
+                        <input type="number" step="0.5" name="marksObtained" value="<%= sub.marksObtained || '' %>" placeholder="নম্বর" required class="w-full text-xs border-slate-300 rounded-lg p-1.5 focus:ring-emerald-500 focus:border-emerald-500">
+                      </div>
+                      <div class="flex-1 min-w-[200px]">
+                        <input type="text" name="teacherFeedback" value="<%= sub.teacherFeedback || '' %>" placeholder="শিক্ষকের মূল্যায়ন মন্তব্য..." class="w-full text-xs border-slate-300 rounded-lg p-1.5 focus:ring-emerald-500 focus:border-emerald-500">
+                      </div>
+                      <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+                        নম্বর সংরক্ষণ
+                      </button>
+                    </form>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  <% } %>
+</div>

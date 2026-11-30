@@ -1,0 +1,92 @@
+<!-- Printable Examination Routine -->
+<div class="print-page w-[800px] min-h-[950px] bg-white p-10 shadow-xl rounded-2xl border-2 border-slate-300 mx-auto my-6 relative flex flex-col justify-between">
+  <div>
+    <!-- Institution Header Ribbon -->
+    <div class="text-center pb-5 border-b-2 border-purple-900">
+      <div class="flex items-center justify-center space-x-3 mb-1">
+        <div class="w-12 h-12 rounded-2xl bg-purple-900 text-white font-bold flex items-center justify-center text-xl shadow-md">
+          <%= tenant.code.substring(0, 2) %>
+        </div>
+        <div class="text-left">
+          <h1 class="text-2xl font-bold font-siliguri text-slate-900 leading-tight">
+            <%= tenant.nameBn || tenant.name %>
+          </h1>
+          <p class="text-xs text-slate-600 font-medium"><%= tenant.name %></p>
+          <p class="text-[11px] text-slate-500"><%= tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %> • ফোন: <%= tenant.phone || '01700000000' %></p>
+        </div>
+      </div>
+      
+      <div class="inline-block mt-3">
+        <span class="px-6 py-1.5 rounded-xl bg-purple-900 text-white font-bold text-sm uppercase tracking-wider shadow-sm">
+          পরীক্ষার সময়সূচি (EXAMINATION ROUTINE)
+        </span>
+      </div>
+      <h3 class="text-base font-bold text-purple-900 mt-2"><%= exam ? exam.title : '' %></h3>
+      <p class="text-xs font-semibold text-slate-600">শ্রেণি: <span class="text-slate-900"><%= targetClass ? (targetClass.nameBn || targetClass.name) : '' %></span> • শিক্ষাবর্ষ: <%= exam ? exam.academicYear : '' %></p>
+    </div>
+
+    <!-- Routine Table -->
+    <div class="mt-6 border border-slate-300 rounded-xl overflow-hidden shadow-sm">
+      <table class="w-full text-xs text-left border-collapse">
+        <thead class="bg-purple-900 text-white font-bold uppercase tracking-wider text-[11px]">
+          <tr>
+            <th class="py-3 px-4 border-r border-purple-800">ক্রম</th>
+            <th class="py-3 px-4 border-r border-purple-800">তারিখ ও বার</th>
+            <th class="py-3 px-4 border-r border-purple-800">সময়সূচি (Time)</th>
+            <th class="py-3 px-4 border-r border-purple-800 text-center">বিষয় কোড</th>
+            <th class="py-3 px-4 border-r border-purple-800">পাঠ্য বিষয় (Subject)</th>
+            <th class="py-3 px-4">কক্ষ নম্বর (Room)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <% if (routines && routines.length > 0) { %>
+            <% routines.forEach((rt, idx) => { %>
+              <tr class="<%= idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70' %>">
+                <td class="py-3 px-4 font-mono font-bold text-slate-600 border-r border-slate-200"><%= idx + 1 %></td>
+                <td class="py-3 px-4 font-bold text-slate-900 font-mono border-r border-slate-200"><%= rt.examDate %></td>
+                <td class="py-3 px-4 font-mono font-bold text-purple-700 border-r border-slate-200"><%= rt.startTime %> - <%= rt.endTime %></td>
+                <td class="py-3 px-4 font-mono text-center font-bold text-slate-700 border-r border-slate-200"><%= rt.subjectCode %></td>
+                <td class="py-3 px-4 font-semibold text-slate-900 border-r border-slate-200">
+                  <%= rt.subjectName %>
+                  <span class="block text-[10px] text-slate-400 font-normal font-mono"><%= rt.subjectNameEn %></span>
+                </td>
+                <td class="py-3 px-4 font-medium text-slate-800"><%= rt.roomNumber %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="p-8 text-center text-slate-400 italic">কোনো সময়সূচি পাওয়া যায়নি।</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Examination Instructions Notice -->
+    <div class="mt-8 p-4 rounded-xl bg-slate-50 border border-slate-300 text-xs text-slate-800 space-y-1.5">
+      <span class="font-bold block text-slate-950 uppercase tracking-wider text-[11px]">পরীক্ষার্থীদের জন্য সাধারণ নির্দেশনাবলী:</span>
+      <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-700 leading-relaxed">
+        <li>পরীক্ষা শুরুর অন্তত ১৫ মিনিট পূর্বে পরীক্ষার্থীকে নির্ধারিত পরীক্ষা কক্ষে আসন গ্রহণ করতে হবে।</li>
+        <li>পরীক্ষার্থীকে অবশ্যই মূল প্রবেশপত্র (Admit Card) সাথে রাখতে হবে। প্রবেশপত্র প্রদর্শন ব্যতীত পরীক্ষায় অংশগ্রহণ গ্রহণযোগ্য নয়।</li>
+        <li>পরীক্ষার হলে যেকোনো প্রকার মোবাইল ফোন, স্মার্টওয়াচ বা অবৈধ কাগজপত্র বহন সম্পূর্ণরূপে নিষিদ্ধ।</li>
+        <li>উত্তরপত্রের ওএমআর (OMR) শিটে প্রয়োজনীয় তথ্যাদি নির্ভুলভাবে পূরণ করতে হবে। কোনো কাটাকাটি গ্রহণযোগ্য হবে না।</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Signatures Section -->
+  <div class="pt-10 flex justify-between items-end border-t border-slate-300 mt-8 text-xs text-slate-600">
+    <div class="text-center">
+      <div class="w-40 border-b border-slate-400 mb-1"></div>
+      <span class="font-medium">আহ্বায়ক, পরীক্ষা কমিটি</span>
+    </div>
+    <div class="text-center">
+      <div class="w-40 border-b border-slate-400 mb-1"></div>
+      <span class="font-medium">পরীক্ষা নিয়ন্ত্রক (Controller of Exam)</span>
+    </div>
+    <div class="text-center">
+      <div class="w-44 border-b border-slate-400 mb-1"></div>
+      <span class="font-bold text-slate-900">অধ্যক্ষ / প্রধান শিক্ষক</span>
+    </div>
+  </div>
+</div>
