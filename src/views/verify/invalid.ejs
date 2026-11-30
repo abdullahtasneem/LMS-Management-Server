@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-950">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-rose-950/40 to-slate-950 text-slate-100">
+
+  <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-xl border border-rose-500/30 rounded-3xl shadow-2xl overflow-hidden my-4">
+    
+    <!-- Unverified / Forgery Warning Header -->
+    <div class="bg-gradient-to-r from-rose-700 via-rose-600 to-red-800 p-6 text-white text-center relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md mx-auto flex items-center justify-center shadow-lg border border-white/40 mb-3">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/30 border border-rose-400/40 text-[11px] font-bold tracking-widest uppercase mb-1">
+          <span>❌ VERIFICATION FAILED</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">নথি যাচাইকরণ ব্যর্থ হয়েছে</h1>
+        <p class="text-xs text-rose-100 mt-0.5">Unverified or Potentially Forged Document</p>
+      </div>
+    </div>
+
+    <!-- Alert Message Body -->
+    <div class="p-6 space-y-4">
+      <div class="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 text-center space-y-2">
+        <div class="text-rose-400 text-sm font-bold flex items-center justify-center gap-1.5">
+          <svg class="w-5 h-5 text-rose-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+          <span>সতর্কবার্তা: অননুমোদিত নথি</span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          <%= message %>
+        </p>
+      </div>
+
+      <div class="bg-slate-950/40 rounded-2xl p-4 border border-slate-800 divide-y divide-slate-800 text-xs">
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">স্ক্যানকৃত টোকেন / আইডি:</span>
+          <span class="font-mono text-rose-400 font-bold truncate max-w-[200px]"><%= identifier %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">নথির প্রকার:</span>
+          <span class="font-bold text-white uppercase"><%= type %></span>
+        </div>
+        <div class="py-2.5 flex justify-between items-center">
+          <span class="text-slate-400">পরীক্ষার সময়:</span>
+          <span class="font-mono text-slate-300"><%= new Date(checkedAt).toLocaleString('en-US', { timeZone: 'Asia/Dhaka' }) %> (BST)</span>
+        </div>
+      </div>
+
+      <div class="text-center pt-2">
+        <p class="text-xs text-slate-400">
+          আপনার নথিটি যদি আসল হয়ে থাকে, তবে অনুগ্রহ করে শিক্ষা প্রতিষ্ঠান কর্তৃপক্ষের সাথে যোগাযোগ করুন।
+        </p>
+        <div class="mt-4 flex items-center justify-center gap-3">
+          <a href="/" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-indigo-600/20">
+            প্রধান পোর্টালে যান
+          </a>
+          <button onclick="window.history.back()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition border border-slate-700">
+            পূর্বের পাতা
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Footer -->
+    <div class="bg-slate-950 p-4 border-t border-slate-800 text-center text-[10px] text-slate-500">
+      <span>RizeX Anti-Tamper Verification Engine v1.0 • <%= tenant ? tenant.name : 'RizeX EduCloud' %></span>
+    </div>
+
+  </div>
+
+</body>
+</html>

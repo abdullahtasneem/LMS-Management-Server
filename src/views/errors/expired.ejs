@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-900 text-slate-100">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', sans-serif; }
+  </style>
+</head>
+<body class="min-h-full flex flex-col justify-center items-center p-4 sm:p-6 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+
+  <div class="max-w-2xl w-full bg-slate-900/90 border border-slate-800 rounded-3xl shadow-2xl p-6 sm:p-10 space-y-6 relative overflow-hidden backdrop-blur-xl">
+    <!-- Top Warning Header -->
+    <div class="text-center space-y-3">
+      <div class="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-400 mx-auto flex items-center justify-center text-3xl shadow-lg shadow-amber-500/10">
+        <i class="bi bi-clock-history"></i>
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase tracking-wider">
+        SaaS Subscription Expired
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+        সাবস্ক্রিপশনের মেয়াদ উত্তীর্ণ হয়েছে
+      </h1>
+      <p class="text-sm text-slate-400 max-w-md mx-auto">
+        <strong class="text-slate-200"><%= tenant ? tenant.name : 'আপনার প্রতিষ্ঠান' %></strong> এর এডুকেশন ক্লাউড সার্ভিসটির মেয়াদ শেষ হয়ে গেছে। ডাটা এন্ট্রি ও সেবা অব্যাহত রাখতে দয়া করে সাবস্ক্রিপশন নবায়ন করুন।
+      </p>
+    </div>
+
+    <!-- Institutional Billing Summary Card -->
+    <div class="bg-slate-950/60 border border-slate-800 rounded-2xl p-5 space-y-3">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 text-xs">
+        <span class="text-slate-400">শিক্ষা প্রতিষ্ঠান</span>
+        <span class="font-bold text-white"><%= tenant ? tenant.name : 'N/A' %> (<%= tenant ? tenant.code : '' %>)</span>
+      </div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 text-xs">
+        <span class="text-slate-400">সাবডোমেইন ঠিকানা</span>
+        <span class="font-mono text-indigo-400"><%= tenant ? tenant.subdomain : '' %>.school.local</span>
+      </div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 text-xs">
+        <span class="text-slate-400">বর্তমান প্যাকেজ</span>
+        <span class="font-semibold text-slate-200"><%= typeof plan !== 'undefined' ? plan : 'Standard Plan' %></span>
+      </div>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 text-xs">
+        <span class="text-slate-400">রেন্টাল ফি</span>
+        <span class="font-bold font-mono text-emerald-400">৳ <%= (typeof rentAmount !== 'undefined' ? Number(rentAmount).toLocaleString('en-IN') : '5,000') %> / <%= (typeof billingCycle !== 'undefined' && billingCycle === 'YEARLY') ? 'বছর' : 'মাস' %></span>
+      </div>
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">মেয়াদোত্তীর্ণের তারিখ</span>
+        <span class="font-mono text-amber-400 font-semibold"><%= typeof expiryDate !== 'undefined' && expiryDate ? new Date(expiryDate).toLocaleDateString('bn-BD') : 'Expired' %></span>
+      </div>
+    </div>
+
+    <!-- Payment & Renewal Channels -->
+    <div class="space-y-3">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 text-center">
+        সহজ পেমেন্ট মাধ্যম (Instant Renewal Support)
+      </h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center font-bold text-sm">
+            bK
+          </div>
+          <div>
+            <div class="font-bold text-white">bKash Merchant / Personal</div>
+            <div class="text-[11px] font-mono text-slate-400">01711-000001 (Ref: <%= tenant ? tenant.code : 'CODE' %>)</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-orange-500/10 text-orange-400 flex items-center justify-center font-bold text-sm">
+            নগদ
+          </div>
+          <div>
+            <div class="font-bold text-white">Nagad Merchant / Personal</div>
+            <div class="text-[11px] font-mono text-slate-400">01811-000001 (Ref: <%= tenant ? tenant.code : 'CODE' %>)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Direct Support Hotline & Action Bar -->
+    <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-center sm:text-left">
+        <div class="text-xs text-slate-400">RizeX ক্লাউড সাপোর্ট হটলাইন</div>
+        <div class="text-sm font-bold text-emerald-400 font-mono flex items-center gap-1.5 justify-center sm:justify-start">
+          <i class="bi bi-telephone-fill text-xs"></i>
+          <span><%= typeof supportPhone !== 'undefined' ? supportPhone : '+880 1700-000000' %></span>
+          <span class="text-slate-500 text-xs">|</span>
+          <i class="bi bi-envelope-fill text-xs"></i>
+          <span class="text-xs text-slate-300"><%= typeof supportEmail !== 'undefined' ? supportEmail : 'billing@rizexcloud.com' %></span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <a href="https://wa.me/<%= typeof whatsappSupport !== 'undefined' ? whatsappSupport : '8801700000000' %>?text=Hello%20RizeX%20Support,%20I%20want%20to%20renew%20subscription%20for%20<%= tenant ? tenant.name : '' %>" target="_blank" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-1.5">
+          <i class="bi bi-whatsapp"></i>
+          <span>WhatsApp সাপোর্ট</span>
+        </a>
+        <a href="/auth/logout" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-semibold text-xs transition">
+          লগআউট
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 text-center text-xs text-slate-500">
+    &copy; <%= new Date().getFullYear() %> RizeX EduCloud Platform. All rights reserved.
+  </div>
+</body>
+</html>

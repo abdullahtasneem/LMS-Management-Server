@@ -1,0 +1,420 @@
+<!-- Role Permission Matrix & Dynamic Feature Access Control Console -->
+<script>
+  window.__PERMISSION_DATA__ = {
+    matrix: <%- JSON.stringify(matrix || {}) %>,
+    features: <%- JSON.stringify(features || {}) %>,
+    modules: <%- JSON.stringify(modules || []) %>
+  };
+</script>
+
+<div 
+  class="max-w-7xl mx-auto space-y-6"
+  x-data="{
+    searchQuery: '',
+    selectedRole: 'ALL',
+    activeTab: 'ALL',
+    matrix: JSON.parse(JSON.stringify(window.__PERMISSION_DATA__.matrix || {})),
+    features: window.__PERMISSION_DATA__.features || {},
+    modules: window.__PERMISSION_DATA__.modules || [],
+    isSaving: false,
+    saveSuccess: false,
+    hasChanges: false,
+
+    get filteredModules() {
+      if (!this.searchQuery) {
+        return this.modules;
+      }
+      const q = this.searchQuery.toLowerCase();
+      return this.modules.map(mod => {
+        const matchingPerms = mod.permissions.filter(p => 
+          p.key.toLowerCase().includes(q) || 
+          p.labelBn.toLowerCase().includes(q) || 
+          p.labelEn.toLowerCase().includes(q)
+        );
+        return {
+          ...mod,
+          permissions: matchingPerms
+        };
+      }).filter(mod => mod.permissions.length > 0);
+    },
+
+    togglePerm(role, key) {
+      if (!this.matrix[role]) this.matrix[role] = {};
+      this.matrix[role][key] = !this.matrix[role][key];
+      this.hasChanges = true;
+    },
+
+    toggleModuleRole(moduleKey, role, state) {
+      const mod = this.modules.find(m => m.moduleKey === moduleKey);
+      if (!mod) return;
+      if (!this.matrix[role]) this.matrix[role] = {};
+      mod.permissions.forEach(p => {
+        this.matrix[role][p.key] = state;
+      });
+      this.hasChanges = true;
+    },
+
+    async saveMatrix() {
+      this.isSaving = true;
+      try {
+        const res = await fetch('/settings/permissions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ permissions: this.matrix })
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.hasChanges = false;
+          this.saveSuccess = true;
+          setTimeout(() => { this.saveSuccess = false; }, 3000);
+        } else {
+          alert(data.message || 'Error saving permissions');
+        }
+      } catch (err) {
+        alert('নেটওয়ার্ক ত্রুটি! পারমিশন সংরক্ষণ করা সম্ভব হয়নি।');
+      } finally {
+        this.isSaving = false;
+      }
+    }
+  }"
+>
+
+  <!-- Top Hero Header -->
+  <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-6 sm:p-8 shadow-xl relative overflow-hidden border border-slate-800">
+    <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+      <div>
+        <div class="flex items-center space-x-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-2">
+          <span>🛡️ এক্সেস কন্ট্রোল ও আরব্যাক ইঞ্জিন (Step 19)</span>
+          <span>•</span>
+          <span><%= tenant.name %></span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight font-siliguri">
+          ডাইনামিক রোল ও ফিচার পারমিশন মেট্রিক্স
+        </h1>
+        <p class="text-slate-300/80 text-xs sm:text-sm mt-1 max-w-2xl leading-relaxed">
+          শিক্ষক, হিসাবরক্ষক, শিক্ষার্থী ও অভিভাবক রোলের গ্রানুলার অ্যাক্সেস নিয়ন্ত্রণ করুন। ডিফল্টভাবে শিক্ষকদের বেতন ও প্রাতিষ্ঠানিক হিসাব দেখা কঠোরভাবে সংরক্ষিত।
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Reset to Defaults Form -->
+        <form method="POST" action="/settings/permissions/reset" onsubmit="return confirm('আপনি কি নিশ্চিত যে সকল রোলের পারমিশন প্রস্তাবিত ডিফল্ট অবস্থায় ফিরিয়ে নিতে চান?');" class="inline">
+          <button 
+            type="submit" 
+            class="inline-flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700 transition"
+          >
+            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>ডিফল্ট পুনরুদ্ধার</span>
+          </button>
+        </form>
+
+        <!-- Save Button -->
+        <button 
+          type="button"
+          @click="saveMatrix()"
+          :disabled="isSaving"
+          class="inline-flex items-center space-x-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-500 hover:to-indigo-600 text-white text-xs font-bold shadow-lg shadow-indigo-600/30 transition hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+        >
+          <svg x-show="!isSaving" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          <svg x-show="isSaving" class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span x-text="isSaving ? 'সংরক্ষণ হচ্ছে...' : 'পারমিশন সংরক্ষণ করুন'"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Alert Banner when unsaved -->
+    <div x-show="hasChanges" x-cloak class="mt-4 p-3 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-between text-amber-200 text-xs">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+        <span>আপনি পারমিশন পরিবর্তন করেছেন। পরিবর্তনগুলো কার্যকর করতে <strong>"পারমিশন সংরক্ষণ করুন"</strong> বাটনে ক্লিক করুন।</span>
+      </div>
+      <button @click="saveMatrix()" class="px-3 py-1 bg-amber-500 text-slate-900 rounded-lg font-bold text-[11px] hover:bg-amber-400 transition">এখনই সেভ করুন</button>
+    </div>
+
+    <div x-show="saveSuccess" x-cloak class="mt-4 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center gap-2 text-emerald-200 text-xs">
+      <span>✅ রোল পারমিশন মেট্রিক্স সফলভাবে সংরক্ষিত হয়েছে এবং সিস্টেমে প্রয়োগ করা হয়েছে।</span>
+    </div>
+  </div>
+
+  <!-- Role Hierarchy & Info Card -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <!-- Super Admin -->
+    <div class="p-4 rounded-2xl bg-purple-950/30 border border-purple-800/40 text-xs">
+      <div class="flex items-center justify-between font-bold text-purple-300 mb-1">
+        <span>সুপার অ্যাডমিন</span>
+        <span class="px-2 py-0.5 rounded-full bg-purple-900/60 text-[10px]">Universal</span>
+      </div>
+      <p class="text-slate-400 text-[11px] leading-relaxed">সকল প্রতিষ্ঠানে শতভাগ আনরেস্ট্রিক্টেড অ্যাক্সেস এবং ফিচার প্যাকেজ নিয়ন্ত্রণ।</p>
+    </div>
+
+    <!-- Institute Admin -->
+    <div class="p-4 rounded-2xl bg-indigo-950/30 border border-indigo-800/40 text-xs">
+      <div class="flex items-center justify-between font-bold text-indigo-300 mb-1">
+        <span>প্রতিষ্ঠান অ্যাডমিন</span>
+        <span class="px-2 py-0.5 rounded-full bg-indigo-900/60 text-[10px]">Full Admin</span>
+      </div>
+      <p class="text-slate-400 text-[11px] leading-relaxed">প্রতিষ্ঠানের সকল সক্রিয় মডিউলে পূর্ণ নিয়ন্ত্রণ ও রোল পারমিশন নির্ধারণকারী।</p>
+    </div>
+
+    <!-- Teacher -->
+    <div class="p-4 rounded-2xl bg-teal-950/30 border border-teal-800/40 text-xs">
+      <div class="flex items-center justify-between font-bold text-teal-300 mb-1">
+        <span>শিক্ষক (Teacher)</span>
+        <span class="px-2 py-0.5 rounded-full bg-teal-900/60 text-[10px]">Academic Only</span>
+      </div>
+      <p class="text-slate-400 text-[11px] leading-relaxed">ক্লাসরুম, হাজিরা, নম্বর এন্ট্রি ও এলএমএস। বেতন ও হিসাব ডিফল্টভাবে নিষিদ্ধ।</p>
+    </div>
+
+    <!-- Accountant -->
+    <div class="p-4 rounded-2xl bg-emerald-950/30 border border-emerald-800/40 text-xs">
+      <div class="flex items-center justify-between font-bold text-emerald-300 mb-1">
+        <span>হিসাবরক্ষক (Accountant)</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-900/60 text-[10px]">Finance Only</span>
+      </div>
+      <p class="text-slate-400 text-[11px] leading-relaxed">ফি আদায়, রসিদ প্রিন্ট, দৈনিক খরচ, স্টাফ বেতন ও ভাউচার লেজার ব্যবস্থাপনা।</p>
+    </div>
+  </div>
+
+  <!-- Filter & Search Toolbar -->
+  <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <!-- Search Bar -->
+    <div class="relative w-full sm:w-80">
+      <input 
+        type="text" 
+        x-model="searchQuery"
+        placeholder="পারমিশন খুঁজুন (Search permissions)..." 
+        class="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+      >
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+    </div>
+
+    <!-- Role Filter Pills -->
+    <div class="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
+      <button 
+        type="button" 
+        @click="selectedRole = 'ALL'"
+        :class="selectedRole === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+      >
+        সকল রোল (All)
+      </button>
+      <button 
+        type="button" 
+        @click="selectedRole = 'TEACHER'"
+        :class="selectedRole === 'TEACHER' ? 'bg-teal-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+      >
+        শিক্ষক
+      </button>
+      <button 
+        type="button" 
+        @click="selectedRole = 'ACCOUNTANT'"
+        :class="selectedRole === 'ACCOUNTANT' ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+      >
+        হিসাবরক্ষক
+      </button>
+      <button 
+        type="button" 
+        @click="selectedRole = 'STUDENT'"
+        :class="selectedRole === 'STUDENT' ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+      >
+        শিক্ষার্থী
+      </button>
+      <button 
+        type="button" 
+        @click="selectedRole = 'GUARDIAN'"
+        :class="selectedRole === 'GUARDIAN' ? 'bg-amber-600 text-white' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'"
+        class="px-3 py-1.5 rounded-lg text-xs font-semibold transition"
+      >
+        অভিভাবক
+      </button>
+    </div>
+  </div>
+
+  <!-- Permission Matrix Table Container -->
+  <div class="space-y-6">
+    <template x-for="mod in filteredModules" :key="mod.moduleKey">
+      <div class="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+        
+        <!-- Module Header -->
+        <div class="px-6 py-4 bg-slate-850 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-indigo-600/20 text-indigo-400 border border-indigo-500/30 flex items-center justify-center font-bold text-sm">
+              📁
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-white" x-text="mod.moduleNameBn"></h3>
+              <span class="text-[11px] text-slate-400 font-mono" x-text="mod.moduleNameEn"></span>
+            </div>
+          </div>
+
+          <!-- Quick Action Toggles per Module -->
+          <div class="flex items-center gap-2 text-[11px]">
+            <span class="text-slate-400 hidden md:inline">শিক্ষক কলাম এক ক্লিকে:</span>
+            <button 
+              type="button" 
+              @click="toggleModuleRole(mod.moduleKey, 'TEACHER', true)"
+              class="px-2 py-1 rounded bg-slate-800 hover:bg-teal-900/50 text-teal-400 border border-slate-700 transition"
+            >
+              সব দিন
+            </button>
+            <button 
+              type="button" 
+              @click="toggleModuleRole(mod.moduleKey, 'TEACHER', false)"
+              class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-900/50 text-rose-400 border border-slate-700 transition"
+            >
+              সব বন্ধ
+            </button>
+          </div>
+        </div>
+
+        <!-- Permissions Table for this Module -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs text-slate-300">
+            <thead class="bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-3 px-6 font-semibold w-1/3">কার্যক্রম / পারমিশন কি (Permission Name)</th>
+                
+                <!-- Role Columns -->
+                <th 
+                  x-show="selectedRole === 'ALL' || selectedRole === 'TEACHER'"
+                  class="py-3 px-4 font-semibold text-center"
+                >
+                  <span class="px-2 py-0.5 rounded bg-teal-950/80 text-teal-300 border border-teal-800/60">শিক্ষক (Teacher)</span>
+                </th>
+
+                <th 
+                  x-show="selectedRole === 'ALL' || selectedRole === 'ACCOUNTANT'"
+                  class="py-3 px-4 font-semibold text-center"
+                >
+                  <span class="px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-800/60">হিসাবরক্ষক (Accountant)</span>
+                </th>
+
+                <th 
+                  x-show="selectedRole === 'ALL' || selectedRole === 'STUDENT'"
+                  class="py-3 px-4 font-semibold text-center"
+                >
+                  <span class="px-2 py-0.5 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-800/60">শিক্ষার্থী (Student)</span>
+                </th>
+
+                <th 
+                  x-show="selectedRole === 'ALL' || selectedRole === 'GUARDIAN'"
+                  class="py-3 px-4 font-semibold text-center"
+                >
+                  <span class="px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-800/60">অভিভাবক (Guardian)</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              <template x-for="perm in mod.permissions" :key="perm.key">
+                <tr class="hover:bg-slate-800/40 transition-colors">
+                  <!-- Name & Key -->
+                  <td class="py-3.5 px-6">
+                    <div class="font-bold text-white text-xs" x-text="perm.labelBn"></div>
+                    <div class="text-[11px] text-slate-400 font-mono mt-0.5">
+                      <span class="text-indigo-400 font-bold" x-text="perm.key"></span>
+                      <span>—</span>
+                      <span x-text="perm.labelEn"></span>
+                    </div>
+                  </td>
+
+                  <!-- TEACHER Toggle -->
+                  <td 
+                    x-show="selectedRole === 'ALL' || selectedRole === 'TEACHER'" 
+                    class="py-3.5 px-4 text-center"
+                  >
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="matrix.TEACHER && matrix.TEACHER[perm.key]" 
+                        @change="togglePerm('TEACHER', perm.key)"
+                        class="sr-only peer"
+                      >
+                      <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-teal-500"></div>
+                    </label>
+                  </td>
+
+                  <!-- ACCOUNTANT Toggle -->
+                  <td 
+                    x-show="selectedRole === 'ALL' || selectedRole === 'ACCOUNTANT'" 
+                    class="py-3.5 px-4 text-center"
+                  >
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="matrix.ACCOUNTANT && matrix.ACCOUNTANT[perm.key]" 
+                        @change="togglePerm('ACCOUNTANT', perm.key)"
+                        class="sr-only peer"
+                      >
+                      <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                  </td>
+
+                  <!-- STUDENT Toggle -->
+                  <td 
+                    x-show="selectedRole === 'ALL' || selectedRole === 'STUDENT'" 
+                    class="py-3.5 px-4 text-center"
+                  >
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="matrix.STUDENT && matrix.STUDENT[perm.key]" 
+                        @change="togglePerm('STUDENT', perm.key)"
+                        class="sr-only peer"
+                      >
+                      <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+                    </label>
+                  </td>
+
+                  <!-- GUARDIAN Toggle -->
+                  <td 
+                    x-show="selectedRole === 'ALL' || selectedRole === 'GUARDIAN'" 
+                    class="py-3.5 px-4 text-center"
+                  >
+                    <label class="relative inline-flex items-center cursor-pointer">
+                      <input 
+                        type="checkbox" 
+                        :checked="matrix.GUARDIAN && matrix.GUARDIAN[perm.key]" 
+                        @change="togglePerm('GUARDIAN', perm.key)"
+                        class="sr-only peer"
+                      >
+                      <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-amber-500"></div>
+                    </label>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <!-- Bottom Floating Save Bar (shown when dirty) -->
+  <div 
+    x-show="hasChanges" 
+    x-cloak 
+    class="fixed bottom-6 right-6 z-40 bg-slate-900 border border-indigo-500/50 rounded-2xl p-4 shadow-2xl flex items-center gap-4 backdrop-blur-md animate-bounce"
+  >
+    <div class="text-xs text-white">
+      <span class="font-bold text-amber-400">⚠️ পরিবর্তন বিদ্যমান!</span> মেট্রিক্স সেভ করতে ভুলবেন না।
+    </div>
+    <button 
+      type="button" 
+      @click="saveMatrix()" 
+      :disabled="isSaving"
+      class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 transition"
+    >
+      <span x-text="isSaving ? 'সংরক্ষণ হচ্ছে...' : 'সংরক্ষণ করুন'"></span>
+    </button>
+  </div>
+
+</div>

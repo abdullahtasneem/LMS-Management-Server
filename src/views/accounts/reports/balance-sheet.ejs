@@ -1,0 +1,84 @@
+<!-- Financial Balance Sheet Report -->
+<div class="space-y-6">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">ব্যালেন্স শিট ও আর্থিক লাভ-ক্ষতি বিবরণী</h1>
+      <p class="text-xs text-slate-500"><%= tenant.name %> • শিক্ষাবর্ষ <%= balanceSheet.period %> আয় বনাম ব্যয়ের সার্বিক পর্যালোচনা</p>
+    </div>
+
+    <button onclick="window.print()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition">
+      প্রিন্ট প্রতিবেদন (Print Statement)
+    </button>
+  </div>
+
+  <!-- Executive Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="text-xs font-semibold text-slate-500 uppercase block">সর্বমোট আয় (Total Collections)</span>
+      <div class="text-3xl font-extrabold text-emerald-600 mt-2 font-mono"><%= formatCurrency(balanceSheet.totalIncome) %></div>
+      <span class="text-xs text-emerald-700 font-medium">শিক্ষার্থী ফি আদায়</span>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="text-xs font-semibold text-slate-500 uppercase block">সর্বমোট ব্যয় (Total Operating Expenses)</span>
+      <div class="text-3xl font-extrabold text-rose-600 mt-2 font-mono"><%= formatCurrency(balanceSheet.totalExpense) %></div>
+      <span class="text-xs text-rose-700 font-medium">ক্যাম্পাস ও অপারেশনাল খরচ</span>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+      <span class="text-xs font-semibold text-slate-500 uppercase block">নিট উদ্বৃত্ত / সারপ্লাস (Net Balance)</span>
+      <div class="text-3xl font-extrabold <%= balanceSheet.isSurplus ? 'text-indigo-600' : 'text-amber-600' %> mt-2 font-mono">
+        <%= formatCurrency(balanceSheet.netSurplus) %>
+      </div>
+      <span class="text-xs font-semibold <%= balanceSheet.isSurplus ? 'text-indigo-700' : 'text-amber-700' %>">
+        <%= balanceSheet.isSurplus ? '✓ তহবিলে উদ্বৃত্ত রয়েছে (Positive Surplus)' : '! ঘাটতি (Deficit)' %>
+      </span>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Breakdown -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    
+    <!-- Income Breakdown -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 bg-emerald-50/60 border-b border-emerald-100 font-bold text-sm text-emerald-900 flex justify-between">
+        <span>১. আয়ের খাতসমূহ (Income Breakdown)</span>
+        <span class="font-mono"><%= formatCurrency(balanceSheet.totalIncome) %></span>
+      </div>
+
+      <table class="w-full text-left text-xs border-collapse">
+        <tbody class="divide-y divide-slate-100">
+          <% (balanceSheet.incomeBreakdown || []).forEach(item => { %>
+            <tr class="hover:bg-slate-50/60">
+              <td class="py-3 px-6 font-medium text-slate-800"><%= item.name %></td>
+              <td class="py-3 px-6 text-right font-mono font-bold text-emerald-700"><%= formatCurrency(item.amount) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Expense Breakdown -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 bg-rose-50/60 border-b border-rose-100 font-bold text-sm text-rose-900 flex justify-between">
+        <span>২. ব্যয়ের খাতসমূহ (Expense Breakdown)</span>
+        <span class="font-mono"><%= formatCurrency(balanceSheet.totalExpense) %></span>
+      </div>
+
+      <table class="w-full text-left text-xs border-collapse">
+        <tbody class="divide-y divide-slate-100">
+          <% (balanceSheet.expenseBreakdown || []).forEach(item => { %>
+            <tr class="hover:bg-slate-50/60">
+              <td class="py-3 px-6 font-medium text-slate-800"><%= item.name %></td>
+              <td class="py-3 px-6 text-right font-mono font-bold text-rose-700"><%= formatCurrency(item.amount) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>

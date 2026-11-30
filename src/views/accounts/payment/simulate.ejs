@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment Sandbox Simulator - <%= gateway %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4">
+
+  <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-700">
+    
+    <!-- Gateway Banner -->
+    <div class="p-6 text-white text-center <%= gateway === 'BKASH' ? 'bg-gradient-to-r from-pink-600 to-rose-700' : (gateway === 'NAGAD' ? 'bg-gradient-to-r from-amber-600 to-orange-700' : 'bg-gradient-to-r from-blue-600 to-indigo-800') %>">
+      <div class="text-xs uppercase tracking-widest font-mono font-bold opacity-80 mb-1">OFFICIAL PAYMENT SANDBOX</div>
+      <h1 class="text-2xl font-black tracking-tight"><%= gateway === 'BKASH' ? 'bKash Payment' : (gateway === 'NAGAD' ? 'Nagad Checkout' : 'SSLCommerz Gateway') %></h1>
+      <p class="text-xs opacity-90 mt-1">Merchant: RizeX EduCloud Institute Portal</p>
+    </div>
+
+    <!-- Invoice Details -->
+    <div class="p-6 bg-slate-50 border-b border-slate-200 text-center space-y-1">
+      <span class="text-xs text-slate-500 uppercase block">প্রদেয় ফি পরিমাণ (Amount)</span>
+      <div class="text-3xl font-extrabold text-slate-900 font-mono">৳ <%= amount || '1500' %></div>
+      <span class="text-xs text-slate-400 font-mono block">Invoice ID: <%= invoiceId %></span>
+    </div>
+
+    <!-- Simulator Form -->
+    <form action="/api/v1/payment/<%= gateway.toLowerCase() %>/callback" method="POST" class="p-6 space-y-4">
+      <input type="hidden" name="paymentID" value="<%= paymentID %>">
+      <input type="hidden" name="orderId" value="<%= paymentID %>">
+      <input type="hidden" name="sessionkey" value="<%= paymentID %>">
+      <input type="hidden" name="invoiceId" value="<%= invoiceId %>">
+      <input type="hidden" name="tenant" value="<%= tenantSubdomain %>">
+      <input type="hidden" name="status" value="SUCCESS">
+
+      <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-200 text-xs text-emerald-800 space-y-1">
+        <div class="font-bold flex items-center space-x-1.5">
+          <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+          <span>স্যান্ডবক্স টেস্ট সিমুলেশন প্রস্তুত</span>
+        </div>
+        <p>সরাসরি কনফার্ম বাটনে চাপ দিলে ইনস্ট্যান্ট ভেরিফিকেশন ওয়েবহুক কল সম্পন্ন হয়ে ইনভয়েস পেইড হয়ে যাবে এবং মানি রিসিট প্রস্তুত হবে।</p>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">অ্যাকাউন্ট মোবাইল নম্বর</label>
+        <input type="tel" name="payerAccount" value="01712000001" class="w-full text-sm font-mono px-3 py-2.5 rounded-xl border border-slate-300">
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 mb-1">নিরাপদ ওটিপি / পিন (PIN Code)</label>
+        <input type="password" value="12345" class="w-full text-sm font-mono px-3 py-2.5 rounded-xl border border-slate-300" placeholder="•••••">
+      </div>
+
+      <button type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-sm shadow transition">
+        ✓ পেমেন্ট কনফার্ম করুন (Confirm Payment)
+      </button>
+
+      <a href="/accounts/invoices/<%= invoiceId %>?tenant=<%= tenantSubdomain %>" class="block text-center text-xs text-slate-500 hover:text-slate-800 pt-1">
+        বাতিল করে ফিরে যান
+      </a>
+    </form>
+
+  </div>
+
+</body>
+</html>

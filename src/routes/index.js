@@ -1,0 +1,132 @@
+/**
+ * Main Application Router
+ * Central hub mounting all tenant and superadmin feature routes
+ */
+
+const express = require('express');
+const router = express.Router();
+
+const dashboardRoutes = require('./dashboard.routes');
+const academicRoutes = require('./academic.routes');
+const examRoutes = require('./exam.routes');
+const authRoutes = require('./auth.routes');
+const superadminRoutes = require('./superadmin.routes');
+const studentRoutes = require('./student.routes');
+const attendanceRoutes = require('./attendance.routes');
+const hifzRoutes = require('./hifz.routes');
+const accountRoutes = require('./account.routes');
+const paymentRoutes = require('./payment.routes');
+const communicationRoutes = require('./communication.routes');
+const aiGeneratorRoutes = require('./aiGenerator.routes');
+const lmsRoutes = require('./lms.routes');
+const gatepassRoutes = require('./gatepass.routes');
+const cmsAdminRoutes = require('./cmsAdmin.routes');
+const documentSettingsRoutes = require('./documentSettings.routes');
+const receiptSettingsRoutes = require('./receiptSettings.routes');
+const permissionRoutes = require('./permission.routes');
+const staffUserRoutes = require('./staffUser.routes');
+const hrRoutes = require('./hr.routes');
+const publicWebsiteRoutes = require('./publicWebsite.routes');
+const portalRoutes = require('./portal.routes');
+const apiRoutes = require('./api.routes');
+const verificationRoutes = require('./verification.routes');
+const studentController = require('../controllers/student.controller');
+const feeController = require('../controllers/fee.controller');
+const gatePassController = require('../controllers/gatepass.controller');
+
+// 1. REST API Webhooks & Endpoints (Pre-session/Auth friendly for devices & payment gateways)
+router.use('/api/v1', apiRoutes);
+
+// 2. Public Credential & Payment Verification (Mobile Phone Scannable & Tamper-Proof)
+router.use('/verify', verificationRoutes);
+router.get('/verify/gatepass/:id', (req, res, next) => {
+  return gatePassController.verifyPublic(req, res, next);
+});
+
+// 3. Public Payment Portal (Parent / Student Checkout)
+router.use('/payment', paymentRoutes);
+
+// 4. Public Institute Website (CMS)
+router.use('/site', publicWebsiteRoutes);
+
+// 5. Authentication Routes
+router.get('/login', (req, res) => res.redirect('/auth/login' + (req.url.includes('?') ? '?' + req.url.split('?')[1] : '')));
+router.post('/login', (req, res, next) => {
+  const authController = require('../controllers/auth.controller');
+  return authController.login(req, res, next);
+});
+router.use('/auth', authRoutes);
+
+// 6. Dedicated Super Admin Portal Router (/super-admin/*)
+const { authorizeRoles } = require('../middlewares/rbac.middleware');
+const superAdminController = require('../controllers/superadmin.controller');
+
+router.all('/super-admin', authorizeRoles('SUPER_ADMIN'));
+router.all('/super-admin/*', authorizeRoles('SUPER_ADMIN'));
+router.get('/super-admin', (req, res, next) => superAdminController.index(req, res, next));
+router.use('/super-admin', superadminRoutes);
+
+// Dedicated Super Admin Revenue JSON API Endpoints
+router.get('/api/super-admin/revenue', authorizeRoles('SUPER_ADMIN'), (req, res, next) => {
+  return superAdminController.getRevenueStatsJson(req, res, next);
+});
+router.get('/api/superadmin/revenue', authorizeRoles('SUPER_ADMIN'), (req, res, next) => {
+  return superAdminController.getRevenueStatsJson(req, res, next);
+});
+
+// Dedicated Super Admin Tenants & Password Reset API Endpoints (Step 26)
+router.get('/api/super-admin/tenants', authorizeRoles('SUPER_ADMIN'), (req, res, next) => {
+  return superAdminController.getTenantsPaginated(req, res, next);
+});
+router.post('/api/super-admin/tenants/:tenantId/reset-password', authorizeRoles('SUPER_ADMIN'), (req, res, next) => {
+  return superAdminController.resetAdminPassword(req, res, next);
+});
+
+// Alias for /superadmin
+router.all('/superadmin', authorizeRoles('SUPER_ADMIN'));
+router.all('/superadmin/*', authorizeRoles('SUPER_ADMIN'));
+router.use('/superadmin', superadminRoutes);
+
+// 7. Tenant Core Feature Routes
+router.use('/admin/students', studentRoutes);
+router.use('/students', studentRoutes);
+router.use('/attendance', attendanceRoutes);
+router.use('/hifz', hifzRoutes);
+router.use('/academic', academicRoutes);
+router.use('/examinations', examRoutes);
+router.use('/exams', examRoutes);
+router.use('/admin/accounts', accountRoutes);
+router.use('/accounts', accountRoutes);
+router.use('/settings/communication', communicationRoutes);
+router.use('/communication', communicationRoutes);
+
+// 8. Value-Added Premium Features (Step 6 & 17)
+router.use('/ai-generator', aiGeneratorRoutes);
+router.use('/lms', lmsRoutes);
+router.use('/gatepass', gatepassRoutes);
+router.use('/settings/cms', cmsAdminRoutes);
+router.use('/settings/document', documentSettingsRoutes);
+router.use('/settings/documents', (req, res) => res.redirect('/settings/document'));
+router.use('/settings/print', (req, res) => res.redirect('/settings/document'));
+router.use('/settings/receipt', receiptSettingsRoutes);
+router.use('/settings/receipts', (req, res) => res.redirect('/settings/receipt'));
+router.use('/settings/permissions', permissionRoutes);
+router.use('/settings/permission', (req, res) => res.redirect('/settings/permissions'));
+
+// Step 28: HR, Teaching & Non-Teaching Staff Management Module
+router.use('/admin/hr', hrRoutes);
+router.use('/hr', hrRoutes);
+
+// Step 21: Institute Staff & Sub-Admin User Management
+router.use('/admin/staff-users', staffUserRoutes);
+router.use('/admin/staff', (req, res) => res.redirect('/admin/hr/staff'));
+router.use('/settings/staff-users', staffUserRoutes);
+router.use('/settings/staff', (req, res) => res.redirect('/admin/hr/staff'));
+
+// 9. Role-Specific Dashboards (Teacher, Student, Parent Portals)
+router.use('/', portalRoutes);
+
+// 10. Tenant Root & Dashboards
+router.use('/', dashboardRoutes);
+
+module.exports = router;

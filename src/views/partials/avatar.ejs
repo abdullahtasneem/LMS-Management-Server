@@ -1,0 +1,10 @@
+<%
+  const { renderAvatar, hasCustomPhoto } = require('../../utils/avatarHelper');
+  const targetEntity = typeof entity !== 'undefined' ? entity : null;
+  const optSize = typeof size !== 'undefined' ? size : 'md';
+  const optShape = typeof shape !== 'undefined' ? shape : 'rounded-full';
+  const optClass = typeof customClass !== 'undefined' ? customClass : '';
+  const optGender = typeof gender !== 'undefined' ? gender : undefined;
+  const optAlt = typeof alt !== 'undefined' ? alt : undefined;
+%>
+<%- renderAvatar(targetEntity, { size: optSize, shape: optShape, class: optClass, gender: optGender, alt: optAlt }) %>

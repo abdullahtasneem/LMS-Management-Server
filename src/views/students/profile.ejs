@@ -1,0 +1,560 @@
+<!-- Student Detailed Profile with Step 24 Custom Fee & Waiver Tab -->
+<div class="space-y-6" x-data="studentProfileTab" x-cloak>
+  
+  <!-- Profile Header Card -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+    <div class="flex items-center space-x-5">
+      <%- renderAvatar(student, { size: 'xl', shape: '2xl', customClass: 'border-2 border-indigo-500/20 shadow-md' }) %>
+      <div>
+        <div class="flex items-center space-x-3">
+          <h1 class="text-2xl font-bold text-slate-900"><%= locale === 'bn' && student.user.fullNameBn ? student.user.fullNameBn : student.user.fullName %></h1>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+            <%= student.status %>
+          </span>
+        </div>
+        <p class="text-sm text-slate-500 mt-0.5"><%= student.user.fullName %> • <%= student.studentEmail || student.user.email %></p>
+        <div class="flex items-center space-x-3 mt-2 text-xs">
+          <span class="font-mono font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md border border-indigo-200">
+            ID: <%= student.studentIdCode %>
+          </span>
+          <span class="text-slate-500">
+            রক্তের গ্রুপ: <strong class="text-slate-700"><%= student.bloodGroup ? student.bloodGroup.replace('_', ' ') : 'N/A' %></strong>
+          </span>
+          <span class="text-slate-500">
+            লিঙ্গ: <strong class="text-slate-700"><%= student.gender === 'FEMALE' ? 'ছাত্রী (Female)' : 'ছাত্র (Male)' %></strong>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Action Credential Buttons -->
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/students/<%= student.id %>/edit" class="inline-flex items-center space-x-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium px-3.5 py-2 rounded-xl text-xs border border-indigo-200 transition shadow-sm">
+        <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <span>তথ্য ও ছবি সম্পাদনা</span>
+      </a>
+
+      <button type="button" @click="activeTab = 'custom-fees'; openAddModal()" class="inline-flex items-center space-x-2 bg-purple-50 hover:bg-purple-100 text-purple-700 font-medium px-3.5 py-2 rounded-xl text-xs border border-purple-200 transition shadow-sm">
+        <span>💰</span>
+        <span>কাস্টম ফি / ওয়েভার</span>
+      </button>
+
+      <a href="/accounts/invoices/create?studentIdCode=<%= student.studentIdCode %>" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-3.5 py-2 rounded-xl text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <span>+ ফি ইনভয়েস</span>
+      </a>
+
+      <a href="/students/<%= student.id %>/id-card" target="_blank" class="inline-flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-medium px-3.5 py-2 rounded-xl text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
+        <span>ডিজিটাল আইডি কার্ড</span>
+      </a>
+
+      <a href="/students/<%= student.id %>/admit-card" target="_blank" class="inline-flex items-center space-x-2 bg-teal-600 hover:bg-teal-700 text-white font-medium px-3.5 py-2 rounded-xl text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        <span>প্রবেশপত্র (Admit)</span>
+      </a>
+
+      <a href="/students/<%= student.id %>/marksheet" target="_blank" class="inline-flex items-center space-x-2 bg-indigo-800 hover:bg-indigo-900 text-white font-medium px-3.5 py-2 rounded-xl text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        <span>মার্কশীট (Transcript)</span>
+      </a>
+
+      <a href="/students/<%= student.id %>/testimonial" target="_blank" class="inline-flex items-center space-x-2 bg-amber-600 hover:bg-amber-700 text-white font-medium px-3.5 py-2 rounded-xl text-xs shadow-sm transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>প্রশংসাপত্র</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Flash Notification -->
+  <% if (typeof flash !== 'undefined' && flash && flash.message) { %>
+    <div class="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-xl text-xs font-semibold flex items-center justify-between">
+      <span><%= flash.message %></span>
+      <button type="button" @click="$el.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 font-bold">×</button>
+    </div>
+  <% } %>
+
+  <!-- Profile Tabs Navigation -->
+  <div class="border-b border-slate-200">
+    <nav class="flex space-x-6 text-sm font-semibold overflow-x-auto">
+      <button @click="activeTab = 'personal'" :class="activeTab === 'personal' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+        ব্যক্তিগত ও অভিভাবক তথ্য
+      </button>
+      <button @click="activeTab = 'academic'" :class="activeTab === 'academic' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+        একাডেমিক এনরোলমেন্ট
+      </button>
+      <button @click="activeTab = 'custom-fees'" :class="activeTab === 'custom-fees' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5">
+        <span>কাস্টম ফি ও ওয়েভার</span>
+        <% if (student.feeCalculation && student.feeCalculation.totalDiscount > 0) { %>
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <% } %>
+      </button>
+      <button @click="activeTab = 'hardware'" :class="activeTab === 'hardware' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+        স্মার্ট ডিভাইস ও বায়োমেট্রিক আইডি
+      </button>
+      <button @click="activeTab = 'accounts'" :class="activeTab === 'accounts' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+        হিসাব ও ফি হিস্টোরি
+      </button>
+      <% if (tenant.instituteType === 'QAWMI_MADRASA' || student.qawmiDetails) { %>
+        <button @click="activeTab = 'hifz'" :class="activeTab === 'hifz' ? 'border-amber-600 text-amber-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+          হিফজ ও ছবক হিস্টোরি
+        </button>
+      <% } %>
+    </nav>
+  </div>
+
+  <!-- TAB CONTENT -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+    
+    <!-- 1. Personal Tab -->
+    <div x-show="activeTab === 'personal'" class="space-y-6">
+      <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">অভিভাবক ও শিক্ষার্থী যোগাযোগের বিবরণ</h3>
+      <% const guardian = student.guardians && student.guardians[0]; %>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
+        <div>
+          <span class="text-slate-500 text-xs block">পিতার নাম</span>
+          <span class="font-medium text-slate-800"><%= guardian ? guardian.fatherNameBn || guardian.fatherName : 'N/A' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">পিতার ফোন নম্বর</span>
+          <span class="font-medium text-slate-800 font-mono"><%= guardian ? guardian.fatherPhone : 'N/A' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">অভিভাবকের ইমেইল</span>
+          <span class="font-medium text-slate-800 font-mono"><%= student.guardianEmail || (guardian && guardian.guardianEmail) || (guardian && guardian.guardian && guardian.guardian.email) || 'দেওয়া হয়নি (None)' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">মাতার নাম</span>
+          <span class="font-medium text-slate-800"><%= guardian ? guardian.motherNameBn || guardian.motherName : 'N/A' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">শিক্ষার্থীর নিজস্ব ইমেইল</span>
+          <span class="font-medium text-slate-800 font-mono"><%= student.studentEmail || (student.user && student.user.email) || 'দেওয়া হয়নি (None)' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">জরুরি যোগাযোগ</span>
+          <span class="font-medium text-slate-800 font-mono"><%= student.emergencyPhone || (guardian ? guardian.fatherPhone : 'N/A') %></span>
+        </div>
+        <div class="sm:col-span-3">
+          <span class="text-slate-500 text-xs block">বর্তমান ঠিকানা</span>
+          <span class="font-medium text-slate-800"><%= student.presentAddress || 'N/A' %></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Academic Tab -->
+    <div x-show="activeTab === 'academic'" class="space-y-6">
+      <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">বর্তমান শিক্ষাবর্ষের বিবরণ</h3>
+      <% const enrollment = student.enrollments && student.enrollments[0]; %>
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 text-sm">
+        <div>
+          <span class="text-slate-500 text-xs block">শ্রেণি / মারহালা</span>
+          <span class="font-bold text-slate-800"><%= enrollment ? (locale === 'bn' ? (enrollment.academicClass ? enrollment.academicClass.nameBn : enrollment.classNameBn) : (enrollment.academicClass ? enrollment.academicClass.name : enrollment.className)) : '—' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">সেকশন / শাখা</span>
+          <span class="font-bold text-slate-800"><%= enrollment ? (enrollment.section ? enrollment.section.name : enrollment.sectionName) : 'A' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">রোল নম্বর</span>
+          <span class="font-bold text-slate-800 font-mono"><%= enrollment ? enrollment.rollNumber : '—' %></span>
+        </div>
+        <div>
+          <span class="text-slate-500 text-xs block">শিক্ষাবর্ষ</span>
+          <span class="font-bold text-slate-800"><%= new Date().getFullYear() %></span>
+        </div>
+      </div>
+
+      <!-- Specific conditional data if available -->
+      <% if (student.groupInfo) { %>
+        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-semibold text-slate-600 mb-2">বিভাগ ও বিষয় নির্বাচন (Group / Stream Details)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
+            <div><span class="text-slate-400 block">বিভাগ:</span> <strong><%= student.groupInfo.streamBn || student.groupInfo.stream %></strong></div>
+            <% if (student.groupInfo.fourthSubject) { %>
+              <div><span class="text-slate-400 block">৪র্থ ঐচ্ছিক বিষয়:</span> <strong><%= student.groupInfo.fourthSubject %></strong></div>
+            <% } %>
+            <% if (student.groupInfo.collegeAdmissionRoll) { %>
+              <div><span class="text-slate-400 block">কলেজ ভর্তি রোল:</span> <strong><%= student.groupInfo.collegeAdmissionRoll %></strong></div>
+            <% } %>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- STEP 24: 3. Custom Fee Overrides & Recurring Discounts Tab -->
+    <div x-show="activeTab === 'custom-fees'" class="space-y-6">
+      
+      <!-- Top Action Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-4">
+        <div>
+          <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+            <span>কাস্টম ফি ওভাররাইড ও পুনরাবৃত্ত ওয়েভার (Custom Fee & Recurring Discounts)</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">
+            এই শিক্ষার্থীর জন্য নির্ধারিত বিশেষ ফি এবং শিক্ষাবর্ষব্যাপী স্বয়ংক্রিয় মাসিক ছাড়। মাসিক ইনভয়েসে স্বয়ংক্রিয়ভাবে এই হিসাব প্রয়োগ করা হয়।
+          </p>
+        </div>
+        <button 
+          type="button" 
+          @click="openAddModal()" 
+          class="inline-flex items-center space-x-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+          <span>+ নতুন কাস্টম ফি / ওয়েভার নির্ধারণ</span>
+        </button>
+      </div>
+
+      <!-- Metric Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div class="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200">
+          <span class="text-xs text-indigo-700 block font-semibold">নিট মাসিক প্রদেয় (Net Monthly Fee)</span>
+          <span class="text-2xl font-extrabold text-indigo-950 font-mono mt-1.5 block">
+            ৳ <%= (student.feeCalculation && student.feeCalculation.netPayableMonthly !== undefined) ? student.feeCalculation.netPayableMonthly : '0.00' %>
+          </span>
+          <span class="text-[11px] text-indigo-600/80 mt-1 block">প্রতি মাসের ইনভয়েসে এই পরিমাণ নিট বিল ধার্য হবে</span>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+          <span class="text-xs text-emerald-700 block font-semibold">মোট মাসিক ছাড় / ওয়েভার (Recurring Waiver)</span>
+          <span class="text-2xl font-extrabold text-emerald-800 font-mono mt-1.5 block">
+            - ৳ <%= (student.feeCalculation && student.feeCalculation.totalDiscount !== undefined) ? student.feeCalculation.totalDiscount : '0.00' %>
+          </span>
+          <span class="text-[11px] text-emerald-600/80 mt-1 block">সহোদর কোটা, শিক্ষক সন্তান বা মেধাবৃত্তি বাবদ মওকুফ</span>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+          <span class="text-xs text-slate-500 block font-semibold">শ্রেণির সাধারণ মূল ফি (Class Base Fee)</span>
+          <span class="text-2xl font-bold text-slate-800 font-mono mt-1.5 block">
+            ৳ <%= (student.feeCalculation && student.feeCalculation.totalBaseFee !== undefined) ? student.feeCalculation.totalBaseFee : '0.00' %>
+          </span>
+          <span class="text-[11px] text-slate-400 mt-1 block">শ্রেণি কাঠামো অনুযায়ী নিয়মিত শিক্ষার্থীদের ডিফল্ট ফি</span>
+        </div>
+      </div>
+
+      <!-- Breakdown Table of Configured Items -->
+      <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">ফি খাতভিত্তিক বিস্তারিত হিসাব (Fee Head Breakdown)</span>
+          <span class="text-xs text-slate-500 font-medium">শিক্ষাবর্ষ: ২০২৬</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-slate-100/70 text-slate-600 font-semibold uppercase">
+              <tr>
+                <th class="py-3 px-4">ফি খাত (Fee Head)</th>
+                <th class="py-3 px-4">মেয়াদ</th>
+                <th class="py-3 px-4 text-right">শ্রেণির মূল ফি</th>
+                <th class="py-3 px-4">ছাড়ের ধরন ও পরিমাণ</th>
+                <th class="py-3 px-4">ওয়েভার কারণ / মন্তব্য</th>
+                <th class="py-3 px-4 text-right">নিট প্রদেয় ফি</th>
+                <th class="py-3 px-4 text-center">অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              <% 
+                const calcItems = (student.feeCalculation && student.feeCalculation.items) || [];
+                if (calcItems.length === 0) { 
+              %>
+                <tr>
+                  <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+                    এই শিক্ষার্থীর জন্য কোনো শ্রেণি ফি কাঠামো পাওয়া যায়নি।
+                  </td>
+                </tr>
+              <% } else { %>
+                <% calcItems.forEach(item => { %>
+                  <tr class="hover:bg-slate-50/50 transition">
+                    <td class="py-3 px-4">
+                      <strong class="text-slate-900 block"><%= item.headNameBn || item.headName %></strong>
+                      <span class="text-[10px] text-slate-400 font-mono"><%= item.headCode %></span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded text-[10px] font-semibold <%= item.periodicity === 'MONTHLY' ? 'bg-indigo-100 text-indigo-800' : 'bg-slate-100 text-slate-600' %>">
+                        <%= item.periodicity === 'MONTHLY' ? 'মাসিক' : (item.periodicity === 'YEARLY' ? 'বাৎসরিক' : 'এককালীন') %>
+                      </span>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono font-medium text-slate-600">
+                      ৳ <%= Number(item.baseFee).toFixed(2) %>
+                    </td>
+                    <td class="py-3 px-4">
+                      <% if (item.discountType === 'FIXED_AMOUNT') { %>
+                        <span class="inline-flex items-center space-x-1 text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded text-[11px] font-bold">
+                          <span>টাকা ছাড়:</span>
+                          <span class="font-mono">- ৳ <%= Number(item.discountAmount).toFixed(0) %></span>
+                        </span>
+                      <% } else if (item.discountType === 'PERCENTAGE') { %>
+                        <span class="inline-flex items-center space-x-1 text-teal-800 bg-teal-100 px-2 py-0.5 rounded text-[11px] font-bold">
+                          <span>শতকরা ছাড়:</span>
+                          <span class="font-mono"><%= Math.round((item.discountAmount / item.baseFee) * 100) %>% (-৳<%= item.discountAmount %>)</span>
+                        </span>
+                      <% } else if (item.discountType === 'CUSTOM_FINAL_FEE') { %>
+                        <span class="inline-flex items-center space-x-1 text-purple-800 bg-purple-100 px-2 py-0.5 rounded text-[11px] font-bold">
+                          <span>কাস্টম রেট:</span>
+                          <span class="font-mono">৳ <%= Number(item.finalPayable).toFixed(0) %></span>
+                        </span>
+                      <% } else { %>
+                        <span class="text-slate-400 text-xs">নিয়মিত ফি (ছাড় নেই)</span>
+                      <% } %>
+                    </td>
+                    <td class="py-3 px-4">
+                      <% if (item.remarks) { %>
+                        <span class="text-slate-700 text-xs"><%= item.remarks %></span>
+                      <% } else { %>
+                        <span class="text-slate-300">—</span>
+                      <% } %>
+                    </td>
+                    <td class="py-3 px-4 text-right font-mono font-bold text-sm <%= item.finalPayable < item.baseFee ? 'text-emerald-700' : 'text-slate-900' %>">
+                      ৳ <%= Number(item.finalPayable).toFixed(2) %>
+                    </td>
+                    <td class="py-3 px-4 text-center">
+                      <div class="flex items-center justify-center space-x-1.5">
+                        <button 
+                          type="button" 
+                          @click="openEditModal('<%= item.feeHeadId %>', '<%= item.discountType %>', <%= item.discountType === 'CUSTOM_FINAL_FEE' ? item.finalPayable : item.discountAmount %>, '<%= item.remarks ? item.remarks.replace(/'/g, "\\'") : '' %>', '<%= item.configId || '' %>')"
+                          class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-[11px] transition"
+                        >
+                          <%= item.configId ? 'সম্পাদনা' : '+ সেট করুন' %>
+                        </button>
+                        <% if (item.configId) { %>
+                          <form action="/students/<%= student.id %>/fee-configs/<%= item.configId %>?_method=DELETE" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত যে এই কাস্টম ফি বা ওয়েভার বাতিল করতে চান?');" class="inline">
+                            <button type="submit" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-[11px] transition" title="বাতিল করুন">
+                              মুছুন
+                            </button>
+                          </form>
+                        <% } %>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- 4. Hardware Device Mapping Tab -->
+    <div x-show="activeTab === 'hardware'" class="space-y-6">
+      <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">স্মার্ট কার্ড ও বায়োমেট্রিক পাঞ্চ ইন্টিগ্রেশন</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center space-x-2 text-indigo-700 font-bold mb-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4z"/></svg>
+            <span>RFID কার্ড ট্যাগ</span>
+          </div>
+          <span class="font-mono font-bold text-base text-slate-800"><%= student.rfidCardNumber || 'কার্ড অ্যাসাইন করা হয়নি' %></span>
+          <p class="text-xs text-slate-500 mt-2">গেইট বা বাসে কার্ড ছোঁয়ালে স্বয়ংক্রিয় এসএমএস অ্যালার্ট পাঠানো হয়।</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="flex items-center space-x-2 text-indigo-700 font-bold mb-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 004 11a7.973 7.973 0 00.742 3.332"/></svg>
+            <span>বায়োমেট্রিক ফিঙ্গারপ্রিন্ট আইডি</span>
+          </div>
+          <span class="font-mono font-bold text-base text-slate-800"><%= student.biometricId || 'বায়োমেট্রিক আইডি ম্যাপিং বাকি' %></span>
+          <p class="text-xs text-slate-500 mt-2">ZKTeco বায়োমেট্রিক মেশিনে শিক্ষার্থী লগইন কোড।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Accounts & Fees Tab -->
+    <div x-show="activeTab === 'accounts'" class="space-y-6">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">ফি ও একাউন্টস প্রোফাইল</h3>
+        <div class="space-x-2">
+          <a href="/accounts/invoices/create?studentIdCode=<%= student.studentIdCode %>" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-100 transition">+ নতুন ইনভয়েস</a>
+          <a href="/accounts/invoices?search=<%= student.studentIdCode %>" class="text-xs font-semibold text-indigo-600 hover:underline">ইনভয়েস তালিকা দেখুন →</a>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="text-xs text-slate-500 block">শিক্ষার্থী আইডি কোড</span>
+          <span class="font-mono font-bold text-base text-slate-900"><%= student.studentIdCode %></span>
+          <p class="text-[11px] text-slate-500 mt-1">সব ফি লেনদেনে ব্যবহৃত প্রধান রেফারেন্স আইডি।</p>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+          <span class="text-xs text-emerald-700 block">অনলাইন পেমেন্ট গেটওয়ে</span>
+          <span class="font-bold text-sm text-emerald-950">bKash, Nagad, SSLCommerz</span>
+          <p class="text-[11px] text-emerald-700 mt-1">অভিভাবকরা ঘরে বসেই ডিজিটাল ফি পরিশোধ করতে পারেন।</p>
+        </div>
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+          <span class="text-xs text-indigo-700 block">ইনভয়েস ও রসিদ ফরম্যাট</span>
+          <span class="font-bold text-sm text-indigo-950">POS ৮০মিমি ও A4 অফিসিয়াল</span>
+          <p class="text-[11px] text-indigo-700 mt-1">QR কোড সম্বলিত ভেরিফিকেশন লিঙ্কযুক্ত রশিদ।</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Hifz Tab -->
+    <% if (tenant.instituteType === 'QAWMI_MADRASA' || student.qawmiDetails) { %>
+      <div x-show="activeTab === 'hifz'" class="space-y-6">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-amber-600">হিফজ অগ্রগতি সারসংক্ষেপ</h3>
+          <a href="/hifz/history/<%= student.id %>" class="text-xs font-semibold text-amber-700 hover:underline">সম্পূর্ণ লগ হিস্টোরি দেখুন →</a>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <span class="text-xs text-amber-700 block">মোট মুখস্থ পারা</span>
+            <span class="text-2xl font-bold text-amber-900"><%= student.qawmiDetails ? student.qawmiDetails.totalParasMemorized : 0 %> / ৩০</span>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <span class="text-xs text-amber-700 block">বর্তমান পারা</span>
+            <span class="text-2xl font-bold text-amber-900"><%= student.qawmiDetails ? student.qawmiDetails.currentPara : 1 %></span>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <span class="text-xs text-amber-700 block">দৈনিক গড় ছবক</span>
+            <span class="text-2xl font-bold text-amber-900"><%= student.qawmiDetails ? student.qawmiDetails.dailySabaqAveragePages : 1.0 %> পৃষ্ঠা</span>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+            <span class="text-xs text-amber-700 block">সর্বশেষ রেটিং</span>
+            <span class="text-sm font-bold text-emerald-700 bg-emerald-100 px-2 py-1 rounded inline-block mt-1">মুমতাজ (MUMTAZ)</span>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+  </div>
+
+  <!-- STEP 24: Modal Dialog for Adding / Editing Student Fee Config -->
+  <div 
+    x-show="modalOpen" 
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0"
+    x-transition:enter-end="opacity-100"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100"
+    x-transition:leave-end="opacity-0"
+    class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4"
+    style="display: none;"
+  >
+    <div 
+      @click.away="modalOpen = false" 
+      class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200"
+    >
+      <div class="px-6 py-5 bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold font-siliguri">কাস্টম ফি বা পুনরাবৃত্ত ওয়েভার নির্ধারণ</h3>
+          <p class="text-xs text-indigo-200">শিক্ষার্থী: <%= student.user.fullName %> (<%= student.studentIdCode %>)</p>
+        </div>
+        <button type="button" @click="modalOpen = false" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <form action="/students/<%= student.id %>/fee-configs" method="POST" class="p-6 space-y-4">
+        
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ফি খাত (Fee Head) *</label>
+          <select 
+            name="feeHeadId" 
+            x-model="selectedHeadId" 
+            required 
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white"
+          >
+            <% (feeHeads || []).forEach(h => { %>
+              <option value="<%= h.id %>"><%= h.nameBn || h.name %> (<%= h.periodicity === 'MONTHLY' ? 'মাসিক' : (h.periodicity === 'YEARLY' ? 'বাৎসরিক' : 'এককালীন') %>)</option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ছাড়ের ধরন (Discount Type) *</label>
+          <select 
+            name="discountType" 
+            x-model="discountType" 
+            required 
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white"
+          >
+            <option value="FIXED_AMOUNT">নির্দিষ্ট টাকা ছাড় (Fixed BDT Off, e.g. -500 BDT)</option>
+            <option value="PERCENTAGE">শতকরা ছাড় (% Percent Off, e.g. 50%)</option>
+            <option value="CUSTOM_FINAL_FEE">সরাসরি বিশেষ প্রদেয় ফি (Custom Final Fee, e.g. 800 BDT)</option>
+            <option value="NONE">কোনো ছাড় নেই (বাতিল / নিষ্ক্রিয়)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">
+            <span x-show="discountType === 'FIXED_AMOUNT'">মওকুফ / ছাড়ের পরিমাণ (টাকা) *</span>
+            <span x-show="discountType === 'PERCENTAGE'">ছাড়ের শতকরা হার (%) *</span>
+            <span x-show="discountType === 'CUSTOM_FINAL_FEE'">চূড়ান্ত প্রদেয় নিট ফি (টাকা) *</span>
+            <span x-show="discountType === 'NONE'">পরিমাণ</span>
+          </label>
+          <div class="relative">
+            <input 
+              type="number" 
+              name="amount" 
+              x-model.number="amount" 
+              min="0" 
+              required 
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono pr-12"
+            >
+            <span class="absolute right-4 top-2.5 text-xs font-bold text-slate-400" x-text="discountType === 'PERCENTAGE' ? '%' : 'BDT'"></span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ছাড়ের কারণ বা মন্তব্য (Remarks)</label>
+          <input 
+            type="text" 
+            name="remarks" 
+            x-model="remarks" 
+            placeholder="যেমন: সহোদর ওয়েভার ৫০০ টাকা / এতিম ফান্ড বৃত্তি" 
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+          >
+        </div>
+
+        <input type="hidden" name="academicYear" value="2026">
+
+        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+          <button 
+            type="button" 
+            @click="modalOpen = false" 
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition"
+          >
+            বাতিল
+          </button>
+          <button 
+            type="submit" 
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-md hover:shadow-lg transition"
+          >
+            সংরক্ষণ করুন (Save Fee Config)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<!-- Alpine Component for Profile Tabs & Modal -->
+<script>
+document.addEventListener('alpine:init', () => {
+  Alpine.data('studentProfileTab', () => ({
+    activeTab: 'personal',
+    modalOpen: false,
+    editConfigId: null,
+    selectedHeadId: '<%= (feeHeads && feeHeads[0] && feeHeads[0].id) || "fh-01" %>',
+    discountType: 'FIXED_AMOUNT',
+    amount: 500,
+    remarks: 'সহোদর ওয়েভার',
+
+    openAddModal() {
+      this.editConfigId = null;
+      this.selectedHeadId = '<%= (feeHeads && feeHeads[0] && feeHeads[0].id) || "fh-01" %>';
+      this.discountType = 'FIXED_AMOUNT';
+      this.amount = 500;
+      this.remarks = 'সহোদর ওয়েভার';
+      this.modalOpen = true;
+    },
+
+    openEditModal(headId, type, amt, rem, configId) {
+      this.editConfigId = configId;
+      this.selectedHeadId = headId;
+      this.discountType = type || 'FIXED_AMOUNT';
+      this.amount = amt || 0;
+      this.remarks = rem || '';
+      this.modalOpen = true;
+    }
+  }));
+});
+</script>

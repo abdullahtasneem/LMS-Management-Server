@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="bn" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= config.heroTitle %> - <%= tenant.name %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary-color: <%= config.primaryColor || '#1e3a8a' %>;
+      --accent-color: <%= config.accentColor || '#0d9488' %>;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+
+  <!-- Top Strip -->
+  <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-4">
+        <% if (tenant.eiinNumber) { %>
+          <span>EIIN: <strong class="text-white font-mono"><%= tenant.eiinNumber %></strong></span>
+          <span>•</span>
+        <% } %>
+        <span>হেল্পলাইন: <strong class="text-white font-mono"><%= config.contactPhone || tenant.phone %></strong></span>
+        <span class="hidden md:inline">•</span>
+        <span class="hidden md:inline"><%= config.contactEmail || tenant.email %></span>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/site/admission" class="text-cyan-400 hover:text-cyan-300 font-bold">অনলাইন ভর্তি আবেদন চলছে</a>
+        <span>|</span>
+        <a href="/?tenant=<%= tenant.code.toLowerCase() %>" class="text-white hover:text-indigo-300 font-semibold flex items-center gap-1">
+          <span>ইএমএস লগইন</span> →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <a href="/site" class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style="background-color: var(--primary-color);">
+          <%= tenant.code.charAt(0) %>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold text-slate-900 font-siliguri leading-tight"><%= tenant.name %></h1>
+          <p class="text-xs text-slate-500"><%= tenant.affiliationBoard || 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার অনুমোদিত' %></p>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+        <a href="/site" class="text-indigo-600 font-bold">মূলপাতা</a>
+        <a href="#about" class="hover:text-indigo-600 transition-colors">পরিচিতি</a>
+        <a href="/site/notices" class="hover:text-indigo-600 transition-colors">নোটিশ বোর্ড</a>
+        <a href="/site/teachers" class="hover:text-indigo-600 transition-colors">শিক্ষকমণ্ডলী</a>
+        <a href="/site/gallery" class="hover:text-indigo-600 transition-colors">গ্যালারি</a>
+        <a href="/site/results" class="hover:text-indigo-600 transition-colors">ফলাফল</a>
+        <a href="/site/admission" class="px-4 py-2 rounded-xl text-white font-bold text-xs shadow-md transition-all hover:opacity-90" style="background-color: var(--accent-color);">
+          অনলাইন ভর্তি
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative text-white py-20 lg:py-28 overflow-hidden shadow-inner" style="background: linear-gradient(135deg, var(--primary-color) 0%, #0f172a 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="max-w-3xl space-y-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-cyan-300 text-xs font-semibold border border-white/15">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+          ২০২৬ শিক্ষাবর্ষে ভর্তি চলছে
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold font-siliguri leading-tight">
+          <%= config.heroTitle %>
+        </h1>
+
+        <p class="text-base sm:text-lg text-slate-200 font-siliguri leading-relaxed">
+          <%= config.heroSubtitle %>
+        </p>
+
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <a href="/site/admission" class="px-7 py-3.5 rounded-xl font-bold text-sm text-slate-950 shadow-lg hover:shadow-xl transition-all" style="background-color: #38bdf8;">
+            অনলাইন ভর্তি ফরম পূরণ করুন →
+          </a>
+          <a href="/site/notices" class="px-6 py-3.5 rounded-xl font-bold text-sm bg-white/10 hover:bg-white/20 text-white border border-white/20 backdrop-blur-md transition-all">
+            নোটিশ বোর্ড দেখুন
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Statistics Counter -->
+  <section class="bg-white border-b border-slate-200 shadow-sm relative -mt-6 max-w-6xl mx-auto rounded-2xl p-6 z-20">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100">
+      <div class="space-y-1">
+        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsStudents %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">বর্তমান শিক্ষার্থী</p>
+      </div>
+      <div class="space-y-1 pt-4 md:pt-0">
+        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsTeachers %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">অভিজ্ঞ শিক্ষকমণ্ডলী</p>
+      </div>
+      <div class="space-y-1 pt-4 md:pt-0">
+        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsPassRate %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">বোর্ড পরীক্ষার পাসের হার</p>
+      </div>
+      <div class="space-y-1 pt-4 md:pt-0">
+        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsCampusAcre %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ছায়াশীতল ক্যাম্পাস</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Latest Notices Ticker & Cards -->
+  <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">বিজ্ঞপ্তি ও তথ্য</span>
+        <h2 class="text-2xl font-bold font-siliguri text-slate-900">সর্বশেষ নোটিশ বোর্ড</h2>
+      </div>
+      <a href="/site/notices" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+        সকল নোটিশ দেখুন →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <% notices.forEach(notice => { %>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                <%= notice.category %>
+              </span>
+              <span class="text-xs text-slate-400"><%= new Date(notice.publishedAt).toLocaleDateString('bn-BD') %></span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 font-siliguri hover:text-indigo-600 transition-colors">
+              <a href="/site/notices/<%= notice.id %>"><%= notice.title %></a>
+            </h3>
+            <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+              <%= notice.content %>
+            </p>
+          </div>
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
+            <a href="/site/notices/<%= notice.id %>" class="text-xs font-bold text-indigo-600 hover:underline">বিস্তারিত পড়ুন →</a>
+            <% if (notice.attachmentUrl) { %>
+              <a href="<%= notice.attachmentUrl %>" target="_blank" class="text-xs text-rose-600 font-semibold flex items-center gap-1">
+                📎 PDF সার্কুলার
+              </a>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- About & Principal's Message Section -->
+  <section id="about" class="bg-white py-16 border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      <!-- About Text -->
+      <div class="lg:col-span-7 space-y-4">
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">আমাদের ঐতিহ্য</span>
+        <h2 class="text-3xl font-bold font-siliguri text-slate-900"><%= config.aboutTitle %></h2>
+        <p class="text-slate-700 text-sm leading-relaxed font-siliguri">
+          <%= config.aboutText %>
+        </p>
+        <div class="pt-4 flex items-center gap-6">
+          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold">
+            <span class="text-emerald-500 font-bold">✓</span> স্মার্ট ডিজিটাল ক্লাসরুম
+          </div>
+          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold">
+            <span class="text-emerald-500 font-bold">✓</span> বায়োমেট্রিক উপস্থিতি
+          </div>
+          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold">
+            <span class="text-emerald-500 font-bold">✓</span> সমৃদ্ধ লাইব্রেরি
+          </div>
+        </div>
+      </div>
+
+      <!-- Principal Message Card -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-slate-50 to-indigo-50/50 p-8 rounded-3xl border border-indigo-100 shadow-sm space-y-4">
+        <div class="flex items-center gap-4">
+          <img src="<%= config.principalPhotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80' %>" alt="<%= config.principalName %>" class="w-16 h-16 rounded-2xl object-cover shadow-md border-2 border-white">
+          <div>
+            <h3 class="text-base font-bold text-slate-900"><%= config.principalName %></h3>
+            <p class="text-xs text-indigo-700 font-semibold"><%= config.principalDesignation %></p>
+          </div>
+        </div>
+        <blockquote class="text-xs text-slate-700 italic leading-relaxed border-l-4 border-indigo-500 pl-3">
+          "<%= config.principalMessage %>"
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- Photo Gallery Showcase -->
+  <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ক্যাম্পাস মুহূর্ত</span>
+        <h2 class="text-2xl font-bold font-siliguri text-slate-900">ফটো গ্যালারি ও ক্যাম্পাস চিত্র</h2>
+      </div>
+      <a href="/site/gallery" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
+        সকল ছবি দেখুন →
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <% galleries.forEach(gal => { %>
+        <div class="group relative rounded-2xl overflow-hidden shadow-sm aspect-video bg-slate-100">
+          <img src="<%= gal.imageUrl %>" alt="<%= gal.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex flex-col justify-end p-3 text-white">
+            <span class="text-[10px] text-cyan-300 font-semibold uppercase tracking-wider"><%= gal.category %></span>
+            <h4 class="text-xs font-bold leading-tight truncate"><%= gal.title %></h4>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="mt-auto bg-slate-950 text-slate-400 text-xs py-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8">
+      <div class="space-y-3">
+        <h3 class="text-white font-bold text-base font-siliguri"><%= tenant.name %></h3>
+        <p class="leading-relaxed"><%= config.contactAddress || tenant.addressLine1 %></p>
+        <p>ইমেইল: <span class="text-slate-300"><%= config.contactEmail || tenant.email %></span></p>
+        <p>ফোন: <span class="text-slate-300"><%= config.contactPhone || tenant.phone %></span></p>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-2">জরুরি লিংক</h4>
+        <ul class="space-y-1">
+          <li><a href="/site/admission" class="hover:text-white transition-colors">অনলাইন ভর্তি ফরম</a></li>
+          <li><a href="/site/notices" class="hover:text-white transition-colors">নোটিশ বোর্ড</a></li>
+          <li><a href="/site/results" class="hover:text-white transition-colors">পরীক্ষার ফলাফল অনুসন্ধান</a></li>
+          <li><a href="/site/teachers" class="hover:text-white transition-colors">শিক্ষক পরিচিতি</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-3">
+        <h4 class="text-white font-bold uppercase tracking-wider text-xs mb-2">সুরক্ষা ও পোর্টাল</h4>
+        <p>সকল প্রশাসনিক ও শিক্ষার্থী সেবার জন্য আমাদের ক্লাউড ম্যানেজমেন্ট সিস্টেমে লগইন করুন।</p>
+        <a href="/?tenant=<%= tenant.code.toLowerCase() %>" class="inline-block px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold transition-colors">
+          ইনস্টিটিউট অ্যাডমিন / শিক্ষক লগইন
+        </a>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-900 text-center text-slate-500">
+      &copy; ২০২৬ <%= tenant.name %>। সর্বস্বত্ব সংরক্ষিত। Powered by <strong class="text-slate-400">RizeX EduCloud</strong>
+    </div>
+  </footer>
+
+</body>
+</html>

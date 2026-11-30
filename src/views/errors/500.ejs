@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'সার্ভার সমস্যা (Internal Server Error)' %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }</style>
+</head>
+<body class="h-full flex items-center justify-center p-6 text-center">
+  <div class="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-200 space-y-4">
+    <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-2xl mx-auto flex items-center justify-center font-extrabold text-2xl shadow-inner">
+      <%= typeof statusCode !== 'undefined' ? statusCode : 500 %>
+    </div>
+    <h1 class="text-xl font-bold text-slate-900"><%= typeof title !== 'undefined' ? title : 'সার্ভার সমস্যা' %></h1>
+    <p class="text-xs text-slate-500 leading-relaxed"><%= typeof message !== 'undefined' ? message : (typeof error !== 'undefined' && error ? error.message : 'অনুরোধটি সম্পন্ন করার সময় একটি অপ্রত্যাশিত সমস্যা হয়েছে।') %></p>
+    <% if (typeof stack !== 'undefined' && stack) { %>
+      <div class="text-left bg-slate-900 text-slate-200 p-3 rounded-xl text-[10px] font-mono max-h-32 overflow-y-auto">
+        <pre class="whitespace-pre-wrap"><%= stack %></pre>
+      </div>
+    <% } %>
+    <div class="pt-4 flex items-center justify-center gap-3">
+      <button onclick="window.location.reload()" class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition shadow-md">
+        পুনরায় চেষ্টা করুন
+      </button>
+      <a href="/" class="px-4 py-2.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition">
+        মূল পাতা
+      </a>
+    </div>
+  </div>
+</body>
+</html>

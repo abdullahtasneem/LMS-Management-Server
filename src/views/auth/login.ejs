@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; background-color: #0f172a; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100" x-data="{
+  identifier: '<%= registeredEmail %>',
+  password: '',
+  showPassword: false,
+  fillDemo(user, pass) {
+    this.identifier = user;
+    this.password = pass;
+  }
+}">
+
+  <div class="max-w-md w-full space-y-6">
+    <!-- Brand Header -->
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-xl shadow-indigo-600/30">
+        RX
+      </div>
+      <h1 class="text-2xl font-bold font-siliguri text-white">
+        <%= tenant ? tenant.name : 'RizeX EduCloud' %>
+      </h1>
+      <p class="text-xs text-slate-400">
+        মাল্টি-টেন্যান্ট ক্লাউড এডুকেশন ম্যানেজমেন্ট সিস্টেমে স্বাগতম
+      </p>
+    </div>
+
+    <!-- Error Alert -->
+    <% if (error) { %>
+      <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-3">
+        <svg class="w-5 h-5 text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span><%= error %></span>
+      </div>
+    <% } %>
+
+    <!-- Sign-in Card -->
+    <div class="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+      
+      <!-- Google OAuth Button -->
+      <a href="/auth/google" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs shadow-md flex items-center justify-center gap-3 transition-all hover:scale-[1.01]">
+        <svg class="w-4 h-4" viewBox="0 0 24 24">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+        </svg>
+        Google দিয়ে লগইন করুন (Continue with Google)
+      </a>
+
+      <div class="relative flex py-1 items-center">
+        <div class="flex-grow border-t border-slate-800"></div>
+        <span class="flex-shrink mx-4 text-slate-500 text-[11px] uppercase tracking-wider">অথবা পাসওয়ার্ড দিয়ে</span>
+        <div class="flex-grow border-t border-slate-800"></div>
+      </div>
+
+      <!-- Main Credentials Form -->
+      <form action="/auth/login" method="POST" class="space-y-4">
+        <% if (redirectUrl) { %>
+          <input type="hidden" name="redirectUrl" value="<%= redirectUrl %>">
+        <% } %>
+
+        <!-- Email / Phone / Student ID single input (per modern-web-guidance) -->
+        <div>
+          <label for="identifier" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            ইমেইল, মোবাইল অথবা শিক্ষার্থী আইডি *
+          </label>
+          <input 
+            type="text" 
+            id="identifier" 
+            name="identifier" 
+            x-model="identifier"
+            autocomplete="username" 
+            spellcheck="false" 
+            required 
+            placeholder="e.g. admin@school.rizexems.com বা 017XXXXXXXX"
+            class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
+          >
+        </div>
+
+        <!-- Password input with Show/Hide toggle -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
+              পাসওয়ার্ড *
+            </label>
+            <a href="/auth/forgot-password" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
+              ভুলে গেছেন?
+            </a>
+          </div>
+          <div class="relative">
+            <input 
+              :type="showPassword ? 'text' : 'password'" 
+              id="password" 
+              name="password" 
+              x-model="password"
+              autocomplete="current-password" 
+              required 
+              placeholder="••••••••"
+              class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors pr-12"
+            >
+            <button 
+              type="button" 
+              @click="showPassword = !showPassword" 
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs font-semibold p-1"
+              :aria-label="showPassword ? 'Hide password' : 'Show password'"
+            >
+              <span x-text="showPassword ? 'লুকান' : 'দেখুন'"></span>
+            </button>
+          </div>
+        </div>
+
+        <button 
+          type="submit" 
+          class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.01]"
+        >
+          লগইন করুন (Sign In)
+        </button>
+      </form>
+
+      <!-- Bottom Links -->
+      <div class="pt-2 text-center text-xs text-slate-400 border-t border-slate-800/80">
+        নতুন প্রতিষ্ঠান হিসেবে যোগ দিতে চান? 
+        <a href="/auth/register" class="text-indigo-400 hover:text-indigo-300 font-bold ml-1">
+          অনবোর্ডিং রেজিস্ট্রেশন →
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Demo Role Switcher Drawer (Helps examiners test all 5 roles instantly) -->
+    <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
+      <div class="flex items-center justify-between text-slate-400 pb-2 border-b border-slate-800">
+        <span class="font-bold text-[10px] uppercase tracking-wider text-indigo-400">⚡ ডেমো অ্যাকাউন্ট ফাস্ট ফিল (5 Roles)</span>
+        <span class="text-[10px] text-slate-500">ক্লিক করলেই ফিল হবে</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" @click="fillDemo('superadmin@rizex.io', 'admin123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
+          <div class="font-bold text-white">1. সুপার অ্যাডমিন</div>
+          <div class="text-[10px] text-slate-400 font-mono">superadmin@rizex.io</div>
+        </button>
+        <button type="button" @click="fillDemo('admin@school.rizexems.com', 'admin123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
+          <div class="font-bold text-emerald-400">2. স্কুল অ্যাডমিন</div>
+          <div class="text-[10px] text-slate-400 font-mono">admin@school.rizexems.com</div>
+        </button>
+        <button type="button" @click="fillDemo('teacher@school.rizexems.com', 'teacher123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
+          <div class="font-bold text-teal-400">3. শিক্ষক (Teacher)</div>
+          <div class="text-[10px] text-slate-400 font-mono">teacher@school.rizexems.com</div>
+        </button>
+        <button type="button" @click="fillDemo('RMSC-2026-0001', 'student123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
+          <div class="font-bold text-cyan-400">4. শিক্ষার্থী (Student)</div>
+          <div class="text-[10px] text-slate-400 font-mono">RMSC-2026-0001</div>
+        </button>
+        <button type="button" @click="fillDemo('01712000001', 'guardian123')" class="col-span-2 p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors flex items-center justify-between">
+          <div>
+            <span class="font-bold text-amber-400">5. অভিভাবক (Guardian / Parent)</span>
+            <span class="text-[10px] text-slate-400 font-mono block">ফোন: 01712000001</span>
+          </div>
+          <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded text-slate-300 font-mono">guardian123</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

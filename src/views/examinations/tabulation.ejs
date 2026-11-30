@@ -1,0 +1,167 @@
+<!-- Class Tabulation Broadsheet (সম্পূর্ণ শ্রেণির ফলাফল ব্রডশিট) -->
+<div class="print-page w-[1120px] min-h-[800px] bg-white p-8 shadow-2xl rounded-2xl border-2 border-slate-300 mx-auto my-6 relative flex flex-col justify-between overflow-x-auto">
+  <div>
+    <!-- Institution Header Ribbon -->
+    <div class="text-center pb-4 border-b-2 border-slate-800">
+      <div class="flex items-center justify-center space-x-3 mb-1">
+        <div class="w-12 h-12 rounded-2xl bg-slate-900 text-white font-bold flex items-center justify-center text-xl shadow-md">
+          <%= tenant.code.substring(0, 2) %>
+        </div>
+        <div class="text-left">
+          <h1 class="text-2xl font-bold font-siliguri text-slate-900 leading-tight">
+            <%= tenant.nameBn || tenant.name %>
+          </h1>
+          <p class="text-xs text-slate-600 font-medium"><%= tenant.name %></p>
+        </div>
+      </div>
+      
+      <div class="inline-block mt-2">
+        <span class="px-6 py-1 rounded-xl bg-slate-900 text-white font-bold text-xs uppercase tracking-wider shadow-sm">
+          টেবুলেশন শিট / ফলাফল ব্রডশিট (TABULATION BROADSHEET)
+        </span>
+      </div>
+      <h3 class="text-base font-bold text-purple-900 mt-1"><%= exam ? exam.title : '' %></h3>
+      <p class="text-xs font-semibold text-slate-600">
+        শ্রেণি: <strong class="text-slate-900"><%= targetClass ? (targetClass.nameBn || targetClass.name) : '' %></strong> • শিক্ষাবর্ষ: <%= exam ? exam.academicYear : '' %>
+      </p>
+    </div>
+
+    <!-- Analytics Summary Pill Cards -->
+    <div class="grid grid-cols-5 gap-3 mt-4 text-center">
+      <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-[10px] text-slate-400 block font-semibold">মোট পরীক্ষার্থী</span>
+        <strong class="text-base text-slate-900 font-mono"><%= stats.totalCandidatesBn %> জন</strong>
+      </div>
+      <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+        <span class="text-[10px] text-emerald-600 block font-semibold">কৃতকার্য (Passed)</span>
+        <strong class="text-base text-emerald-700 font-mono"><%= stats.passedCountBn %> জন</strong>
+      </div>
+      <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+        <span class="text-[10px] text-rose-600 block font-semibold">অকৃতকার্য (Failed)</span>
+        <strong class="text-base text-rose-700 font-mono"><%= stats.failedCountBn %> জন</strong>
+      </div>
+      <div class="p-2.5 rounded-xl bg-purple-50 border border-purple-200">
+        <span class="text-[10px] text-purple-600 block font-semibold">জিপিএ ৫.০০ (A+)</span>
+        <strong class="text-base text-purple-700 font-mono"><%= stats.gpa5CountBn %> জন</strong>
+      </div>
+      <div class="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200">
+        <span class="text-[10px] text-indigo-600 block font-semibold">পাসের হার (Pass Rate)</span>
+        <strong class="text-base text-indigo-800 font-mono"><%= stats.passPercentageBn %></strong>
+      </div>
+    </div>
+
+    <!-- Broadsheet Table -->
+    <div class="mt-5 border border-slate-300 rounded-xl overflow-hidden shadow-sm">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-900 text-white font-bold text-[10px] uppercase">
+          <tr>
+            <th class="py-2.5 px-2 border-r border-slate-700 text-center w-10">মেধা</th>
+            <th class="py-2.5 px-2 border-r border-slate-700 text-center w-12">রোল</th>
+            <th class="py-2.5 px-3 border-r border-slate-700">শিক্ষার্থীর নাম</th>
+            <% subjects.forEach(sub => { %>
+              <th class="py-2 px-2 border-r border-slate-700 text-center">
+                <span class="block truncate max-w-[90px]"><%= sub.nameBn || sub.name %></span>
+                <span class="block text-[9px] font-normal text-slate-300 font-mono"><%= sub.code %></span>
+              </th>
+            <% }) %>
+            <th class="py-2.5 px-3 border-r border-slate-700 text-center">মোট নম্বর</th>
+            <th class="py-2.5 px-2 border-r border-slate-700 text-center">জিপিএ</th>
+            <th class="py-2.5 px-2 border-r border-slate-700 text-center">গ্রেড</th>
+            <th class="py-2.5 px-3 text-center">ফলাফল</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          <% if (broadsheet && broadsheet.length > 0) { %>
+            <% broadsheet.forEach((row, idx) => { %>
+              <tr class="<%= idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/70' %>">
+                <!-- Merit Position -->
+                <td class="py-2.5 px-2 text-center font-mono font-extrabold text-purple-900 border-r border-slate-200">
+                  <%= row.meritPositionBn %>
+                </td>
+
+                <!-- Roll -->
+                <td class="py-2.5 px-2 text-center font-mono font-bold text-slate-800 border-r border-slate-200">
+                  <%= row.rollNumberBn %>
+                </td>
+
+                <!-- Student Name & ID -->
+                <td class="py-2.5 px-3 border-r border-slate-200">
+                  <strong class="text-slate-900 block"><%= row.fullNameBn || row.fullName %></strong>
+                  <span class="text-[10px] text-slate-400 font-mono"><%= row.studentIdCode %></span>
+                </td>
+
+                <!-- Subject Marks -->
+                <% subjects.forEach(sub => { 
+                    const subRes = row.subjects.find(s => s.subjectId === sub.id);
+                %>
+                  <td class="py-2 px-2 text-center border-r border-slate-200 font-mono text-[11px]">
+                    <% if (subRes) { %>
+                      <% if (subRes.isAbsent) { %>
+                        <span class="text-rose-500 font-bold text-[10px]">অনুপস্থিত</span>
+                      <% } else { %>
+                        <div class="font-bold <%= subRes.grade === 'F' ? 'text-rose-600' : 'text-slate-900' %>">
+                          <%= subRes.totalMarks %>
+                        </div>
+                        <div class="text-[9px] <%= subRes.grade === 'F' ? 'text-rose-500 font-bold' : 'text-slate-500' %>">
+                          <%= subRes.grade %> (<%= Number(subRes.gpa).toFixed(1) %>)
+                        </div>
+                      <% } %>
+                    <% } else { %>
+                      <span class="text-slate-300">—</span>
+                    <% } %>
+                  </td>
+                <% }) %>
+
+                <!-- Total Marks -->
+                <td class="py-2.5 px-3 text-center font-mono font-bold text-indigo-950 border-r border-slate-200">
+                  <%= row.totalMarks %> / <%= row.totalFullMarks %>
+                </td>
+
+                <!-- GPA -->
+                <td class="py-2.5 px-2 text-center font-mono font-extrabold text-sm border-r border-slate-200 text-purple-900">
+                  <%= row.gpa %>
+                </td>
+
+                <!-- Grade -->
+                <td class="py-2.5 px-2 text-center font-bold text-sm border-r border-slate-200 <%= row.grade === 'F' ? 'text-rose-600' : 'text-emerald-700' %>">
+                  <%= row.grade %>
+                </td>
+
+                <!-- Result Status -->
+                <td class="py-2.5 px-3 text-center">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold <%= row.resultStatus === 'PASSED' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800' %>">
+                    <%= row.resultStatusBn %>
+                  </span>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="<%= subjects.length + 7 %>" class="p-8 text-center text-slate-400 italic">কোনো ফলাফল ডাটা পাওয়া যায়নি।</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Signatures Section -->
+  <div class="pt-8 flex justify-between items-end border-t border-slate-300 mt-6 text-xs text-slate-600">
+    <div class="text-center">
+      <div class="w-44 border-b border-slate-400 mb-1"></div>
+      <span>টেবুলেটর ১ (যাচাইকারী শিক্ষক)</span>
+    </div>
+    <div class="text-center">
+      <div class="w-44 border-b border-slate-400 mb-1"></div>
+      <span>টেবুলেটর ২ (যাচাইকারী শিক্ষক)</span>
+    </div>
+    <div class="text-center">
+      <div class="w-44 border-b border-slate-400 mb-1"></div>
+      <span>পরীক্ষা নিয়ন্ত্রক (Controller of Exam)</span>
+    </div>
+    <div class="text-center">
+      <div class="w-48 border-b border-slate-400 mb-1"></div>
+      <span class="font-bold text-slate-900">অধ্যক্ষ / প্রধান শিক্ষক</span>
+    </div>
+  </div>
+</div>

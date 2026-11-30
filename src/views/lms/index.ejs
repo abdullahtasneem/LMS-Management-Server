@@ -1,0 +1,99 @@
+<div class="space-y-6">
+  <!-- Header Banner -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-emerald-800 to-teal-900 p-6 rounded-2xl text-white shadow-lg">
+    <div>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/30 text-emerald-200 text-xs font-semibold mb-2 backdrop-blur-sm border border-emerald-400/20">
+        <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        Digital Classroom & Resource Hub
+      </div>
+      <h1 class="text-2xl md:text-3xl font-bold font-siliguri">মিনি LMS ও স্মার্ট ক্লাসরুম</h1>
+      <p class="text-emerald-200 text-sm mt-1">শিক্ষকদের লেকচার পিডিএফ নোট, ইউটিউব ভিডিও ক্লাস এবং শিক্ষার্থীদের অনলাইন অ্যাসাইনমেন্ট সাবমিশন সিস্টেম।</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="/lms/create" class="px-5 py-2.5 rounded-xl bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-bold shadow-md inline-flex items-center gap-2 transition-all">
+        <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        নতুন লেকচার / অ্যাসাইনমেন্ট যোগ করুন
+      </a>
+    </div>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-2">
+      <a href="/lms" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <%= !currentType ? 'bg-emerald-100 text-emerald-800' : 'text-slate-600 hover:bg-slate-100' %>">
+        সকল মেটেরিয়াল
+      </a>
+      <a href="/lms?type=PDF_DOCUMENT" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <%= currentType === 'PDF_DOCUMENT' ? 'bg-emerald-100 text-emerald-800' : 'text-slate-600 hover:bg-slate-100' %>">
+        পিডিএফ হ্যান্ডআউট
+      </a>
+      <a href="/lms?type=VIDEO_LINK" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <%= currentType === 'VIDEO_LINK' ? 'bg-emerald-100 text-emerald-800' : 'text-slate-600 hover:bg-slate-100' %>">
+        ভিডিও লেকচার
+      </a>
+      <a href="/lms?type=ASSIGNMENT" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold <%= currentType === 'ASSIGNMENT' ? 'bg-emerald-100 text-emerald-800' : 'text-slate-600 hover:bg-slate-100' %>">
+        অ্যাসাইনমেন্ট
+      </a>
+    </div>
+  </div>
+
+  <!-- Materials Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <% if (materials.length === 0) { %>
+      <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400">
+        <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <p class="text-sm font-semibold text-slate-700">কোনো কোর্স উপাদান পাওয়া যায়নি</p>
+        <p class="text-xs text-slate-400 mt-1">শিক্ষার্থীদের জন্য লেকচার পিডিএফ বা ভিডিও ক্লাস আপলোড করুন।</p>
+      </div>
+    <% } else { %>
+      <% materials.forEach(item => { %>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+          <div class="p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-md text-[11px] font-bold <%= item.materialType === 'PDF_DOCUMENT' ? 'bg-rose-100 text-rose-700' : item.materialType === 'VIDEO_LINK' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800' %>">
+                <% if (item.materialType === 'PDF_DOCUMENT') { %>
+                  📄 লেকচার PDF
+                <% } else if (item.materialType === 'VIDEO_LINK') { %>
+                  ▶ ভিডিও ক্লাস
+                <% } else { %>
+                  📝 অ্যাসাইনমেন্ট (<%= item.maxMarks %> নম্বর)
+                <% } %>
+              </span>
+              <span class="text-xs text-slate-500 font-medium"><%= item.className %></span>
+            </div>
+
+            <h3 class="text-base font-bold text-slate-900 font-siliguri leading-snug line-clamp-2 hover:text-emerald-700">
+              <a href="/lms/<%= item.id %>"><%= item.title %></a>
+            </h3>
+
+            <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">
+              <%= item.description %>
+            </p>
+
+            <div class="pt-2 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+              <span class="font-medium"><%= item.subjectName %></span>
+              <span><%= item.teacherName %></span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 border-t border-slate-100 flex items-center justify-between">
+            <div class="text-xs text-slate-500">
+              <% if (item.materialType === 'ASSIGNMENT') { %>
+                <span class="text-amber-800 font-semibold"><%= item.submissions?.length || 0 %> টি খাতা জমা পড়েছে</span>
+              <% } else { %>
+                <span><%= new Date(item.createdAt).toLocaleDateString('bn-BD') %></span>
+              <% } %>
+            </div>
+            <a href="/lms/<%= item.id %>" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors">
+              ক্লাসরুম ওপেন করুন →
+            </a>
+          </div>
+        </div>
+      <% }) %>
+    <% } %>
+  </div>
+</div>

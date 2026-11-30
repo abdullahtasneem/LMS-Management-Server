@@ -1,0 +1,233 @@
+<!-- Qawmi Madrasa Daily Hifz Tracker (ছবক, ছবকী ও মনজিল) -->
+<div class="space-y-6" x-data="{
+  date: '<%= date %>',
+  classId: '<%= selectedClassId %>',
+  sectionId: '<%= selectedSectionId || '' %>',
+  logs: <%= JSON.stringify((sheet.students || []).map(s => ({
+    studentId: s.studentId,
+    sabaqPara: s.log ? s.log.sabaqPara : 1,
+    sabaqPageNumber: s.log ? s.log.sabaqPageNumber : 1,
+    sabaqLinesCount: s.log ? s.log.sabaqLinesCount : 16,
+    sabaqRating: s.log ? s.log.sabaqRating : 'JAYYID',
+    sabqiPara: s.log ? s.log.sabqiPara : 1,
+    sabqiPagesCount: s.log ? s.log.sabqiPagesCount : 5,
+    sabqiRating: s.log ? s.log.sabqiRating : 'JAYYID',
+    manzilParaNumber: s.log ? s.log.manzilParaNumber : 1,
+    manzilQuarter: s.log ? s.log.manzilQuarter : 'Full Para',
+    manzilRating: s.log ? s.log.manzilRating : 'JAYYID',
+    remarks: s.log ? s.log.remarks : '',
+    isParentNotified: s.log ? Boolean(s.log.isParentNotified) : false
+  }))) %>
+}">
+
+  <!-- Header -->
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-amber-200">
+    <div class="flex items-center space-x-3">
+      <div class="w-12 h-12 rounded-2xl bg-amber-600 flex items-center justify-center text-white shadow-md">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      </div>
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900"><%= __('nav.hifz_tracker') %></h1>
+        <p class="text-sm text-amber-800">
+          কওমি মাদ্রাসা ও হিফজখানা দৈনিক ছবক, ছবকী ও মনজিল মনিটরিং পোর্টাল
+        </p>
+      </div>
+    </div>
+
+    <!-- Ratings Guide -->
+    <div class="hidden lg:flex items-center space-x-2 text-xs">
+      <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-semibold">মুমতাজ (সর্বোত্তম)</span>
+      <span class="px-2 py-1 rounded bg-teal-100 text-teal-800 font-semibold">জায়্যিদ জিদ্দান</span>
+      <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 font-semibold">জায়্যিদ (ভালো)</span>
+      <span class="px-2 py-1 rounded bg-amber-100 text-amber-800 font-semibold">মাকবুল</span>
+      <span class="px-2 py-1 rounded bg-rose-100 text-rose-800 font-semibold">যয়ীফ (দুর্বল)</span>
+    </div>
+  </div>
+
+  <!-- Selector Form -->
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+    <form action="/hifz" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ (Date)</label>
+        <input type="date" name="date" value="<%= date %>" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">হিফজ জামাত / হালকা</label>
+        <select name="classId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+          <% classes.forEach(c => { %>
+            <option value="<%= c.id %>" <%= selectedClassId === c.id ? 'selected' : '' %>><%= locale === 'bn' ? c.nameBn : c.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">শাখা / রুম</label>
+        <select name="sectionId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+          <option value="">সকল হালকা (All Halqa)</option>
+          <option value="sec-01">হালকা - ১ (উস্তাদ হাফেজ মাহমুদ)</option>
+          <option value="sec-02">হালকা - ২ (উস্তাদ কারী ইব্রাহীম)</option>
+        </select>
+      </div>
+
+      <div class="flex items-end">
+        <button type="submit" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition shadow-sm">
+          ছবক তালিকা লোড করুন
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Hifz Tracking Table -->
+  <form action="/hifz" method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <input type="hidden" name="date" value="<%= date %>">
+    <input type="hidden" name="classId" value="<%= selectedClassId %>">
+    <input type="hidden" name="sectionId" value="<%= selectedSectionId || '' %>">
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-amber-50/80 border-b border-amber-200 text-amber-950 text-xs uppercase font-bold">
+          <tr>
+            <th class="py-3 px-4 w-12">রোল</th>
+            <th class="py-3 px-4 w-48">শিক্ষার্থী</th>
+            <th class="py-3 px-4 bg-emerald-50/70 border-x border-emerald-100 text-emerald-900">
+              ১. ছবক (নতুন পড়া)
+            </th>
+            <th class="py-3 px-4 bg-blue-50/70 border-r border-blue-100 text-blue-900">
+              ২. ছবকী / আমোখতা (সাম্প্রতিক)
+            </th>
+            <th class="py-3 px-4 bg-amber-50/70 border-r border-amber-100 text-amber-900">
+              ৩. মনজিল (রিভিশন)
+            </th>
+            <th class="py-3 px-4">উস্তাদের মূল্যায়ন ও নোটিশ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <% if (sheet.students && sheet.students.length > 0) { %>
+            <% sheet.students.forEach((s, idx) => { %>
+              <tr class="hover:bg-amber-50/20 transition">
+                <input type="hidden" :name="`logs[${<%= idx %>}][studentId]`" x-model="logs[<%= idx %>].studentId">
+
+                <td class="py-3 px-4 font-mono font-bold text-slate-800">
+                  <%= s.rollNumber %>
+                </td>
+
+                <td class="py-3 px-4">
+                  <div class="font-semibold text-slate-900 leading-tight">
+                    <%= locale === 'bn' && s.fullNameBn ? s.fullNameBn : s.fullName %>
+                  </div>
+                  <div class="text-[11px] text-amber-700 mt-0.5">
+                    চলমান পারা: <%= s.qawmiDetails ? s.qawmiDetails.currentPara : 1 %>
+                  </div>
+                  <a href="/hifz/history/<%= s.studentId %>" class="text-[10px] text-indigo-600 hover:underline">লগ হিস্টোরি</a>
+                </td>
+
+                <!-- Sabaq Inputs -->
+                <td class="py-3 px-4 bg-emerald-50/20 border-x border-emerald-100 space-y-1.5">
+                  <div class="grid grid-cols-3 gap-1 text-xs">
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">পারা</span>
+                      <input type="number" :name="`logs[${<%= idx %>}][sabaqPara]`" x-model="logs[<%= idx %>].sabaqPara" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">পৃষ্ঠা</span>
+                      <input type="number" :name="`logs[${<%= idx %>}][sabaqPageNumber]`" x-model="logs[<%= idx %>].sabaqPageNumber" min="1" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">লাইন</span>
+                      <input type="number" :name="`logs[${<%= idx %>}][sabaqLinesCount]`" x-model="logs[<%= idx %>].sabaqLinesCount" min="1" max="16" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                    </div>
+                  </div>
+                  <div>
+                    <select :name="`logs[${<%= idx %>}][sabaqRating]`" x-model="logs[<%= idx %>].sabaqRating" class="w-full text-xs p-1 rounded border border-emerald-300 bg-emerald-50/50 font-medium text-emerald-900">
+                      <option value="MUMTAZ">মুমতাজ (Mumtaz)</option>
+                      <option value="JAYYID_JIDDAN">জায়্যিদ জিদ্দান</option>
+                      <option value="JAYYID">জায়্যিদ (Jayyid)</option>
+                      <option value="MAQBOOL">মাকবুল (Maqbool)</option>
+                      <option value="DAIF">যয়ীফ (Daif)</option>
+                    </select>
+                  </div>
+                </td>
+
+                <!-- Sabqi Inputs -->
+                <td class="py-3 px-4 bg-blue-50/20 border-r border-blue-100 space-y-1.5">
+                  <div class="grid grid-cols-2 gap-1 text-xs">
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">পারা নং</span>
+                      <input type="number" :name="`logs[${<%= idx %>}][sabqiPara]`" x-model="logs[<%= idx %>].sabqiPara" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">পৃষ্ঠা সংখ্যা</span>
+                      <input type="number" :name="`logs[${<%= idx %>}][sabqiPagesCount]`" x-model="logs[<%= idx %>].sabqiPagesCount" min="1" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                    </div>
+                  </div>
+                  <div>
+                    <select :name="`logs[${<%= idx %>}][sabqiRating]`" x-model="logs[<%= idx %>].sabqiRating" class="w-full text-xs p-1 rounded border border-blue-300 bg-blue-50/50 font-medium text-blue-900">
+                      <option value="MUMTAZ">মুমতাজ</option>
+                      <option value="JAYYID_JIDDAN">জায়্যিদ জিদ্দান</option>
+                      <option value="JAYYID">জায়্যিদ</option>
+                      <option value="MAQBOOL">মাকবুল</option>
+                      <option value="DAIF">যয়ীফ</option>
+                    </select>
+                  </div>
+                </td>
+
+                <!-- Manzil Inputs -->
+                <td class="py-3 px-4 bg-amber-50/20 border-r border-amber-100 space-y-1.5">
+                  <div class="grid grid-cols-2 gap-1 text-xs">
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">পারা নং</span>
+                      <input type="number" :name="`logs[${<%= idx %>}][manzilParaNumber]`" x-model="logs[<%= idx %>].manzilParaNumber" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                    </div>
+                    <div>
+                      <span class="text-[10px] text-slate-400 block">পরিমাণ</span>
+                      <select :name="`logs[${<%= idx %>}][manzilQuarter]`" x-model="logs[<%= idx %>].manzilQuarter" class="w-full text-xs p-1 rounded border border-slate-300 bg-white">
+                        <option value="Rub (১/৪ পারা)">১/৪ পারা</option>
+                        <option value="Nisf (১/২ পারা)">১/২ পারা</option>
+                        <option value="Full Para">সম্পূর্ণ ১ পারা</option>
+                        <option value="2 Paras">২ পারা</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <select :name="`logs[${<%= idx %>}][manzilRating]`" x-model="logs[<%= idx %>].manzilRating" class="w-full text-xs p-1 rounded border border-amber-300 bg-amber-50/50 font-medium text-amber-900">
+                      <option value="MUMTAZ">মুমতাজ</option>
+                      <option value="JAYYID_JIDDAN">জায়্যিদ জিদ্দান</option>
+                      <option value="JAYYID">জায়্যিদ</option>
+                      <option value="MAQBOOL">মাকবুল</option>
+                      <option value="DAIF">যয়ীফ</option>
+                    </select>
+                  </div>
+                </td>
+
+                <!-- Remarks & SMS Toggle -->
+                <td class="py-3 px-4 space-y-2">
+                  <textarea :name="`logs[${<%= idx %>}][remarks]`" x-model="logs[<%= idx %>].remarks" rows="2" placeholder="তাজবীদ ও মাখরাজ সংক্রান্ত মন্তব্য..." class="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white"></textarea>
+                  <label class="flex items-center space-x-1.5 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" :name="`logs[${<%= idx %>}][isParentNotified]`" x-model="logs[<%= idx %>].isParentNotified" class="rounded text-amber-600 focus:ring-amber-500">
+                    <span>অভিভাবককে এসএমএস পাঠান</span>
+                  </label>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="py-12 text-center text-slate-400">
+                এই জামাতে কোনো হিফজ শিক্ষার্থী পাওয়া যায়নি
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="p-4 bg-amber-50/50 border-t border-amber-200 flex justify-between items-center">
+      <span class="text-xs text-amber-900 font-medium">প্রতিটি শিক্ষার্থীর ছবকের মান অনুযায়ী স্বয়ংক্রিয় অভিভাবক রিপোর্ট তৈরি হয়।</span>
+      <button type="submit" class="bg-amber-700 hover:bg-amber-800 text-white font-bold px-8 py-2.5 rounded-xl text-sm shadow-md transition">
+        ✓ আজকের ছবক ও মনজিল সংরক্ষণ করুন
+      </button>
+    </div>
+  </form>
+
+</div>

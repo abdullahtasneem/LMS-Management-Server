@@ -1,0 +1,134 @@
+<!-- Examination Admit Card (প্রবেশপত্র) -->
+<%
+  const showPhoto = (typeof settings !== 'undefined' && typeof settings.showPhotoAdmitCard !== 'undefined') ? settings.showPhotoAdmitCard : true;
+  const lang = (typeof settings !== 'undefined' && settings.languageAdmitCard) ? settings.languageAdmitCard : 'BANGLA';
+  const isEn = lang === 'ENGLISH';
+  const isBilingual = lang === 'BILINGUAL';
+  const primaryColor = (typeof settings !== 'undefined' && settings.primaryColor) ? settings.primaryColor : (tenant.primaryColor || '#4f46e5');
+%>
+<div class="print-page w-[800px] min-h-[560px] bg-white p-8 shadow-xl rounded-2xl border-2 border-slate-300 mx-auto my-6 relative flex flex-col justify-between">
+  
+  <!-- Header with Institution Branding -->
+  <div>
+    <div class="flex items-center justify-between pb-4 border-b-2 border-indigo-900 gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-900 text-white font-bold flex items-center justify-center text-xl shadow-md">
+          <%= tenant.code.substring(0, 2) %>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold font-siliguri text-slate-900 leading-tight">
+            <%= isEn ? tenant.name : (tenant.nameBn || tenant.name) %>
+          </h1>
+          <p class="text-xs text-slate-600 font-medium"><%= tenant.name %></p>
+          <p class="text-[11px] text-slate-500"><%= tenant.address || 'ঢাকা, বাংলাদেশ' %> • <%= isEn ? 'Phone:' : 'ফোন:' %> <%= tenant.phone || '01700000000' %></p>
+        </div>
+      </div>
+
+      <div class="text-right">
+        <span class="inline-block px-4 py-1.5 rounded-xl bg-indigo-900 text-white font-bold text-xs uppercase tracking-wider shadow-sm">
+          <%= isEn ? 'EXAMINATION ADMIT CARD' : (isBilingual ? 'পরীক্ষার প্রবেশপত্র (ADMIT CARD)' : 'পরীক্ষার প্রবেশপত্র') %>
+        </span>
+        <p class="text-xs font-bold text-indigo-700 mt-1"><%= exam.title %></p>
+      </div>
+    </div>
+
+    <!-- Student Visual Identity & Details Grid -->
+    <div class="grid grid-cols-12 gap-6 pt-5">
+      <!-- Photo & QR Code Column -->
+      <div class="col-span-3 flex flex-col items-center justify-start space-y-3">
+        <% if (showPhoto) { %>
+          <% if (student.avatarUrl) { %>
+            <div class="w-28 h-28 rounded-2xl overflow-hidden border-2 border-indigo-600 shadow-md bg-slate-100 flex items-center justify-center">
+              <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover">
+            </div>
+          <% } else { %>
+            <div class="w-28 h-28 rounded-2xl overflow-hidden border-2 border-indigo-600 shadow-md bg-slate-50 flex items-center justify-center">
+              <%- renderAvatar(student, { size: '3xl', shape: '2xl' }) %>
+            </div>
+          <% } %>
+        <% } else { %>
+          <div class="w-28 h-28 rounded-2xl border-2 border-dashed border-indigo-400 bg-indigo-50/50 flex flex-col items-center justify-center text-center p-2 shadow-inner">
+            <span class="text-[10px] font-bold text-indigo-900 leading-tight">
+              <%= isEn ? 'Candidate Signature & Thumbprint' : 'পরীক্ষার্থীর স্বাক্ষর ও টিপসই' %>
+            </span>
+            <span class="text-[9px] text-slate-500 mt-1">
+              <%= isEn ? '(Photo exempt)' : '(ছবি প্রযোজ্য নয়)' %>
+            </span>
+          </div>
+        <% } %>
+        <div class="text-center">
+          <span class="text-[10px] text-slate-400 block font-mono"><%= isEn ? 'ID CODE' : 'আইডি কোড' %></span>
+          <span class="font-mono font-bold text-xs text-indigo-900 bg-indigo-50 px-2.5 py-0.5 rounded border border-indigo-200">
+            <%= student.studentIdCode %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Student Credentials Table -->
+      <div class="col-span-6 space-y-2 text-xs text-slate-700">
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-500"><%= isEn ? 'Student Name:' : (isBilingual ? 'শিক্ষার্থীর নাম (Name):' : 'শিক্ষার্থীর নাম:') %></span>
+          <span class="font-bold text-slate-900 text-sm"><%= isEn ? student.fullName : (student.fullNameBn || student.fullName) %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-500"><%= isEn ? 'Class & Section:' : (isBilingual ? 'শ্রেণি ও শাখা (Class & Section):' : 'শ্রেণি ও শাখা:') %></span>
+          <span class="font-bold text-slate-800"><%= isEn ? student.className : (student.classNameBn || student.className) %> • <%= isEn ? 'Sec:' : 'শাখা:' %> <%= student.sectionName %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-500"><%= isEn ? 'Class Roll:' : (isBilingual ? 'ক্লাস রোল (Roll):' : 'ক্লাস রোল:') %></span>
+          <span class="font-bold font-mono text-slate-900"><%= isEn ? student.rollNumber : (student.rollNumberBn || student.rollNumber) %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-500"><%= isEn ? 'Exam Roll No:' : (isBilingual ? 'পরীক্ষার রোল (Exam Roll):' : 'পরীক্ষার রোল নম্বর:') %></span>
+          <span class="font-bold font-mono text-indigo-700 text-sm"><%= exam.roll %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-500"><%= isEn ? "Father's Name:" : (isBilingual ? 'পিতার নাম (Father):' : 'পিতার নাম:') %></span>
+          <span class="font-medium text-slate-800"><%= student.fatherName %></span>
+        </div>
+        <div class="flex justify-between border-b border-slate-100 pb-1">
+          <span class="text-slate-500"><%= isEn ? 'Center & Room:' : (isBilingual ? 'কেন্দ্র ও কক্ষ (Center & Room):' : 'পরীক্ষা কেন্দ্র ও কক্ষ:') %></span>
+          <span class="font-medium text-slate-800"><%= exam.center %> • <%= exam.roomNumber %></span>
+        </div>
+      </div>
+
+      <!-- QR Code & Verification -->
+      <div class="col-span-3 flex flex-col items-center justify-center p-3 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+        <img src="<%= qrCodeDataURI %>" alt="QR Verification" class="w-24 h-24 rounded-lg shadow-sm">
+        <span class="text-[9px] text-slate-500 mt-2 font-mono"><%= isEn ? 'Scan to verify' : 'স্ক্যান করে নিশ্চিত হন' %></span>
+        <span class="text-[9px] font-bold text-emerald-600"><%= isEn ? '✓ Official Validity' : '✓ প্রাতিষ্ঠানিক বৈধতা' %></span>
+      </div>
+    </div>
+
+    <!-- Candidate Instructions Notice -->
+    <div class="mt-6 p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
+      <span class="font-bold block text-amber-950"><%= isEn ? 'Important Candidate Instructions:' : 'পরীক্ষার্থীদের জন্য বিশেষ নির্দেশনাবলী:' %></span>
+      <ul class="list-disc list-inside space-y-0.5 text-[10px] text-amber-900/90">
+        <li><%= isEn ? 'Candidates must be seated in their designated room at least 15 minutes before exam start.' : 'পরীক্ষা শুরুর কমপক্ষে ১৫ মিনিট পূর্বে নির্ধারিত আসন গ্রহণ করতে হবে।' %></li>
+        <li><%= isEn ? 'Admit Card must be presented to gain entry into the examination hall.' : 'প্রবেশপত্র (Admit Card) ব্যতীত কোনো পরীক্ষার্থীকে পরীক্ষা কক্ষে প্রবেশ করতে দেওয়া হবে না।' %></li>
+        <li><%= isEn ? 'Mobile phones and electronic devices are strictly prohibited inside the hall.' : 'পরীক্ষা কক্ষে যেকোনো প্রকার মোবাইল ফোন বা ডিজিটাল ডিভাইস আনা সম্পূর্ণরূপে নিষিদ্ধ।' %></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Signatures Section -->
+  <div class="pt-8 flex justify-between items-end border-t border-slate-200 mt-6 text-xs text-slate-600">
+    <div class="text-center">
+      <div class="w-36 border-b border-slate-400 mb-1"></div>
+      <span><%= isEn ? 'Class Teacher' : 'শ্রেণি শিক্ষক / প্রত্যয়নকারী' %></span>
+    </div>
+    <div class="text-center">
+      <div class="w-36 border-b border-slate-400 mb-1"></div>
+      <span><%= isEn ? 'Controller of Examination' : 'পরীক্ষা নিয়ন্ত্রক (Controller of Exam)' %></span>
+    </div>
+    <div class="text-center">
+      <% if (typeof settings !== 'undefined' && settings.principalSignatureUrl) { %>
+        <img src="<%= settings.principalSignatureUrl %>" alt="Principal Signature" class="h-8 max-w-[130px] mx-auto object-contain mb-1">
+      <% } else { %>
+        <div class="w-36 border-b border-slate-400 mb-1"></div>
+      <% } %>
+      <span class="font-bold text-slate-900"><%= isEn ? 'Principal / Headmaster' : (isBilingual ? 'অধ্যক্ষ / প্রধান শিক্ষক (Principal)' : 'অধ্যক্ষ / প্রধান শিক্ষক') %></span>
+    </div>
+  </div>
+
+</div>

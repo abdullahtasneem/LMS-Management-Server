@@ -1,0 +1,871 @@
+<!-- Staff & Sub-Admin User Management Module (Step 21) -->
+<style>
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: rgba(2, 6, 23, 0.75);
+    backdrop-filter: blur(4px);
+  }
+</style>
+
+<!-- Safe JSON data passing avoiding inline interpolation bugs -->
+<script id="staff-init-data" type="application/json">
+  <%- JSON.stringify({
+    staffList: staffList || [],
+    selectableRoles: selectableRoles || [],
+    modules: modules || [],
+    roleDefaults: roleDefaults || {},
+    actorRole: actorRole || 'INSTITUTE_ADMIN'
+  }) %>
+</script>
+
+<div class="max-w-7xl mx-auto space-y-6" x-data="staffUserManager">
+  
+  <!-- Page Header -->
+  <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 border border-slate-800 rounded-2xl p-6 text-white shadow-xl relative overflow-hidden">
+    <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+            Internal Staff Administration
+          </span>
+          <span class="text-xs text-slate-400">Step 21 Upgrade</span>
+        </div>
+        <h1 class="text-2xl font-black tracking-tight text-white flex items-center gap-2.5">
+          <svg class="w-7 h-7 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          অফিস স্টাফ ও সাব-অ্যাডমিন ব্যবস্থাপনা
+        </h1>
+        <p class="text-sm text-slate-300 mt-1 max-w-2xl">
+          প্রতিষ্ঠানের উপাধ্যক্ষ (Co-Admin), কম্পিউটার অপারেটর, হিসাবরক্ষক ও অফিস কর্মচারীদের অ্যাকাউন্ট তৈরি এবং ব্যক্তি-ভিত্তিক গ্র্যানুলার পারমিশন নিয়ন্ত্রণ করুন।
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button 
+          type="button" 
+          @click="openCreateModal()" 
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-900/30 transition transform active:scale-95 border border-emerald-500/40"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+          + নতুন স্টাফ / সাব-অ্যাডমিন যোগ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Banner -->
+  <div x-show="toast.visible" x-cloak class="transition-all duration-300 transform">
+    <div 
+      :class="toast.type === 'success' ? 'bg-emerald-900/40 border-emerald-500/50 text-emerald-200' : 'bg-rose-900/40 border-rose-500/50 text-rose-200'" 
+      class="p-4 rounded-xl border flex items-center justify-between text-sm shadow-lg backdrop-blur-sm"
+    >
+      <div class="flex items-center gap-3">
+        <span x-text="toast.type === 'success' ? '✓' : '⚠'" class="font-bold text-lg"></span>
+        <span x-text="toast.message" class="font-medium"></span>
+      </div>
+      <button @click="toast.visible = false" class="text-slate-400 hover:text-white text-lg leading-none">✕</button>
+    </div>
+  </div>
+
+  <!-- Summary Metric Cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">
+        👥
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">সর্বমোট স্টাফ</div>
+        <div class="text-2xl font-black text-slate-800 dark:text-white" x-text="staffList.length"></div>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-lg">
+        ✓
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">সক্রিয় অ্যাকাউন্ট</div>
+        <div class="text-2xl font-black text-emerald-600 dark:text-emerald-400" x-text="staffList.filter(s => s.status === 'ACTIVE').length"></div>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg">
+        ⏸
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">নিষ্ক্রিয় / স্থগিত</div>
+        <div class="text-2xl font-black text-amber-600 dark:text-amber-400" x-text="staffList.filter(s => s.status === 'INACTIVE').length"></div>
+      </div>
+    </div>
+
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold text-lg">
+        🛡
+      </div>
+      <div>
+        <div class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">সাব-অ্যাডমিন ও অপারেটর</div>
+        <div class="text-2xl font-black text-purple-600 dark:text-purple-400" x-text="staffList.filter(s => s.role === 'CO_ADMIN' || s.role === 'OFFICE_STAFF').length"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters & Live Search Toolbar -->
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+    <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+      
+      <!-- Search Input -->
+      <div class="relative flex-1">
+        <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input 
+          type="text" 
+          x-model="searchQuery" 
+          placeholder="স্টাফের নাম, পদবি, ইমেইল, মোবাইল বা ইউজারনেম দিয়ে খুঁজুন..." 
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-white placeholder-slate-400 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+        />
+        <button 
+          x-show="searchQuery" 
+          @click="searchQuery = ''" 
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs bg-slate-200 dark:bg-slate-700 rounded-full w-5 h-5 flex items-center justify-center"
+        >✕</button>
+      </div>
+
+      <!-- Role Filter -->
+      <div class="flex items-center gap-3">
+        <select 
+          x-model="roleFilter" 
+          class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium"
+        >
+          <option value="ALL">সকল রোল (All Roles)</option>
+          <template x-for="r in selectableRoles" :key="r.key">
+            <option :value="r.key" x-text="`${r.nameBn} (${r.key})`"></option>
+          </template>
+        </select>
+
+        <!-- Status Filter -->
+        <select 
+          x-model="statusFilter" 
+          class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-800 dark:text-white text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium"
+        >
+          <option value="ALL">সকল স্ট্যাটাস</option>
+          <option value="ACTIVE">সক্রিয় (Active)</option>
+          <option value="INACTIVE">নিষ্ক্রিয় (Inactive)</option>
+        </select>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Staff Members Data Table -->
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm text-slate-600 dark:text-slate-300">
+        <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs font-bold uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 tracking-wider">
+          <tr>
+            <th class="px-6 py-4">স্টাফ প্রোফাইল</th>
+            <th class="px-6 py-4">রোল ও ইউজারনেম</th>
+            <th class="px-6 py-4">যোগাযোগ (ইমেইল / মোবাইল)</th>
+            <th class="px-6 py-4">পারমিশন প্রিভিলেজ</th>
+            <th class="px-6 py-4 text-center">স্ট্যাটাস</th>
+            <th class="px-6 py-4 text-right">কার্যক্রম</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+          
+          <template x-for="staff in filteredStaff" :key="staff.id">
+            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition">
+              
+              <!-- Staff Profile -->
+              <td class="px-6 py-4">
+                <div class="flex items-center gap-3">
+                  <div 
+                    class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-sm shadow-sm"
+                    :class="getAvatarColor(staff.role)"
+                  >
+                    <span x-text="(staff.fullName || 'S').charAt(0)"></span>
+                  </div>
+                  <div>
+                    <div class="font-bold text-slate-900 dark:text-white text-base" x-text="staff.fullName"></div>
+                    <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                      <span x-text="staff.designation || 'Staff Member'"></span>
+                      <span class="text-slate-300 dark:text-slate-600">•</span>
+                      <span x-text="staff.gender === 'FEMALE' ? 'মহিলা' : 'পুরুষ'" class="text-[11px]"></span>
+                    </div>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Role & Username -->
+              <td class="px-6 py-4">
+                <div class="space-y-1">
+                  <span 
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border"
+                    :class="getRoleBadgeClass(staff.role)"
+                    x-text="getRoleLabel(staff.role)"
+                  ></span>
+                  <div class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                    @<span x-text="staff.username"></span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- Contact -->
+              <td class="px-6 py-4">
+                <div class="text-xs space-y-0.5">
+                  <div class="text-slate-800 dark:text-slate-200 font-medium" x-text="staff.email || '—'"></div>
+                  <div class="text-slate-500 dark:text-slate-400 font-mono" x-text="staff.phone || '—'"></div>
+                </div>
+              </td>
+
+              <!-- Permissions Summary -->
+              <td class="px-6 py-4">
+                <div class="text-xs">
+                  <template x-if="staff.role === 'INSTITUTE_ADMIN' || staff.role === 'CO_ADMIN'">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 font-bold border border-indigo-200 dark:border-indigo-800 text-[11px]">
+                      ⚡ সম্পূর্ণ প্রশাসনিক ক্ষমতা (Full Privileges)
+                    </span>
+                  </template>
+                  
+                  <template x-if="staff.role !== 'INSTITUTE_ADMIN' && staff.role !== 'CO_ADMIN'">
+                    <div>
+                      <div class="font-semibold text-slate-700 dark:text-slate-300">
+                        <span x-text="getPermittedCount(staff)"></span> টি মডিউল পারমিশন সক্রিয়
+                      </div>
+                      <div class="flex flex-wrap gap-1 mt-1">
+                        <template x-for="permTag in getTopPermissionTags(staff)" :key="permTag">
+                          <span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-medium" x-text="permTag"></span>
+                        </template>
+                      </div>
+                    </div>
+                  </template>
+                </div>
+              </td>
+
+              <!-- Status (Toggle Switch) -->
+              <td class="px-6 py-4 text-center">
+                <template x-if="staff.role === 'INSTITUTE_ADMIN'">
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-500">
+                    স্থায়ী প্রধান
+                  </span>
+                </template>
+                <template x-if="staff.role !== 'INSTITUTE_ADMIN'">
+                  <button 
+                    type="button" 
+                    @click="toggleStatus(staff)" 
+                    :disabled="isUpdating"
+                    class="relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2"
+                    :class="staff.status === 'ACTIVE' ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-700'"
+                    :title="staff.status === 'ACTIVE' ? 'ক্লিক করে নিষ্ক্রিয় করুন' : 'ক্লিক করে সক্রিয় করুন'"
+                  >
+                    <span 
+                      class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out"
+                      :class="staff.status === 'ACTIVE' ? 'translate-x-5' : 'translate-x-0'"
+                    ></span>
+                  </button>
+                </template>
+              </td>
+
+              <!-- Actions -->
+              <td class="px-6 py-4 text-right">
+                <div class="flex items-center justify-end gap-2">
+                  <button 
+                    type="button" 
+                    @click="openEditModal(staff)" 
+                    class="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 transition"
+                    title="এডিট ও পারমিশন পরিবর্তন"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  </button>
+
+                  <template x-if="staff.role !== 'INSTITUTE_ADMIN' && staff.role !== 'SUPER_ADMIN'">
+                    <button 
+                      type="button" 
+                      @click="deleteStaff(staff)" 
+                      class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition"
+                      title="অ্যাকাউন্ট মুছে ফেলুন"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </template>
+                </div>
+              </td>
+
+            </tr>
+          </template>
+
+          <!-- Empty State -->
+          <tr x-show="filteredStaff.length === 0">
+            <td colspan="6" class="px-6 py-12 text-center text-slate-400">
+              <div class="text-4xl mb-2">🔍</div>
+              <div class="font-bold text-base text-slate-600 dark:text-slate-300">কোনো স্টাফ বা সাব-অ্যাডমিন পাওয়া যায়নি</div>
+              <div class="text-xs text-slate-400 mt-1">ফিল্টারের মান পরিবর্তন করে পুনরায় চেষ্টা করুন অথবা নতুন স্টাফ যোগ করুন।</div>
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Native Modal Dialog for Creating/Editing Staff User -->
+  <dialog 
+    id="staffModal" 
+    x-ref="staffModal"
+    class="p-0 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 backdrop:bg-slate-950/75 max-w-4xl w-full max-h-[92vh] overflow-hidden text-slate-800 dark:text-slate-200"
+    aria-labelledby="staffModalTitle"
+  >
+    <div class="flex flex-col h-full max-h-[92vh]">
+      
+      <!-- Modal Header -->
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
+        <div>
+          <h2 id="staffModalTitle" class="text-lg font-bold text-slate-900 dark:text-white" x-text="isEditMode ? 'স্টাফ তথ্য ও পারমিশন সম্পাদনা' : 'নতুন স্টাফ / সাব-অ্যাডমিন যোগ করুন'"></h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">অ্যাকাউন্টের ভূমিকা নির্ধারণ করুন এবং ব্যক্তি-ভিত্তিক নির্দিষ্ট মডিউলে অনুমতি প্রদান করুন।</p>
+        </div>
+        <button 
+          type="button" 
+          @click="closeModal()" 
+          class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1.5 rounded-lg text-lg leading-none"
+        >✕</button>
+      </div>
+
+      <!-- Modal Tabs -->
+      <div class="flex border-b border-slate-200 dark:border-slate-800 px-6 bg-slate-100/60 dark:bg-slate-900">
+        <button 
+          type="button" 
+          @click="modalTab = 'BASIC'" 
+          :class="modalTab === 'BASIC' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700'"
+          class="py-3 px-4 text-xs font-semibold border-b-2 transition flex items-center gap-2"
+        >
+          <span>👤</span>
+          <span>মৌলিক তথ্য (Basic Info)</span>
+        </button>
+        <button 
+          type="button" 
+          @click="modalTab = 'PERMISSIONS'" 
+          :class="modalTab === 'PERMISSIONS' ? 'border-emerald-500 text-emerald-600 dark:text-emerald-400 font-bold' : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-700'"
+          class="py-3 px-4 text-xs font-semibold border-b-2 transition flex items-center gap-2"
+        >
+          <span>🛡</span>
+          <span>গ্র্যানুলার পারমিশন চেকলিস্ট (Module Permissions)</span>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <form @submit.prevent="submitStaffForm" class="flex-1 overflow-y-auto p-6 space-y-6">
+        
+        <!-- Tab 1: Basic Information -->
+        <div x-show="modalTab === 'BASIC'" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Full Name (English) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পূর্ণ নাম (ইংরেজি) *</label>
+              <input 
+                type="text" 
+                x-model="form.fullName" 
+                required 
+                placeholder="e.g. Md. Anisur Rahman" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <!-- Full Name (Bangla) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পূর্ণ নাম (বাংলা)</label>
+              <input 
+                type="text" 
+                x-model="form.fullNameBn" 
+                placeholder="যেমন: মোঃ আনিসুর রহমান" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <!-- Role Selection -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">স্টাফ রোল (Designated Role) *</label>
+              <select 
+                x-model="form.role" 
+                @change="onRoleChange()" 
+                required 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-semibold text-emerald-600 dark:text-emerald-400"
+              >
+                <template x-for="r in selectableRoles" :key="r.key">
+                  <option :value="r.key" x-text="`${r.nameBn} (${r.key})`"></option>
+                </template>
+              </select>
+              <p class="text-[11px] text-slate-400 mt-1" x-text="getSelectedRoleDesc()"></p>
+            </div>
+
+            <!-- Designation -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পদবি (Designation) *</label>
+              <input 
+                type="text" 
+                x-model="form.designation" 
+                required 
+                placeholder="e.g. Senior Computer Operator / Accountant" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            <!-- Email (for Login & OAuth) -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">ইমেইল অ্যাড্রেস (Email / Google Login)</label>
+              <input 
+                type="email" 
+                x-model="form.email" 
+                placeholder="staff@school.rizexems.com" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono"
+              />
+            </div>
+
+            <!-- Phone Number -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">মোবাইল নম্বর (Phone)</label>
+              <input 
+                type="text" 
+                x-model="form.phone" 
+                placeholder="017XXXXXXXX" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono"
+              />
+            </div>
+
+            <!-- Username -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">ইউজারনেম (Username)</label>
+              <input 
+                type="text" 
+                x-model="form.username" 
+                :disabled="isEditMode" 
+                placeholder="e.g. anisur_staff" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono disabled:opacity-60"
+              />
+              <span class="text-[10px] text-slate-400">খালি রাখলে ইমেইল অথবা স্বয়ংক্রিয় ইউজার আইডি তৈরি হবে।</span>
+            </div>
+
+            <!-- Password -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">
+                <span x-text="isEditMode ? 'পাসওয়ার্ড পরিবর্তন (Password Reset)' : 'লগইন পাসওয়ার্ড *'"></span>
+              </label>
+              <input 
+                type="password" 
+                x-model="form.password" 
+                :required="!isEditMode" 
+                placeholder="কমপক্ষে ৬ অক্ষর (ডিফল্ট: admin123)" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono"
+              />
+              <span class="text-[10px] text-slate-400" x-show="isEditMode">পরিবর্তন করতে না চাইলে খালি রাখুন।</span>
+            </div>
+
+            <!-- Gender -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লিঙ্গ (Gender)</label>
+              <select 
+                x-model="form.gender" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              >
+                <option value="MALE">পুরুষ (Male)</option>
+                <option value="FEMALE">মহিলা (Female)</option>
+                <option value="OTHER">অন্যান্য (Other)</option>
+              </select>
+            </div>
+
+            <!-- Status -->
+            <div>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">অ্যাকাউন্ট স্ট্যাটাস</label>
+              <select 
+                x-model="form.status" 
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none font-semibold"
+                :class="form.status === 'ACTIVE' ? 'text-emerald-600' : 'text-amber-600'"
+              >
+                <option value="ACTIVE">সক্রিয় (Active)</option>
+                <option value="INACTIVE">নিষ্ক্রিয় (Inactive)</option>
+              </select>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 2: Granular Permission Checklist -->
+        <div x-show="modalTab === 'PERMISSIONS'" class="space-y-6">
+          <div class="bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/60 p-4 rounded-xl text-xs text-indigo-900 dark:text-indigo-200 flex items-start gap-3">
+            <span class="text-base">💡</span>
+            <div>
+              <strong class="font-bold">রোলের প্রিসেট অনুযায়ী স্বয়ংক্রিয় পারমিশন:</strong>
+              নির্বাচিত রোলের (<span class="font-mono font-bold" x-text="form.role"></span>) ডিফল্ট পারমিশন নিচে লোড করা হয়েছে। আপনি চাইলে এই নির্দিষ্ট ব্যক্তির জন্য যেকোনো মডিউলে টিক দিয়ে বা তুলে দিয়ে পারমিশন কাস্টমাইজ করতে পারেন।
+            </div>
+          </div>
+
+          <!-- Permission Modules Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <template x-for="mod in modules" :key="mod.moduleKey">
+              <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-xl p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/60 pb-2">
+                  <div class="font-bold text-sm text-slate-900 dark:text-white flex items-center gap-2">
+                    <span x-text="mod.moduleNameBn"></span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[11px]">
+                    <button 
+                      type="button" 
+                      @click="setModuleAll(mod.moduleKey, true)" 
+                      class="text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+                    >সব টিক</button>
+                    <span class="text-slate-300 dark:text-slate-600">|</span>
+                    <button 
+                      type="button" 
+                      @click="setModuleAll(mod.moduleKey, false)" 
+                      class="text-rose-500 hover:underline font-semibold"
+                    >সব বাদ</button>
+                  </div>
+                </div>
+
+                <div class="space-y-2">
+                  <template x-for="perm in mod.permissions" :key="perm.key">
+                    <label class="flex items-start gap-2.5 cursor-pointer text-xs select-none p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-700/40 transition">
+                      <input 
+                        type="checkbox" 
+                        :checked="isPermGranted(perm.key)" 
+                        @change="togglePerm(perm.key)" 
+                        class="mt-0.5 rounded border-slate-300 dark:border-slate-600 text-emerald-600 focus:ring-emerald-500 h-4 w-4"
+                      />
+                      <div>
+                        <div class="font-medium text-slate-800 dark:text-slate-200" x-text="perm.labelBn"></div>
+                        <div class="text-[10px] text-slate-400 font-mono" x-text="perm.key"></div>
+                      </div>
+                    </label>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Modal Footer Actions -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <button 
+            type="button" 
+            @click="closeModal()" 
+            class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition"
+          >
+            বাতিল (Cancel)
+          </button>
+
+          <button 
+            type="submit" 
+            :disabled="isSaving"
+            class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-md transition disabled:opacity-60"
+          >
+            <span x-show="isSaving" class="animate-spin">↻</span>
+            <span x-text="isEditMode ? 'পরিবর্তন সংরক্ষণ করুন' : 'স্টাফ অ্যাকাউন্ট তৈরি করুন'"></span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </dialog>
+
+</div>
+
+<!-- Alpine.js Component Script Registration -->
+<script>
+  document.addEventListener('alpine:init', () => {
+    const rawData = JSON.parse(document.getElementById('staff-init-data').textContent || '{}');
+
+    Alpine.data('staffUserManager', () => ({
+      staffList: rawData.staffList || [],
+      selectableRoles: rawData.selectableRoles || [],
+      modules: rawData.modules || [],
+      roleDefaults: rawData.roleDefaults || {},
+      actorRole: rawData.actorRole || 'INSTITUTE_ADMIN',
+
+      searchQuery: '',
+      roleFilter: 'ALL',
+      statusFilter: 'ALL',
+
+      modalTab: 'BASIC',
+      isEditMode: false,
+      isSaving: false,
+      isUpdating: false,
+
+      toast: { visible: false, message: '', type: 'success' },
+
+      form: {
+        id: null,
+        fullName: '',
+        fullNameBn: '',
+        designation: '',
+        gender: 'MALE',
+        email: '',
+        phone: '',
+        username: '',
+        password: '',
+        role: 'OFFICE_STAFF',
+        status: 'ACTIVE',
+        customPermissions: {},
+      },
+
+      init() {
+        // Progressive enhancement light dismiss fallback for <dialog>
+        const modal = this.$refs.staffModal;
+        if (modal && !('closedBy' in HTMLDialogElement.prototype)) {
+          modal.addEventListener('click', (e) => {
+            const rect = modal.getBoundingClientRect();
+            const isInDialog = (
+              rect.top <= e.clientY &&
+              e.clientY <= rect.top + rect.height &&
+              rect.left <= e.clientX &&
+              e.clientX <= rect.left + rect.width
+            );
+            if (!isInDialog) {
+              this.closeModal();
+            }
+          });
+        }
+      },
+
+      get filteredStaff() {
+        return this.staffList.filter((staff) => {
+          // Role filter
+          if (this.roleFilter !== 'ALL' && staff.role !== this.roleFilter) return false;
+          // Status filter
+          if (this.statusFilter !== 'ALL' && staff.status !== this.statusFilter) return false;
+          // Search query
+          if (this.searchQuery) {
+            const q = this.searchQuery.toLowerCase().trim();
+            const match =
+              (staff.fullName && staff.fullName.toLowerCase().includes(q)) ||
+              (staff.fullNameBn && staff.fullNameBn.toLowerCase().includes(q)) ||
+              (staff.email && staff.email.toLowerCase().includes(q)) ||
+              (staff.phone && staff.phone.includes(q)) ||
+              (staff.username && staff.username.toLowerCase().includes(q)) ||
+              (staff.designation && staff.designation.toLowerCase().includes(q));
+            if (!match) return false;
+          }
+          return true;
+        });
+      },
+
+      showToast(message, type = 'success') {
+        this.toast = { visible: true, message, type };
+        setTimeout(() => { this.toast.visible = false; }, 4000);
+      },
+
+      getRoleBadgeClass(role) {
+        const found = this.selectableRoles.find(r => r.key === role);
+        return found ? found.badgeColor : 'bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-300';
+      },
+
+      getRoleLabel(role) {
+        const found = this.selectableRoles.find(r => r.key === role);
+        return found ? `${found.nameBn}` : role;
+      },
+
+      getSelectedRoleDesc() {
+        const found = this.selectableRoles.find(r => r.key === this.form.role);
+        return found ? found.description : '';
+      },
+
+      getAvatarColor(role) {
+        switch (role) {
+          case 'CO_ADMIN': return 'bg-indigo-600';
+          case 'OFFICE_STAFF': return 'bg-emerald-600';
+          case 'ACCOUNTANT': return 'bg-amber-600';
+          case 'TEACHER': return 'bg-teal-600';
+          case 'LIBRARIAN': return 'bg-purple-600';
+          default: return 'bg-slate-700';
+        }
+      },
+
+      onRoleChange() {
+        // Load default permissions preset for selected role
+        const preset = this.roleDefaults[this.form.role] || {};
+        this.form.customPermissions = JSON.parse(JSON.stringify(preset));
+      },
+
+      isPermGranted(key) {
+        if (this.form.customPermissions && this.form.customPermissions[key] !== undefined) {
+          return Boolean(this.form.customPermissions[key]);
+        }
+        const preset = this.roleDefaults[this.form.role] || {};
+        return Boolean(preset[key]);
+      },
+
+      togglePerm(key) {
+        const current = this.isPermGranted(key);
+        if (!this.form.customPermissions) this.form.customPermissions = {};
+        this.form.customPermissions[key] = !current;
+      },
+
+      setModuleAll(moduleKey, state) {
+        const mod = this.modules.find(m => m.moduleKey === moduleKey);
+        if (!mod) return;
+        if (!this.form.customPermissions) this.form.customPermissions = {};
+        mod.permissions.forEach(p => {
+          this.form.customPermissions[p.key] = state;
+        });
+      },
+
+      getPermittedCount(staff) {
+        if (staff.role === 'CO_ADMIN' || staff.role === 'INSTITUTE_ADMIN') return 'সমস্ত';
+        const perms = staff.customPermissions || this.roleDefaults[staff.role] || {};
+        return Object.values(perms).filter(Boolean).length;
+      },
+
+      getTopPermissionTags(staff) {
+        const perms = staff.customPermissions || this.roleDefaults[staff.role] || {};
+        const tags = [];
+        if (perms['students.create']) tags.push('ভর্তি');
+        if (perms['fees.collect']) tags.push('ফি আদায়');
+        if (perms['attendance.mark']) tags.push('হাজিরা');
+        if (perms['exams.marks_entry']) tags.push('নম্বর এন্ট্রি');
+        if (perms['communication.send']) tags.push('SMS');
+        if (perms['accounts.view']) tags.push('হিসাব');
+        return tags.slice(0, 3);
+      },
+
+      openCreateModal() {
+        this.isEditMode = false;
+        this.modalTab = 'BASIC';
+        this.form = {
+          id: null,
+          fullName: '',
+          fullNameBn: '',
+          designation: 'Office Assistant',
+          gender: 'MALE',
+          email: '',
+          phone: '',
+          username: '',
+          password: 'admin123',
+          role: 'OFFICE_STAFF',
+          status: 'ACTIVE',
+          customPermissions: JSON.parse(JSON.stringify(this.roleDefaults['OFFICE_STAFF'] || {})),
+        };
+        this.$refs.staffModal.showModal();
+      },
+
+      openEditModal(staff) {
+        this.isEditMode = true;
+        this.modalTab = 'BASIC';
+        const perms = staff.customPermissions || this.roleDefaults[staff.role] || {};
+        this.form = {
+          id: staff.id,
+          fullName: staff.fullName || '',
+          fullNameBn: staff.fullNameBn || '',
+          designation: staff.designation || '',
+          gender: staff.gender || 'MALE',
+          email: staff.email || '',
+          phone: staff.phone || '',
+          username: staff.username || '',
+          password: '',
+          role: staff.role || 'OFFICE_STAFF',
+          status: staff.status || 'ACTIVE',
+          customPermissions: JSON.parse(JSON.stringify(perms)),
+        };
+        this.$refs.staffModal.showModal();
+      },
+
+      closeModal() {
+        this.$refs.staffModal.close();
+      },
+
+      async submitStaffForm() {
+        this.isSaving = true;
+        const url = this.isEditMode ? `/admin/staff-users/${this.form.id}` : '/admin/staff-users';
+        const method = this.isEditMode ? 'PUT' : 'POST';
+
+        try {
+          const res = await fetch(url, {
+            method,
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify(this.form),
+          });
+
+          const data = await res.json();
+          if (!data.success) {
+            throw new Error(data.message || 'ব্যর্থ হয়েছে।');
+          }
+
+          if (this.isEditMode) {
+            const idx = this.staffList.findIndex(s => s.id === this.form.id);
+            if (idx !== -1) {
+              this.staffList[idx] = { ...this.staffList[idx], ...data.user };
+            }
+          } else {
+            this.staffList.unshift(data.user);
+          }
+
+          this.closeModal();
+          this.showToast(data.message || 'সফল হয়েছে।', 'success');
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          this.isSaving = false;
+        }
+      },
+
+      async toggleStatus(staff) {
+        this.isUpdating = true;
+        try {
+          const res = await fetch(`/admin/staff-users/${staff.id}/toggle-status`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.message);
+
+          staff.status = data.status;
+          this.showToast(data.message, 'success');
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          this.isUpdating = false;
+        }
+      },
+
+      async deleteStaff(staff) {
+        if (!confirm(`আপনি কি নিশ্চিত যে "${staff.fullName}" অ্যাকাউন্টটি মুছে ফেলতে চান?`)) {
+          return;
+        }
+
+        try {
+          const res = await fetch(`/admin/staff-users/${staff.id}`, {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.message);
+
+          this.staffList = this.staffList.filter(s => s.id !== staff.id);
+          this.showToast(data.message, 'success');
+        } catch (err) {
+          alert(err.message);
+        }
+      },
+    }));
+  });
+</script>

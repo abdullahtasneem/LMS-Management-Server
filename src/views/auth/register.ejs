@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>body { font-family: 'Hind Siliguri', 'Inter', sans-serif; background-color: #0f172a; }</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100" x-data="{
+  subdomain: '',
+  subdomainPreview() {
+    return (this.subdomain || 'myschool').toLowerCase().replace(/[^a-z0-9-]/g, '');
+  }
+}">
+
+  <div class="max-w-2xl w-full space-y-6 my-8">
+    <div class="text-center space-y-2">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-xl shadow-indigo-600/30">
+        RX
+      </div>
+      <h1 class="text-3xl font-bold font-siliguri text-white">
+        নতুন প্রতিষ্ঠান অনবোর্ডিং রেজিস্ট্রেশন
+      </h1>
+      <p class="text-xs text-slate-400">
+        আপনার স্কুল, কলেজ অথবা মাদ্রাসাকে ডিজিটাল ক্লাউড প্ল্যাটফর্মে যুক্ত করুন (৩০ দিনের ফ্রি ট্রায়াল)
+      </p>
+    </div>
+
+    <% if (error) { %>
+      <div class="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <div class="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+      <form action="/auth/register" method="POST" class="space-y-6">
+        
+        <!-- Section 1: Institution Details -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-400 pb-2 border-b border-slate-800">
+            <span>১. প্রতিষ্ঠানের মৌলিক তথ্য</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="instituteName" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">প্রতিষ্ঠানের পূর্ণ নাম *</label>
+              <input type="text" id="instituteName" name="instituteName" required placeholder="e.g. ধানমন্ডি আইডিয়াল স্কুল অ্যান্ড কলেজ" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="instituteType" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">প্রতিষ্ঠানের ধরণ *</label>
+              <select id="instituteType" name="instituteType" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+                <option value="KINDERGARTEN_HIGH_SCHOOL">কিন্ডারগার্টেন ও মাধ্যমিক বিদ্যালয় (NCTB)</option>
+                <option value="COLLEGE">উচ্চমাধ্যমিক কলেজ (HSC)</option>
+                <option value="ALIA_MADRASA">আলিয়া মাদ্রাসা (BMEB)</option>
+                <option value="QAWMI_MADRASA">কওমি মাদ্রাসা ও হিফজখানা (বেফাক)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="subdomain" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">পছন্দসই ক্লাউড সাবডোমেইন *</label>
+            <div class="flex items-center">
+              <input type="text" id="subdomain" name="subdomain" x-model="subdomain" required placeholder="dhanmondi-school" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-l-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+              <span class="bg-slate-800 px-4 py-3 text-slate-400 text-xs font-mono rounded-r-xl border border-l-0 border-slate-700">.rizexems.com</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1">
+              আপনার পোর্টাল লিঙ্ক হবে: <strong class="text-indigo-400 font-mono" x-text="subdomainPreview() + '.rizexems.com'"></strong>
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 2: Admin & Credentials -->
+        <div class="space-y-4 pt-2">
+          <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-400 pb-2 border-b border-slate-800">
+            <span>২. প্রধান প্রশাসক (অধ্যক্ষ / অ্যাডমিন) ও অ্যাকাউন্ট লগইন</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="adminFullName" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">অধ্যক্ষ / প্রধানের নাম *</label>
+              <input type="text" id="adminFullName" name="adminFullName" value="<%= googleName %>" required placeholder="e.g. প্রফেসর ড. মুহাম্মদ নুরুল ইসলাম" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="contactPhone" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">মোবাইল নম্বর *</label>
+              <input type="tel" id="contactPhone" name="contactPhone" required placeholder="017XXXXXXXX" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="contactEmail" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">অফিসিয়াল ইমেইল (লগইন ইউজারনেম) *</label>
+              <input type="email" id="contactEmail" name="contactEmail" value="<%= googleEmail %>" required placeholder="admin@institute.edu.bd" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+            <div>
+              <label for="password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">পাসওয়ার্ড নির্ধারণ করুন *</label>
+              <input type="password" id="password" name="password" required autocomplete="new-password" placeholder="••••••••" class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button type="submit" class="w-full py-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-xl shadow-indigo-600/30 transition-all hover:scale-[1.01]">
+            প্রতিষ্ঠান অনবোর্ডিং সম্পন্ন করুন ও ড্যাশবোর্ডে প্রবেশ করুন →
+          </button>
+        </div>
+      </form>
+
+      <div class="pt-2 text-center text-xs text-slate-400 border-t border-slate-800/80">
+        ইতোমধ্যে অ্যাকাউন্ট আছে? 
+        <a href="/auth/login" class="text-indigo-400 hover:text-indigo-300 font-bold ml-1">
+          লগইন করুন →
+        </a>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="bn" class="h-full bg-slate-900">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>যাচাইকৃত স্টাফ পরিচয়পত্র - <%= staff.fullName %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="min-h-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100">
+
+  <div class="max-w-md w-full bg-slate-900/90 backdrop-blur-xl border border-slate-800 rounded-3xl shadow-2xl overflow-hidden my-4">
+    
+    <!-- Verified Header Banner -->
+    <div class="bg-gradient-to-r from-teal-600 via-indigo-600 to-teal-700 p-6 text-white text-center relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+      <div class="absolute -left-8 -bottom-8 w-32 h-32 rounded-full bg-teal-400/10 blur-xl pointer-events-none"></div>
+
+      <div class="relative z-10">
+        <div class="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md mx-auto flex items-center justify-center shadow-lg border border-white/40 mb-3 animate-pulse">
+          <svg class="w-9 h-9 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+          </svg>
+        </div>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/30 border border-teal-400/40 text-[11px] font-bold tracking-widest uppercase mb-1">
+          <span>✓ OFFICIAL VERIFIED STAFF</span>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">যাচাইকৃত শিক্ষক ও কর্মকর্তা-কর্মচারী পরিচয়পত্র</h1>
+        <p class="text-xs text-teal-100 mt-0.5">Authentic Institutional Faculty & Staff Credential</p>
+      </div>
+    </div>
+
+    <!-- Institution Info -->
+    <div class="px-6 py-4 bg-slate-950/60 border-b border-slate-800 text-center">
+      <h2 class="font-bold text-base text-white leading-tight"><%= tenant.nameBn || tenant.name %></h2>
+      <p class="text-xs text-slate-400 font-medium mt-0.5"><%= tenant.name %></p>
+      <div class="flex items-center justify-center gap-2 mt-2 text-[11px] text-slate-400">
+        <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-indigo-400 font-bold">
+          CODE: <%= tenant.code || 'INST' %>
+        </span>
+        <% if (tenant.eiinNumber) { %>
+          <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 font-mono text-slate-300">
+            EIIN: <%= tenant.eiinNumber %>
+          </span>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Staff Profile Section -->
+    <div class="p-6 space-y-5">
+      <!-- Avatar & Primary Info -->
+      <div class="flex items-center space-x-4 bg-slate-950/40 p-4 rounded-2xl border border-slate-800/80">
+        <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-teal-500 shadow-md bg-slate-800 flex-shrink-0 flex items-center justify-center">
+          <% if (staff.photoUrl) { %>
+            <img class="w-full h-full object-cover" src="<%= staff.photoUrl %>" alt="<%= staff.fullName %>">
+          <% } else if (staff.gender === 'FEMALE') { %>
+            <!-- Clean Female Silhouette -->
+            <svg class="w-14 h-14 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5.33 0-8 2.67-8 6v2h16v-2c0-3.33-2.67-6-8-6z"/>
+            </svg>
+          <% } else { %>
+            <!-- Clean Male Silhouette -->
+            <svg class="w-14 h-14 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a5 5 0 100 10 5 5 0 000-10zm0 12c-5.33 0-8 2.67-8 6v2h16v-2c0-3.33-2.67-6-8-6z"/>
+            </svg>
+          <% } %>
+        </div>
+        <div class="overflow-hidden">
+          <h3 class="font-bold text-white text-base leading-tight truncate">
+            <%= staff.fullNameBn || staff.fullName %>
+          </h3>
+          <p class="text-xs text-slate-400 font-mono truncate"><%= staff.fullName %></p>
+          <div class="mt-2 flex flex-wrap gap-1.5">
+            <span class="font-mono text-xs font-extrabold text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded-lg border border-teal-500/30">
+              <%= staff.employeeId %>
+            </span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg <%= staff.category === 'TEACHING' ? 'bg-indigo-900/50 text-indigo-300 border border-indigo-700/50' : 'bg-emerald-900/50 text-emerald-300 border border-emerald-700/50' %>">
+              <%= staff.category === 'TEACHING' ? 'শিক্ষক অনুষদ' : 'কর্মকর্তা ও কর্মচারী' %>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Credential Breakdown Grid -->
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-500 block text-[11px]">পদবি (Designation):</span>
+          <span class="font-semibold text-slate-200"><%= staff.designationBn || staff.designation %></span>
+        </div>
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-500 block text-[11px]">বিভাগ / বিষয় (Department):</span>
+          <span class="font-semibold text-slate-200"><%= staff.department || 'সাধারণ' %></span>
+        </div>
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-500 block text-[11px]">চাকরির ধরন (Type):</span>
+          <span class="font-semibold text-slate-200">
+            <%= staff.employmentType === 'PERMANENT' ? 'স্থায়ী (Permanent)' : staff.employmentType === 'PART_TIME' ? 'খণ্ডকালীন (Part-Time)' : 'চুক্তিভিত্তিক' %>
+          </span>
+        </div>
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-500 block text-[11px]">রক্তের গ্রুপ (Blood Group):</span>
+          <span class="font-bold text-rose-400 font-mono"><%= (staff.bloodGroup || 'B+').replace('_POSITIVE', '+').replace('_NEGATIVE', '-') %></span>
+        </div>
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-500 block text-[11px]">যোগদানের তারিখ:</span>
+          <span class="font-mono text-slate-300"><%= new Date(staff.joiningDate).toLocaleDateString('bn-BD') %></span>
+        </div>
+        <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-500 block text-[11px]">বর্তমান অবস্থা (Status):</span>
+          <span class="inline-flex items-center gap-1 font-bold <%= staff.status === 'ACTIVE' ? 'text-emerald-400' : 'text-amber-400' %>">
+            <span class="w-1.5 h-1.5 rounded-full <%= staff.status === 'ACTIVE' ? 'bg-emerald-400' : 'bg-amber-400' %>"></span>
+            <%= staff.status === 'ACTIVE' ? 'সক্রিয় কর্মরত' : staff.status %>
+          </span>
+        </div>
+      </div>
+
+      <!-- Live Digital Security Stamp -->
+      <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
+          <span>অনলাইন ডাটাবেজের সাথে সরাসরি যাচাইকৃত</span>
+        </div>
+        <span class="font-mono text-[10px] text-slate-400"><%= new Date().toISOString().split('T')[0] %></span>
+      </div>
+
+    </div>
+
+    <!-- Footer Security Notice -->
+    <div class="p-4 bg-slate-950 text-center border-t border-slate-800 text-[11px] text-slate-500">
+      RizeX Cloud Security Verified • বাংলাদেশ জাতীয় শিক্ষা কোড সুরক্ষিত
+    </div>
+
+  </div>
+
+</body>
+</html>

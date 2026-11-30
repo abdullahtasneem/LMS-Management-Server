@@ -1,0 +1,105 @@
+{
+  "app": {
+    "name": "RizeX EduCloud",
+    "tagline": "Next-Gen Multi-Tenant Education Management Platform",
+    "powered_by": "Powered by RizeX Agency"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "academic": "Academic Core",
+    "branches": "Branches & Campuses",
+    "classes": "Classes & Marhalas",
+    "sections": "Sections",
+    "subjects": "Subjects Catalog",
+    "students": "Student Directory",
+    "admissions": "New Admissions",
+    "teachers": "Teachers & Ustad",
+    "staff": "Staff & Employees",
+    "attendance": "Daily Attendance",
+    "fees": "Fee Collection & Accounts",
+    "examinations": "Exams & Results",
+    "report_card": "Report Cards",
+    "hifz_tracker": "Hifz Sabaq Tracker",
+    "college_groups": "Subject Combinations",
+    "hostel": "Hostel Management",
+    "transport": "Transport Management",
+    "sms": "SMS & Notice Board",
+    "settings": "Institute Settings",
+    "profile": "My Profile",
+    "logout": "Sign Out"
+  },
+  "institute_types": {
+    "KINDERGARTEN_HIGH_SCHOOL": "Kindergarten & High School",
+    "COLLEGE": "College & Higher Secondary",
+    "ALIA_MADRASA": "Alia Madrasa",
+    "QAWMI_MADRASA": "Qawmi Madrasa"
+  },
+  "stats": {
+    "total_students": "Total Enrolled Students",
+    "total_teachers": "Active Teachers / Ustad",
+    "attendance_rate": "Today's Attendance Rate",
+    "fees_collected": "Fees Collected (This Month)",
+    "active_sections": "Active Class Sections",
+    "hifz_students": "Active Hifz Reciters",
+    "marhala_classes": "Active Marhalas"
+  },
+  "hifz": {
+    "title": "Daily Hifz & Nazera Progress",
+    "sabaq": "Sabaq (New Lesson)",
+    "sabqi": "Sabqi / Amokhta (Recent Revision)",
+    "manzil": "Manzil (Long-Term Retention)",
+    "rating_mumtaz": "Mumtaz (Excellent)",
+    "rating_jayyid_jiddan": "Jayyid Jiddan (Very Good)",
+    "rating_jayyid": "Jayyid (Good)",
+    "rating_maqbool": "Maqbool (Acceptable)",
+    "rating_daif": "Daif (Weak)",
+    "para": "Para",
+    "page": "Page",
+    "lines": "Lines"
+  },
+  "college": {
+    "groups": "Academic Groups / Streams",
+    "science": "Science Stream",
+    "humanities": "Humanities Stream",
+    "business": "Business Studies Stream",
+    "fourth_subject": "4th Subject (Elective Bonus)"
+  },
+  "topbar": {
+    "search_placeholder": "Search student by roll, ID or name...",
+    "session": "Academic Session",
+    "theme_toggle": "Toggle Theme",
+    "language_toggle": "Language",
+    "notifications": "Notifications",
+    "quick_actions": "Quick Actions",
+    "super_admin_view": "Super Admin Console"
+  },
+  "common": {
+    "actions": "Actions",
+    "add_new": "Add New",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "search": "Search",
+    "filter": "Filter",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "suspended": "Suspended",
+    "trial": "Trial Period",
+    "view_all": "View All",
+    "export_pdf": "Export PDF",
+    "export_excel": "Export Excel",
+    "print": "Print",
+    "select_option": "Select Option"
+  },
+  "auth": {
+    "login_title": "Sign In to Your Institute Portal",
+    "email_or_username": "Username, Phone or Email",
+    "password": "Password",
+    "remember_me": "Remember this device",
+    "forgot_password": "Forgot password?",
+    "sign_in": "Sign In",
+    "invalid_credentials": "Invalid username or password"
+  }
+}

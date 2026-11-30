@@ -1,0 +1,108 @@
+<!-- Student Hifz Progression History -->
+<div class="space-y-6">
+
+  <!-- Back & Header -->
+  <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div class="flex items-center space-x-4">
+      <a href="/hifz" class="p-2 bg-white rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition">
+        ← ফিরে যান
+      </a>
+      <div>
+        <h1 class="text-2xl font-bold text-slate-900">
+          <%= student.user.fullNameBn || student.user.fullName %> - হিফজ অগ্রগতি রেকর্ড
+        </h1>
+        <p class="text-xs text-slate-500 font-mono">
+          আইডি: <%= student.studentIdCode %> • <%= tenant.name %>
+        </p>
+      </div>
+    </div>
+    
+    <a href="/students/<%= student.id %>" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+      শিক্ষার্থী মূল প্রোফাইল
+    </a>
+  </div>
+
+  <!-- Progression Highlights Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+      <span class="text-xs text-slate-500 block">মোট রেকর্ডকৃত দিন</span>
+      <span class="text-3xl font-extrabold text-slate-900 mt-1 block"><%= history.totalDaysRecorded %></span>
+      <span class="text-[11px] text-slate-400">অব্যাহত উপস্থিতি</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+      <span class="text-xs text-slate-500 block">মোট মুখস্থকৃত লাইন</span>
+      <span class="text-3xl font-extrabold text-emerald-600 mt-1 block"><%= history.totalLinesMemorized %></span>
+      <span class="text-[11px] text-emerald-700 font-medium">লাইন ছবক সম্পন্ন</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+      <span class="text-xs text-slate-500 block">মুমতাজ (Mumtaz) হার</span>
+      <span class="text-3xl font-extrabold text-indigo-600 mt-1 block"><%= history.mumtazPercentage %>%</span>
+      <span class="text-[11px] text-indigo-700 font-medium">সর্বোচ্চ মান অর্জন</span>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-center">
+      <span class="text-xs text-slate-500 block">মুখস্থ পারা অগ্রগতি</span>
+      <span class="text-3xl font-extrabold text-amber-600 mt-1 block"><%= student.qawmiDetails ? student.qawmiDetails.totalParasMemorized : 0 %> / ৩০</span>
+      <span class="text-[11px] text-amber-700 font-medium">পারা হেফজ সম্পন্ন</span>
+    </div>
+  </div>
+
+  <!-- Historical Log Chronology Table -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-slate-900 text-sm">
+      দৈনিক ছবক ও মনজিল লগ ইতিহাস
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase font-semibold">
+          <tr>
+            <th class="py-3 px-4">তারিখ</th>
+            <th class="py-3 px-4">ছবক (নতুন পড়া)</th>
+            <th class="py-3 px-4">ছবক মান</th>
+            <th class="py-3 px-4">ছবকী / আমোখতা</th>
+            <th class="py-3 px-4">মনজিল</th>
+            <th class="py-3 px-4">উস্তাদের মন্তব্য</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <% if (history.logs && history.logs.length > 0) { %>
+            <% history.logs.forEach(l => { %>
+              <tr class="hover:bg-slate-50/70 transition">
+                <td class="py-3 px-4 font-mono text-xs font-semibold text-slate-800">
+                  <%= l.date %>
+                </td>
+                <td class="py-3 px-4 text-xs">
+                  পারা: <strong><%= l.sabaqPara %></strong>, পৃ: <strong><%= l.sabaqPageNumber %></strong> (<%= l.sabaqLinesCount %> লাইন)
+                </td>
+                <td class="py-3 px-4">
+                  <span class="inline-block px-2 py-0.5 rounded text-[11px] font-semibold <%= l.sabaqRating === 'MUMTAZ' ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800' %>">
+                    <%= l.sabaqRating %>
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-xs">
+                  পারা: <strong><%= l.sabqiPara %></strong> (<%= l.sabqiPagesCount %> পৃষ্ঠা)
+                </td>
+                <td class="py-3 px-4 text-xs">
+                  পারা: <strong><%= l.manzilParaNumber %></strong> (<%= l.manzilQuarter %>)
+                </td>
+                <td class="py-3 px-4 text-xs text-slate-600 italic">
+                  <%= l.remarks || '—' %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
+                পূর্বে কোনো ছবক রেকর্ড সংরক্ষিত নেই
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,156 @@
+<!-- Individual Academic Marksheet & Transcript -->
+<%
+  const showPhoto = (typeof settings !== 'undefined' && typeof settings.showPhotoMarksheet !== 'undefined') ? settings.showPhotoMarksheet : false;
+  const lang = (typeof settings !== 'undefined' && settings.languageMarksheet) ? settings.languageMarksheet : 'BANGLA';
+  const isEn = lang === 'ENGLISH';
+  const isBilingual = lang === 'BILINGUAL';
+%>
+<div class="print-page w-[800px] min-h-[950px] bg-white p-10 shadow-2xl rounded-2xl border-2 border-slate-300 mx-auto my-6 relative flex flex-col justify-between">
+  <div>
+    <!-- Institution Header Ribbon -->
+    <div class="text-center pb-5 border-b-2 border-purple-900">
+      <div class="flex items-center justify-center space-x-3 mb-1">
+        <div class="w-12 h-12 rounded-2xl bg-purple-900 text-white font-bold flex items-center justify-center text-xl shadow-md">
+          <%= tenant.code.substring(0, 2) %>
+        </div>
+        <div class="text-left">
+          <h1 class="text-2xl font-bold font-siliguri text-slate-900 leading-tight">
+            <%= isEn ? tenant.name : (tenant.nameBn || tenant.name) %>
+          </h1>
+          <p class="text-xs text-slate-600 font-medium"><%= tenant.name %></p>
+        </div>
+      </div>
+      
+      <div class="inline-block mt-2">
+        <span class="px-6 py-1.5 rounded-xl bg-purple-900 text-white font-bold text-xs tracking-wider uppercase shadow-sm">
+          <%= isEn ? 'ACADEMIC TRANSCRIPT / MARKSHEET' : (isBilingual ? 'একাডেমিক মূল্যায়ন নম্বরপত্র (ACADEMIC TRANSCRIPT)' : 'একাডেমিক মূল্যায়ন নম্বরপত্র') %>
+        </span>
+      </div>
+      <h3 class="text-base font-bold text-purple-800 mt-1"><%= exam ? exam.title : '' %></h3>
+      <p class="text-xs text-slate-500"><%= isEn ? 'Academic Year:' : 'শিক্ষাবর্ষ:' %> <%= exam ? exam.academicYear : '' %></p>
+    </div>
+
+    <!-- Student Credentials & QR Grid -->
+    <div class="flex items-center justify-between p-5 bg-slate-50 rounded-2xl border border-slate-200 mt-6 gap-6">
+      <div class="flex items-center space-x-5">
+        <% if (showPhoto) { %>
+          <% if (student.avatarUrl) { %>
+            <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-purple-600 shadow-md bg-white flex items-center justify-center shrink-0">
+              <img src="<%= student.avatarUrl %>" alt="<%= student.fullName %>" class="w-full h-full object-cover">
+            </div>
+          <% } else { %>
+            <div class="w-20 h-20 rounded-2xl overflow-hidden border-2 border-purple-600 shadow-md bg-white flex items-center justify-center shrink-0">
+              <%- renderAvatar(student, { size: 'xl', shape: '2xl' }) %>
+            </div>
+          <% } %>
+        <% } %>
+        <div class="space-y-1">
+          <h2 class="text-lg font-bold text-slate-900 font-siliguri">
+            <%= isEn ? student.fullName : (student.fullNameBn || student.fullName) %>
+          </h2>
+          <% if (!isEn) { %><p class="text-xs text-slate-500 font-medium"><%= student.fullName %></p><% } %>
+          <div class="flex items-center space-x-3 text-xs pt-1">
+            <span class="font-mono font-bold bg-purple-100 text-purple-900 px-2 py-0.5 rounded border border-purple-200">
+              <%= isEn ? 'ID:' : 'আইডি:' %> <%= student.studentIdCode %>
+            </span>
+            <span class="text-slate-600">
+              <%= isEn ? 'Class:' : 'শ্রেণি:' %> <strong class="text-slate-900"><%= isEn ? student.className : (student.classNameBn || student.className) %></strong> (<%= isEn ? 'Sec:' : 'শাখা:' %> <%= student.sectionName %>)
+            </span>
+            <span class="text-slate-600">
+              <%= isEn ? 'Roll:' : 'রোল:' %> <strong class="text-slate-900 font-mono"><%= isEn ? student.rollNumber : (student.rollNumberBn || student.rollNumber) %></strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center pr-2 shrink-0">
+        <img src="<%= qrCodeDataURI %>" alt="QR Verification" class="w-20 h-20 rounded-lg shadow-sm mx-auto">
+        <span class="text-[9px] text-slate-400 font-mono block mt-1"><%= isEn ? 'Digital Verification' : 'ডিজিটাল ভেরিফিকেশন' %></span>
+      </div>
+    </div>
+
+    <!-- Subject Wise Marks Table -->
+    <div class="mt-6 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+      <table class="w-full text-xs text-left">
+        <thead class="bg-purple-900 text-white font-bold uppercase tracking-wider text-[11px]">
+          <tr>
+            <th class="py-3 px-4">কোড</th>
+            <th class="py-3 px-4">বিষয়ের নাম (Subject Name)</th>
+            <th class="py-3 px-4 text-center">পূর্ণমান</th>
+            <th class="py-3 px-4 text-center">CQ</th>
+            <th class="py-3 px-4 text-center">MCQ</th>
+            <th class="py-3 px-4 text-center">ব্যবহারিক</th>
+            <th class="py-3 px-4 text-center">প্রাপ্ত নম্বর</th>
+            <th class="py-3 px-4 text-center">লেটার গ্রেড</th>
+            <th class="py-3 px-4 text-center">গ্রেড পয়েন্ট (GP)</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <% (results.subjects || []).forEach((sub, idx) => { %>
+            <tr class="<%= idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50' %>">
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-600"><%= sub.code %></td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">
+                <%= sub.nameBn || sub.name %>
+                <% if (sub.isOptional) { %>
+                  <span class="ml-1 text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-bold">৪র্থ বিষয়</span>
+                <% } %>
+              </td>
+              <td class="py-2.5 px-4 text-center font-mono text-slate-500"><%= sub.fullMarks %></td>
+              <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.cqMarks %></td>
+              <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.mcqMarks %></td>
+              <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.practicalMarks %></td>
+              <td class="py-2.5 px-4 text-center font-mono font-bold text-slate-900"><%= sub.totalMarks %></td>
+              <td class="py-2.5 px-4 text-center font-bold <%= sub.grade === 'F' ? 'text-rose-600' : 'text-emerald-600' %>"><%= sub.grade %></td>
+              <td class="py-2.5 px-4 text-center font-mono font-bold text-indigo-700"><%= Number(sub.gpa).toFixed(2) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+        <tfoot class="bg-purple-50/80 font-bold border-t-2 border-purple-200 text-slate-900 text-xs">
+          <tr>
+            <td colspan="2" class="py-3 px-4 text-purple-950 font-bold uppercase">সর্বমোট অর্জিত ফলাফল (Summary)</td>
+            <td class="py-3 px-4 text-center font-mono"><%= results.totalFullMarks %></td>
+            <td colspan="3"></td>
+            <td class="py-3 px-4 text-center font-mono font-bold text-indigo-900"><%= results.totalMarks %></td>
+            <td class="py-3 px-4 text-center text-emerald-700 font-bold text-sm"><%= results.grade %></td>
+            <td class="py-3 px-4 text-center font-mono font-extrabold text-sm text-purple-900"><%= results.gpa %></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- Result Verdict Banner -->
+    <div class="mt-4 p-4 rounded-xl border flex items-center justify-between text-xs <%= results.resultStatus === 'PASSED' ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200' %>">
+      <div class="space-y-0.5">
+        <span class="text-slate-600">চূড়ান্ত ফলাফল:</span>
+        <strong class="font-bold text-sm ml-1 <%= results.resultStatus === 'PASSED' ? 'text-emerald-800' : 'text-rose-800' %>"><%= results.resultStatusBn %></strong>
+        <% if (results.madrasaDivision) { %>
+          <span class="ml-2 font-semibold text-purple-800">• মাদ্রাসা বিভাগ: <%= results.madrasaDivisionBn %></span>
+        <% } %>
+      </div>
+
+      <div class="font-mono text-xs">
+        মেধা স্থান (Merit Rank): <strong class="text-sm text-purple-900"><%= results.meritPositionBn || '—' %></strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signatures Section -->
+  <div class="pt-8 flex justify-between items-end border-t border-slate-200 mt-6 text-xs text-slate-600">
+    <div class="text-center">
+      <div class="w-36 border-b border-slate-400 mb-1"></div>
+      <span><%= isEn ? 'Class Teacher' : 'শ্রেণি শিক্ষক' %></span>
+    </div>
+    <div class="text-center">
+      <div class="w-36 border-b border-slate-400 mb-1"></div>
+      <span><%= isEn ? 'Exam Controller' : 'পরীক্ষা নিয়ন্ত্রক' %></span>
+    </div>
+    <div class="text-center">
+      <% if (typeof settings !== 'undefined' && settings.principalSignatureUrl) { %>
+        <img src="<%= settings.principalSignatureUrl %>" alt="Principal Signature" class="h-9 max-w-[140px] mx-auto object-contain mb-1">
+      <% } else { %>
+        <div class="w-40 border-b border-slate-400 mb-1"></div>
+      <% } %>
+      <span class="font-bold text-slate-900"><%= isEn ? 'Principal / Headmaster' : (isBilingual ? 'অধ্যক্ষ / প্রধান শিক্ষক (Principal)' : 'অধ্যক্ষ / প্রধান শিক্ষক') %></span>
+    </div>
+  </div>
+</div>

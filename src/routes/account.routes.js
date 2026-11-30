@@ -1,0 +1,50 @@
+const express = require('express');
+const router = express.Router();
+
+const feeController = require('../controllers/fee.controller');
+const feeStructureController = require('../controllers/feeStructure.controller');
+const expenseController = require('../controllers/expense.controller');
+const payrollController = require('../controllers/payroll.controller');
+const { checkPermission } = require('../middlewares/permission.middleware');
+
+// --- Invoicing & Fee Collection ---
+router.get('/invoices/create', checkPermission('fees.manage'), (req, res, next) => feeController.create(req, res, next));
+router.get('/invoices/bulk-generate', (req, res) => res.redirect('/accounts/invoices/create'));
+router.post('/invoices/bulk-generate', checkPermission('fees.manage'), (req, res, next) => feeController.generateBulk(req, res, next));
+router.post('/invoices', checkPermission('fees.manage'), (req, res, next) => feeController.store(req, res, next));
+router.get('/invoices/:id/receipt-thermal', checkPermission('fees.collect'), (req, res, next) => feeController.receiptThermal(req, res, next));
+router.get('/invoices/:id/receipt-a4', checkPermission('fees.collect'), (req, res, next) => feeController.receiptA4(req, res, next));
+router.get('/invoices/:id/collect-cash', (req, res) => res.redirect('/accounts/invoices/' + req.params.id));
+router.post('/invoices/:id/collect-cash', checkPermission('fees.collect'), (req, res, next) => feeController.collectCash(req, res, next));
+router.get('/invoices/:id', checkPermission('fees.view'), (req, res, next) => feeController.show(req, res, next));
+router.get('/invoices', checkPermission('fees.view'), (req, res, next) => feeController.index(req, res, next));
+
+// --- Class Fee Structures & Smart Propagation Sync (Step 23) ---
+router.get('/fee-structure', checkPermission('fees.manage'), (req, res, next) => feeStructureController.index(req, res, next));
+router.get('/fee-structure/json', checkPermission('fees.manage'), (req, res, next) => feeStructureController.getJson(req, res, next));
+router.post('/fee-structure', checkPermission('fees.manage'), (req, res, next) => feeStructureController.store(req, res, next));
+router.put('/fee-structure/:id', checkPermission('fees.manage'), (req, res, next) => feeStructureController.update(req, res, next));
+router.post('/fee-structure/:id/update', checkPermission('fees.manage'), (req, res, next) => feeStructureController.update(req, res, next));
+router.delete('/fee-structure/:id', checkPermission('fees.manage'), (req, res, next) => feeStructureController.destroy(req, res, next));
+
+// --- Fee Structures & Waivers Legacy Aliases ---
+router.get('/fees/structures', checkPermission('fees.manage'), (req, res, next) => feeStructureController.index(req, res, next));
+router.post('/fees/structures', checkPermission('fees.manage'), (req, res, next) => feeStructureController.store(req, res, next));
+router.get('/fees/waivers', checkPermission('fees.manage'), (req, res, next) => feeController.waivers(req, res, next));
+router.post('/fees/waivers', checkPermission('fees.manage'), (req, res, next) => feeController.assignWaiver(req, res, next));
+router.get('/fees', checkPermission('fees.view'), (req, res, next) => feeController.index(req, res, next));
+
+// --- Daily Expense Ledger & Balance Sheet ---
+router.get('/expenses', checkPermission('accounts.view'), (req, res, next) => expenseController.index(req, res, next));
+router.post('/expenses', checkPermission('accounts.manage'), (req, res, next) => expenseController.store(req, res, next));
+router.get('/balance-sheet', checkPermission('accounts.view'), (req, res, next) => expenseController.balanceSheet(req, res, next));
+
+// --- Staff Payroll Management (Strictly Guarded) ---
+router.get('/payroll/:id/payslip', checkPermission('payroll.view'), (req, res, next) => payrollController.payslip(req, res, next));
+router.get('/payroll/:id/disburse', (req, res) => res.redirect('/accounts/payroll'));
+router.post('/payroll/:id/disburse', checkPermission('payroll.manage'), (req, res, next) => payrollController.disburse(req, res, next));
+router.get('/payroll/generate', (req, res) => res.redirect('/accounts/payroll'));
+router.post('/payroll/generate', checkPermission('payroll.manage'), (req, res, next) => payrollController.generate(req, res, next));
+router.get('/payroll', checkPermission('payroll.view'), (req, res, next) => payrollController.index(req, res, next));
+
+module.exports = router;

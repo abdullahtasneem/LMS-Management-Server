@@ -1,0 +1,1891 @@
+// Prisma Schema for RizeX Multi-Tenant SaaS Education Management System (EMS)
+// Tailored for Bangladeshi Institutions:
+// 1. Kindergarten & High School (NCTB GPA)
+// 2. College (HSC GPA, Science/Humanities/Business Studies)
+// 3. Alia Madrasa (Dakhil/Alim grading & Arabic/General streams)
+// 4. Qawmi Madrasa (Kitab/Marhala based system & Hifz Sabaq/Sabqi/Manzil tracking)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum InstituteType {
+  SCHOOL
+  KINDERGARTEN_HIGH_SCHOOL
+  COLLEGE
+  ALIA_MADRASA
+  QAWMI_MADRASA
+  UNIVERSITY
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+  CANCELLED
+  EXPIRED
+}
+
+enum BillingCycle {
+  MONTHLY
+  QUARTERLY
+  HALF_YEARLY
+  YEARLY
+}
+
+enum BillingModel {
+  FIXED_MONTHLY
+  PER_STUDENT
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  INSTITUTE_ADMIN
+  CO_ADMIN
+  OFFICE_STAFF
+  BRANCH_ADMIN
+  TEACHER
+  ACCOUNTANT
+  LIBRARIAN
+  STAFF
+  PARENT
+  STUDENT
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum DiscountType {
+  NONE
+  FIXED_AMOUNT
+  PERCENTAGE
+  CUSTOM_FINAL_FEE
+}
+
+// Step 28: HR, Teaching & Non-Teaching Staff Enums
+enum StaffCategory {
+  TEACHING
+  NON_TEACHING
+}
+
+enum EmploymentType {
+  PERMANENT
+  PART_TIME
+  CONTRACTUAL
+  PROBATIONARY
+  GUEST
+}
+
+enum StaffStatus {
+  ACTIVE
+  ON_LEAVE
+  RESIGNED
+  TERMINATED
+  SUSPENDED
+}
+
+enum LeaveType {
+  CASUAL
+  SICK
+  EARNED
+  MATERNITY
+  SPECIAL
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum BloodGroup {
+  A_POSITIVE
+  A_NEGATIVE
+  B_POSITIVE
+  B_NEGATIVE
+  AB_POSITIVE
+  AB_NEGATIVE
+  O_POSITIVE
+  O_NEGATIVE
+}
+
+enum ShiftType {
+  MORNING
+  DAY
+  EVENING
+}
+
+enum VersionType {
+  BANGLA
+  ENGLISH_VERSION
+  ENGLISH_MEDIUM
+  ARABIC
+}
+
+enum SubjectType {
+  COMPULSORY
+  ELECTIVE
+  OPTIONAL
+  ADDITIONAL
+}
+
+enum EnrollmentStatus {
+  ACTIVE
+  PROMOTED
+  DETAINED
+  TRANSFERRED
+  GRADUATED
+  DROPPED
+}
+
+enum SabaqRating {
+  MUMTAZ // Excellent (ممتاز)
+  JAYYID_JIDDAN // Very Good (جيد جداً)
+  JAYYID // Good (جيد)
+  MAQBOOL // Acceptable (مقبول)
+  DAIF // Weak (ضعيف)
+}
+
+enum InvoiceStatus {
+  PAID
+  UNPAID
+  OVERDUE
+  CANCELLED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  LEAVE
+  HALF_DAY
+}
+
+enum AttendanceMethod {
+  MANUAL
+  RFID_CARD
+  BIOMETRIC_FINGERPRINT
+  FACIAL_RECOGNITION
+  WEBHOOK_DEVICE
+}
+
+// ==========================================
+// 1. SUPER ADMIN & MULTI-TENANCY CORE
+// ==========================================
+
+model SuperAdmin {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String
+  fullName     String
+  phoneNumber  String?
+  avatarUrl    String?
+  role         UserRole   @default(SUPER_ADMIN)
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  auditLogs AuditLog[]
+
+  @@map("super_admins")
+}
+
+model SubscriptionPlan {
+  id            String          @id @default(uuid())
+  name          String          @unique // e.g. "Basic School", "Pro Madrasa", "Enterprise College"
+  code          String          @unique // e.g. "PLAN_BASIC", "PLAN_PRO"
+  description   String?
+  pricePerMonth Decimal         @db.Decimal(12, 2)
+  pricePerYear  Decimal         @db.Decimal(12, 2)
+  currency      String          @default("BDT")
+  maxStudents   Int             @default(500)
+  maxBranches   Int             @default(1)
+  maxTeachers   Int             @default(30)
+  allowedTypes  InstituteType[]
+  features      Json // Dynamic feature flags enabled by plan: {"sms": true, "accounting": true, "hifz": true}
+  isActive      Boolean         @default(true)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  tenants Tenant[]
+
+  @@map("subscription_plans")
+}
+
+model Tenant {
+  id            String        @id @default(uuid())
+  name          String // e.g. "RizeX Model School & College"
+  nameBn        String? // e.g. "রাইজএক্স মডেল স্কুল অ্যান্ড কলেজ"
+  subdomain     String        @unique // e.g. "rizexmodel" -> rizexmodel.rizexems.com
+  customDomain  String?       @unique // e.g. "school.ac.bd"
+  code          String        @unique // Short institute code: "RMSC"
+  instituteType InstituteType @default(SCHOOL) // SCHOOL, COLLEGE, ALIA_MADRASA, QAWMI_MADRASA, UNIVERSITY
+  isTypeLocked  Boolean       @default(true) // Strictly locked by Super Admin - Institute Admin cannot alter
+
+  // Contact & Organization
+  email            String
+  phone            String
+  alternativePhone String?
+  website          String?
+  eiinNumber       String? // Education Institute Identification Number (for NCTB/Madrasa Board)
+  collegeCode      String? // Board college code
+  madrasaCode      String? // Bangladesh Madrasa Education Board or Befaq Code
+  universityCode   String? // UGC University Code
+  affiliationBoard String? // e.g. "Dhaka", "Befaqul Madarisil Arabia Bangladesh"
+
+  // Localization & Branding
+  logoUrl        String?
+  faviconUrl     String?
+  primaryColor   String  @default("#4f46e5") // Indigo-600
+  secondaryColor String  @default("#0f172a") // Slate-900
+  timezone       String  @default("Asia/Dhaka")
+  currency       String  @default("BDT")
+  localeDefault  String  @default("bn") // bn or en
+
+  // Address
+  addressLine1 String
+  addressLine2 String?
+  thanaUpazila String?
+  district     String?
+  division     String?
+  postalCode   String?
+
+  // Subscription & SaaS Rental Terms
+  subscriptionStatus     SubscriptionStatus @default(TRIAL)
+  billingModel           BillingModel       @default(FIXED_MONTHLY)
+  maxStudentsLimit       Int                @default(0) // 0 for unlimited, or e.g. 10, 50, 200
+  fixedMonthlyRate       Decimal?           @db.Decimal(12, 2)
+  perStudentRate         Decimal?           @db.Decimal(10, 2)
+  planId                 String?
+  plan                   SubscriptionPlan?  @relation(fields: [planId], references: [id])
+  billingCycle           BillingCycle       @default(MONTHLY)
+  rentAmount             Decimal?           @db.Decimal(12, 2) // Monthly or Annual Rental in BDT
+  subscriptionStartDate  DateTime?          @default(now())
+  subscriptionEndsAt     DateTime? // Equivalent to subscriptionExpiryDate
+  subscriptionExpiryDate DateTime? // Explicit expiry date
+  trialEndsAt            DateTime?
+  gracePeriodDays        Int                @default(7) // Grace period before hard block
+  isSuspended            Boolean            @default(false)
+  suspensionReason       String?
+
+  // Dynamic Settings (Grading scales, SMS config, Attendance rules, Feature overrides)
+  settings Json @default("{}")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Tenant-Scoped Relations
+  invoices              SubscriptionInvoice[]
+  featureOverrides      TenantFeatureOverride[]
+  users                 User[]
+  branches              Branch[]
+  academicYears         AcademicYear[]
+  shifts                Shift[]
+  versions              AcademicVersion[]
+  classes               AcademicClass[]
+  sections              Section[]
+  departments           AcademicDepartment[]
+  subjects              Subject[]
+  classSubjects         ClassSubject[]
+  enrollments           StudentEnrollment[]
+  attendances           StudentAttendance[]
+  deviceLogs            AttendanceDeviceLog[]
+  hifzLogs              HifzDailyLog[]
+  auditLogs             AuditLog[]
+  communicationConfig   CommunicationConfig?
+  notificationTemplates NotificationTemplate[]
+  communicationLogs     CommunicationLog[]
+  messageLogs           MessageLog[]
+
+  // Step 6: Value-Added SaaS Features
+  aiGenerations        AiGeneration[]
+  lmsMaterials         LmsCourseMaterial[]
+  gatePasses           GatePass[]
+  cmsConfig            CmsWebsiteConfig?
+  cmsNotices           CmsNotice[]
+  cmsGalleries         CmsGallery[]
+  documentSettings     DocumentSettings?
+  receiptSettings      ReceiptSettings?
+  rolePermissions      RolePermission[]
+  classFeeStructures   ClassFeeStructure[]
+  studentFeeConfigs    StudentFeeConfig[]
+  FeeHead              FeeHead[]
+  FeeStructure         FeeStructure[]
+  StudentWaiver        StudentWaiver[]
+  Invoice              Invoice[]
+  PaymentTransaction   PaymentTransaction[]
+  PaymentGatewayConfig PaymentGatewayConfig[]
+  ExpenseCategory      ExpenseCategory[]
+  ExpenseVoucher       ExpenseVoucher[]
+  StaffSalaryProfile   StaffSalaryProfile[]
+  StaffSalarySheet     StaffSalarySheet[]
+  staffMembers         StaffMember[]
+  staffLeaves          StaffLeave[]
+  staffAttendance      StaffAttendance[]
+  staffAdvanceLoans    StaffAdvanceLoan[]
+
+  @@index([subdomain])
+  @@index([customDomain])
+  @@index([instituteType])
+  @@index([subscriptionStatus])
+  @@map("tenants")
+}
+
+model TenantFeatureOverride {
+  id         String   @id @default(uuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  featureKey String // e.g. "MODULE_HIFZ_TRACKER", "MODULE_COLLEGE_GROUPS", "SMS_GATEWAY"
+  isEnabled  Boolean  @default(true)
+  config     Json? // Optional config overrides for this feature
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, featureKey])
+  @@map("tenant_feature_overrides")
+}
+
+model SubscriptionInvoice {
+  id            String        @id @default(uuid())
+  tenantId      String
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoiceNumber String        @unique // e.g. "INV-2026-00124"
+  amount        Decimal       @db.Decimal(12, 2)
+  taxAmount     Decimal       @default(0.00) @db.Decimal(12, 2)
+  totalAmount   Decimal       @db.Decimal(12, 2)
+  currency      String        @default("BDT")
+  billingPeriod String // e.g. "January 2026"
+  status        InvoiceStatus @default(UNPAID)
+  paymentMethod String? // "bKash", "Nagad", "Rocket", "Bank Transfer", "Cards"
+  transactionId String?
+  dueDate       DateTime
+  paidAt        DateTime?
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([tenantId])
+  @@index([status])
+  @@map("subscription_invoices")
+}
+
+// ==========================================
+// 2. ROLE-BASED ACCESS CONTROL (RBAC) & USERS
+// ==========================================
+
+model User {
+  id       String  @id @default(uuid())
+  tenantId String? // NULL for super admins, non-null for tenant users
+  tenant   Tenant? @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  email             String?
+  username          String
+  phone             String?
+  passwordHash      String
+  fullName          String
+  fullNameBn        String?
+  designation       String?
+  gender            Gender?    @default(MALE)
+  customPermissions Json?
+  role              UserRole
+  status            UserStatus @default(ACTIVE)
+  avatarUrl         String?
+
+  twoFactorEnabled Boolean   @default(false)
+  lastLoginAt      DateTime?
+  lastLoginIp      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Profile extensions
+  teacherProfile  TeacherProfile?
+  studentProfile  StudentProfile?
+  guardianProfile GuardianProfile?
+  staffMember     StaffMember?
+
+  // Auditing
+  auditLogs          AuditLog[]
+  StaffSalaryProfile StaffSalaryProfile[]
+
+  @@unique([tenantId, username])
+  @@unique([tenantId, email])
+  @@unique([tenantId, phone])
+  @@index([tenantId, role])
+  @@map("users")
+}
+
+model Permission {
+  id          String  @id @default(uuid())
+  name        String  @unique // e.g. "students.view"
+  displayName String
+  module      String // e.g. "Students", "Attendance", "Fees", "Examinations", "Payroll"
+  description String?
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id            String   @id @default(uuid())
+  tenantId      String
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  role          UserRole
+  permissionKey String // e.g. "students.view", "payroll.view"
+  isGranted     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([tenantId, role, permissionKey])
+  @@index([tenantId, role])
+  @@map("role_permissions")
+}
+
+// Teacher Specific Profile
+model TeacherProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  teacherIdCode    String? // Institute teacher ID (e.g. "T-102")
+  designation      String // e.g. "Senior Teacher", "Lecturer", "Ustad / Muallim", "Qari"
+  designationBn    String?
+  qualification    String? // e.g. "M.Sc in Physics", "Dawra-e-Hadith (Befaq)", "Kamil (Hadith)"
+  joiningDate      DateTime?
+  nationalId       String? // Bangladeshi NID
+  bloodGroup       BloodGroup?
+  gender           Gender      @default(MALE)
+  emergencyContact String?
+  basicSalary      Decimal?    @db.Decimal(12, 2)
+  isClassTeacher   Boolean     @default(false)
+
+  managedSections Section[]      @relation("ClassTeacherSections")
+  hifzLogsGiven   HifzDailyLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("teacher_profiles")
+}
+
+// Student Specific Profile
+model StudentProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  studentIdCode    String // Permanent Student ID (e.g. "STU-2026-0042")
+  dateOfBirth      DateTime
+  gender           Gender
+  bloodGroup       BloodGroup?
+  birthRegNumber   String? // Bangladeshi 17-digit Digital Birth Certificate No
+  nationality      String      @default("Bangladeshi")
+  religion         String      @default("Islam") // Islam, Hinduism, Buddhism, Christianity
+  emergencyPhone   String?
+  presentAddress   String
+  permanentAddress String?
+  rfidCardNumber   String? // RFID card tag for Smart Attendance
+  biometricId      String? // Biometric fingerprint ID
+  previousSchool   String? // Previous institute name
+  studentEmail     String? // Dedicated Student Email for Student Portal login & Google OAuth
+  avatarUrl        String? // Student photo URL (null when no photo uploaded)
+
+  enrollments        StudentEnrollment[]
+  guardians          StudentGuardian[]
+  attendances        StudentAttendance[]
+  deviceLogs         AttendanceDeviceLog[]
+  hifzLogs           HifzDailyLog[]
+  collegeGroupMajors CollegeStudentGroup[]
+
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  StudentWaiver StudentWaiver[]
+  feeConfigs    StudentFeeConfig[]
+  Invoice       Invoice[]
+
+  @@map("student_profiles")
+}
+
+// Parent/Guardian Profile
+model GuardianProfile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  relationship     String // "FATHER", "MOTHER", "LEGAL_GUARDIAN"
+  guardianEmail    String? // Dedicated Guardian Email for Guardian Portal login, Google OAuth & billing notices
+  fatherName       String?
+  fatherNameBn     String?
+  fatherNid        String?
+  fatherProfession String?
+  fatherPhone      String?
+
+  motherName       String?
+  motherNameBn     String?
+  motherNid        String?
+  motherProfession String?
+  motherPhone      String?
+
+  monthlyIncome Decimal? @db.Decimal(12, 2)
+
+  students StudentGuardian[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("guardian_profiles")
+}
+
+model StudentGuardian {
+  id               String          @id @default(uuid())
+  studentId        String
+  student          StudentProfile  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  guardianId       String
+  guardian         GuardianProfile @relation(fields: [guardianId], references: [id], onDelete: Cascade)
+  isPrimary        Boolean         @default(true)
+  isEmergencyAlert Boolean         @default(true)
+
+  @@unique([studentId, guardianId])
+  @@map("student_guardians")
+}
+
+// ==========================================
+// 3. ACADEMIC CORE INFRASTRUCTURE
+// ==========================================
+
+model Branch {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name    String // e.g. "Main Campus", "Dhanmondi Branch"
+  nameBn  String?
+  code    String // e.g. "MAIN", "DMD"
+  isMain  Boolean @default(false)
+  phone   String?
+  email   String?
+  address String?
+
+  shifts      Shift[]
+  sections    Section[]
+  enrollments StudentEnrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, code])
+  @@map("branches")
+}
+
+model AcademicYear {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name      String // e.g. "2026", "2025-2026", "1447-1448 Hijri"
+  nameBn    String?
+  startDate DateTime
+  endDate   DateTime
+  isCurrent Boolean  @default(false)
+
+  enrollments StudentEnrollment[]
+  hifzLogs    HifzDailyLog[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId, isCurrent])
+  @@map("academic_years")
+}
+
+model Shift {
+  id       String  @id @default(uuid())
+  tenantId String
+  tenant   Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  branchId String?
+  branch   Branch? @relation(fields: [branchId], references: [id], onDelete: SetNull)
+
+  type      ShiftType @default(DAY)
+  name      String // "Morning Shift", "Day Shift"
+  nameBn    String? // "প্রভাতি শাখা", "দিবা শাখা"
+  startTime String // "07:30"
+  endTime   String // "12:00"
+
+  sections    Section[]
+  enrollments StudentEnrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@map("shifts")
+}
+
+model AcademicVersion {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  type   VersionType @default(BANGLA)
+  name   String // "Bangla Version", "English Version", "Kitab Vibhag"
+  nameBn String? // "বাংলা মাধ্যম", "ইংরেজি ভার্সন", "কিতাব বিভাগ"
+
+  sections    Section[]
+  enrollments StudentEnrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@map("academic_versions")
+}
+
+model AcademicDepartment {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name   String // "Science", "Humanities", "Business Studies", "General", "Hifzul Quran", "Dawra-e-Hadith"
+  nameBn String? // "বিজ্ঞান", "মানবিক", "ব্যবসায় শিক্ষা", "হিফজুল কুরআন"
+  code   String // "SCI", "HUM", "BUS", "HIFZ", "DAWRA"
+
+  subjects    ClassSubject[]
+  enrollments StudentEnrollment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, code])
+  @@map("academic_departments")
+}
+
+// Academic Class / Marhala
+model AcademicClass {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name         String // e.g. "Class 6", "Class 10", "HSC 1st Year", "Ibtidaiyah 3", "Takmil"
+  nameBn       String? // e.g. "ষষ্ঠ শ্রেণি", "দশম শ্রেণি", "এইচএসসি ১ম বর্ষ", "তাকমীল"
+  numericLevel Int // 1 to 12 or Marhala order (for sorting & promotion)
+  code         String // "CLS-06", "HSC-1", "MAR-TAK"
+  description  String?
+
+  // Madrasa / College specialized classifications
+  isCollegeLevel Boolean @default(false)
+  isQawmiMarhala Boolean @default(false)
+  isHifzClass    Boolean @default(false)
+
+  sections           Section[]
+  classSubjects      ClassSubject[]
+  enrollments        StudentEnrollment[]
+  attendances        StudentAttendance[]
+  classFeeStructures ClassFeeStructure[]
+
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  FeeStructure FeeStructure[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, numericLevel])
+  @@map("academic_classes")
+}
+
+model Section {
+  id            String          @id @default(uuid())
+  tenantId      String
+  tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  classId       String
+  academicClass AcademicClass   @relation(fields: [classId], references: [id], onDelete: Cascade)
+  branchId      String
+  branch        Branch          @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  shiftId       String
+  shift         Shift           @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  versionId     String
+  version       AcademicVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+
+  name     String // e.g. "A", "Padma", "Meghna", "Science-A", "Hifz-1"
+  nameBn   String? // e.g. "ক", "পদ্মা", "মেঘনা"
+  capacity Int     @default(50)
+  roomNo   String?
+
+  classTeacherId String?
+  classTeacher   TeacherProfile? @relation("ClassTeacherSections", fields: [classTeacherId], references: [id], onDelete: SetNull)
+
+  enrollments StudentEnrollment[]
+  attendances StudentAttendance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, classId, branchId, shiftId, versionId, name])
+  @@map("sections")
+}
+
+// Subject Catalog
+model Subject {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name   String // e.g. "Bangla 1st Paper", "Higher Mathematics", "Al-Quran & Tajweed", "Mishkat Sharif"
+  nameBn String? // e.g. "বাংলা ১ম পত্র", "উচ্চতর গণিত", "আল কুরআন ও তাজবীদ", "মিশকাত শরীফ"
+  code   String // e.g. "101", "126", "QUR-01"
+  type   SubjectType @default(COMPULSORY)
+
+  fullMarks      Int      @default(100)
+  passMarks      Int      @default(33)
+  theoryMarks    Int?     @default(70)
+  mcqMarks       Int?     @default(30)
+  practicalMarks Int?     @default(0)
+  credits        Decimal? @default(3.0) @db.Decimal(4, 2)
+
+  classSubjects ClassSubject[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, code])
+  @@map("subjects")
+}
+
+model ClassSubject {
+  id           String              @id @default(uuid())
+  tenantId     String
+  tenant       Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  classId      String
+  class        AcademicClass       @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subjectId    String
+  subject      Subject             @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  departmentId String?
+  department   AcademicDepartment? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  isOptional Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, classId, subjectId, departmentId])
+  @@map("class_subjects")
+}
+
+// Student Yearly Enrollment
+model StudentEnrollment {
+  id             String              @id @default(uuid())
+  tenantId       String
+  tenant         Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId      String
+  student        StudentProfile      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear        @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  branchId       String
+  branch         Branch              @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  shiftId        String
+  shift          Shift               @relation(fields: [shiftId], references: [id], onDelete: Restrict)
+  versionId      String
+  version        AcademicVersion     @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  classId        String
+  academicClass  AcademicClass       @relation(fields: [classId], references: [id], onDelete: Restrict)
+  sectionId      String
+  section        Section             @relation(fields: [sectionId], references: [id], onDelete: Restrict)
+  departmentId   String?
+  department     AcademicDepartment? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  rollNumber     Int // e.g. 1, 2, 3 in that section
+  status         EnrollmentStatus @default(ACTIVE)
+  enrollmentDate DateTime         @default(now())
+
+  attendances StudentAttendance[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, academicYearId, classId, sectionId, rollNumber])
+  @@index([tenantId, academicYearId, studentId])
+  @@map("student_enrollments")
+}
+
+// ==========================================
+// 4. SPECIALIZED INSTITUTION DOMAIN EXTENSIONS
+// ==========================================
+
+// Qawmi Madrasa Daily Hifz / Nazera Tracking System
+model HifzDailyLog {
+  id             String         @id @default(uuid())
+  tenantId       String
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId      String
+  student        StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  academicYearId String
+  academicYear   AcademicYear   @relation(fields: [academicYearId], references: [id], onDelete: Restrict)
+  teacherId      String
+  teacher        TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Restrict)
+
+  date DateTime @default(now()) @db.Date
+
+  // Sabaq (New Lesson / নতুন পড়া)
+  sabaqPara       Int? // Para 1-30
+  sabaqPageNumber Int? // Page number (16 line Quran)
+  sabaqLinesCount Int? // Lines or Ayats memorized today
+  sabaqRating     SabaqRating? @default(JAYYID)
+
+  // Sabqi / Amokhta (Recent Revision / পেছনের পড়া / সাম্প্রতিক রিভিশন)
+  sabqiPara       Int? // Para number
+  sabqiPagesCount Int? // Number of pages recited
+  sabqiRating     SabaqRating? @default(JAYYID)
+
+  // Manzil (Long Term Retention / দূরবর্তী রিভিশন)
+  manzilParaNumber Int? // Para number recited from memory
+  manzilQuarter    String? // "Full Para", "1st Rub", "Nisf", "3rd Rub"
+  manzilRating     SabaqRating? @default(JAYYID)
+
+  remarks          String? // Teacher feedback (e.g. "তাজবীদ ভালো হয়েছে, তবে মাদ্দে লিনের ক্ষেত্রে সতর্ক থাকতে হবে")
+  isParentNotified Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, studentId, date])
+  @@map("hifz_daily_logs")
+}
+
+// College Group & 4th Subject Mapping
+model CollegeStudentGroup {
+  id        String         @id @default(uuid())
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  stream                String // "SCIENCE", "HUMANITIES", "BUSINESS_STUDIES"
+  compulsoryElectiveIds Json // Array of subject IDs chosen
+  fourthSubjectId       String? // 4th subject ID (optional bonus for GPA)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId])
+  @@map("college_student_groups")
+}
+
+// ==========================================
+// 5. AUDIT LOGGING (SECURITY & COMPLIANCE)
+// ==========================================
+
+model AuditLog {
+  id           String      @id @default(uuid())
+  tenantId     String?
+  tenant       Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  superAdminId String?
+  superAdmin   SuperAdmin? @relation(fields: [superAdminId], references: [id], onDelete: SetNull)
+
+  action     String // e.g. "TENANT_CREATED", "USER_LOGIN", "STUDENT_ENROLLED", "MARKS_UPDATED"
+  entityName String // e.g. "Tenant", "StudentEnrollment", "Subject"
+  entityId   String?
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?
+  userAgent  String?
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+// ==========================================
+// 6. SMART ATTENDANCE & BIOMETRIC DEVICE LOGS
+// ==========================================
+
+model StudentAttendance {
+  id            String             @id @default(uuid())
+  tenantId      String
+  tenant        Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId     String
+  student       StudentProfile     @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  enrollmentId  String?
+  enrollment    StudentEnrollment? @relation(fields: [enrollmentId], references: [id], onDelete: SetNull)
+  classId       String
+  academicClass AcademicClass      @relation(fields: [classId], references: [id], onDelete: Cascade)
+  sectionId     String
+  section       Section            @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  date         DateTime         @db.Date
+  status       AttendanceStatus @default(PRESENT)
+  method       AttendanceMethod @default(MANUAL)
+  inTime       DateTime?
+  outTime      DateTime?
+  remarks      String?
+  recordedById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, studentId, date])
+  @@index([tenantId, classId, sectionId, date])
+  @@index([tenantId, date, status])
+  @@map("student_attendances")
+}
+
+model AttendanceDeviceLog {
+  id        String          @id @default(uuid())
+  tenantId  String
+  tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId String?
+  student   StudentProfile? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+
+  deviceSn       String // Biometric device serial number
+  userDeviceCode String // Card number or biometric user ID
+  punchTime      DateTime @default(now())
+  punchType      String?  @default("CHECK_IN") // CHECK_IN, CHECK_OUT
+  rawPayload     Json? // Raw JSON from device webhook
+  isProcessed    Boolean  @default(false)
+  processStatus  String? // MATCHED, STUDENT_NOT_FOUND, DUPLICATE, ERROR
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, punchTime])
+  @@index([tenantId, userDeviceCode])
+  @@map("attendance_device_logs")
+}
+
+// ==========================================
+// 7. ACCOUNTS, FEE COLLECTION & ONLINE PAYMENTS
+// ==========================================
+
+enum FeePeriodicity {
+  ONE_TIME
+  MONTHLY
+  TERM_WISE
+  YEARLY
+}
+
+enum PaymentMethod {
+  CASH
+  BKASH
+  NAGAD
+  ROCKET
+  UPAY
+  SSLCOMMERZ
+  BANK_TRANSFER
+  CHEQUE
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PayrollStatus {
+  DRAFT
+  APPROVED
+  DISBURSED
+  HOLD
+}
+
+model FeeHead {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String // "Admission Fee", "Monthly Tuition", "Exam Fee", "Hostel Fee", "Qawmi Mess/Lillah"
+  nameBn      String? // "ভর্তি ফি", "মাসিক বেতন", "পরীক্ষা ফি", "ছাত্রাবাস ফি"
+  code        String // "FEE-ADM", "FEE-TUI", "FEE-EXM"
+  periodicity FeePeriodicity @default(MONTHLY)
+  isMandatory Boolean        @default(true)
+  description String?
+
+  structures         FeeStructure[]
+  classFeeStructures ClassFeeStructure[]
+  studentFeeConfigs  StudentFeeConfig[]
+  invoiceItems       InvoiceItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, code])
+  @@map("fee_heads")
+}
+
+model FeeStructure {
+  id            String         @id @default(uuid())
+  tenantId      String
+  tenant        Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  feeHeadId     String
+  feeHead       FeeHead        @relation(fields: [feeHeadId], references: [id], onDelete: Cascade)
+  classId       String?
+  academicClass AcademicClass? @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  amount          Decimal  @db.Decimal(10, 2)
+  lateFeeDaily    Decimal? @default(0.00) @db.Decimal(8, 2)
+  gracePeriodDays Int?     @default(10) // e.g. 10th of every month
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, feeHeadId, classId])
+  @@map("fee_structures")
+}
+
+model ClassFeeStructure {
+  id            String        @id @default(uuid())
+  tenantId      String
+  tenant        Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  feeHeadId     String
+  feeHead       FeeHead       @relation(fields: [feeHeadId], references: [id], onDelete: Cascade)
+  classId       String
+  academicClass AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  className       String? // e.g. "Class 8", "Hifzul Quran", "Alim 1st Year"
+  classNameBn     String? // e.g. "৮ম শ্রেণি", "হিফজুল কুরআন"
+  amount          Decimal  @db.Decimal(10, 2)
+  lateFeeDaily    Decimal? @default(0.00) @db.Decimal(8, 2)
+  gracePeriodDays Int?     @default(10) // e.g. 10 days grace period
+  academicYear    String?  @default("2026")
+  isActive        Boolean  @default(true)
+  description     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, feeHeadId, classId])
+  @@index([tenantId, classId])
+  @@map("class_fee_structures")
+}
+
+// Student-Specific Custom Fee Overrides & Recurring Discounts (Step 24)
+model StudentFeeConfig {
+  id        String         @id @default(uuid())
+  tenantId  String
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  feeHeadId String
+  feeHead   FeeHead        @relation(fields: [feeHeadId], references: [id], onDelete: Cascade)
+
+  discountType DiscountType @default(NONE)
+  amount       Decimal      @default(0.00) @db.Decimal(10, 2)
+  academicYear String?      @default("2026")
+  isActive     Boolean      @default(true)
+  remarks      String? // e.g. "Sibling Waiver 500 BDT", "Merit Scholarship"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, studentId, feeHeadId])
+  @@index([tenantId, studentId])
+  @@map("student_fee_configs")
+}
+
+
+model StudentWaiver {
+  id        String         @id @default(uuid())
+  tenantId  String
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  title       String // "Merit Scholarship 50%", "Orphan Support 100%", "Sibling Discount"
+  titleBn     String? // "মেধাবৃত্তি ৫০%", "এতিমখানা সহায়তা ১০০%"
+  percentage  Decimal? @db.Decimal(5, 2) // e.g. 50.00 %
+  fixedAmount Decimal? @db.Decimal(10, 2) // e.g. 500 BDT off
+  reason      String?
+  isActive    Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, studentId])
+  @@map("student_waivers")
+}
+
+model Invoice {
+  id        String         @id @default(uuid())
+  tenantId  String
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  invoiceNumber String // e.g. "INV-RMSC-2026-0001"
+  title         String // "February 2026 Tuition & Exam Fee"
+  titleBn       String? // "ফেব্রুয়ারি ২০২৬ মাসিক বেতন ও পরীক্ষার ফি"
+  month         Int? // 1 to 12
+  year          Int // 2026
+  dueDate       DateTime @db.Date
+
+  subtotal     Decimal @db.Decimal(10, 2)
+  waiverAmount Decimal @default(0.00) @db.Decimal(10, 2)
+  lateFee      Decimal @default(0.00) @db.Decimal(10, 2)
+  totalAmount  Decimal @db.Decimal(10, 2)
+  paidAmount   Decimal @default(0.00) @db.Decimal(10, 2)
+  dueBalance   Decimal @db.Decimal(10, 2)
+
+  status       InvoiceStatus        @default(UNPAID)
+  items        InvoiceItem[]
+  transactions PaymentTransaction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, invoiceNumber])
+  @@index([tenantId, studentId, status])
+  @@index([tenantId, year, month])
+  @@map("invoices")
+}
+
+model InvoiceItem {
+  id        String   @id @default(uuid())
+  invoiceId String
+  invoice   Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  feeHeadId String?
+  feeHead   FeeHead? @relation(fields: [feeHeadId], references: [id], onDelete: SetNull)
+
+  title  String // "Tuition Fee"
+  amount Decimal @db.Decimal(10, 2)
+
+  createdAt DateTime @default(now())
+
+  @@map("invoice_items")
+}
+
+model PaymentTransaction {
+  id        String  @id @default(uuid())
+  tenantId  String
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invoiceId String
+  invoice   Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+
+  receiptNumber String // e.g. "RCT-RMSC-2026-0042"
+  amount        Decimal       @db.Decimal(10, 2)
+  method        PaymentMethod @default(CASH)
+  status        PaymentStatus @default(SUCCESS)
+
+  // Gateway specific metadata
+  gatewayTrxId       String? // bKash TrxID, Nagad TrxID, or Bank Deposit Slip No
+  gatewayPaymentId   String? // bKash paymentID, SSLCommerz val_id
+  payerAccount       String? // Payer phone number e.g. 017XXXXXXXX
+  rawGatewayResponse Json?
+
+  receivedById String? // Cashier user ID if paid in cash at counter
+  notes        String?
+  paidAt       DateTime @default(now())
+
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, receiptNumber])
+  @@index([tenantId, invoiceId])
+  @@index([tenantId, method, status])
+  @@map("payment_transactions")
+}
+
+model PaymentGatewayConfig {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  gateway   PaymentMethod // BKASH, NAGAD, SSLCOMMERZ
+  isEnabled Boolean       @default(false)
+  isSandbox Boolean       @default(true)
+
+  // Encrypted merchant credentials (AES-256-GCM)
+  merchantId         String? // Merchant phone or store ID
+  appKeyEncrypted    String? // App key or store ID
+  appSecretEncrypted String? // App Secret or store password
+  usernameEncrypted  String? // API username
+  passwordEncrypted  String? // API password
+  extraConfig        Json? // Webhook secrets, IPN URL tokens
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, gateway])
+  @@map("payment_gateway_configs")
+}
+
+// ==========================================
+// 8. INSTITUTE EXPENSES & STAFF PAYROLL
+// ==========================================
+
+model ExpenseCategory {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name   String // "Utilities (Electricity/Water)", "Campus Rent", "Teacher Refreshments", "Office Supplies", "Qawmi Mess & Kitchen"
+  nameBn String? // "বিদ্যুৎ ও পানি বিল", "ক্যাম্পাস ভাড়া", "নাস্তা ও আপ্যায়ন", "রান্নাঘর ও খোরাকি"
+  code   String // "EXP-UTIL", "EXP-RENT", "EXP-MESS"
+
+  vouchers ExpenseVoucher[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, code])
+  @@map("expense_categories")
+}
+
+model ExpenseVoucher {
+  id         String          @id @default(uuid())
+  tenantId   String
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  categoryId String
+  category   ExpenseCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  voucherNumber String // e.g. "VCH-RMSC-2026-0001"
+  title         String // "DESCO Electricity Bill Jan 2026"
+  titleBn       String?
+  amount        Decimal       @db.Decimal(10, 2)
+  paymentMethod PaymentMethod @default(CASH)
+  payeeName     String? // "DESCO", "Mohammadpur Printing Press"
+
+  voucherDate  DateTime @db.Date
+  notes        String?
+  approvedById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, voucherNumber])
+  @@index([tenantId, voucherDate])
+  @@map("expense_vouchers")
+}
+
+model StaffSalaryProfile {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  basicSalary        Decimal  @db.Decimal(10, 2)
+  houseRent          Decimal? @default(0.00) @db.Decimal(10, 2)
+  medicalAllowance   Decimal? @default(0.00) @db.Decimal(10, 2)
+  transportAllowance Decimal? @default(0.00) @db.Decimal(10, 2)
+  specialAllowance   Decimal? @default(0.00) @db.Decimal(10, 2) // Ustad special honorarium
+
+  bankName          String?
+  bankAccountNo     String?
+  mobileBankingType String? // "bKash", "Nagad", "Rocket"
+  mobileBankingNo   String?
+
+  sheets StaffSalarySheet[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, userId])
+  @@map("staff_salary_profiles")
+}
+
+model StaffSalarySheet {
+  id        String             @id @default(uuid())
+  tenantId  String
+  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  profileId String
+  profile   StaffSalaryProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  staffId   String?
+  staffMember StaffMember?     @relation(fields: [staffId], references: [id], onDelete: SetNull)
+
+  month           Int // 1 to 12
+  year            Int // 2026
+  salaryMonthYear String // "2026-02"
+
+  // Earnings
+  baseEarnings    Decimal @db.Decimal(10, 2)
+  allowancesTotal Decimal @db.Decimal(10, 2)
+  grossSalary     Decimal @db.Decimal(10, 2)
+
+  // Deductions calculated from Smart Attendance
+  totalDaysInMonth     Int     @default(30)
+  absentDaysCount      Int     @default(0)
+  lateDaysCount        Int     @default(0)
+  attendanceDeduction  Decimal @default(0.00) @db.Decimal(10, 2)
+  advanceLoanDeduction Decimal @default(0.00) @db.Decimal(10, 2)
+  totalDeductions      Decimal @default(0.00) @db.Decimal(10, 2)
+
+  // Net
+  netPayable    Decimal        @db.Decimal(10, 2)
+  status        PayrollStatus  @default(DRAFT)
+  paymentMethod PaymentMethod? @default(BANK_TRANSFER)
+  disbursedAt   DateTime?
+  payslipNumber String // e.g. "SLIP-RMSC-2026-02-001"
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, profileId, salaryMonthYear])
+  @@index([tenantId, salaryMonthYear, status])
+  @@map("staff_salary_sheets")
+}
+
+// ==========================================
+// Step 28: HR, STAFF & ON-DEMAND ACCESS MODELS
+// ==========================================
+
+model StaffMember {
+  id                 String          @id @default(uuid())
+  tenantId           String
+  tenant             Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId         String
+  category           StaffCategory   @default(TEACHING)
+  fullName           String
+  fullNameBn         String?
+  designation        String
+  designationBn      String?
+  department         String?
+  gender             Gender          @default(MALE)
+  phone              String?
+  email              String?
+  nidNumber          String?
+  bloodGroup         BloodGroup?
+  presentAddress     String?
+  permanentAddress   String?
+  joiningDate        DateTime        @default(now())
+  employmentType     EmploymentType  @default(PERMANENT)
+  status             StaffStatus     @default(ACTIVE)
+  photoUrl           String?
+  deviceCode         String?
+  verifyToken        String?
+
+  // Banking & Compensation
+  basicSalary        Decimal         @default(0.00) @db.Decimal(10, 2)
+  houseRent          Decimal?        @default(0.00) @db.Decimal(10, 2)
+  medicalAllowance   Decimal?        @default(0.00) @db.Decimal(10, 2)
+  transportAllowance Decimal?        @default(0.00) @db.Decimal(10, 2)
+  specialAllowance   Decimal?        @default(0.00) @db.Decimal(10, 2)
+  bankName           String?
+  bankAccountNo      String?
+  mobileBankingType  String?
+  mobileBankingNo    String?
+
+  // On-Demand Software Access
+  hasSystemAccess    Boolean         @default(false)
+  userId             String?         @unique
+  user               User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customPermissions  Json?
+
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  leaves             StaffLeave[]
+  salarySheets       StaffSalarySheet[]
+  attendanceLogs     StaffAttendance[]
+  advanceLoans       StaffAdvanceLoan[]
+
+  @@unique([tenantId, employeeId])
+  @@index([tenantId, category, status])
+  @@map("staff_members")
+}
+
+model StaffLeave {
+  id           String      @id @default(uuid())
+  tenantId     String
+  tenant       Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffId      String
+  staff        StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  leaveType    LeaveType   @default(CASUAL)
+  startDate    DateTime
+  endDate      DateTime
+  totalDays    Int         @default(1)
+  reason       String
+  status       LeaveStatus @default(PENDING)
+  appliedAt    DateTime    @default(now())
+  approvedBy   String?
+  approvedAt   DateTime?
+  adminRemarks String?
+
+  @@index([tenantId, staffId, status])
+  @@map("staff_leaves")
+}
+
+model StaffAttendance {
+  id           String            @id @default(uuid())
+  tenantId     String
+  tenant       Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffId      String
+  staff        StaffMember       @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  date         String            // YYYY-MM-DD
+  status       AttendanceStatus  @default(PRESENT)
+  checkInTime  DateTime?
+  checkOutTime DateTime?
+  method       AttendanceMethod  @default(MANUAL)
+  deviceSn     String?
+  remarks      String?
+  createdAt    DateTime          @default(now())
+
+  @@unique([tenantId, staffId, date])
+  @@index([tenantId, date, status])
+  @@map("staff_attendance")
+}
+
+model StaffAdvanceLoan {
+  id                 String      @id @default(uuid())
+  tenantId           String
+  tenant             Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffId            String
+  staff              StaffMember @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  amount             Decimal     @db.Decimal(10, 2)
+  reason             String
+  monthlyInstallment Decimal     @db.Decimal(10, 2)
+  totalPaid          Decimal     @default(0.00) @db.Decimal(10, 2)
+  status             String      @default("ACTIVE")
+  disbursedDate      DateTime    @default(now())
+
+  @@index([tenantId, staffId, status])
+  @@map("staff_advance_loans")
+}
+
+// ==========================================
+// 9. COMMUNICATION & WORKFLOW AUTOMATION
+// ==========================================
+
+enum CommunicationChannel {
+  SMS
+  WHATSAPP
+  N8N_WEBHOOK
+  EMAIL
+}
+
+enum SMSGatewayProvider {
+  SSL_WIRELESS
+  BULKSMSBD
+  GREENWEB
+  GENERIC_HTTP
+  SANDBOX
+}
+
+enum NotificationEventType {
+  STUDENT_ABSENT
+  FEE_INVOICE_GENERATED
+  FEE_PAYMENT_RECEIVED
+  FEE_DEFAULTER_REMINDER
+  EXAM_RESULT_PUBLISHED
+  CUSTOM_BROADCAST
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+model CommunicationConfig {
+  id       String @id @default(uuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Bulk SMS Gateway settings
+  smsProvider          SMSGatewayProvider @default(SANDBOX)
+  smsEnabled           Boolean            @default(true)
+  smsSenderId          String? // Masking / Sender ID e.g. "RMSC_EDU"
+  smsApiKeyEncrypted   String? // API Key (encrypted with AES-256-GCM)
+  smsUsernameEncrypted String? // Username if required (e.g. SSL Wireless)
+  smsPasswordEncrypted String? // Password if required (e.g. SSL Wireless)
+  smsBalance           Decimal            @default(1000.00) @db.Decimal(10, 2) // Remaining SMS credit/taka
+
+  // WhatsApp Multi-Provider Settings (Step 10)
+  whatsappEnabled        Boolean @default(false)
+  whatsappProvider       String  @default("META_CLOUD") // "META_CLOUD", "N8N_BRIDGE", "SANDBOX"
+  whatsappPhoneId        String? // Meta Phone Number ID (Option A)
+  whatsappWabaId         String? // WhatsApp Business Account ID (Option A)
+  whatsappTokenEncrypted String? // Permanent System User Access Token (Option A)
+  whatsappN8nWebhookUrl  String? // n8n Webhook Bridge URL (Option B)
+
+  // n8n Workflow Automation Integration
+  n8nEnabled        Boolean @default(true)
+  n8nBaseWebhookUrl String? // e.g. "https://n8n.yourdomain.com/webhook"
+  n8nWebhookSecret  String? // Header secret token (e.g. X-N8N-TOKEN)
+  n8nEventUrls      Json? // Map of eventType -> webhook URL override
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("communication_configs")
+}
+
+model NotificationTemplate {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  eventType  NotificationEventType
+  channel    CommunicationChannel  @default(SMS)
+  name       String // e.g. "Student Absent Alert (Bangla)"
+  templateBn String                @db.Text
+  templateEn String                @db.Text
+  variables  String[] // ["student_name", "date", "class_name", "roll"]
+  isActive   Boolean               @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, eventType, channel])
+  @@map("notification_templates")
+}
+
+model CommunicationLog {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  channel      CommunicationChannel
+  provider     String? // "SSL_WIRELESS", "BULKSMSBD", "WHATSAPP_CLOUD", "N8N_WEBHOOK", "SANDBOX"
+  eventType    NotificationEventType
+  recipient    String // Phone number, WhatsApp number, or Webhook URL
+  messageBody  String                @db.Text
+  status       DeliveryStatus        @default(SENT)
+  responseCode String? // Gateway transaction ID, HTTP status code (200, 201)
+  rawResponse  Json? // Gateway API response
+  errorMessage String?
+
+  sentAt DateTime @default(now())
+
+  @@index([tenantId, eventType, sentAt])
+  @@index([tenantId, recipient])
+  @@map("communication_logs")
+}
+
+// Dedicated MessageLog Model for Step 10
+model MessageLog {
+  id               String               @id @default(uuid())
+  tenantId         String
+  tenant           Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  channel          CommunicationChannel // SMS | WHATSAPP | N8N_WEBHOOK
+  provider         String // "META_CLOUD", "N8N_BRIDGE", "SSL_WIRELESS", "BULKSMSBD", "GREENWEB", "SANDBOX"
+  recipient        String // International E.164 phone e.g. "8801712000001" or Webhook URL
+  studentName      String?
+  eventType        String               @default("CUSTOM_BROADCAST")
+  messageBody      String               @db.Text
+  pdfUrl           String?
+  status           String               @default("SENT") // "SENT" | "FAILED"
+  responseCode     String? // Gateway transaction ID, WAMID, or HTTP status code
+  providerResponse Json? // Full JSON response from gateway / n8n
+  errorMessage     String?
+  timestamp        DateTime             @default(now())
+
+  @@index([tenantId, channel, timestamp])
+  @@index([tenantId, recipient])
+  @@map("message_logs")
+}
+
+// ==========================================
+// 10. VALUE-ADDED PREMIUM SAAS FEATURES (STEP 6)
+// ==========================================
+
+enum AiGenType {
+  QUESTION_PAPER
+  LESSON_PLAN
+}
+
+enum AiQuestionCategory {
+  CQ // Creative Questions (সৃজনশীল প্রশ্ন - উদ্দীপক + ক,খ,গ,ঘ)
+  MCQ // Multiple Choice Questions (বহুনির্বাচনী প্রশ্ন)
+  MADRASA_ARABIC // Qawmi/Alia Arabic (নাহু, সরফ, তারকীব, হাদিস)
+  SHORT_LONG // Short & Descriptive
+  LESSON_PLAN // 50-minute structured lesson plan
+}
+
+enum LmsMaterialType {
+  PDF_DOCUMENT
+  VIDEO_LINK
+  ASSIGNMENT
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  GRADED
+  RESUBMIT
+}
+
+enum GatePassStatus {
+  PENDING_OTP
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum NoticeCategory {
+  GENERAL
+  EXAM
+  ADMISSION
+  HOLIDAY
+  URGENT
+}
+
+model AiGeneration {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  type             AiGenType          @default(QUESTION_PAPER)
+  title            String // e.g. "Class 9 Higher Math Half-Yearly CQ"
+  classLevel       String // e.g. "Class 9", "HSC 1st Year", "Mizan"
+  subject          String // e.g. "Higher Math", "Bangla 1st", "Al-Fiqh"
+  chapterTopic     String // e.g. "Chapter 3: Equations"
+  questionCategory AiQuestionCategory @default(CQ)
+  curriculum       String             @default("NCTB_BANGLA") // NCTB_BANGLA, NCTB_ENGLISH, MADRASA_ALIA, MADRASA_QAWMI
+  difficulty       String             @default("MEDIUM") // EASY, MEDIUM, HARD
+  totalMarks       Int                @default(100)
+  durationMinutes  Int                @default(150)
+  promptUsed       String             @db.Text
+  generatedContent Json // Parsed structured JSON for questions/lesson plans
+  formattedHtml    String?            @db.Text
+  isArchived       Boolean            @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, type])
+  @@map("ai_generations")
+}
+
+model LmsCourseMaterial {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  title        String // "Physics Chapter 4: Work, Power & Energy"
+  description  String          @db.Text
+  materialType LmsMaterialType @default(PDF_DOCUMENT)
+  className    String // e.g. "Class 9"
+  subjectName  String // e.g. "Physics"
+  fileUrl      String? // Direct PDF download or attachment link
+  youtubeUrl   String? // YouTube video ID or full embed link
+  dueDate      DateTime? // For assignments
+  maxMarks     Int?            @default(20)
+  teacherName  String          @default("Class Teacher")
+
+  submissions LmsSubmission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, className, subjectName])
+  @@map("lms_course_materials")
+}
+
+model LmsSubmission {
+  id         String            @id @default(uuid())
+  materialId String
+  material   LmsCourseMaterial @relation(fields: [materialId], references: [id], onDelete: Cascade)
+
+  studentIdCode   String // e.g. "RMSC-2026-0001"
+  studentName     String // e.g. "Tahmidur Rahman"
+  submissionText  String?          @db.Text
+  attachmentUrl   String? // Uploaded homework file URL
+  status          SubmissionStatus @default(SUBMITTED)
+  marksObtained   Decimal?         @db.Decimal(5, 2)
+  teacherFeedback String?          @db.Text
+
+  submittedAt DateTime  @default(now())
+  gradedAt    DateTime?
+
+  @@index([materialId, studentIdCode])
+  @@map("lms_submissions")
+}
+
+model GatePass {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  passNumber       String  @unique // e.g. "GP-RMSC-2026-0001"
+  studentIdCode    String // e.g. "RMSC-2026-0001"
+  studentName      String
+  className        String
+  rollNumber       String?
+  guardianName     String
+  guardianPhone    String // Target phone for OTP
+  reason           String // "Illness", "Emergency", "Official"
+  reasonNotes      String?
+  pickupPersonName String?
+
+  otpCode      String // 4-digit numeric OTP e.g. "4829"
+  otpExpiresAt DateTime
+  isVerified   Boolean        @default(false)
+  status       GatePassStatus @default(PENDING_OTP)
+
+  exitTimestamp DateTime? // Actual recorded time student exited school gate
+  verifiedBy    String? // Guard / Admin name or User ID
+  qrCodeUrl     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, status, createdAt])
+  @@index([studentIdCode])
+  @@map("gate_passes")
+}
+
+model CmsWebsiteConfig {
+  id       String @id @default(uuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  heroTitle            String // "Welcome to RizeX Model School & College"
+  heroSubtitle         String // "Inspiring Academic Excellence, Leadership & Ethical Values"
+  heroImageUrl         String? // Background or campus banner
+  aboutTitle           String  @default("About Our Institute")
+  aboutText            String  @db.Text
+  principalName        String  @default("Principal / Headmaster")
+  principalDesignation String  @default("Principal & Secretary")
+  principalMessage     String  @db.Text
+  principalPhotoUrl    String?
+
+  // Key Stats Showcase
+  statsStudents   String @default("1,500+")
+  statsTeachers   String @default("45+")
+  statsPassRate   String @default("99.4%")
+  statsCampusAcre String @default("4.2 Acres")
+
+  // Contact & Social
+  contactEmail   String?
+  contactPhone   String?
+  contactAddress String?
+  facebookUrl    String?
+  youtubeUrl     String?
+
+  // Theme Customization
+  primaryColor String @default("#1e3a8a")
+  accentColor  String @default("#0d9488")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("cms_website_configs")
+}
+
+model CmsNotice {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  title         String
+  content       String         @db.Text
+  category      NoticeCategory @default(GENERAL)
+  attachmentUrl String? // PDF circular link
+  isPinned      Boolean        @default(false)
+  publishedAt   DateTime       @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, category, publishedAt])
+  @@map("cms_notices")
+}
+
+model CmsGallery {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  title        String
+  category     String  @default("Campus") // Campus, Lab, Sports, Cultural
+  imageUrl     String
+  caption      String?
+  displayOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, category])
+  @@map("cms_galleries")
+}
+
+// Step 17: Document Customization & ID Card Designer
+model DocumentSettings {
+  id       String @id @default(uuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Photo Visibility Toggles
+  showPhotoIdCard      Boolean @default(true)
+  showPhotoAdmitCard   Boolean @default(true)
+  showPhotoMarksheet   Boolean @default(false)
+  showPhotoStudentList Boolean @default(false)
+
+  // Document Language Selectors ('BANGLA' | 'ENGLISH' | 'BILINGUAL')
+  languageIdCard      String @default("BILINGUAL")
+  languageAdmitCard   String @default("BILINGUAL")
+  languageTestimonial String @default("BANGLA")
+  languageReceipt     String @default("BILINGUAL")
+
+  // ID Card Multi-Template Designer
+  idCardTemplate       String  @default("TEMPLATE_1") // TEMPLATE_1, TEMPLATE_2, TEMPLATE_3, TEMPLATE_4
+  idCardPrimaryColor   String  @default("#4f46e5")
+  idCardSecondaryColor String  @default("#1e1b4b")
+  idCardValidityYears  Int     @default(1)
+  idCardValidityText   String? @default("২০২৫-২০২৬ শিক্ষাবর্ষ পর্যন্ত কার্যকর (Valid until Dec 2026)")
+  idCardInstructions   String? @db.Text
+
+  // Custom Signatures & Seal
+  principalSignatureUrl String?
+  instituteSealUrl      String?
+  signatoryTitle        String  @default("Principal / Head")
+  signatoryTitleBn      String  @default("অধ্যক্ষ / প্রধান শিক্ষক")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("document_settings")
+}
+
+// Step 18: Money Receipt Generation & Print Settings
+model ReceiptSettings {
+  id       String @id @default(uuid())
+  tenantId String @unique
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Paper Size ('THERMAL_80MM' | 'THERMAL_58MM' | 'HALF_A4' | 'A5_LANDSCAPE')
+  paperSize String @default("THERMAL_80MM")
+
+  // Visibility Toggles
+  showStudentPhoto  Boolean @default(false)
+  showGuardianName  Boolean @default(true)
+  showClassRoll     Boolean @default(true)
+  showPreviousDue   Boolean @default(true)
+  showPaymentMethod Boolean @default(true)
+  showCollectedBy   Boolean @default(true)
+  showQrCode        Boolean @default(true)
+  enableDualCopy    Boolean @default(true) // Student Copy + Office Copy
+
+  // Customization Texts & Signatures
+  customFooterNote      String? @default("Paid fees are non-refundable / জমাকৃত ফি কোনো অবস্থাতেই অফেরতযোগ্য নয়।")
+  customNote            String? @default("ধন্যবাদ! সফটওয়্যার পরিচালনায় RizeX EduCloud.")
+  principalSignatureUrl String?
+  cashierSignatureUrl   String?
+  instituteSealUrl      String?
+  signatoryTitle        String  @default("Accountant / Cashier")
+  signatoryTitleBn      String  @default("হিসাবরক্ষক / ক্যাশিয়ার")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("receipt_settings")
+}

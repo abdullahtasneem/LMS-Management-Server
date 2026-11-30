@@ -1,0 +1,959 @@
+<!-- Communication & Workflow Automation Engine Console -->
+
+<!-- Safe JSON Data Hydration Script Blocks (Preventing HTML Tag Boundary Breaks) -->
+<script id="students-data" type="application/json"><%- JSON.stringify(students || []) %></script>
+<script id="comm-config-data" type="application/json"><%- JSON.stringify(config || {}) %></script>
+
+<script>
+  function initCommSettings() {
+    let students = [];
+    try {
+      const el = document.getElementById('students-data');
+      if (el && el.textContent) {
+        students = JSON.parse(el.textContent);
+      }
+    } catch (e) {
+      console.error('Error parsing students data:', e);
+    }
+
+    let config = {};
+    try {
+      const el = document.getElementById('comm-config-data');
+      if (el && el.textContent) {
+        config = JSON.parse(el.textContent);
+      }
+    } catch (e) {
+      console.error('Error parsing communication config data:', e);
+    }
+
+    const firstStudent = (Array.isArray(students) && students.length > 0) ? students[0] : null;
+    const initialPhone = firstStudent ? (firstStudent.guardianPhone || firstStudent.primaryPhone || '') : '';
+    const initialName = firstStudent ? (firstStudent.fullName || '') : '';
+
+    return {
+      activeTab: 'simulator',
+      smsProvider: config.smsProvider || 'SANDBOX',
+      whatsappProvider: config.whatsappProvider || 'META_CLOUD',
+      whatsappEnabled: Boolean(config.whatsappEnabled),
+
+      // Real database students
+      students: students,
+      selectedStudentId: firstStudent ? firstStudent.id : '',
+      phoneTargetMode: 'GUARDIAN',
+
+      // Live tester state
+      testSmsPhone: initialPhone,
+      testSmsMsg: 'সম্মানিত অভিভাবক, এটি রাইজএক্স এডুক্লাউড স্বয়ংক্রিয় এসএমএস গেটওয়ে টেস্ট বার্তা।',
+      testSmsMasking: config.smsSenderId || 'RMSC_EDU',
+      testSmsStudent: initialName,
+
+      testWaPhone: initialPhone,
+      testWaMsg: 'সম্মানিত অভিভাবক, আপনার সন্তান আজ ক্লাসে উপস্থিত রয়েছে। ফি রশিদ বা মার্কশিট দেখতে লিংকে ক্লিক করুন। - রাইজএক্স এডুক্লাউড',
+      testWaStudent: initialName,
+      testWaPdf: 'https://school.rizexems.com/verify/receipt/inv-sch-001',
+
+      testN8nEvent: 'STUDENT_ABSENT',
+
+      // Live response state
+      isTesting: false,
+      activeTestChannel: null,
+      liveResponse: null,
+      inspectLogModal: false,
+      selectedLogPayload: null,
+
+      init() {
+        if (this.selectedStudentId && (!this.testSmsPhone || !this.testWaPhone)) {
+          this.onStudentSelect(this.selectedStudentId);
+        }
+      },
+
+      onStudentSelect(studentId) {
+        this.selectedStudentId = studentId;
+        const st = this.students.find(s => s.id === studentId);
+        if (!st) return;
+        const targetPhone = this.phoneTargetMode === 'STUDENT'
+          ? (st.studentPhone || st.primaryPhone || '')
+          : (st.guardianPhone || st.primaryPhone || '');
+        this.testWaPhone = targetPhone;
+        this.testSmsPhone = targetPhone;
+        this.testWaStudent = st.fullName || '';
+        this.testSmsStudent = st.fullName || '';
+      },
+
+      onTargetModeChange(mode) {
+        this.phoneTargetMode = mode;
+        if (this.selectedStudentId) {
+          this.onStudentSelect(this.selectedStudentId);
+        }
+      },
+
+      formatE164(phone) {
+        if (!phone) return '';
+        let str = String(phone).replace(/[^0-9]/g, '');
+        if (str.startsWith('8801')) return str.slice(0, 13);
+        if (str.startsWith('01')) return '88' + str.slice(0, 11);
+        if (str.startsWith('1') && str.length === 10) return '880' + str;
+        return str;
+      },
+
+      async runLiveTest(channel) {
+        this.isTesting = true;
+        this.activeTestChannel = channel;
+        this.liveResponse = null;
+
+        try {
+          let url = '';
+          let payload = {};
+
+          if (channel === 'WHATSAPP') {
+            url = '/settings/communication/test-whatsapp';
+            payload = {
+              recipient: this.testWaPhone,
+              message: this.testWaMsg,
+              studentName: this.testWaStudent,
+              studentId: this.selectedStudentId,
+              pdfUrl: this.testWaPdf
+            };
+          } else if (channel === 'SMS') {
+            url = '/settings/communication/test-sms';
+            payload = {
+              recipient: this.testSmsPhone,
+              message: this.testSmsMsg,
+              masking: this.testSmsMasking,
+              studentName: this.testSmsStudent,
+              studentId: this.selectedStudentId
+            };
+          } else if (channel === 'N8N') {
+            url = '/settings/communication/test-n8n';
+            payload = {
+              eventType: this.testN8nEvent,
+              studentId: this.selectedStudentId,
+              recipient: this.testWaPhone || this.testSmsPhone,
+              studentName: this.testWaStudent || this.testSmsStudent
+            };
+          }
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify(payload)
+          });
+
+          const data = await res.json();
+          this.liveResponse = {
+            status: res.status,
+            ok: res.ok && data.success !== false,
+            channel,
+            timestamp: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            data
+          };
+
+          if (window.dispatchEvent) {
+            window.dispatchEvent(new CustomEvent('toast', {
+              detail: {
+                type: (res.ok && data.success !== false) ? 'success' : 'error',
+                title: channel + ' টেস্ট সম্পন্ন',
+                message: data.success ? (data.message || 'টেস্ট বার্তা সফলভাবে পাঠানো হয়েছে!') : (data.error || 'টেস্ট বার্তা পাঠাতে ত্রুটি হয়েছে।')
+              }
+            }));
+          }
+        } catch (err) {
+          this.liveResponse = {
+            status: 500,
+            ok: false,
+            channel,
+            timestamp: new Date().toLocaleTimeString(),
+            data: { success: false, error: err.message }
+          };
+        } finally {
+          this.isTesting = false;
+        }
+      },
+
+      openLogInspector(raw) {
+        try {
+          this.selectedLogPayload = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        } catch (_) {
+          this.selectedLogPayload = { raw };
+        }
+        this.inspectLogModal = true;
+      }
+    };
+  }
+
+  // Register with Alpine.data on alpine:init or immediately if Alpine is already loaded
+  document.addEventListener('alpine:init', () => {
+    Alpine.data('commSettings', initCommSettings);
+  });
+  if (window.Alpine) {
+    window.Alpine.data('commSettings', initCommSettings);
+  }
+</script>
+
+<div class="space-y-6" x-data="commSettings">
+
+  <!-- Top Header & Metrics Banner -->
+  <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-800">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-3 border border-emerald-500/30">
+          <span>⚡ Step 10: Multi-Provider WhatsApp, SMS & Live Tester</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          যোগাযোগ ও মেসেজিং ইঞ্জিন (WhatsApp, SMS, n8n)
+        </h1>
+        <p class="text-sm text-slate-400 mt-1 max-w-2xl leading-relaxed">
+          মাল্টি-প্রোভাইডার হোয়াটসঅ্যাপ (Meta Cloud API ও n8n Webhook Bridge), বাংলাদেশি বাল্ক এসএমএস গেটওয়ে এবং লাইভ টেস্ট ড্রাইভার কনসোল।
+        </p>
+      </div>
+
+      <!-- Quick Metrics Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+          <span class="text-slate-400 block text-[11px]">অবশিষ্ট SMS ব্যালেন্স</span>
+          <span class="text-lg font-bold font-mono text-emerald-400">৳ <%= Number(config.smsBalance || 0).toFixed(2) %></span>
+          <span class="text-[10px] text-slate-400 block mt-0.5">ক্রেডিট রিচার্জ সক্রিয়</span>
+        </div>
+
+        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700">
+          <span class="text-slate-400 block text-[11px]">WhatsApp মোড</span>
+          <span class="text-sm font-bold text-emerald-400 block mt-1">
+            <%= (config.whatsappProvider === 'N8N_BRIDGE') ? 'Option B: n8n Bridge' : (config.whatsappProvider === 'META_CLOUD' ? 'Option A: Meta Cloud' : 'Sandbox Simulator') %>
+          </span>
+          <span class="text-[10px] text-slate-400 block">
+            <%= config.whatsappEnabled ? '✓ সক্রিয় (Enabled)' : 'নিষ্ক্রিয় (Disabled)' %>
+          </span>
+        </div>
+
+        <div class="bg-slate-800/80 p-3.5 rounded-xl border border-slate-700 col-span-2 sm:col-span-1">
+          <span class="text-slate-400 block text-[11px]">SMS গেটওয়ে</span>
+          <span class="text-sm font-bold text-indigo-400 block mt-1"><%= config.smsProvider || 'SANDBOX' %></span>
+          <span class="text-[10px] text-slate-400 block">মাস্কিং: <%= config.smsSenderId || 'RMSC_EDU' %></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <div class="border-b border-slate-200 bg-white rounded-t-2xl px-6 pt-3 shadow-sm">
+    <nav class="flex flex-wrap gap-4 text-xs font-semibold">
+      <button @click="activeTab = 'simulator'" :class="activeTab === 'simulator' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'" class="pb-3 border-b-2 transition flex items-center space-x-1.5">
+        <span>🚀 লাইভ টেস্টার ও ট্রাবলশুটার (Live Tester)</span>
+      </button>
+
+      <button @click="activeTab = 'whatsapp'" :class="activeTab === 'whatsapp' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'" class="pb-3 border-b-2 transition flex items-center space-x-1.5">
+        <span>💬 WhatsApp মাল্টি-প্রোভাইডার সেটিংস</span>
+      </button>
+
+      <button @click="activeTab = 'sms'" :class="activeTab === 'sms' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'" class="pb-3 border-b-2 transition flex items-center space-x-1.5">
+        <span>📱 বাল্ক SMS গেটওয়ে</span>
+      </button>
+
+      <button @click="activeTab = 'n8n'" :class="activeTab === 'n8n' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'" class="pb-3 border-b-2 transition flex items-center space-x-1.5">
+        <span>⚙️ n8n ওয়ার্কফ্লো ওয়েবহুক</span>
+      </button>
+
+      <button @click="activeTab = 'templates'" :class="activeTab === 'templates' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'" class="pb-3 border-b-2 transition flex items-center space-x-1.5">
+        <span>📝 নোটিফিকেশন টেমপ্লেট</span>
+      </button>
+
+      <button @click="activeTab = 'logs'" :class="activeTab === 'logs' ? 'border-indigo-600 text-indigo-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700'" class="pb-3 border-b-2 transition flex items-center space-x-1.5">
+        <span>📋 হিস্টোরি ও অডিট লগ (<%= pagination.total %>)</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- TAB CONTENTS -->
+
+  <!-- 1. LIVE TESTER & DEBUGGER CONSOLE TAB -->
+  <div x-show="activeTab === 'simulator'" class="bg-white rounded-b-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">মেসেজিং লাইভ টেস্টার ও ডায়াগনস্টিক কনসোল</h2>
+        <p class="text-xs text-slate-500">হোয়াটসঅ্যাপ, এসএমএস ও n8n রিয়েল-টাইমে টেস্ট করুন এবং সাথে সাথে লাইভ API রেসপন্স ও ত্রুটি বিশ্লেষণ দেখুন।</p>
+      </div>
+      <div class="inline-flex items-center px-3 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs font-semibold">
+        <span>E.164 Auto-Formatting: 8801XXXXXXXXX</span>
+      </div>
+    </div>
+
+    <!-- Dynamic Student & Real Recipient Binding Selector Card -->
+    <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-start md:items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm flex-shrink-0">
+          🎯
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-800 flex items-center gap-2">
+            <span>রিয়েল শিক্ষার্থী ও অভিভাবক নম্বর নির্বাচন (Dynamic Recipient Phone Binding)</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-800 font-mono font-bold">Live DB Sync</span>
+          </h3>
+          <p class="text-[11px] text-slate-600">ডাটাবেজে সংরক্ষিত শিক্ষার্থীর প্রোফাইল থেকে আসল অভিভাবক বা শিক্ষার্থীর ফোন নম্বর এক ক্লিকে টেস্ট প্যানেলে লোড করুন।</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <div class="flex-1 md:w-64">
+          <label class="block text-[10px] font-bold text-slate-600 mb-0.5">শিক্ষার্থী বাছাই করুন</label>
+          <select 
+            x-model="selectedStudentId" 
+            @change="onStudentSelect($event.target.value)" 
+            class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white font-medium text-slate-800 shadow-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+          >
+            <option value="">-- শিক্ষার্থী নির্বাচন করুন --</option>
+            <template x-for="st in students" :key="st.id">
+              <option :value="st.id" x-text="`${st.fullName} (${st.studentIdCode} - ${st.className}, রোল: ${st.rollNumber})`"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="w-44">
+          <label class="block text-[10px] font-bold text-slate-600 mb-0.5">প্রাপকের ধরন (Priority)</label>
+          <select 
+            x-model="phoneTargetMode" 
+            @change="onTargetModeChange($event.target.value)" 
+            class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-medium text-slate-700 shadow-sm focus:ring-2 focus:ring-emerald-500"
+          >
+            <option value="GUARDIAN">👨‍👩‍👧 অভিভাবক (Guardian Phone)</option>
+            <option value="STUDENT">🎓 শিক্ষার্থী (Student Phone)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Tester Columns Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- Panel 1: Test WhatsApp -->
+      <div class="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/30 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2 text-emerald-800 font-bold text-sm">
+              <span>💬 টেস্ট WhatsApp বার্তা</span>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800">
+              <%= config.whatsappProvider || 'META_CLOUD' %>
+            </span>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">প্রাপক মোবাইল নম্বর</label>
+            <input type="text" x-model="testWaPhone" :placeholder="testWaPhone || '8801XXXXXXXXX'" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            <p class="text-[10px] text-slate-500 mt-0.5">
+              আন্তর্জাতিক ফরম্যাট: <strong class="text-emerald-700 font-mono" x-text="formatE164(testWaPhone) || '8801XXXXXXXXX'"></strong>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">শিক্ষার্থীর নাম (Optional)</label>
+            <input type="text" x-model="testWaStudent" :placeholder="testWaStudent || 'শিক্ষার্থীর নাম'" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">মেসেজের বিবরণ</label>
+            <textarea x-model="testWaMsg" rows="3" class="w-full p-2 text-xs rounded-lg border border-slate-300"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">পিডিএফ লিংক (রসিদ / মার্কশিট)</label>
+            <input type="url" x-model="testWaPdf" placeholder="https://..." class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+          </div>
+        </div>
+
+        <button 
+          type="button" 
+          @click="runLiveTest('WHATSAPP')"
+          :disabled="isTesting"
+          class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-sm"
+        >
+          <template x-if="isTesting && activeTestChannel === 'WHATSAPP'">
+            <span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          </template>
+          <span x-text="(isTesting && activeTestChannel === 'WHATSAPP') ? 'পাঠানো হচ্ছে...' : 'WhatsApp টেস্ট মেসেজ পাঠান →'"></span>
+        </button>
+      </div>
+
+      <!-- Panel 2: Test SMS -->
+      <div class="p-5 rounded-2xl border border-indigo-200 bg-indigo-50/30 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2 text-indigo-800 font-bold text-sm">
+              <span>📱 টেস্ট SMS প্রেরণ</span>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-100 text-indigo-800">
+              <%= config.smsProvider || 'SANDBOX' %>
+            </span>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">প্রাপক মোবাইল নম্বর</label>
+            <input type="text" x-model="testSmsPhone" :placeholder="testSmsPhone || '8801XXXXXXXXX'" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            <p class="text-[10px] text-slate-500 mt-0.5">
+              আন্তর্জাতিক ফরম্যাট: <strong class="text-indigo-700 font-mono" x-text="formatE164(testSmsPhone) || '8801XXXXXXXXX'"></strong>
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">মাস্কিং সেন্ডার আইডি</label>
+            <input type="text" x-model="testSmsMasking" placeholder="RMSC_EDU" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">এসএমএস বার্তা (বাংলা/ইংরেজি)</label>
+            <textarea x-model="testSmsMsg" rows="5" class="w-full p-2 text-xs rounded-lg border border-slate-300"></textarea>
+          </div>
+        </div>
+
+        <button 
+          type="button" 
+          @click="runLiveTest('SMS')"
+          :disabled="isTesting"
+          class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-sm"
+        >
+          <template x-if="isTesting && activeTestChannel === 'SMS'">
+            <span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          </template>
+          <span x-text="(isTesting && activeTestChannel === 'SMS') ? 'পাঠানো হচ্ছে...' : 'টেস্ট SMS পাঠান →'"></span>
+        </button>
+      </div>
+
+      <!-- Panel 3: Test n8n Webhook & Cron -->
+      <div class="p-5 rounded-2xl border border-teal-200 bg-teal-50/30 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2 text-teal-800 font-bold text-sm">
+              <span>⚙️ n8n ইভেন্ট ওয়েবহুক</span>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-teal-100 text-teal-800">
+              Webhook Dispatcher
+            </span>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">ইভেন্ট ট্রিগার টাইপ</label>
+            <select x-model="testN8nEvent" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+              <option value="STUDENT_ABSENT">student.absent (অনুপস্থিতি)</option>
+              <option value="FEE_INVOICE_GENERATED">fee.invoice_generated (ফি নির্ধারণ)</option>
+              <option value="FEE_PAYMENT_RECEIVED">fee.payment_received (ফি প্রদান নিশ্চিতকরণ)</option>
+              <option value="FEE_DEFAULTER_REMINDER">fee.defaulter_reminder (বকেয়া তাগাদা)</option>
+              <option value="EXAM_RESULT_PUBLISHED">exam.result_published (ফলাফল প্রকাশ)</option>
+            </select>
+          </div>
+
+          <p class="text-xs text-slate-600 leading-relaxed">
+            n8n সার্ভারে স্টুডেন্ট প্রোফাইল, অ্যামাউন্ট ও ডিজিটাল রসিদ লিঙ্কসহ স্বাক্ষরিত JSON পে-লোড পাঠানো হবে।
+          </p>
+
+          <div class="p-3 bg-white rounded-xl border border-teal-200 text-[11px] text-slate-500 space-y-1">
+            <span class="font-bold text-slate-700 block">ওয়েবহুক টার্গেট:</span>
+            <span class="font-mono break-all text-teal-700"><%= config.n8nBaseWebhookUrl || 'https://n8n.rizexems.com/webhook/edu-events' %></span>
+          </div>
+        </div>
+
+        <button 
+          type="button" 
+          @click="runLiveTest('N8N')"
+          :disabled="isTesting"
+          class="w-full py-2.5 bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-2 shadow-sm"
+        >
+          <template x-if="isTesting && activeTestChannel === 'N8N'">
+            <span class="inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          </template>
+          <span x-text="(isTesting && activeTestChannel === 'N8N') ? 'ট্রিগার হচ্ছে...' : 'n8n ওয়েবহুক ট্রিগার করুন →'"></span>
+        </button>
+      </div>
+
+    </div>
+
+    <!-- LIVE API RESPONSE & DIAGNOSTICS TERMINAL (Shown upon testing) -->
+    <div x-show="liveResponse" x-cloak class="rounded-2xl border overflow-hidden shadow-lg transition-all"
+      :class="liveResponse && liveResponse.ok ? 'border-emerald-300 bg-slate-950' : 'border-rose-300 bg-slate-950'">
+      
+      <!-- Terminal Header Bar -->
+      <div class="px-5 py-3 border-b flex items-center justify-between text-xs"
+        :class="liveResponse && liveResponse.ok ? 'bg-emerald-950/40 border-emerald-900/60 text-emerald-200' : 'bg-rose-950/40 border-rose-900/60 text-rose-200'">
+        <div class="flex items-center space-x-2">
+          <span class="w-3 h-3 rounded-full animate-pulse" :class="liveResponse && liveResponse.ok ? 'bg-emerald-400' : 'bg-rose-500'"></span>
+          <span class="font-bold font-mono" x-text="liveResponse ? `[${liveResponse.channel}] LIVE API RESPONSE & DIAGNOSTICS` : ''"></span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold"
+            :class="liveResponse && liveResponse.ok ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'"
+            x-text="liveResponse ? (liveResponse.ok ? 'STATUS 200: SENT' : `STATUS ${liveResponse.status}: FAILED`) : ''">
+          </span>
+        </div>
+        <div class="text-[11px] text-slate-400 font-mono" x-text="liveResponse ? `Timestamp: ${liveResponse.timestamp}` : ''"></div>
+      </div>
+
+      <!-- Terminal Body Content -->
+      <div class="p-5 space-y-4 text-xs font-mono">
+        <template x-if="liveResponse && liveResponse.data">
+          <div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3 text-slate-300">
+              <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                <span class="text-slate-500 text-[10px] block">PROVIDER</span>
+                <span class="font-bold text-indigo-400" x-text="liveResponse.data.provider || 'N/A'"></span>
+              </div>
+              <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                <span class="text-slate-500 text-[10px] block">E.164 RECIPIENT</span>
+                <span class="font-bold text-emerald-400" x-text="liveResponse.data.recipient || 'N/A'"></span>
+              </div>
+              <div class="bg-slate-900 p-2.5 rounded-lg border border-slate-800">
+                <span class="text-slate-500 text-[10px] block">MESSAGE ID / TRACE</span>
+                <span class="font-bold text-teal-400 truncate block" x-text="liveResponse.data.messageId || liveResponse.data.traceId || 'N/A'"></span>
+              </div>
+            </div>
+
+            <div class="text-slate-400 text-[11px] mb-1">RAW PROVIDER RESPONSE PAYLOAD:</div>
+            <pre class="bg-slate-900/90 text-emerald-300 p-4 rounded-xl border border-slate-800 text-[11px] overflow-x-auto whitespace-pre-wrap max-h-60"
+              x-text="JSON.stringify(liveResponse.data.providerResponse || liveResponse.data, null, 2)"></pre>
+          </div>
+        </template>
+
+        <!-- Troubleshooting Notice when Failed -->
+        <template x-if="liveResponse && !liveResponse.ok">
+          <div class="p-3 bg-rose-950/60 border border-rose-900/80 rounded-xl text-rose-200 space-y-1 font-sans">
+            <h4 class="font-bold text-xs">🛠️ ট্রাবলশুটিং গাইড (Connection Error Diagnostics):</h4>
+            <p class="text-[11px] leading-relaxed">
+              ১. যদি <strong>Meta WhatsApp Cloud API</strong> ব্যবহার করেন, নিশ্চিত করুন System User Access Token মেয়াদোত্তীর্ণ হয়নি এবং Phone Number ID সঠিক।<br>
+              ২. যদি <strong>n8n Webhook Bridge</strong> ব্যবহার করেন, n8n-এ সংশ্লিষ্ট Webhook নোডটি Active এবং Listening রয়েছে কিনা যাচাই করুন।<br>
+              ৩. যদি <strong>বাল্ক এসএমএস</strong> ব্যালেন্স ঘাটতি দেখায়, তবে অ্যাকাউন্টে রিচার্জ করুন অথবা স্যান্ডবক্স সিমুলেটর নির্বাচন করুন।
+            </p>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. WHATSAPP MULTI-PROVIDER CONFIG TAB (Step 10) -->
+  <div x-show="activeTab === 'whatsapp'" class="bg-white rounded-b-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">হোয়াটসঅ্যাপ মাল্টি-প্রোভাইডার কনফিগারেশন</h2>
+        <p class="text-xs text-slate-500">মেটা হোয়াটসঅ্যাপ ক্লাউড এপিআই (Option A) অথবা n8n ওয়েবহুক ব্রিজ (Option B) এর মাধ্যমে স্বয়ংক্রিয় নোটিফিকেশন</p>
+      </div>
+      <span class="px-2.5 py-1 <%= config.whatsappEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600' %> border rounded-lg text-xs font-semibold">
+        <%= config.whatsappEnabled ? '✓ হোয়াটসঅ্যাপ সার্ভিস সক্রিয়' : 'নিষ্ক্রিয় (Disabled)' %>
+      </span>
+    </div>
+
+    <form action="/settings/communication/whatsapp" method="POST" class="space-y-6">
+      
+      <!-- Option Selector Card -->
+      <div class="space-y-3">
+        <label class="block text-xs font-bold text-slate-800">হোয়াটসঅ্যাপ ইন্টিগ্রেশন মাধ্যম নির্বাচন করুন *</label>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Option A Card -->
+          <label class="p-4 rounded-2xl border cursor-pointer transition flex flex-col justify-between space-y-2"
+            :class="whatsappProvider === 'META_CLOUD' ? 'border-emerald-500 bg-emerald-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300'">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Option A: Official Meta Cloud</span>
+              <input type="radio" name="whatsappProvider" value="META_CLOUD" x-model="whatsappProvider" class="text-emerald-600">
+            </div>
+            <p class="text-[11px] text-slate-600">
+              Meta Graph API v20.0 সরাসরি কানেকশন। Phone ID ও Permanent System User Token প্রয়োজন।
+            </p>
+          </label>
+
+          <!-- Option B Card -->
+          <label class="p-4 rounded-2xl border cursor-pointer transition flex flex-col justify-between space-y-2"
+            :class="whatsappProvider === 'N8N_BRIDGE' ? 'border-emerald-500 bg-emerald-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300'">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Option B: n8n Webhook Bridge</span>
+              <input type="radio" name="whatsappProvider" value="N8N_BRIDGE" x-model="whatsappProvider" class="text-emerald-600">
+            </div>
+            <p class="text-[11px] text-slate-600">
+              n8n ওয়েবহুকে JSON পে-লোড ডিসপ্যাচ করে Evolution API, WaSender, Twilio বা Telegram এ ফরোয়ার্ড।
+            </p>
+          </label>
+
+          <!-- Option C: Sandbox -->
+          <label class="p-4 rounded-2xl border cursor-pointer transition flex flex-col justify-between space-y-2"
+            :class="whatsappProvider === 'SANDBOX' ? 'border-emerald-500 bg-emerald-50/50 shadow-sm' : 'border-slate-200 hover:border-slate-300'">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Sandbox Simulator</span>
+              <input type="radio" name="whatsappProvider" value="SANDBOX" x-model="whatsappProvider" class="text-emerald-600">
+            </div>
+            <p class="text-[11px] text-slate-600">
+              কোনো লাইভ এপিআই কী ছাড়াই লোকাল ডেমো ও ডেভেলপমেন্ট সিমুলেশন।
+            </p>
+          </label>
+        </div>
+      </div>
+
+      <!-- OPTION A FIELDS: META CLOUD API -->
+      <div x-show="whatsappProvider === 'META_CLOUD'" class="p-5 bg-slate-50/60 rounded-2xl border border-slate-200 space-y-4">
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Option A: Meta WhatsApp Cloud API সেটিংস</h3>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number ID (Meta Graph API) *</label>
+            <input type="text" name="whatsappPhoneId" value="<%= config.whatsappPhoneId || '' %>" placeholder="e.g. 1099238472910" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp Business Account ID (WABA ID) *</label>
+            <input type="text" name="whatsappWabaId" value="<%= config.whatsappWabaId || '' %>" placeholder="e.g. waba_99210291" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+          </div>
+
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Permanent System User Access Token (Graph API)</label>
+            <input type="password" name="whatsappToken" value="<%= config.whatsappToken || '' %>" placeholder="EAAB..." class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+            <p class="text-[11px] text-slate-400 mt-1">টোকেনটি ডেটাবেজে AES-256-GCM অ্যালগরিদমে নিরাপদে এনক্রিপ্ট করে সংরক্ষণ করা হয়।</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OPTION B FIELDS: N8N WEBHOOK BRIDGE -->
+      <div x-show="whatsappProvider === 'N8N_BRIDGE'" class="p-5 bg-slate-50/60 rounded-2xl border border-slate-200 space-y-4">
+        <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Option B: n8n Webhook Bridge সেটিংস</h3>
+        
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp n8n Webhook URL *</label>
+          <input type="url" name="whatsappN8nWebhookUrl" value="<%= config.whatsappN8nWebhookUrl || config.n8nBaseWebhookUrl || '' %>" placeholder="https://n8n.yourdomain.com/webhook/whatsapp-bridge" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+          <p class="text-[11px] text-slate-500 mt-1">n8n এই ওয়েবহুকে পোস্ট হওয়া মেসেজ গ্রহণ করে Evolution API, WaSender বা Twilio-তে ফরোয়ার্ড করবে।</p>
+        </div>
+
+        <!-- JSON Payload Spec Card -->
+        <div class="p-4 bg-slate-900 rounded-xl text-slate-300 text-xs font-mono space-y-2">
+          <span class="text-teal-400 font-bold block text-[11px]">n8n Webhook-এ প্রেরিত স্ট্যান্ডার্ড JSON পে-লোড স্কিমা:</span>
+          <pre class="text-[11px] text-slate-200 overflow-x-auto whitespace-pre-wrap">{
+  "event": "whatsapp.send",
+  "phone": "8801712000001",
+  "student_name": "তাহমিদুর রহমান",
+  "message": "সম্মানিত অভিভাবক, ...",
+  "pdf_url": "https://school.domain.com/receipt/inv-001",
+  "tenant_id": "<%= config.tenantId %>",
+  "timestamp": "2026-11-27T12:00:00.000Z"
+}</pre>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 pt-2">
+        <input type="checkbox" id="whatsappEnabled" name="whatsappEnabled" <%= config.whatsappEnabled ? 'checked' : '' %> class="w-4 h-4 text-emerald-600 rounded">
+        <label for="whatsappEnabled" class="text-xs font-semibold text-slate-700">হোয়াটসঅ্যাপ অটো-মেসেজিং ইঞ্জিন সক্রিয় রাখুন</label>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t">
+        <button type="submit" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          ✓ WhatsApp মাল্টি-প্রোভাইডার কনফিগারেশন সংরক্ষণ করুন
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 3. SMS GATEWAY CONFIG TAB -->
+  <div x-show="activeTab === 'sms'" class="bg-white rounded-b-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">বাংলাদেশি বাল্ক এসএমএস গেটওয়ে কনফিগারেশন</h2>
+        <p class="text-xs text-slate-500">SSL Wireless, BulkSMSBD, GreenWeb ও লোকাল স্যান্ডবক্স সিমুলেটর</p>
+      </div>
+      <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-xs font-semibold">
+        ব্যালেন্স: ৳ <%= Number(config.smsBalance || 0).toFixed(2) %>
+      </span>
+    </div>
+
+    <form action="/settings/communication/sms" method="POST" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">এসএমএস প্রোভাইডার নির্বাচন *</label>
+          <select name="smsProvider" x-model="smsProvider" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-slate-50">
+            <option value="SANDBOX">লোকাল স্যান্ডবক্স সিমুলেটর (Zero-cost Dev / Test)</option>
+            <option value="SSL_WIRELESS">SSL Wireless Push SMS (sslwireless.com)</option>
+            <option value="BULKSMSBD">BulkSMSBD API (bulksmsbd.net)</option>
+            <option value="GREENWEB">GreenWeb SMS (greenweb.com.bd)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">মাস্কিং / সেন্ডার আইডি (Masking / Sender ID) *</label>
+          <input type="text" name="smsSenderId" value="<%= config.smsSenderId || 'RMSC_EDU' %>" required placeholder="e.g. RMSC_EDU" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+        </div>
+
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 mb-1">API কী / টোকেন (API Key / Token)</label>
+          <input type="password" name="smsApiKey" value="<%= config.smsApiKey || '' %>" placeholder="গেটওয়ে থেকে প্রাপ্ত গোপন API Key" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+          <p class="text-[11px] text-slate-400 mt-1">ডেটাবেজে AES-256-GCM অ্যালগরিদমে এনক্রিপ্ট করে সংরক্ষণ করা হয়।</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">ইউজারনেম (SSL Wireless-এর ক্ষেত্রে)</label>
+          <input type="text" name="smsUsername" value="<%= config.smsUsername || '' %>" placeholder="e.g. rmsc_user" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">পাসওয়ার্ড (SSL Wireless-এর ক্ষেত্রে)</label>
+          <input type="password" name="smsPassword" value="<%= config.smsPassword || '' %>" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 pt-2">
+        <input type="checkbox" id="smsEnabled" name="smsEnabled" <%= config.smsEnabled ? 'checked' : '' %> class="w-4 h-4 text-indigo-600 rounded">
+        <label for="smsEnabled" class="text-xs font-semibold text-slate-700">স্বয়ংক্রিয় এসএমএস নোটিফিকেশন সার্ভিস সক্রিয় রাখুন</label>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t">
+        <button type="submit" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          ✓ SMS সেটিংস সংরক্ষণ করুন
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 4. N8N WORKFLOW AUTOMATION TAB -->
+  <div x-show="activeTab === 'n8n'" class="bg-white rounded-b-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">n8n ওয়ার্কফ্লো ও ইভেন্ট ওয়েবহুক ইন্টিগ্রেশন</h2>
+        <p class="text-xs text-slate-500">শিক্ষার্থী অনুপস্থিতি, ফি জেনারেশন ও রেজাল্ট ইভেন্টে n8n অটোমেশন ট্রিগার</p>
+      </div>
+      <span class="px-2.5 py-1 bg-teal-50 text-teal-700 border border-teal-200 rounded-lg text-xs font-semibold">
+        n8n Webhook Engine Ready
+      </span>
+    </div>
+
+    <form action="/settings/communication/n8n" method="POST" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">n8n বেস ওয়েবহুক URL (Base Webhook URL) *</label>
+          <input type="url" name="n8nBaseWebhookUrl" value="<%= config.n8nBaseWebhookUrl || 'https://n8n.rizexems.com/webhook/edu-events' %>" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">সিক্রেট টোকেন (X-N8N-Webhook-Secret) *</label>
+          <input type="text" name="n8nWebhookSecret" value="<%= config.n8nWebhookSecret || 'sec_n8n_rmsc_998822' %>" required class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 font-mono">
+        </div>
+
+        <!-- Event Webhook Overrides -->
+        <div class="sm:col-span-2 space-y-4 pt-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">নির্দিষ্ট ইভেন্ট ওয়েবহুক লিঙ্কসমূহ (Event Overrides)</h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">১. student.absent (অনুপস্থিতি ইভেন্ট)</label>
+              <input type="url" name="url_student_absent" value="<%= (config.n8nEventUrls && config.n8nEventUrls.STUDENT_ABSENT) || '' %>" placeholder="https://n8n.../webhook/absent-alert" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">২. fee.invoice_generated (নতুন ফি নির্ধারণ)</label>
+              <input type="url" name="url_invoice_generated" value="<%= (config.n8nEventUrls && config.n8nEventUrls.FEE_INVOICE_GENERATED) || '' %>" placeholder="https://n8n.../webhook/fee-invoice" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">৩. fee.payment_received (ফি আদায় ও মানি রশিদ)</label>
+              <input type="url" name="url_payment_received" value="<%= (config.n8nEventUrls && config.n8nEventUrls.FEE_PAYMENT_RECEIVED) || '' %>" placeholder="https://n8n.../webhook/fee-receipt" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-700 mb-1">৪. fee.defaulter_reminder (বকেয়া তাগাদা ক্রন)</label>
+              <input type="url" name="url_defaulter_reminder" value="<%= (config.n8nEventUrls && config.n8nEventUrls.FEE_DEFAULTER_REMINDER) || '' %>" placeholder="https://n8n.../webhook/fee-defaulter" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            </div>
+
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-700 mb-1">৫. exam.result_published (পরীক্ষার ফলাফল ও মার্কশিট)</label>
+              <input type="url" name="url_result_published" value="<%= (config.n8nEventUrls && config.n8nEventUrls.EXAM_RESULT_PUBLISHED) || '' %>" placeholder="https://n8n.../webhook/exam-result" class="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 font-mono">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3 pt-2">
+        <input type="checkbox" id="n8nEnabled" name="n8nEnabled" <%= config.n8nEnabled ? 'checked' : '' %> class="w-4 h-4 text-teal-600 rounded">
+        <label for="n8nEnabled" class="text-xs font-semibold text-slate-700">n8n ইভেন্ট ওয়েবহুক ডিসপ্যাচার সক্রিয় রাখুন</label>
+      </div>
+
+      <div class="flex justify-end pt-4 border-t">
+        <button type="submit" class="px-6 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold shadow-sm transition">
+          ✓ n8n কনফিগারেশন সংরক্ষণ করুন
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 5. NOTIFICATION TEMPLATES TAB -->
+  <div x-show="activeTab === 'templates'" class="bg-white rounded-b-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">ডায়নামিক নোটিফিকেশন টেমপ্লেটসমূহ</h2>
+        <p class="text-xs text-slate-500">বাংলা ও ইংরেজি ডায়নামিক এসএমএস ও হোয়াটসঅ্যাপ বার্তা কাস্টমাইজেশন</p>
+      </div>
+    </div>
+
+    <!-- Dynamic Tags Cheatsheet -->
+    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+      <div class="font-bold text-slate-800 mb-1.5">উপলব্ধ ডায়নামিক ট্যাগসমূহ (Dynamic Variables):</div>
+      <div class="flex flex-wrap gap-2 font-mono">
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{student_name}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{roll}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{class_name}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{date}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{total_amount}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{due_balance}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{due_date}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{receipt_number}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{payment_url}}</span>
+        <span class="px-2 py-0.5 bg-white border border-slate-300 rounded text-indigo-700">{{institute_name}}</span>
+      </div>
+    </div>
+
+    <!-- Templates Grid -->
+    <div class="space-y-6">
+      <% templates.forEach(tmpl => { %>
+        <form action="/settings/communication/templates" method="POST" class="p-5 rounded-2xl border border-slate-200 hover:border-indigo-300 transition space-y-4">
+          <input type="hidden" name="eventType" value="<%= tmpl.eventType %>">
+          <input type="hidden" name="channel" value="<%= tmpl.channel || 'SMS' %>">
+          <input type="hidden" name="name" value="<%= tmpl.name %>">
+
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 font-mono">
+                <%= tmpl.eventType %>
+              </span>
+              <h3 class="font-bold text-sm text-slate-900"><%= tmpl.name %></h3>
+            </div>
+            <button type="submit" class="px-3 py-1 bg-slate-800 hover:bg-indigo-600 text-white rounded-lg text-xs font-semibold transition">
+              আপডেট সেভ
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">বাংলা বার্তা (Bangla Unicode)</label>
+              <textarea name="templateBn" rows="3" required class="w-full p-2.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"><%= tmpl.templateBn %></textarea>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ইংরেজি বার্তা (English GSM)</label>
+              <textarea name="templateEn" rows="3" required class="w-full p-2.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"><%= tmpl.templateEn %></textarea>
+            </div>
+          </div>
+        </form>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- 6. COMMUNICATION AUDIT LOGS TAB (Step 10 MessageLog) -->
+  <div x-show="activeTab === 'logs'" class="bg-white rounded-b-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">মেসেজিং অডিট হিস্টোরি ও লগ (MessageLog)</h2>
+        <p class="text-xs text-slate-500">সকল প্রেরিত এসএমএস, হোয়াটসঅ্যাপ ও ওয়েবহুক ট্র্যাকিং রেকর্ড ও প্রোভাইডার রেসপন্স</p>
+      </div>
+      <div class="text-xs text-slate-500">
+        মোট রেকর্ড: <strong class="text-slate-800"><%= pagination.total %></strong>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <form action="/settings/communication" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+      <div>
+        <input type="text" name="search" value="<%= filters.search || '' %>" placeholder="নম্বর বা নাম দিয়ে খুঁজুন..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300">
+      </div>
+      <div>
+        <select name="channel" class="w-full px-3 py-1.5 rounded-lg border border-slate-300">
+          <option value="">সকল চ্যানেল (All Channels)</option>
+          <option value="WHATSAPP" <%= filters.channel === 'WHATSAPP' ? 'selected' : '' %>>WhatsApp</option>
+          <option value="SMS" <%= filters.channel === 'SMS' ? 'selected' : '' %>>SMS</option>
+          <option value="N8N_WEBHOOK" <%= filters.channel === 'N8N_WEBHOOK' ? 'selected' : '' %>>n8n Webhook</option>
+        </select>
+      </div>
+      <div>
+        <select name="status" class="w-full px-3 py-1.5 rounded-lg border border-slate-300">
+          <option value="">সকল অবস্থা (All Status)</option>
+          <option value="SENT" <%= (filters.status === 'SENT' || filters.status === 'DELIVERED') ? 'selected' : '' %>>সফল (SENT)</option>
+          <option value="FAILED" <%= filters.status === 'FAILED' ? 'selected' : '' %>>ব্যর্থ (FAILED)</option>
+        </select>
+      </div>
+      <div class="flex space-x-2">
+        <button type="submit" class="flex-1 bg-slate-900 text-white font-semibold rounded-lg py-1.5">ফিল্টার</button>
+        <a href="/settings/communication" class="px-3 bg-white border border-slate-300 rounded-lg flex items-center justify-center text-slate-600">রিসেট</a>
+      </div>
+    </form>
+
+    <!-- Logs Table -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-50 text-slate-600 uppercase font-semibold border-b">
+          <tr>
+            <th class="py-2.5 px-4">চ্যানেল ও প্রোভাইডার</th>
+            <th class="py-2.5 px-4">প্রাপক (E.164)</th>
+            <th class="py-2.5 px-4">শিক্ষার্থী</th>
+            <th class="py-2.5 px-4">বার্তার বিবরণ</th>
+            <th class="py-2.5 px-4">অবস্থা</th>
+            <th class="py-2.5 px-4">সময়</th>
+            <th class="py-2.5 px-4 text-right">রেসপন্স</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-slate-700">
+          <% if (logs && logs.length > 0) { %>
+            <% logs.forEach(l => { %>
+              <tr class="hover:bg-slate-50/70">
+                <td class="py-2.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold <%= l.channel === 'SMS' ? 'bg-indigo-100 text-indigo-800' : (l.channel === 'WHATSAPP' ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-800') %>">
+                    <%= l.channel %>
+                  </span>
+                  <span class="block text-[10px] text-slate-400 font-mono mt-0.5"><%= l.provider || '—' %></span>
+                </td>
+                <td class="py-2.5 px-4 font-mono text-slate-900 truncate max-w-[150px]">
+                  <%= l.recipient %>
+                </td>
+                <td class="py-2.5 px-4 text-slate-700">
+                  <%= l.studentName || '—' %>
+                </td>
+                <td class="py-2.5 px-4 text-slate-600 max-w-[240px] truncate" title="<%= l.messageBody %>">
+                  <%= l.messageBody %>
+                </td>
+                <td class="py-2.5 px-4">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold <%= (l.status === 'SENT' || l.status === 'DELIVERED') ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200' %>">
+                    <%= (l.status === 'SENT' || l.status === 'DELIVERED') ? 'SENT' : 'FAILED' %>
+                  </span>
+                </td>
+                <td class="py-2.5 px-4 text-slate-400 text-[11px] whitespace-nowrap">
+                  <%= new Date(l.timestamp || l.sentAt).toLocaleString('en-GB') %>
+                </td>
+                <td class="py-2.5 px-4 text-right">
+                  <button 
+                    type="button" 
+                    @click="openLogInspector(<%- JSON.stringify(l.providerResponse || l.rawResponse || { status: l.status, error: l.errorMessage, responseCode: l.responseCode }) %>)"
+                    class="px-2 py-1 text-[11px] rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold"
+                  >
+                    Payload
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400">
+                কোনো মেসেজ লগ পাওয়া যায়নি
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PAYLOAD INSPECTOR MODAL -->
+  <div x-show="inspectLogModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
+    <div @click.away="inspectLogModal = false" class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full p-6 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-sm font-bold text-slate-900">গেটওয়ে / ওয়েবহুক প্রোভাইডার রেসপন্স পে-লোড</h3>
+        <button @click="inspectLogModal = false" class="text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+      </div>
+
+      <pre class="bg-slate-950 text-emerald-400 p-4 rounded-xl text-xs font-mono max-h-80 overflow-y-auto whitespace-pre-wrap"
+        x-text="JSON.stringify(selectedLogPayload, null, 2)"></pre>
+
+      <div class="flex justify-end pt-2">
+        <button @click="inspectLogModal = false" class="px-4 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold">
+          বন্ধ করুন
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
