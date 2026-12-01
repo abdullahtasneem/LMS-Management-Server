@@ -615,11 +615,16 @@ class SuperAdminController {
           email: tenant.email || `admin@${tenant.subdomain}.edu.bd`,
           phone: tenant.phone || '',
           fullName: `${tenant.name} Administrator`,
+          designation: 'Principal / Institute Admin',
           role: 'INSTITUTE_ADMIN',
           password,
         });
+        const staffSyncService = require('../services/staffSync.service');
+        await staffSyncService.ensureStaffForUser(admin, tenant);
       } else {
         await userRepository.updatePassword(admin.id, password);
+        const staffSyncService = require('../services/staffSync.service');
+        await staffSyncService.ensureStaffForUser(admin, tenant);
       }
 
       logger.info(`[SuperAdmin] Successfully reset password for Institute Admin (${admin.email || admin.username}) of tenant ${tenant.name} (${tenant.id})`);

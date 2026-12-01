@@ -200,6 +200,14 @@
             <span>ডকুমেন্ট ও আইডি কার্ড</span>
           </a>
 
+          <!-- Step 29: Multi-Template CR80 ID Card Studio & Bulk Print -->
+          <a href="/admin/id-cards" class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+            <svg class="w-5 h-5 mr-3 text-amber-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 9h3.75M15 12h3.75M15 15h3.75M4.5 19.5h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5zm6-10.125a1.875 1.875 0 11-3.75 0 1.875 1.875 0 013.75 0zm1.294 6.336a6.721 6.721 0 01-3.17.789 6.721 6.721 0 01-3.168-.789 3.376 3.376 0 016.338 0z" />
+            </svg>
+            <span class="text-amber-300 font-bold">আইডি কার্ড স্টুডিও (CR80)</span>
+          </a>
+
           <!-- Money Receipt & Print Settings (Step 18) -->
           <a href="/settings/receipt" class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition group">
             <svg class="w-5 h-5 mr-3 text-amber-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -208,12 +216,12 @@
             <span>মানি রিসিট সেটিংস</span>
           </a>
 
-          <!-- Staff & Sub-Admin Management (Step 21) -->
-          <a href="/admin/staff-users" class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition group">
+          <!-- Staff & Sub-Admin Management (Unified Staff-First HR Directory) -->
+          <a href="/admin/hr/staff?tab=ADMINS" class="flex items-center px-3 py-2.5 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition group">
             <svg class="w-5 h-5 mr-3 text-emerald-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
             </svg>
-            <span class="text-emerald-300 font-bold">স্টাফ ও সাব-অ্যাডমিন</span>
+            <span class="text-emerald-300 font-bold">রোল ও সাব-অ্যাডমিন (HR)</span>
           </a>
 
           <!-- Role Permission Matrix (Step 19) -->
@@ -408,7 +416,7 @@
         <a href="/academic/subjects" class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-slate-800">বিষয়তালিকা</a>
       <% } %>
       <% if (hasPerm('settings.manage')) { %>
-        <a href="/admin/staff-users" class="flex items-center px-3 py-2 rounded-lg text-emerald-400 hover:bg-slate-800">স্টাফ ও সাব-অ্যাডমিন</a>
+        <a href="/admin/hr/staff?tab=ADMINS" class="flex items-center px-3 py-2 rounded-lg text-emerald-400 hover:bg-slate-800">রোল ও সাব-অ্যাডমিন (HR)</a>
         <a href="/settings/permissions" class="flex items-center px-3 py-2 rounded-lg text-indigo-400 hover:bg-slate-800">রোল পারমিশন মেট্রিক্স</a>
       <% } %>
     </div>

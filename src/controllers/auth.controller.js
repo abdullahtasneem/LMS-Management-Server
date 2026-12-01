@@ -6,6 +6,8 @@
 
 const jwt = require('jsonwebtoken');
 const userRepository = require('../repositories/user.repository');
+const hrRepository = require('../repositories/hr.repository');
+const { ACCESS_REVOKED_MSG } = require('../middlewares/auth.middleware');
 const { getRoleDashboardUrl } = require('../middlewares/rbac.middleware');
 const logger = require('../utils/logger');
 
@@ -24,6 +26,8 @@ class AuthController {
     const error = req.query.error
       ? req.query.error === 'unauthorized_google'
         ? 'আপনার গুগল অ্যাকাউন্টটি কোনো অনুমোদিত ব্যবহারকারীর সাথে যুক্ত নয়। নতুন প্রতিষ্ঠান হিসেবে রেজিস্টার করুন।'
+        : req.query.error === 'access_revoked'
+        ? ACCESS_REVOKED_MSG
         : 'প্রদত্ত ইমেইল/মোবাইল নম্বর অথবা পাসওয়ার্ডটি সঠিক নয়।'
       : null;
 
@@ -74,12 +78,27 @@ class AuthController {
         return res.redirect('/auth/login?error=invalid_credentials');
       }
 
-      // Issue JWT Token
+      // Strict Staff Access Revocation Guard (Step 30)
+      const linkedStaff = await hrRepository.findByUserId(user.id);
+      if (user.status !== 'ACTIVE' || (linkedStaff && linkedStaff.hasSystemAccess === false)) {
+        logger.warn(`Blocked login for revoked/inactive account "${user.username}" (${user.role})`);
+        if (req.xhr || req.headers.accept?.includes('json')) {
+          return res.status(403).json({
+            success: false,
+            code: 'ACCESS_REVOKED',
+            message: ACCESS_REVOKED_MSG,
+          });
+        }
+        return res.redirect('/auth/login?error=access_revoked');
+      }
+
+      // Issue JWT Token (with tokenVersion for instant revocation enforcement)
       const token = jwt.sign(
         {
           userId: user.id,
           role: user.role,
           tenantId: user.tenantId,
+          tokenVersion: user.tokenVersion || 0,
         },
         JWT_SECRET,
         { expiresIn: '7d' }

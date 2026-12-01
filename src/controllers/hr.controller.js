@@ -14,6 +14,7 @@ const SELECTABLE_STAFF_ROLES = [
   { key: 'ACCOUNTANT', nameEn: 'Accountant / Cashier', nameBn: 'হিসাবরক্ষক / ক্যাশিয়ার' },
   { key: 'LIBRARIAN', nameEn: 'Librarian', nameBn: 'গ্রন্থাগারিক / লাইব্রেরিয়ান' },
   { key: 'CO_ADMIN', nameEn: 'Co-Admin (Sub-Administrator)', nameBn: 'সাব-অ্যাডমিন / সহকারী প্রধান' },
+  { key: 'INSTITUTE_ADMIN', nameEn: 'Institute Admin (Principal)', nameBn: 'প্রতিষ্ঠান প্রধান / অ্যাডমিন' },
 ];
 
 class HrController {
@@ -23,12 +24,14 @@ class HrController {
   async index(req, res, next) {
     try {
       const tenant = req.tenant;
-      const { category = 'ALL', status = 'ALL', accessStatus = 'ALL', search = '', q = '' } = req.query;
+      const { category = 'ALL', status = 'ALL', accessStatus = 'ALL', roleGroup = '', tab = '', search = '', q = '' } = req.query;
 
+      const activeTab = tab || roleGroup || 'ALL';
       const data = await hrService.getStaffDirectory(tenant.id, {
         category,
         status,
         accessStatus,
+        roleGroup: activeTab,
         search: search || q,
       });
 
@@ -40,11 +43,11 @@ class HrController {
       }
 
       res.render('admin/hr/index', {
-        title: `স্টাফ ও শিক্ষক ব্যবস্থাপনা (HR) - ${tenant.name}`,
+        title: `স্টাফ, রোল ও অ্যাক্সেস ব্যবস্থাপনা (HR) - ${tenant.name}`,
         tenant,
         ...data,
         selectableRoles: SELECTABLE_STAFF_ROLES,
-        filters: { category, status, accessStatus, search: search || q },
+        filters: { category, status, accessStatus, tab: activeTab, search: search || q },
       });
     } catch (err) {
       logger.error('[HrController] index error:', err);
@@ -151,7 +154,7 @@ class HrController {
     try {
       const tenant = req.tenant;
       const { id } = req.params;
-      const deleted = await hrService.deleteStaffMember(tenant.id, id);
+      const deleted = await hrService.deleteStaffMember(tenant.id, id, req.user);
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.json({
@@ -185,13 +188,18 @@ class HrController {
       const { id } = req.params;
       const { email, phone, password, role, customPermissions } = req.body;
 
-      const result = await hrService.grantAccess(tenant.id, id, {
-        email,
-        phone,
-        password,
-        role,
-        customPermissions,
-      });
+      const result = await hrService.grantAccess(
+        tenant.id,
+        id,
+        {
+          email,
+          phone,
+          password,
+          role,
+          customPermissions,
+        },
+        req.user
+      );
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.json({
@@ -229,7 +237,7 @@ class HrController {
     try {
       const tenant = req.tenant;
       const { id } = req.params;
-      const result = await hrService.revokeAccess(tenant.id, id);
+      const result = await hrService.revokeAccess(tenant.id, id, req.user);
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.json({
@@ -247,6 +255,40 @@ class HrController {
       return res.redirect(`/admin/hr/staff/${id}`);
     } catch (err) {
       logger.error('[HrController] revokeAccess error:', err);
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(400).json({ success: false, error: err.message });
+      }
+      next(err);
+    }
+  }
+
+  /**
+   * UNIFIED ROLE & ACCESS MANAGEMENT ENDPOINT
+   */
+  async manageAccess(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const { id } = req.params;
+      const result = await hrService.manageAccess(tenant.id, id, req.body, req.user);
+
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.json({
+          success: true,
+          message: result.staff.hasSystemAccess
+            ? `${result.staff.fullName}-এর রোল (${result.staff.role}) ও লগইন অ্যাক্সেস সফলভাবে আপডেট করা হয়েছে।`
+            : `${result.staff.fullName}-এর সফটওয়্যার লগইন এক্সেস বন্ধ করা হয়েছে। এইচআর রেকর্ড সুরক্ষিত রয়েছে।`,
+          staff: result.staff,
+        });
+      }
+
+      req.session = req.session || {};
+      req.session.flash = {
+        type: 'success',
+        message: 'স্টাফ রোল ও অ্যাক্সেস সেটিংস আপডেট হয়েছে।',
+      };
+      return res.redirect('/admin/hr/staff');
+    } catch (err) {
+      logger.error('[HrController] manageAccess error:', err);
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.status(400).json({ success: false, error: err.message });
       }

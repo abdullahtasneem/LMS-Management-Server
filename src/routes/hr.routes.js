@@ -20,9 +20,10 @@ router.post('/staff/:id/update', checkPermission('hr.manage'), (req, res, next) 
 router.delete('/staff/:id', checkPermission('hr.manage'), (req, res, next) => hrController.delete(req, res, next));
 router.post('/staff/:id/delete', checkPermission('hr.manage'), (req, res, next) => hrController.delete(req, res, next));
 
-// 2. On-Demand Software Login Access Provisioning (Exclusively for Institute Admin / Super Admin)
+// 2. On-Demand Software Login Access Provisioning & Unified Role Control (Exclusively for Institute Admin / Super Admin)
 router.post('/staff/:id/grant-access', checkPermission('hr.manage'), (req, res, next) => hrController.grantAccess(req, res, next));
 router.post('/staff/:id/revoke-access', checkPermission('hr.manage'), (req, res, next) => hrController.revokeAccess(req, res, next));
+router.post('/staff/:id/manage-access', checkPermission('hr.manage'), (req, res, next) => hrController.manageAccess(req, res, next));
 router.post('/staff/:id/reset-password', checkPermission('hr.manage'), (req, res, next) => hrController.resetPassword(req, res, next));
 
 // 3. Staff Credentials & Printable Documents

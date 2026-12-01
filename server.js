@@ -151,6 +151,12 @@ app.use((req, res, next) => {
 });
 
 // 8. Application Routes
+const staffSyncService = require('./src/services/staffSync.service');
+// Execute startup Staff-First orphan user synchronization automatically
+staffSyncService.syncAllOrphanInternalUsers().catch((err) => {
+  logger.warn('Startup orphan staff sync warning:', err.message);
+});
+
 app.use('/', routes);
 
 // 9. Error Handling

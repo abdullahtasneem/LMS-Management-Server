@@ -13,7 +13,7 @@ const logger = require('../utils/logger');
 
 class HrService {
   /**
-   * Get Staff Directory with category counts and filters
+   * Get Staff Directory with category counts, role defaults, and filters
    */
   async getStaffDirectory(tenantId, filters = {}) {
     const allStaff = await hrRepository.listStaff(tenantId, {});
@@ -22,19 +22,27 @@ class HrService {
     // Counts
     const counts = {
       total: allStaff.length,
+      admins: allStaff.filter(s => ['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role)).length,
       teaching: allStaff.filter(s => s.category === 'TEACHING').length,
       nonTeaching: allStaff.filter(s => s.category === 'NON_TEACHING').length,
+      supportStaff: allStaff.filter(s => s.category === 'NON_TEACHING' && !['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role)).length,
       withAccess: allStaff.filter(s => s.hasSystemAccess === true).length,
       hrOnly: allStaff.filter(s => s.hasSystemAccess === false).length,
       active: allStaff.filter(s => s.status === 'ACTIVE').length,
       onLeave: allStaff.filter(s => s.status === 'ON_LEAVE').length,
     };
 
+    const roleDefaults = {};
+    ['INSTITUTE_ADMIN', 'CO_ADMIN', 'OFFICE_STAFF', 'ACCOUNTANT', 'TEACHER', 'LIBRARIAN'].forEach((r) => {
+      roleDefaults[r] = permissionRepository.getDefaults(r);
+    });
+
     return {
       staffList: filteredStaff,
       counts,
       modules: permissionRepository.getModules(),
       allPermissionKeys: permissionRepository.getAllKeys(),
+      roleDefaults,
     };
   }
 
@@ -77,22 +85,29 @@ class HrService {
   /**
    * Delete staff member
    */
-  async deleteStaffMember(tenantId, staffId) {
-    return hrRepository.deleteStaff(tenantId, staffId);
+  async deleteStaffMember(tenantId, staffId, actorUser = null) {
+    return hrRepository.deleteStaff(tenantId, staffId, actorUser);
   }
 
   /**
    * ON-DEMAND ACCESS: Grant software login credentials
    */
-  async grantAccess(tenantId, staffId, accessPayload) {
-    return hrRepository.grantAccess(tenantId, staffId, accessPayload);
+  async grantAccess(tenantId, staffId, accessPayload, actorUser = null) {
+    return hrRepository.grantAccess(tenantId, staffId, accessPayload, actorUser);
   }
 
   /**
    * ON-DEMAND ACCESS: Revoke software login credentials
    */
-  async revokeAccess(tenantId, staffId) {
-    return hrRepository.revokeAccess(tenantId, staffId);
+  async revokeAccess(tenantId, staffId, actorUser = null) {
+    return hrRepository.revokeAccess(tenantId, staffId, actorUser);
+  }
+
+  /**
+   * UNIFIED ACCESS & ROLE MANAGEMENT: Toggle login ON/OFF, assign/change role & permissions
+   */
+  async manageAccess(tenantId, staffId, payload, actorUser = null) {
+    return hrRepository.manageAccess(tenantId, staffId, payload, actorUser);
   }
 
   /**

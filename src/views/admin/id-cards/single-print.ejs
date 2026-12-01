@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="<%= config.cardLanguage === 'EN' ? 'en' : 'bn' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Dancing+Script:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+    }
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .cr80-print-slot {
+        width: 54mm !important;
+        height: 85.6mm !important;
+        position: relative !important;
+        overflow: hidden !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .cr80-print-slot .cr80-card {
+        width: 324px !important;
+        height: 514px !important;
+        transform: scale(0.6295) !important;
+        transform-origin: top left !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen p-6 flex flex-col items-center justify-center">
+
+  <!-- Toolbar -->
+  <div class="no-print mb-6 flex flex-wrap items-center gap-3 bg-white px-5 py-3 rounded-2xl shadow-md border border-slate-200">
+    <button onclick="window.print()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow">
+      <span>🖨️ প্রিন্ট করুন (CR80 Print / PDF)</span>
+    </button>
+    <a href="/admin/id-cards" class="inline-flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-4 py-2 rounded-xl text-xs transition">
+      <span>🎨 স্টুডিওতে ফিরে যান</span>
+    </a>
+  </div>
+
+  <!-- CR80 Card Render Area -->
+  <div class="flex flex-wrap items-center justify-center gap-6">
+    <% if (renderSide === 'BOTH') { %>
+      <div class="cr80-print-slot">
+        <%- include('../../partials/id-cards/card-renderer', { card, tenantCtx, config, renderSide: 'FRONT' }) %>
+      </div>
+      <div class="cr80-print-slot">
+        <%- include('../../partials/id-cards/template_2_dual_wave', { card, tenantCtx, config, renderSide: 'BACK' }) %>
+      </div>
+    <% } else { %>
+      <div class="cr80-print-slot">
+        <%- include('../../partials/id-cards/card-renderer', { card, tenantCtx, config, renderSide }) %>
+      </div>
+    <% } %>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+<%- include('./_locals') %>
+<%
+  const lang = (config && config.cardLanguage === 'EN') ? 'EN' : 'BN';
+  const fv = (config && config.fieldVisibility) ? config.fieldVisibility : {};
+  const codeType = config.codeType || fv.code_type || 'QR_CODE';
+  const t = (bn, en) => (lang === 'BN' ? (bn || en) : (en || bn));
+  const displayInstituteName = lang === 'BN' ? (tenantCtx.nameBn || tenantCtx.name) : tenantCtx.name;
+  const displayPersonName = lang === 'BN' ? (card.fullNameBn || card.fullName) : card.fullName;
+  const displayClassOrDept = lang === 'BN' ? (card.classOrDeptBn || card.classOrDept) : card.classOrDept;
+  const displaySignatory = lang === 'BN' ? (config.signatoryTitleBn || 'অধ্যক্ষ') : (config.signatoryTitle || 'Principal');
+  const sideMode = typeof renderSide !== 'undefined' ? renderSide : 'BOTH';
+%>
+
+<!-- TEMPLATE 2: CLEAN DOUBLE-SIDED WAVE LAYOUT (CR80 Portrait 324x514 Front + Back) -->
+<div class="inline-flex flex-wrap items-center justify-center gap-4" data-template-id="TEMPLATE_2_DUAL_WAVE">
+
+  <% if (sideMode === 'FRONT' || sideMode === 'BOTH') { %>
+  <!-- ================= FRONT SIDE ================= -->
+  <div
+    class="cr80-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
+    data-card-side="front"
+    style="
+      width: 324px;
+      height: 514px;
+      border-radius: 16px;
+      font-family: <%= lang === 'BN' ? "'Hind Siliguri', 'Inter', sans-serif" : "'Inter', sans-serif" %>;
+      --brand-primary: <%= config.primaryColor || '#2E1A5B' %>;
+      --brand-secondary: <%= config.secondaryColor || '#D9D9DF' %>;
+      --brand-accent: <%= config.accentColor || '#A78BFA' %>;
+      --brand-text: <%= config.textOnPrimary || '#FFFFFF' %>;
+    "
+  >
+    <!-- Top Slot Punch Guide -->
+    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-2 rounded-full bg-slate-100 border border-slate-300 z-20"></div>
+
+    <!-- Top Purple Corner Curves -->
+    <svg viewBox="0 0 324 88" class="w-full shrink-0" style="height: 82px;" preserveAspectRatio="none">
+      <path d="M0 0 H112 C75 32 45 55 0 65 Z" fill="var(--brand-primary)"/>
+      <path d="M324 0 H212 C249 32 279 55 324 65 Z" fill="var(--brand-primary)"/>
+      <path d="M0 0 H324 V14 C235 42 89 42 0 14 Z" fill="var(--brand-primary)" opacity="0.18"/>
+    </svg>
+
+    <!-- Upper White Body: Pill Badge + Centered Circular Portrait + Name + Compact Details -->
+    <div class="relative z-10 flex-1 flex flex-col items-center px-5 -mt-8 text-center">
+      <!-- Small Primary Pill Badge -->
+      <% if (fv.class_or_department !== false) { %>
+        <span
+          class="inline-block px-3.5 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider shadow-sm mb-2"
+          style="background-color: var(--brand-primary); color: var(--brand-text);"
+        >
+          <%= card.entityType === 'STUDENT' ? t('শ্রেণি: ', 'CLASS: ') : '' %><%= displayClassOrDept %>
+        </span>
+      <% } %>
+
+      <!-- Circular Student Portrait Ringed in Primary Color -->
+      <div
+        class="w-[116px] h-[116px] rounded-full overflow-hidden bg-white p-1 shadow-md shrink-0"
+        style="border: 4px solid var(--brand-primary);"
+      >
+        <div class="w-full h-full rounded-full overflow-hidden bg-slate-50">
+          <%- include('./_photo', { card, config, imgClass: 'w-full h-full object-cover' }) %>
+        </div>
+      </div>
+
+      <!-- Bold Primary Uppercase Name -->
+      <h3
+        class="mt-2.5 text-[15.5px] font-extrabold uppercase tracking-tight leading-tight w-full truncate"
+        style="color: var(--brand-primary);"
+      >
+        <%= displayPersonName %>
+      </h3>
+
+      <% if (fv.roll_or_id !== false) { %>
+        <span class="mt-0.5 font-mono text-[10px] font-bold text-slate-600">
+          <%= t('আইডি:', 'ID:') %> <%= card.idCode %>
+        </span>
+      <% } %>
+
+      <!-- Centered Compact Details -->
+      <div class="w-full mt-2 space-y-1 text-[9.5px] text-slate-700 leading-snug">
+        <% if (fv.father_name !== false && card.fatherName && card.fatherName !== 'N/A') { %>
+          <p class="truncate">
+            <span class="font-semibold text-slate-400"><%= t('পিতা:', 'Father:') %></span>
+            <span class="font-bold text-slate-800"><%= card.fatherName %></span>
+          </p>
+        <% } %>
+        <% if (fv.mother_name === true && card.motherName && card.motherName !== 'N/A') { %>
+          <p class="truncate">
+            <span class="font-semibold text-slate-400"><%= t('মাতা:', 'Mother:') %></span>
+            <span class="font-bold text-slate-800"><%= card.motherName %></span>
+          </p>
+        <% } %>
+        <% if (fv.dob !== false || fv.blood_group !== false) { %>
+          <p>
+            <% if (fv.dob !== false) { %>
+              <span class="font-semibold text-slate-400"><%= t('জন্ম:', 'DOB:') %></span>
+              <span class="font-bold text-slate-800"><%= card.dob %></span>
+            <% } %>
+            <% if (fv.dob !== false && fv.blood_group !== false) { %> <span class="text-slate-300 mx-1">|</span> <% } %>
+            <% if (fv.blood_group !== false) { %>
+              <span class="font-semibold text-slate-400"><%= t('রক্ত:', 'Blood:') %></span>
+              <span class="font-extrabold text-rose-700"><%= card.bloodGroup %></span>
+            <% } %>
+          </p>
+        <% } %>
+        <% if (fv.guardian_phone !== false) { %>
+          <p class="font-mono">
+            <span class="font-sans font-semibold text-slate-400"><%= t('যোগাযোগ:', 'Contact:') %></span>
+            <span class="font-bold text-slate-900"><%= card.phone %></span>
+          </p>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Bottom Sweeping Silver-Gray & Deep Primary Wave Footer -->
+    <div class="relative z-10 w-full shrink-0" style="height: 124px;">
+      <svg viewBox="0 0 324 124" class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+        <!-- Silver-Gray Upper Wave -->
+        <path d="M0 32 C95 0 229 58 324 16 L 324 124 L 0 124 Z" fill="var(--brand-secondary)"/>
+        <!-- Primary Lower Wave -->
+        <path d="M0 48 C105 18 219 70 324 30 L 324 124 L 0 124 Z" fill="var(--brand-primary)"/>
+      </svg>
+
+      <!-- Centered White Circular Emblem + School Name & Address -->
+      <div class="relative z-10 h-full flex flex-col items-center justify-end pb-3.5 px-4 text-center">
+        <% if (config.showInstituteLogo) { %>
+          <div class="w-11 h-11 rounded-full bg-white p-1 shadow-md border-2 border-white mb-1 flex items-center justify-center overflow-hidden">
+            <%- include('./_crest', { tenantCtx }) %>
+          </div>
+        <% } %>
+        <h4 class="text-[11.5px] font-extrabold uppercase tracking-wide leading-tight truncate max-w-[270px]" style="color: var(--brand-text);">
+          <%= displayInstituteName %>
+        </h4>
+        <p class="text-[8.5px] opacity-90 truncate max-w-[260px] mt-0.5" style="color: var(--brand-text);">
+          <%= tenantCtx.address %>
+        </p>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+  <% if (sideMode === 'BACK' || sideMode === 'BOTH') { %>
+  <!-- ================= BACK SIDE ================= -->
+  <div
+    class="cr80-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
+    data-card-side="back"
+    style="
+      width: 324px;
+      height: 514px;
+      border-radius: 16px;
+      font-family: <%= lang === 'BN' ? "'Hind Siliguri', 'Inter', sans-serif" : "'Inter', sans-serif" %>;
+      --brand-primary: <%= config.primaryColor || '#2E1A5B' %>;
+      --brand-secondary: <%= config.secondaryColor || '#D9D9DF' %>;
+      --brand-accent: <%= config.accentColor || '#A78BFA' %>;
+      --brand-text: <%= config.textOnPrimary || '#FFFFFF' %>;
+    "
+  >
+    <!-- Top Slot Punch Guide -->
+    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-2 rounded-full bg-slate-100 border border-slate-300 z-20"></div>
+
+    <!-- Subtle Primary Top-Right Curve -->
+    <svg viewBox="0 0 324 56" class="w-full shrink-0" style="height: 52px;" preserveAspectRatio="none">
+      <path d="M165 0 H324 V52 C272 26 225 18 165 0 Z" fill="var(--brand-primary)"/>
+      <path d="M195 0 H324 V36 C280 18 238 12 195 0 Z" fill="var(--brand-secondary)" opacity="0.35"/>
+    </svg>
+
+    <!-- Upper White Section: Left-Aligned Uppercase Info Block + Verification Code -->
+    <div class="relative z-10 flex-1 px-6 -mt-3 flex flex-col justify-between pb-2">
+      <div class="space-y-1.5 text-left">
+        <div class="text-[10px] font-extrabold uppercase tracking-widest pb-1 border-b border-slate-200" style="color: var(--brand-primary);">
+          <%= t('ব্যক্তিগত ও জরুরি তথ্য', 'CARDHOLDER DETAILS') %>
+        </div>
+
+        <div class="space-y-1.5 text-[9.5px] uppercase text-slate-800 pt-1">
+          <div>
+            <span class="block text-[8px] font-bold text-slate-400"><%= t('পূর্ণ নাম', 'NAME') %></span>
+            <span class="font-extrabold text-slate-900 text-[11px]"><%= displayPersonName %></span>
+          </div>
+
+          <% if (fv.address !== false) { %>
+            <div>
+              <span class="block text-[8px] font-bold text-slate-400"><%= t('বর্তমান ঠিকানা', 'PRESENT ADDRESS') %></span>
+              <span class="font-semibold text-slate-700 leading-tight block"><%= card.address %></span>
+            </div>
+          <% } %>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <% if (fv.guardian_phone !== false) { %>
+              <div>
+                <span class="block text-[8px] font-bold text-slate-400"><%= t('মোবাইল নম্বর', 'MOBILE') %></span>
+                <span class="font-mono font-bold text-slate-900"><%= card.phone %></span>
+              </div>
+            <% } %>
+            <% if (fv.issue_date !== false) { %>
+              <div>
+                <span class="block text-[8px] font-bold text-slate-400"><%= t('ইস্যু / যোগদান', 'ISSUE / DOJ') %></span>
+                <span class="font-bold text-slate-900"><%= card.issueDate %></span>
+              </div>
+            <% } %>
+          </div>
+
+          <% if (fv.validity_date !== false) { %>
+            <div>
+              <span class="block text-[8px] font-bold text-slate-400"><%= t('মেয়াদ উত্তীর্ণ', 'VALID UNTIL') %></span>
+              <span class="font-bold text-slate-900"><%= card.validityDate %></span>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Dynamic QR / Barcode + Principal Signature -->
+      <div class="flex items-end justify-between gap-2 pt-2 border-t border-slate-100">
+        <% if (codeType === 'QR_CODE') { %>
+          <div class="flex items-center gap-2">
+            <div class="p-1 bg-white rounded-lg border border-slate-200 shadow-sm">
+              <img src="<%= card.qrCodeDataURI %>" alt="Verification QR" class="w-16 h-16">
+            </div>
+            <div class="text-[8px] text-slate-500 leading-tight max-w-[90px]">
+              <span class="font-bold block text-slate-700"><%= t('যাচাই করুন', 'SCAN TO VERIFY') %></span>
+              <span><%= card.idCode %></span>
+            </div>
+          </div>
+        <% } else if (codeType === 'BARCODE') { %>
+          <div class="w-[155px] bg-white p-1 rounded border border-slate-200">
+            <%- card.barcodeSvg %>
+          </div>
+        <% } else { %>
+          <div class="text-[8.5px] text-slate-500 max-w-[160px]">
+            <%= t('কার্ডটি পাওয়া গেলে নিকটস্থ অফিসে জমা দিন।', 'If found, please return to the institute office.') %>
+          </div>
+        <% } %>
+
+        <% if (config.showPrincipalSignature) { %>
+          <div class="text-center shrink-0">
+            <% if (config.principalSignatureUrl) { %>
+              <img src="<%= config.principalSignatureUrl %>" alt="Signature" class="h-6 mx-auto object-contain">
+            <% } else { %>
+              <div class="text-[11px] italic font-semibold leading-none mb-0.5" style="font-family: 'Dancing Script', cursive; color: var(--brand-primary);">
+                Principal
+              </div>
+            <% } %>
+            <div class="border-t border-slate-400 pt-0.5 px-2 text-[8px] font-bold uppercase text-slate-600">
+              <%= displaySignatory %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Matching Silver-Gray & Deep Primary Lower Half with Crest & Contact -->
+    <div class="relative z-10 w-full shrink-0" style="height: 152px;">
+      <svg viewBox="0 0 324 152" class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+        <path d="M0 24 C108 62 216 -4 324 30 L 324 152 L 0 152 Z" fill="var(--brand-secondary)"/>
+        <path d="M0 44 C112 78 212 12 324 46 L 324 152 L 0 152 Z" fill="var(--brand-primary)"/>
+      </svg>
+
+      <div class="relative z-10 h-full flex flex-col items-center justify-end pb-4 px-5 text-center">
+        <% if (config.showInstituteLogo) { %>
+          <div class="w-11 h-11 rounded-full bg-white p-1 shadow-md border-2 border-white mb-1.5 flex items-center justify-center overflow-hidden">
+            <%- include('./_crest', { tenantCtx }) %>
+          </div>
+        <% } %>
+        <h4 class="text-[11px] font-extrabold uppercase tracking-wide leading-tight truncate max-w-[270px]" style="color: var(--brand-text);">
+          <%= displayInstituteName %>
+        </h4>
+        <p class="text-[8.5px] opacity-90 mt-0.5 font-mono" style="color: var(--brand-text);">
+          <%= tenantCtx.phone %> • <%= tenantCtx.website %>
+        </p>
+        <p class="text-[8px] opacity-80 truncate max-w-[260px]" style="color: var(--brand-text);">
+          <%= tenantCtx.address %>
+        </p>
+      </div>
+    </div>
+  </div>
+  <% } %>
+</div>

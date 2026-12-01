@@ -18,7 +18,10 @@
     counts: counts || {},
     selectableRoles: selectableRoles || [],
     modules: modules || [],
-    filters: filters || {}
+    roleDefaults: typeof roleDefaults !== 'undefined' ? roleDefaults : {},
+    filters: filters || {},
+    currentUserId: (typeof currentUser !== 'undefined' && currentUser) ? currentUser.id : null,
+    currentUserRole: (typeof currentUser !== 'undefined' && currentUser) ? currentUser.role : 'INSTITUTE_ADMIN'
   }) %>
 </script>
 
@@ -119,25 +122,34 @@
     </div>
   </div>
 
-  <!-- Filters & Controls Bar -->
-  <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+  <!-- Filters & Controls Bar (Staff-First Unified Directory Tabs) -->
+  <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
     
-    <!-- Category & Access Filter Tabs -->
+    <!-- Filter Tabs -->
     <div class="flex items-center gap-1.5 flex-wrap">
-      <!-- Category Filter -->
       <button 
         type="button" 
-        @click="setCategory('ALL')" 
-        :class="activeCategory === 'ALL' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        @click="setFilterTab('ALL')" 
+        :class="activeFilterTab === 'ALL' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
         class="px-3 py-1.5 rounded-lg text-xs transition"
       >
-        সকল ক্যাটাগরি (<span x-text="counts.total || 0"></span>)
+        সকল স্টাফ (<span x-text="counts.total || 0"></span>)
       </button>
 
       <button 
         type="button" 
-        @click="setCategory('TEACHING')" 
-        :class="activeCategory === 'TEACHING' ? 'bg-indigo-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        @click="setFilterTab('ADMINS')" 
+        :class="activeFilterTab === 'ADMINS' ? 'bg-purple-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
+      >
+        <span>🛡️ অ্যাডমিন ও সাব-অ্যাডমিন</span>
+        <span class="text-[10px] opacity-80" x-text="'(' + (counts.admins || 0) + ')'"></span>
+      </button>
+
+      <button 
+        type="button" 
+        @click="setFilterTab('TEACHERS')" 
+        :class="activeFilterTab === 'TEACHERS' ? 'bg-blue-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
         class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
       >
         <span>👨‍🏫 শিক্ষকবৃন্দ</span>
@@ -146,25 +158,33 @@
 
       <button 
         type="button" 
-        @click="setCategory('NON_TEACHING')" 
-        :class="activeCategory === 'NON_TEACHING' ? 'bg-teal-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        @click="setFilterTab('SUPPORT')" 
+        :class="activeFilterTab === 'SUPPORT' ? 'bg-teal-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
         class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
       >
-        <span>🛠️ নন-টিচিং স্টাফ</span>
-        <span class="text-[10px] opacity-80" x-text="'(' + (counts.nonTeaching || 0) + ')'"></span>
+        <span>🛠️ সহায়ক স্টাফ</span>
+        <span class="text-[10px] opacity-80" x-text="'(' + (counts.supportStaff || 0) + ')'"></span>
       </button>
 
-      <div class="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1 hidden sm:block"></div>
-
-      <!-- Access Status Filter Dropdown / Pill -->
-      <select 
-        x-model="activeAccess" 
-        class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium focus:outline-none focus:ring-1 focus:ring-emerald-500"
+      <button 
+        type="button" 
+        @click="setFilterTab('WITH_ACCESS')" 
+        :class="activeFilterTab === 'WITH_ACCESS' ? 'bg-emerald-600 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
       >
-        <option value="ALL">অ্যাক্সেস: সকল (All Access)</option>
-        <option value="WITH_ACCESS">🟢 সফটওয়্যার লগইন আছে (With Login)</option>
-        <option value="HR_ONLY">⚪ অফলাইন / শুধুমাত্র HR (No Login)</option>
-      </select>
+        <span>🟢 লগইন সক্রিয়</span>
+        <span class="text-[10px] opacity-80" x-text="'(' + (counts.withAccess || 0) + ')'"></span>
+      </button>
+
+      <button 
+        type="button" 
+        @click="setFilterTab('HR_ONLY')" 
+        :class="activeFilterTab === 'HR_ONLY' ? 'bg-slate-800 text-white font-bold shadow-md' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'" 
+        class="px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1"
+      >
+        <span>⚪ লগইন বন্ধ</span>
+        <span class="text-[10px] opacity-80" x-text="'(' + (counts.hrOnly || 0) + ')'"></span>
+      </button>
     </div>
 
     <!-- Search Input -->
@@ -272,41 +292,30 @@
                 </div>
               </td>
 
-              <!-- On-Demand Software Access Status -->
+              <!-- Unified System Role & Login Access Column -->
               <td class="px-4 py-4">
-                <template x-if="staff.hasSystemAccess">
-                  <div class="flex flex-col items-start gap-1">
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                      <span>লগইন সক্রিয় (<span x-text="staff.role"></span>)</span>
-                    </span>
-                    <button 
-                      type="button" 
-                      @click="openManageAccessModal(staff)" 
-                      class="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
-                    >
-                      অ্যাক্সেস বা পাসওয়ার্ড পরিবর্তন
-                    </button>
-                  </div>
-                </template>
+                <div class="flex flex-col items-start gap-1.5">
+                  <!-- Clear Role Badge -->
+                  <span
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border"
+                    :class="getRoleBadge(staff).badgeClass"
+                  >
+                    <span class="w-1.5 h-1.5 rounded-full" :class="staff.hasSystemAccess ? 'bg-emerald-500 animate-pulse' : 'bg-slate-400'"></span>
+                    <span x-text="getRoleBadge(staff).label"></span>
+                  </span>
 
-                <template x-if="!staff.hasSystemAccess">
-                  <div class="flex flex-col items-start gap-1.5">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
-                      <span>⚪ অফলাইন / শুধুমাত্র HR</span>
-                    </span>
-                    <button 
-                      type="button" 
-                      @click="openGrantAccessModal(staff)" 
-                      class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-700 transition flex items-center gap-1"
-                    >
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-                      </svg>
-                      <span>লগইন দিন (Grant Access)</span>
-                    </button>
-                  </div>
-                </template>
+                  <!-- Manage Role & Access Button -->
+                  <button
+                    type="button"
+                    @click="openManageRoleModal(staff)"
+                    class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition flex items-center gap-1"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+                    </svg>
+                    <span>রোল ও অ্যাক্সেস (Manage Role & Access)</span>
+                  </button>
+                </div>
               </td>
 
               <!-- Status -->
@@ -642,11 +651,10 @@
 
             <div x-show="staffForm.grantLoginNow" class="space-y-4 pt-2">
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                
                 <div>
                   <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">সফটওয়্যার রোল (Role) *</label>
-                  <select x-model="staffForm.role" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold">
-                    <template x-for="r in selectableRoles" :key="r.key">
+                  <select x-model="staffForm.role" @change="onNewStaffRoleChange()" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold">
+                    <template x-for="r in selectableRoles.filter(sr => sr.key !== 'INSTITUTE_ADMIN')" :key="r.key">
                       <option :value="r.key" x-text="r.nameEn + ' (' + r.nameBn + ')'"></option>
                     </template>
                   </select>
@@ -656,7 +664,24 @@
                   <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন পাসওয়ার্ড *</label>
                   <input type="text" x-model="staffForm.password" placeholder="কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
                 </div>
+              </div>
 
+              <!-- Optional Granular Permissions on Creation -->
+              <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-2 max-h-44 overflow-y-auto">
+                <div class="text-[11px] font-bold text-slate-600 dark:text-slate-300">মডিউল পারমিশন (Role Permissions)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <template x-for="mod in modules" :key="mod.id">
+                    <div class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1">
+                      <div class="text-[10px] font-bold text-indigo-600 truncate" x-text="mod.nameBn || mod.nameEn || mod.id"></div>
+                      <template x-for="perm in (mod.permissions || [])" :key="perm.key">
+                        <label class="flex items-center gap-1.5 text-[10px] cursor-pointer">
+                          <input type="checkbox" x-model="staffForm.customPermissions[perm.key]" class="accent-emerald-600 rounded">
+                          <span class="truncate" x-text="perm.labelBn || perm.label || perm.key"></span>
+                        </label>
+                      </template>
+                    </div>
+                  </template>
+                </div>
               </div>
             </div>
 
@@ -686,25 +711,25 @@
     </div>
   </dialog>
 
-  <!-- On-Demand Software Access Modal -->
+  <!-- Unified Manage Role & Software Access Modal (Staff-First Control) -->
   <dialog 
     id="accessModal" 
     x-ref="accessModal" 
-    class="p-0 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 backdrop:bg-slate-950/75 max-w-xl w-full overflow-hidden text-slate-800 dark:text-slate-200"
+    class="p-0 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-800 backdrop:bg-slate-950/75 max-w-2xl w-full max-h-[90vh] overflow-hidden text-slate-800 dark:text-slate-200"
   >
-    <div class="flex flex-col">
+    <div class="flex flex-col max-h-[90vh]">
       
       <!-- Header -->
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
         <div>
           <h2 class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
-            <span>সফটওয়্যার অ্যাক্সেস কন্ট্রোল (Software Access)</span>
+            <span>রোল ও সফটওয়্যার অ্যাক্সেস ব্যবস্থাপনা (Manage Role & Access)</span>
           </h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            <span class="font-bold text-slate-700 dark:text-slate-200" x-text="selectedStaff?.fullName"></span> - <span x-text="selectedStaff?.designation"></span>
+            <span class="font-bold text-slate-700 dark:text-slate-200" x-text="selectedStaff?.fullName"></span> · <span x-text="selectedStaff?.designation"></span> (<span class="font-mono" x-text="selectedStaff?.employeeId"></span>)
           </p>
         </div>
         <button 
@@ -714,85 +739,104 @@
         >✕</button>
       </div>
 
-      <!-- Body -->
-      <div class="p-6 space-y-5">
-        
-        <!-- Case A: Currently No Access (Grant Flow) -->
-        <template x-if="selectedStaff && !selectedStaff.hasSystemAccess">
-          <form @submit.prevent="submitGrantAccess" class="space-y-4">
-            <div class="p-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl text-xs text-amber-700 dark:text-amber-300">
-              💡 এই কর্মী বর্তমানে অফলাইনে আছেন। আপনি এখন সফটওয়্যার লগইন আইডি প্রদান করতে পারেন।
+      <!-- Unified Form Body -->
+      <form @submit.prevent="submitManageAccess()" class="p-6 space-y-5 overflow-y-auto flex-1">
+        <!-- Master Software Login ON / OFF Switch -->
+        <div
+          class="p-4 rounded-xl border flex items-center justify-between gap-4"
+          :class="accessForm.hasSystemAccess ? 'bg-emerald-50/80 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700'"
+        >
+          <div>
+            <div class="text-sm font-bold text-slate-900 dark:text-white">সফটওয়্যার লগইন অ্যাক্সেস (Software Login Access)</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+              বন্ধ করলে লগইন সাথে সাথে ব্লক হবে, কিন্তু কর্মীর HR, হাজিরা ও বেতনের রেকর্ড অক্ষুণ্ণ থাকবে।
             </div>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer shrink-0">
+            <input
+              type="checkbox"
+              x-model="accessForm.hasSystemAccess"
+              :disabled="isPrimaryAdminProtected(selectedStaff)"
+              class="w-5 h-5 accent-emerald-600 rounded"
+            />
+            <span class="text-xs font-extrabold uppercase" :class="accessForm.hasSystemAccess ? 'text-emerald-700' : 'text-rose-600'" x-text="accessForm.hasSystemAccess ? 'ON (Active)' : 'OFF (Revoked)'"></span>
+          </label>
+        </div>
 
+        <!-- Self / Primary Admin Protection Banner -->
+        <template x-if="isPrimaryAdminProtected(selectedStaff)">
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-800 text-xs font-semibold">
+            🔒 প্রতিষ্ঠানের প্রাথমিক অ্যাডমিন (Primary Institute Admin) অ্যাকাউন্টের লগইন নিরাপত্তা লক থাকায় এটি নিষ্ক্রিয় করা যাবে না।
+          </div>
+        </template>
+
+        <!-- Role, Credentials & Password (Shown when Login Access is ON) -->
+        <div x-show="accessForm.hasSystemAccess" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন রোল (System Role) *</label>
-              <select x-model="accessForm.role" required class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-bold">
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">সিস্টেম রোল (Role)</label>
+              <select
+                x-model="accessForm.role"
+                @change="onAccessRoleChange()"
+                :disabled="selectedStaff?.role === 'INSTITUTE_ADMIN' && currentUserRole !== 'SUPER_ADMIN'"
+                class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold"
+              >
                 <template x-for="r in selectableRoles" :key="r.key">
-                  <option :value="r.key" x-text="r.nameEn + ' (' + r.nameBn + ')'"></option>
+                  <option :value="r.key" x-text="r.nameEn"></option>
                 </template>
               </select>
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন ইমেইল (বা ইউজারনেম) *</label>
-              <input type="email" x-model="accessForm.email" required placeholder="login@institution.edu.bd" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন ইমেইল / আইডি</label>
+              <input type="text" x-model="accessForm.email" required placeholder="user@school.edu" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800" />
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">লগইন পাসওয়ার্ড *</label>
-              <input type="text" x-model="accessForm.password" required placeholder="পাসওয়ার্ড প্রদান করুন" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none font-mono" />
-            </div>
-
-            <div class="pt-3 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
-              <button type="button" @click="closeAccessModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">বাতিল</button>
-              <button type="submit" :disabled="isSubmitting" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 shadow-lg shadow-emerald-900/30 transition">
-                লগইন সক্রিয় করুন (Grant Access)
-              </button>
-            </div>
-          </form>
-        </template>
-
-        <!-- Case B: Currently Has Access (Manage / Revoke / Password Reset) -->
-        <template x-if="selectedStaff && selectedStaff.hasSystemAccess">
-          <div class="space-y-4">
-            <div class="p-3.5 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex items-center justify-between">
-              <div>
-                <div class="text-xs font-bold text-emerald-800 dark:text-emerald-300">সফটওয়্যার লগইন সক্রিয় রয়েছে</div>
-                <div class="text-[11px] text-emerald-600 dark:text-emerald-400">রোল: <span class="font-bold" x-text="selectedStaff.role"></span> · ইমেইল: <span x-text="selectedStaff.email"></span></div>
-              </div>
-              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-            </div>
-
-            <!-- Password Reset Form -->
-            <form @submit.prevent="submitPasswordReset" class="space-y-3 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40">
-              <div class="text-xs font-bold text-slate-700 dark:text-slate-300">পাসওয়ার্ড রিসেট করুন (Reset Password)</div>
-              <div class="flex gap-2">
-                <input type="text" x-model="passwordResetInput" required placeholder="নতুন পাসওয়ার্ড টাইপ করুন" class="flex-1 px-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
-                <button type="submit" :disabled="isSubmitting" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white transition">
-                  রিসেট
-                </button>
-              </div>
-            </form>
-
-            <!-- Revoke Access Block -->
-            <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/50 dark:bg-rose-950/20 space-y-2">
-              <div class="text-xs font-bold text-rose-700 dark:text-rose-400">সফটওয়্যার অ্যাক্সেস প্রত্যাহার (Revoke Access)</div>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">
-                অ্যাক্সেস প্রত্যাহার করলে এই কর্মীর পোর্টাল লগইন নিষ্ক্রিয় হবে কিন্তু তাঁর এইচআর প্রোফাইল, উপস্থিতি ও বেতনের ইতিহাস ১০০% অক্ষুণ্ণ থাকবে।
-              </p>
-              <button 
-                type="button" 
-                @click="submitRevokeAccess" 
-                :disabled="isSubmitting" 
-                class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white transition flex items-center gap-1.5"
-              >
-                <span>অ্যাক্সেস বন্ধ করুন (Revoke Login)</span>
-              </button>
+              <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase mb-1">পাসওয়ার্ড (পরিবর্তন ঐচ্ছিক)</label>
+              <input type="text" x-model="accessForm.password" placeholder="অপরিবর্তিত রাখতে খালি রাখুন" class="w-full px-3 py-2 rounded-xl text-xs border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono" />
             </div>
           </div>
-        </template>
 
-      </div>
+          <!-- Granular Module Permissions Matrix -->
+          <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-800 dark:text-slate-200">মডিউলভিত্তিক পারমিশন (Granular Permissions)</span>
+              <button type="button" @click="applyRolePermissionPreset()" class="text-[11px] font-bold text-indigo-600 hover:underline">
+                ↺ রোলের ডিফল্ট পারমিশন লোড করুন
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-56 overflow-y-auto p-1">
+              <template x-for="mod in modules" :key="mod.id">
+                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 space-y-1.5">
+                  <div class="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-400" x-text="mod.nameBn || mod.nameEn || mod.id"></div>
+                  <div class="space-y-1">
+                    <template x-for="perm in (mod.permissions || [])" :key="perm.key">
+                      <label class="flex items-center gap-2 text-xs cursor-pointer">
+                        <input type="checkbox" x-model="accessForm.customPermissions[perm.key]" class="accent-indigo-600 rounded">
+                        <span class="text-[11px] text-slate-700 dark:text-slate-300" x-text="perm.labelBn || perm.label || perm.key"></span>
+                      </label>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit Actions -->
+        <div class="pt-3 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" @click="closeAccessModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">বাতিল</button>
+          <button
+            type="submit"
+            :disabled="isSubmitting"
+            class="px-5 py-2.5 rounded-xl text-xs font-bold text-white shadow-lg transition"
+            :class="accessForm.hasSystemAccess ? 'bg-indigo-600 hover:bg-indigo-500' : 'bg-rose-600 hover:bg-rose-500'"
+          >
+            <span x-text="isSubmitting ? 'সংরক্ষণ হচ্ছে...' : (accessForm.hasSystemAccess ? 'রোল ও অ্যাক্সেস সংরক্ষণ করুন' : 'লগইন এক্সেস বন্ধ করুন')"></span>
+          </button>
+        </div>
+      </form>
 
     </div>
   </dialog>
@@ -804,11 +848,24 @@
     Alpine.data('hrStaffDirectory', () => {
       const initData = JSON.parse(document.getElementById('hr-init-data').textContent || '{}');
 
+      const initTab = (() => {
+        if (initData.filters?.tab === 'ADMINS' || initData.filters?.roleGroup === 'ADMINS') return 'ADMINS';
+        if (initData.filters?.category === 'TEACHING') return 'TEACHERS';
+        if (initData.filters?.category === 'NON_TEACHING') return 'SUPPORT';
+        if (initData.filters?.accessStatus === 'WITH_ACCESS') return 'WITH_ACCESS';
+        if (initData.filters?.accessStatus === 'HR_ONLY') return 'HR_ONLY';
+        return 'ALL';
+      })();
+
       return {
         staffList: initData.staffList || [],
         counts: initData.counts || {},
         selectableRoles: initData.selectableRoles || [],
         modules: initData.modules || [],
+        roleDefaults: initData.roleDefaults || {},
+        currentUserId: initData.currentUserId || null,
+        currentUserRole: initData.currentUserRole || 'INSTITUTE_ADMIN',
+        activeFilterTab: initTab,
         activeCategory: initData.filters?.category || 'ALL',
         activeAccess: initData.filters?.accessStatus || 'ALL',
         searchQuery: initData.filters?.search || '',
@@ -845,23 +902,31 @@
           mobileBankingNo: '',
           grantLoginNow: false,
           role: 'TEACHER',
-          password: ''
+          password: '',
+          customPermissions: { ...(initData.roleDefaults?.TEACHER || {}) }
         },
 
         accessForm: {
+          hasSystemAccess: true,
           role: 'TEACHER',
           email: '',
-          password: ''
+          password: '',
+          customPermissions: {}
         },
 
         get filteredStaff() {
           return this.staffList.filter(s => {
-            // Category filter
-            if (this.activeCategory !== 'ALL' && s.category !== this.activeCategory) return false;
-
-            // Access filter
-            if (this.activeAccess === 'WITH_ACCESS' && !s.hasSystemAccess) return false;
-            if (this.activeAccess === 'HR_ONLY' && s.hasSystemAccess) return false;
+            if (this.activeFilterTab === 'ADMINS') {
+              if (!['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role)) return false;
+            } else if (this.activeFilterTab === 'TEACHERS') {
+              if (s.category !== 'TEACHING') return false;
+            } else if (this.activeFilterTab === 'SUPPORT') {
+              if (s.category !== 'NON_TEACHING' || ['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role)) return false;
+            } else if (this.activeFilterTab === 'WITH_ACCESS') {
+              if (!s.hasSystemAccess) return false;
+            } else if (this.activeFilterTab === 'HR_ONLY') {
+              if (s.hasSystemAccess) return false;
+            }
 
             // Search query
             if (this.searchQuery) {
@@ -871,7 +936,8 @@
               const empId = (s.employeeId || '').toLowerCase();
               const phone = (s.phone || '').toLowerCase();
               const desig = (s.designation || '').toLowerCase();
-              if (!name.includes(q) && !nameBn.includes(q) && !empId.includes(q) && !phone.includes(q) && !desig.includes(q)) {
+              const roleStr = (s.role || '').toLowerCase();
+              if (!name.includes(q) && !nameBn.includes(q) && !empId.includes(q) && !phone.includes(q) && !desig.includes(q) && !roleStr.includes(q)) {
                 return false;
               }
             }
@@ -879,12 +945,83 @@
           });
         },
 
+        getRoleBadge(staff) {
+          if (!staff || !staff.hasSystemAccess) {
+            return {
+              label: 'No Login Access',
+              badgeClass: 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
+            };
+          }
+          switch (staff.role) {
+            case 'INSTITUTE_ADMIN':
+              return { label: 'Admin (Principal)', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800' };
+            case 'CO_ADMIN':
+              return { label: 'Sub-Admin', badgeClass: 'bg-indigo-100 text-indigo-800 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800' };
+            case 'TEACHER':
+              return { label: 'Teacher', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800' };
+            case 'ACCOUNTANT':
+              return { label: 'Accountant', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800' };
+            case 'OFFICE_STAFF':
+              return { label: 'Office Staff', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800' };
+            case 'LIBRARIAN':
+              return { label: 'Librarian', badgeClass: 'bg-teal-100 text-teal-800 border-teal-300 dark:bg-teal-950/60 dark:text-teal-300 dark:border-teal-800' };
+            default:
+              return { label: staff.role || 'Staff', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' };
+          }
+        },
+
+        isPrimaryAdminProtected(staff) {
+          if (!staff) return false;
+          if (this.currentUserId && staff.userId === this.currentUserId) return true;
+          if ((staff.isPrimaryAdmin || staff.role === 'INSTITUTE_ADMIN') && this.currentUserRole !== 'SUPER_ADMIN') return true;
+          return false;
+        },
+
+        setFilterTab(tab) {
+          this.activeFilterTab = tab;
+          this.activeCategory = tab === 'TEACHERS' ? 'TEACHING' : (tab === 'SUPPORT' ? 'NON_TEACHING' : 'ALL');
+          this.activeAccess = (tab === 'WITH_ACCESS' || tab === 'HR_ONLY') ? tab : 'ALL';
+        },
+
         setCategory(cat) {
-          this.activeCategory = cat;
+          if (cat === 'TEACHING') this.setFilterTab('TEACHERS');
+          else if (cat === 'NON_TEACHING') this.setFilterTab('SUPPORT');
+          else this.setFilterTab('ALL');
         },
 
         setAccess(acc) {
-          this.activeAccess = acc;
+          if (acc === 'WITH_ACCESS') this.setFilterTab('WITH_ACCESS');
+          else if (acc === 'HR_ONLY') this.setFilterTab('HR_ONLY');
+          else this.setFilterTab('ALL');
+        },
+
+        recomputeCounts() {
+          const all = this.staffList;
+          this.counts = {
+            total: all.length,
+            admins: all.filter(s => ['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role)).length,
+            teaching: all.filter(s => s.category === 'TEACHING').length,
+            nonTeaching: all.filter(s => s.category === 'NON_TEACHING').length,
+            supportStaff: all.filter(s => s.category === 'NON_TEACHING' && !['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role)).length,
+            withAccess: all.filter(s => s.hasSystemAccess === true).length,
+            hrOnly: all.filter(s => s.hasSystemAccess === false).length,
+            active: all.filter(s => s.status === 'ACTIVE').length,
+            onLeave: all.filter(s => s.status === 'ON_LEAVE').length,
+          };
+        },
+
+        onNewStaffRoleChange() {
+          const defaults = this.roleDefaults[this.staffForm.role] || {};
+          this.staffForm.customPermissions = { ...defaults };
+        },
+
+        onAccessRoleChange() {
+          const defaults = this.roleDefaults[this.accessForm.role] || {};
+          this.accessForm.customPermissions = { ...defaults };
+        },
+
+        applyRolePermissionPreset() {
+          this.onAccessRoleChange();
         },
 
         calculateGrossSalary() {
@@ -923,7 +1060,8 @@
             mobileBankingNo: '',
             grantLoginNow: false,
             role: 'TEACHER',
-            password: ''
+            password: '',
+            customPermissions: { ...(this.roleDefaults?.TEACHER || {}) }
           };
           this.$refs.staffFormModal.showModal();
         },
@@ -1002,24 +1140,63 @@
           }
         },
 
-        openGrantAccessModal(staff) {
+        openManageRoleModal(staff) {
           this.selectedStaff = staff;
+          const defaultRole = staff.role || (staff.category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF');
+          const rolePreset = this.roleDefaults[defaultRole] || {};
           this.accessForm = {
-            role: staff.category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF',
-            email: staff.email || `${(staff.employeeId || 'staff').toLowerCase()}@institution.edu`,
-            password: 'TempPassword123!'
+            hasSystemAccess: Boolean(staff.hasSystemAccess),
+            role: defaultRole,
+            email: staff.email || staff.linkedUser?.email || `${(staff.employeeId || 'staff').toLowerCase()}@institution.edu`,
+            password: staff.hasSystemAccess ? '' : 'TempPassword123!',
+            customPermissions: { ...rolePreset, ...(staff.customPermissions || {}) }
           };
           this.$refs.accessModal.showModal();
         },
 
+        openGrantAccessModal(staff) {
+          this.openManageRoleModal(staff);
+        },
+
         openManageAccessModal(staff) {
-          this.selectedStaff = staff;
-          this.passwordResetInput = '';
-          this.$refs.accessModal.showModal();
+          this.openManageRoleModal(staff);
         },
 
         closeAccessModal() {
           this.$refs.accessModal.close();
+        },
+
+        async submitManageAccess() {
+          if (!this.selectedStaff) return;
+          if (!this.accessForm.hasSystemAccess && this.selectedStaff.hasSystemAccess) {
+            if (!confirm(`আপনি কি নিশ্চিত যে ${this.selectedStaff.fullName}-এর সফটওয়্যার লগইন বন্ধ করতে চান?\n\n(তাঁর HR, উপস্থিতি ও বেতনের রেকর্ড অক্ষুণ্ণ থাকবে)`)) {
+              return;
+            }
+          }
+          this.isSubmitting = true;
+          try {
+            const res = await fetch(`/admin/hr/staff/${this.selectedStaff.id}/manage-access`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(this.accessForm)
+            });
+
+            const data = await res.json();
+            if (!res.ok || !data.success) throw new Error(data.error || 'Failed to update role & access');
+
+            const idx = this.staffList.findIndex(s => s.id === this.selectedStaff.id);
+            if (idx !== -1) {
+              this.staffList[idx] = data.staff;
+              this.recomputeCounts();
+            }
+
+            this.closeAccessModal();
+            alert(data.message || 'রোল ও সফটওয়্যার অ্যাক্সেস আপডেট করা হয়েছে!');
+          } catch (err) {
+            alert('ত্রুটি: ' + err.message);
+          } finally {
+            this.isSubmitting = false;
+          }
         },
 
         async submitGrantAccess() {

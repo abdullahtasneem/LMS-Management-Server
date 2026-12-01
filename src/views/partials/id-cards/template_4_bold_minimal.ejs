@@ -1,0 +1,152 @@
+<%- include('./_locals') %>
+<%
+  const lang = (config && config.cardLanguage === 'EN') ? 'EN' : 'BN';
+  const fv = (config && config.fieldVisibility) ? config.fieldVisibility : {};
+  const codeType = config.codeType || fv.code_type || 'QR_CODE';
+  const t = (bn, en) => (lang === 'BN' ? (bn || en) : (en || bn));
+  const displayInstituteName = lang === 'BN' ? (tenantCtx.nameBn || tenantCtx.name) : tenantCtx.name;
+  const displayPersonName = lang === 'BN' ? (card.fullNameBn || card.fullName) : card.fullName;
+  const displayClassOrDept = lang === 'BN' ? (card.classOrDeptBn || card.classOrDept) : card.classOrDept;
+%>
+
+<!-- TEMPLATE 4: HIGH-CONTRAST SOLID BRAND & ASYMMETRIC WAVE QR LAYOUT (CR80 Portrait 324x514) -->
+<div
+  class="cr80-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
+  data-template-id="TEMPLATE_4_BOLD_MINIMAL"
+  style="
+    width: 324px;
+    height: 514px;
+    border-radius: 16px;
+    font-family: <%= lang === 'BN' ? "'Hind Siliguri', 'Inter', sans-serif" : "'Inter', sans-serif" %>;
+    --brand-primary: <%= config.primaryColor || '#FFC400' %>;
+    --brand-secondary: <%= config.secondaryColor || '#111827' %>;
+    --brand-accent: <%= config.accentColor || '#F59E0B' %>;
+    --brand-text: <%= config.textOnPrimary || '#111827' %>;
+  "
+>
+  <!-- UPPER ~68% SOLID BRAND COLOR BACKGROUND WITH GEOMETRIC WAVE WATERMARKS -->
+  <div
+    class="relative w-full overflow-hidden flex flex-col justify-between"
+    style="height: 342px; background-color: var(--brand-primary); color: var(--brand-text);"
+  >
+    <!-- Top Slot Punch Guide -->
+    <div class="absolute top-2.5 left-1/2 -translate-x-1/2 w-10 h-2 rounded-full bg-white/45 border border-black/15 z-20"></div>
+
+    <!-- Subtle Tonal Geometric Wave Watermarks -->
+    <% if (config.showWatermarkLogo) { %>
+      <svg viewBox="0 0 324 342" class="absolute inset-0 w-full h-full pointer-events-none" preserveAspectRatio="none" style="opacity: 0.14;">
+        <path d="M-20 85 Q 90 15 190 95 T 350 65" fill="none" stroke="var(--brand-text)" stroke-width="26"/>
+        <path d="M-20 155 Q 100 85 205 165 T 350 135" fill="none" stroke="var(--brand-text)" stroke-width="22"/>
+        <path d="M-20 225 Q 110 155 220 235 T 350 205" fill="none" stroke="var(--brand-text)" stroke-width="18"/>
+        <circle cx="48" cy="285" r="78" fill="none" stroke="var(--brand-text)" stroke-width="18"/>
+      </svg>
+    <% } %>
+
+    <!-- Top-Right Bold Modern Logo & Institute Name -->
+    <div class="relative z-10 flex items-start justify-end px-5 pt-7 gap-2.5 text-right">
+      <div class="min-w-0 max-w-[195px]">
+        <h2 class="font-black text-[12px] uppercase tracking-tight leading-tight line-clamp-2" style="color: var(--brand-text);">
+          <%= displayInstituteName %>
+        </h2>
+        <p class="text-[8.5px] font-bold uppercase tracking-widest opacity-80 mt-0.5 truncate">
+          <%= config.headerTagline || tenantCtx.code %>
+        </p>
+      </div>
+      <% if (config.showInstituteLogo) { %>
+        <div class="w-10 h-10 rounded-xl bg-white/90 p-1 shadow-sm shrink-0 flex items-center justify-center overflow-hidden">
+          <%- include('./_crest', { tenantCtx }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Clean Portrait Resting on Center-Left Over Sweeping White Wave Divider -->
+    <div class="relative z-10 flex items-end justify-between px-5 flex-1">
+      <div class="w-[172px] h-[222px] rounded-t-2xl overflow-hidden shadow-md bg-white/25 backdrop-blur-[1px] border-2 border-white/50 -mb-1">
+        <%- include('./_photo', { card, config, imgClass: 'w-full h-full object-cover grayscale contrast-115' }) %>
+      </div>
+
+      <!-- Vertical Role Tag Badge on Right Side -->
+      <div class="pb-14 text-right space-y-1.5">
+        <% if (fv.roll_or_id !== false) { %>
+          <div
+            class="inline-block px-2.5 py-1 rounded-md font-mono font-black text-[10px] shadow-sm"
+            style="background-color: var(--brand-secondary); color: #FFFFFF;"
+          >
+            <%= card.idCode %>
+          </div>
+        <% } %>
+        <% if (fv.blood_group !== false) { %>
+          <div class="text-[9.5px] font-extrabold opacity-90">
+            <%= t('রক্ত:', 'BLOOD:') %> <span class="px-1.5 py-0.5 rounded bg-white/80 text-rose-700 font-black"><%= card.bloodGroup %></span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- Sweeping Asymmetric White Wave Divider at Bottom of Colored Canvas -->
+    <svg viewBox="0 0 324 58" class="absolute bottom-0 left-0 right-0 w-full z-20 pointer-events-none" style="height: 54px;" preserveAspectRatio="none">
+      <path d="M0 38 C85 58 188 -8 324 22 L 324 58 L 0 58 Z" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- LOWER ~32% SMOOTH ASYMMETRIC WHITE WAVE PANEL -->
+  <div class="relative z-20 flex-1 bg-white px-5 pb-4 pt-0.5 flex items-end justify-between gap-2.5">
+    <!-- Bottom-Left: Bold Sans-Serif Name, Title, Compact Info -->
+    <div class="flex-1 min-w-0 space-y-1 text-left">
+      <h3 class="font-black text-[16px] text-slate-950 tracking-tight leading-tight truncate">
+        <%= displayPersonName %>
+      </h3>
+
+      <% if (fv.class_or_department !== false) { %>
+        <p class="text-[10.5px] font-bold text-slate-500 uppercase tracking-wide truncate">
+          <%= displayClassOrDept %><% if (fv.section_or_shift !== false && card.sectionOrShift && card.entityType === 'STUDENT') { %> • <%= card.sectionOrShift %><% } %>
+        </p>
+      <% } %>
+
+      <div class="pt-1.5 space-y-0.5 text-[8.5px] text-slate-600 leading-tight border-t border-slate-100">
+        <% if (fv.father_name !== false && card.fatherName && card.fatherName !== 'N/A') { %>
+          <p class="truncate"><strong class="text-slate-400"><%= t('পিতা:', 'F:') %></strong> <%= card.fatherName %></p>
+        <% } %>
+        <% if (fv.address !== false) { %>
+          <p class="truncate"><%= card.address %></p>
+        <% } %>
+        <% if (fv.validity_date !== false) { %>
+          <p class="font-semibold text-slate-700"><%= t('মেয়াদ:', 'Valid Thru:') %> <%= card.validityDate %></p>
+        <% } %>
+      </div>
+
+      <% if (config.showPrincipalSignature) { %>
+        <div class="pt-1 flex items-center gap-1.5 text-[7.5px] text-slate-500">
+          <% if (config.principalSignatureUrl) { %>
+            <img src="<%= config.principalSignatureUrl %>" alt="Sig" class="h-3.5 object-contain">
+          <% } %>
+          <span class="border-t border-slate-300 pt-0.5 uppercase font-bold">
+            <%= lang === 'BN' ? config.signatoryTitleBn : config.signatoryTitle %>
+          </span>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Bottom-Right: Crisp Square QR Code (or Barcode) Above Phone & Website -->
+    <div class="shrink-0 flex flex-col items-end text-right">
+      <% if (codeType === 'QR_CODE') { %>
+        <div class="p-1 bg-white rounded-lg border border-slate-200 shadow-sm mb-1">
+          <img src="<%= card.qrCodeDataURI %>" alt="QR Verification" class="w-16 h-16">
+        </div>
+      <% } else if (codeType === 'BARCODE') { %>
+        <div class="w-[105px] mb-1.5 bg-white">
+          <%- card.barcodeSvg %>
+        </div>
+      <% } %>
+
+      <% if (fv.guardian_phone !== false) { %>
+        <span class="font-mono font-bold text-[8.5px] text-slate-900 leading-tight">
+          <%= card.phone %>
+        </span>
+      <% } %>
+      <span class="text-[8px] font-medium text-slate-500 truncate max-w-[115px]">
+        <%= tenantCtx.website %>
+      </span>
+    </div>
+  </div>
+</div>
