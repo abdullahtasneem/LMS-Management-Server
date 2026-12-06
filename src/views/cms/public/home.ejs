@@ -18,7 +18,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+<body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen dark:bg-slate-800/70 dark:text-slate-100">
 
   <!-- Top Strip -->
   <div class="bg-slate-900 text-slate-300 text-xs py-2 px-4 border-b border-slate-800">
@@ -43,20 +43,20 @@
   </div>
 
   <!-- Navbar -->
-  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200">
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
       <a href="/site" class="flex items-center gap-3.5">
         <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-md" style="background-color: var(--primary-color);">
           <%= tenant.code.charAt(0) %>
         </div>
         <div>
-          <h1 class="text-lg md:text-xl font-bold text-slate-900 font-siliguri leading-tight"><%= tenant.name %></h1>
-          <p class="text-xs text-slate-500"><%= tenant.affiliationBoard || 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার অনুমোদিত' %></p>
+          <h1 class="text-lg md:text-xl font-bold text-slate-900 font-siliguri leading-tight dark:text-white"><%= tenant.name %></h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400"><%= tenant.affiliationBoard || 'গণপ্রজাতন্ত্রী বাংলাদেশ সরকার অনুমোদিত' %></p>
         </div>
       </a>
 
       <!-- Navigation Links -->
-      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700">
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-700 dark:text-slate-200">
         <a href="/site" class="text-indigo-600 font-bold">মূলপাতা</a>
         <a href="#about" class="hover:text-indigo-600 transition-colors">পরিচিতি</a>
         <a href="/site/notices" class="hover:text-indigo-600 transition-colors">নোটিশ বোর্ড</a>
@@ -100,33 +100,33 @@
   </section>
 
   <!-- Key Statistics Counter -->
-  <section class="bg-white border-b border-slate-200 shadow-sm relative -mt-6 max-w-6xl mx-auto rounded-2xl p-6 z-20">
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100">
+  <section class="bg-white border-b border-slate-200 shadow-sm relative -mt-6 max-w-6xl mx-auto rounded-2xl p-6 z-20 dark:bg-slate-900 dark:border-slate-800">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-slate-100 dark:divide-slate-800">
       <div class="space-y-1">
-        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsStudents %></div>
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">বর্তমান শিক্ষার্থী</p>
+        <div class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white" style="color: var(--primary-color);"><%= config.statsStudents %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">বর্তমান শিক্ষার্থী</p>
       </div>
       <div class="space-y-1 pt-4 md:pt-0">
-        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsTeachers %></div>
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">অভিজ্ঞ শিক্ষকমণ্ডলী</p>
+        <div class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white" style="color: var(--primary-color);"><%= config.statsTeachers %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">অভিজ্ঞ শিক্ষকমণ্ডলী</p>
       </div>
       <div class="space-y-1 pt-4 md:pt-0">
-        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsPassRate %></div>
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">বোর্ড পরীক্ষার পাসের হার</p>
+        <div class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white" style="color: var(--primary-color);"><%= config.statsPassRate %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">বোর্ড পরীক্ষার পাসের হার</p>
       </div>
       <div class="space-y-1 pt-4 md:pt-0">
-        <div class="text-3xl font-bold font-siliguri text-slate-900" style="color: var(--primary-color);"><%= config.statsCampusAcre %></div>
-        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">ছায়াশীতল ক্যাম্পাস</p>
+        <div class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white" style="color: var(--primary-color);"><%= config.statsCampusAcre %></div>
+        <p class="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">ছায়াশীতল ক্যাম্পাস</p>
       </div>
     </div>
   </section>
 
   <!-- Latest Notices Ticker & Cards -->
   <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
-    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">বিজ্ঞপ্তি ও তথ্য</span>
-        <h2 class="text-2xl font-bold font-siliguri text-slate-900">সর্বশেষ নোটিশ বোর্ড</h2>
+        <h2 class="text-2xl font-bold font-siliguri text-slate-900 dark:text-white">সর্বশেষ নোটিশ বোর্ড</h2>
       </div>
       <a href="/site/notices" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
         সকল নোটিশ দেখুন →
@@ -135,7 +135,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <% notices.forEach(notice => { %>
-        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between dark:bg-slate-900 dark:border-slate-800">
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-indigo-100 text-indigo-800">
@@ -143,14 +143,14 @@
               </span>
               <span class="text-xs text-slate-400"><%= new Date(notice.publishedAt).toLocaleDateString('bn-BD') %></span>
             </div>
-            <h3 class="text-base font-bold text-slate-900 font-siliguri hover:text-indigo-600 transition-colors">
+            <h3 class="text-base font-bold text-slate-900 font-siliguri hover:text-indigo-600 transition-colors dark:text-white">
               <a href="/site/notices/<%= notice.id %>"><%= notice.title %></a>
             </h3>
-            <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed">
+            <p class="text-xs text-slate-600 line-clamp-3 leading-relaxed dark:text-slate-300">
               <%= notice.content %>
             </p>
           </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-4">
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-4 dark:border-slate-800">
             <a href="/site/notices/<%= notice.id %>" class="text-xs font-bold text-indigo-600 hover:underline">বিস্তারিত পড়ুন →</a>
             <% if (notice.attachmentUrl) { %>
               <a href="<%= notice.attachmentUrl %>" target="_blank" class="text-xs text-rose-600 font-semibold flex items-center gap-1">
@@ -164,23 +164,23 @@
   </section>
 
   <!-- About & Principal's Message Section -->
-  <section id="about" class="bg-white py-16 border-y border-slate-200">
+  <section id="about" class="bg-white py-16 border-y border-slate-200 dark:bg-slate-900 dark:border-slate-800">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
       <!-- About Text -->
       <div class="lg:col-span-7 space-y-4">
         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">আমাদের ঐতিহ্য</span>
-        <h2 class="text-3xl font-bold font-siliguri text-slate-900"><%= config.aboutTitle %></h2>
-        <p class="text-slate-700 text-sm leading-relaxed font-siliguri">
+        <h2 class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white"><%= config.aboutTitle %></h2>
+        <p class="text-slate-700 text-sm leading-relaxed font-siliguri dark:text-slate-200">
           <%= config.aboutText %>
         </p>
         <div class="pt-4 flex items-center gap-6">
-          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold">
+          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold dark:text-slate-200">
             <span class="text-emerald-500 font-bold">✓</span> স্মার্ট ডিজিটাল ক্লাসরুম
           </div>
-          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold">
+          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold dark:text-slate-200">
             <span class="text-emerald-500 font-bold">✓</span> বায়োমেট্রিক উপস্থিতি
           </div>
-          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold">
+          <div class="flex items-center gap-2 text-slate-700 text-xs font-semibold dark:text-slate-200">
             <span class="text-emerald-500 font-bold">✓</span> সমৃদ্ধ লাইব্রেরি
           </div>
         </div>
@@ -191,11 +191,11 @@
         <div class="flex items-center gap-4">
           <img src="<%= config.principalPhotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80' %>" alt="<%= config.principalName %>" class="w-16 h-16 rounded-2xl object-cover shadow-md border-2 border-white">
           <div>
-            <h3 class="text-base font-bold text-slate-900"><%= config.principalName %></h3>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white"><%= config.principalName %></h3>
             <p class="text-xs text-indigo-700 font-semibold"><%= config.principalDesignation %></p>
           </div>
         </div>
-        <blockquote class="text-xs text-slate-700 italic leading-relaxed border-l-4 border-indigo-500 pl-3">
+        <blockquote class="text-xs text-slate-700 italic leading-relaxed border-l-4 border-indigo-500 pl-3 dark:text-slate-200">
           "<%= config.principalMessage %>"
         </blockquote>
       </div>
@@ -204,10 +204,10 @@
 
   <!-- Photo Gallery Showcase -->
   <section class="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-6">
-    <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">ক্যাম্পাস মুহূর্ত</span>
-        <h2 class="text-2xl font-bold font-siliguri text-slate-900">ফটো গ্যালারি ও ক্যাম্পাস চিত্র</h2>
+        <h2 class="text-2xl font-bold font-siliguri text-slate-900 dark:text-white">ফটো গ্যালারি ও ক্যাম্পাস চিত্র</h2>
       </div>
       <a href="/site/gallery" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">
         সকল ছবি দেখুন →
@@ -216,7 +216,7 @@
 
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
       <% galleries.forEach(gal => { %>
-        <div class="group relative rounded-2xl overflow-hidden shadow-sm aspect-video bg-slate-100">
+        <div class="group relative rounded-2xl overflow-hidden shadow-sm aspect-video bg-slate-100 dark:bg-slate-800">
           <img src="<%= gal.imageUrl %>" alt="<%= gal.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent flex flex-col justify-end p-3 text-white">
             <span class="text-[10px] text-cyan-300 font-semibold uppercase tracking-wider"><%= gal.category %></span>
@@ -255,7 +255,7 @@
         </a>
       </div>
     </div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-900 text-center text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 mt-8 border-t border-slate-900 text-center text-slate-500 dark:text-slate-400">
       &copy; ২০২৬ <%= tenant.name %>। সর্বস্বত্ব সংরক্ষিত। Powered by <strong class="text-slate-400">RizeX EduCloud</strong>
     </div>
   </footer>

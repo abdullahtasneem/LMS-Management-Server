@@ -182,10 +182,16 @@ async function runTests() {
     });
   });
 
-  await itAsync('GET /admin/id-cards renders Visual Studio & Bulk Print controls', async () => {
+  await itAsync('GET /admin/id-cards issues 301 permanent redirect to unified /admin/documents?tab=id-cards', async () => {
     const res = await makeRequest('GET', '/admin/id-cards');
+    assert.strictEqual(res.status, 301);
+    assert.strictEqual(res.headers.location, '/admin/documents?tab=id-cards');
+  });
+
+  await itAsync('GET /admin/documents renders unified CR80 ID Card Studio & Bulk Print controls', async () => {
+    const res = await makeRequest('GET', '/admin/documents');
     assert.strictEqual(res.status, 200);
-    assert.ok(res.body.includes('idCardStudio'));
+    assert.ok(res.body.includes('unifiedDocumentsCenter'));
     assert.ok(res.body.includes('TEMPLATE_1_CURVED'));
     assert.ok(res.body.includes('TEMPLATE_2_DUAL_WAVE'));
     assert.ok(res.body.includes('TEMPLATE_3_STRIPE_BADGE'));

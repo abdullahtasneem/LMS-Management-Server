@@ -5,7 +5,7 @@
   class="space-y-6 pb-12"
 >
   <!-- Top Navigation & Summary Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
     <div>
       <div class="flex items-center gap-2">
         <span class="p-2 bg-purple-50 text-purple-600 rounded-xl">
@@ -14,8 +14,8 @@
           </svg>
         </span>
         <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight"><%= __('nav.examinations') %> ও ফলাফল ব্যবস্থাপনা</h1>
-          <p class="text-xs text-slate-500 font-medium mt-0.5"><%= tenant.name %> • পরীক্ষার টার্ম সেটআপ, রুটিন, প্রবেশপত্র, নম্বর এন্ট্রি ও ফলাফল বিশ্লেষণ</p>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight dark:text-white"><%= __('nav.examinations') %> ও ফলাফল ব্যবস্থাপনা</h1>
+          <p class="text-xs text-slate-500 font-medium mt-0.5 dark:text-slate-400"><%= tenant.name %> • পরীক্ষার টার্ম সেটআপ, রুটিন, প্রবেশপত্র, নম্বর এন্ট্রি ও ফলাফল বিশ্লেষণ</p>
         </div>
       </div>
     </div>
@@ -24,9 +24,9 @@
     <div class="flex items-center gap-2.5">
       <a 
         href="/examinations/routine"
-        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-purple-500"
+        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-purple-500 dark:bg-slate-900 dark:hover:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200"
       >
-        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
         <span>রুটিন শিডিউলার</span>
@@ -47,63 +47,63 @@
 
   <!-- Operations Quick Navigator Cards -->
   <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-    <a href="/examinations/routine" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-purple-300 hover:shadow-md transition text-center group">
+    <a href="/examinations/routine" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-purple-300 hover:shadow-md transition text-center group dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
       </div>
-      <span class="block text-xs font-bold text-slate-800">পরীক্ষার রুটিন</span>
+      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">পরীক্ষার রুটিন</span>
       <span class="text-[10px] text-slate-400">শিডিউল ও কক্ষ</span>
     </a>
 
-    <a href="/examinations/admit-cards" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-300 hover:shadow-md transition text-center group">
+    <a href="/examinations/admit-cards" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-300 hover:shadow-md transition text-center group dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2"/></svg>
       </div>
-      <span class="block text-xs font-bold text-slate-800">প্রবেশপত্র (Admit)</span>
+      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">প্রবেশপত্র (Admit)</span>
       <span class="text-[10px] text-slate-400">QR সহ প্রিন্ট</span>
     </a>
 
-    <a href="/examinations/seat-plan" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition text-center group">
+    <a href="/examinations/seat-plan" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 hover:shadow-md transition text-center group dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
       </div>
-      <span class="block text-xs font-bold text-slate-800">আসন বিন্যাস</span>
+      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">আসন বিন্যাস</span>
       <span class="text-[10px] text-slate-400">বেঞ্চ স্টিকার</span>
     </a>
 
-    <a href="/examinations/hall-sheet" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-sky-300 hover:shadow-md transition text-center group">
+    <a href="/examinations/hall-sheet" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-sky-300 hover:shadow-md transition text-center group dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </div>
-      <span class="block text-xs font-bold text-slate-800">হল স্বাক্ষর শিট</span>
+      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">হল স্বাক্ষর শিট</span>
       <span class="text-[10px] text-slate-400">উপস্থিতি তালিকা</span>
     </a>
 
-    <a href="/examinations/marks-entry" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-amber-300 hover:shadow-md transition text-center group">
+    <a href="/examinations/marks-entry" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-amber-300 hover:shadow-md transition text-center group dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
       </div>
-      <span class="block text-xs font-bold text-slate-800">নম্বর এন্ট্রি</span>
+      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">নম্বর এন্ট্রি</span>
       <span class="text-[10px] text-slate-400">CQ, MCQ, Prac</span>
     </a>
 
-    <a href="/examinations/tabulation" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-rose-300 hover:shadow-md transition text-center group">
+    <a href="/examinations/tabulation" class="p-4 bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-rose-300 hover:shadow-md transition text-center group dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-2 group-hover:scale-110 transition-transform">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       </div>
-      <span class="block text-xs font-bold text-slate-800">টেবুলেশন শিট</span>
+      <span class="block text-xs font-bold text-slate-800 dark:text-slate-100">টেবুলেশন শিট</span>
       <span class="text-[10px] text-slate-400">ব্রডশিট ও ফলাফল</span>
     </a>
   </div>
 
   <!-- Examination Terms List -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50">
-      <h3 class="text-base font-bold text-slate-900">পরীক্ষার টার্ম ও সেশনসমূহ</h3>
-      <span class="text-xs text-slate-500 font-mono">মোট পরীক্ষা: <span class="font-bold text-purple-700" x-text="exams.length"></span> টি</span>
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/50 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 dark:text-white">পরীক্ষার টার্ম ও সেশনসমূহ</h3>
+      <span class="text-xs text-slate-500 font-mono dark:text-slate-400">মোট পরীক্ষা: <span class="font-bold text-purple-700" x-text="exams.length"></span> টি</span>
     </div>
 
-    <div class="divide-y divide-slate-100">
+    <div class="divide-y divide-slate-100 dark:divide-slate-800">
       <template x-for="exam in exams" :key="exam.id">
         <div class="p-6 hover:bg-slate-50/70 transition flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1.5 flex-1">
@@ -115,7 +115,7 @@
                   'bg-emerald-50 text-emerald-700 border-emerald-200': exam.status === 'COMPLETED',
                   'bg-blue-50 text-blue-700 border-blue-200': exam.status === 'ACTIVE',
                   'bg-slate-50 text-slate-600 border-slate-200': exam.status === 'UPCOMING'
-                }"
+                } dark:text-slate-300"
                 x-text="exam.status === 'COMPLETED' ? 'সম্পন্ন (Completed)' : (exam.status === 'ACTIVE' ? 'চলমান (Active)' : 'আসন্ন')"
               ></span>
               <template x-if="exam.isPublished">
@@ -125,16 +125,16 @@
                 </span>
               </template>
               <template x-if="!exam.isPublished">
-                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 dark:bg-slate-800 dark:border-slate-800 dark:text-slate-300">
                   অপ্রকাশিত (খসড়া)
                 </span>
               </template>
             </div>
 
-            <h4 class="text-lg font-bold text-slate-900" x-text="exam.title"></h4>
-            <p class="text-xs text-slate-500 font-medium" x-text="exam.titleEn || ''"></p>
+            <h4 class="text-lg font-bold text-slate-900 dark:text-white" x-text="exam.title"></h4>
+            <p class="text-xs text-slate-500 font-medium dark:text-slate-400" x-text="exam.titleEn || ''"></p>
 
-            <div class="flex items-center gap-4 text-xs text-slate-600 pt-1">
+            <div class="flex items-center gap-4 text-xs text-slate-600 pt-1 dark:text-slate-300">
               <span>সময়সূচি: <strong class="font-mono" x-text="exam.startDate + ' থেকে ' + exam.endDate"></strong></span>
               <span>•</span>
               <span>নির্ধারিত রুটিন: <strong class="font-mono text-purple-700" x-text="exam.routineCount || 0"></strong> টি</span>
@@ -165,7 +165,7 @@
             <!-- Links Dropdown / Buttons -->
             <a 
               :href="'/examinations/tabulation?examId=' + exam.id"
-              class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition"
+              class="px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-300 rounded-xl transition dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
             >
               টেবুলেশন শিট
             </a>
@@ -180,7 +180,7 @@
             <button 
               type="button" 
               @click="openEditExamModal(exam)"
-              class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition"
+              class="p-2 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition dark:hover:bg-slate-800"
               title="সম্পাদনা"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -209,10 +209,10 @@
   >
     <div 
       @click.away="examModalOpen = false"
-      class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 overflow-hidden transform transition-all"
+      class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 overflow-hidden transform transition-all dark:bg-slate-900 dark:border-slate-800"
     >
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
-        <h3 class="text-base font-bold text-slate-900" x-text="examModalMode === 'create' ? 'নতুন পরীক্ষার টার্ম তৈরি' : 'পরীক্ষার তথ্য সম্পাদনা'"></h3>
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/70 dark:border-slate-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="examModalMode === 'create' ? 'নতুন পরীক্ষার টার্ম তৈরি' : 'পরীক্ষার তথ্য সম্পাদনা'"></h3>
         <button type="button" @click="examModalOpen = false" class="text-slate-400 hover:text-slate-600">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
@@ -220,32 +220,32 @@
 
       <form @submit.prevent="submitExamForm()" class="p-6 space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">পরীক্ষার নাম (বাংলায়) <span class="text-rose-500">*</span></label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পরীক্ষার নাম (বাংলায়) <span class="text-rose-500">*</span></label>
           <input 
             type="text" 
             x-model="examForm.title" 
             required 
             placeholder="যেমন: অর্ধ-বার্ষিক মূল্যায়ন পরীক্ষা ২০২৬" 
-            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:bg-white"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:bg-white dark:bg-slate-800/70 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ইংরেজি নাম (Name in English)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ইংরেজি নাম (Name in English)</label>
           <input 
             type="text" 
             x-model="examForm.titleEn" 
             placeholder="e.g. Half-Yearly Assessment Examination 2026" 
-            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:bg-white"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:bg-white dark:bg-slate-800/70 dark:border-slate-700"
           >
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">পরীক্ষার ধরন</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পরীক্ষার ধরন</label>
             <select 
               x-model="examForm.type" 
-              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-slate-800/70 dark:border-slate-700"
             >
               <option value="TERMINAL">সাময়িক (Terminal)</option>
               <option value="HALF_YEARLY">অর্ধ-বার্ষিক (Half-Yearly)</option>
@@ -256,43 +256,43 @@
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">শিক্ষাবর্ষ (Academic Year)</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শিক্ষাবর্ষ (Academic Year)</label>
             <input 
               type="number" 
               x-model="examForm.academicYear" 
               required 
-              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 font-mono dark:bg-slate-800/70 dark:border-slate-700"
             >
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">শুরুর তারিখ</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শুরুর তারিখ</label>
             <input 
               type="date" 
               x-model="examForm.startDate" 
               required 
-              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-slate-800/70 dark:border-slate-700"
             >
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">সমাপ্তির তারিখ</label>
+            <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">সমাপ্তির তারিখ</label>
             <input 
               type="date" 
               x-model="examForm.endDate" 
               required 
-              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+              class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-slate-800/70 dark:border-slate-700"
             >
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">অবস্থা (Status)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">অবস্থা (Status)</label>
           <select 
             x-model="examForm.status" 
-            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+            class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-slate-800/70 dark:border-slate-700"
           >
             <option value="ACTIVE">চলমান (Active)</option>
             <option value="UPCOMING">আসন্ন (Upcoming)</option>
@@ -300,11 +300,11 @@
           </select>
         </div>
 
-        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+        <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3 dark:border-slate-800">
           <button 
             type="button" 
             @click="examModalOpen = false" 
-            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition"
+            class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-lg transition dark:hover:bg-slate-800 dark:text-slate-300"
           >
             বাতিল
           </button>

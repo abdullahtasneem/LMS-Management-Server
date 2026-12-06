@@ -15,7 +15,7 @@
       </p>
 
       <div class="mt-6 flex flex-wrap gap-3">
-        <a href="/students/admission" class="px-4 py-2 bg-white text-blue-900 rounded-xl font-bold text-xs shadow hover:bg-blue-50 transition flex items-center space-x-1.5">
+        <a href="/students/admission" class="px-4 py-2 bg-white text-blue-900 rounded-xl font-bold text-xs shadow hover:bg-blue-50 transition flex items-center space-x-1.5 dark:bg-slate-900">
           <span>+ উচ্চ মাধ্যমিক নতুন ভর্তি</span>
         </a>
         <a href="/attendance" class="px-4 py-2 bg-blue-600/60 hover:bg-blue-600 text-white rounded-xl font-semibold text-xs border border-white/20 transition flex items-center space-x-1.5">
@@ -33,10 +33,10 @@
   <!-- Key Statistics KPI Cards (Clickable & Live) -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
     
-    <a href="/students" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/students" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-blue-600 transition">মোট শিক্ষার্থী (HSC)</span>
-        <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-blue-600 transition dark:text-slate-400">মোট শিক্ষার্থী (HSC)</span>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono dark:text-white">
           <%= analytics.studentStats.totalBn %> জন
         </div>
         <span class="text-[11px] text-blue-600 font-medium">ছাত্র: <%= analytics.studentStats.maleBn %> | ছাত্রী: <%= analytics.studentStats.femaleBn %></span>
@@ -46,22 +46,22 @@
       </div>
     </a>
 
-    <a href="/attendance?status=PRESENT" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/attendance?status=PRESENT" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition">উপস্থিতির হার</span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition dark:text-slate-400">উপস্থিতির হার</span>
         <div class="text-2xl font-extrabold text-emerald-600 mt-1 font-mono">
           <%= analytics.attendanceToday.percentageBn %>
         </div>
-        <span class="text-[11px] text-slate-500">উপস্থিত: <%= analytics.attendanceToday.presentBn %> জন</span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">উপস্থিত: <%= analytics.attendanceToday.presentBn %> জন</span>
       </div>
       <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-105 group-hover:bg-emerald-600 group-hover:text-white transition">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
       </div>
     </a>
 
-    <a href="/attendance?status=ABSENT" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/attendance?status=ABSENT" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-rose-600 transition">আজ অনুপস্থিত</span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-rose-600 transition dark:text-slate-400">আজ অনুপস্থিত</span>
         <div class="text-2xl font-extrabold text-rose-600 mt-1 font-mono">
           <%= analytics.attendanceToday.absentBn %> জন
         </div>
@@ -72,10 +72,10 @@
       </div>
     </a>
 
-    <a href="/accounts/payroll" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/accounts/payroll" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-purple-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-purple-600 transition">অধ্যাপক ও প্রভাষক</span>
-        <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono">
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-purple-600 transition dark:text-slate-400">অধ্যাপক ও প্রভাষক</span>
+        <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono dark:text-white">
           <%= analytics.staffStats.totalBn %> জন
         </div>
         <span class="text-[11px] text-indigo-600 font-medium">উপস্থিত: <%= analytics.staffStats.presentTodayBn %> | ছুটিতে: <%= analytics.staffStats.onLeaveTodayBn %></span>
@@ -102,9 +102,9 @@
       </div>
     </a>
 
-    <a href="/accounts/invoices" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/accounts/invoices" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition">চলতি মাসের মোট আদায়</span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-emerald-600 transition dark:text-slate-400">চলতি মাসের মোট আদায়</span>
         <div class="text-xl font-extrabold text-emerald-600 mt-1 font-mono">
           <%= analytics.financialSnapshot.monthCollectionFormatted %>
         </div>
@@ -115,9 +115,9 @@
       </div>
     </a>
 
-    <a href="/accounts/invoices?status=UNPAID" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/accounts/invoices?status=UNPAID" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-amber-600 transition">বকেয়া ফি (Dues)</span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-amber-600 transition dark:text-slate-400">বকেয়া ফি (Dues)</span>
         <div class="text-xl font-extrabold text-amber-600 mt-1 font-mono">
           <%= analytics.financialSnapshot.pendingDuesFormatted %>
         </div>
@@ -128,13 +128,13 @@
       </div>
     </a>
 
-    <a href="/accounts/expenses" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition flex items-center justify-between">
+    <a href="/accounts/expenses" class="group bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition flex items-center justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-rose-600 transition">চলতি মাসের খরচ</span>
+        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider group-hover:text-rose-600 transition dark:text-slate-400">চলতি মাসের খরচ</span>
         <div class="text-xl font-extrabold text-rose-600 mt-1 font-mono">
           <%= analytics.financialSnapshot.monthlyExpensesFormatted %>
         </div>
-        <span class="text-[11px] text-slate-500">উদ্বৃত্ত: <%= analytics.financialSnapshot.netSurplusFormatted %></span>
+        <span class="text-[11px] text-slate-500 dark:text-slate-400">উদ্বৃত্ত: <%= analytics.financialSnapshot.netSurplusFormatted %></span>
       </div>
       <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-105 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
@@ -144,37 +144,37 @@
 
   <!-- HSC Stream Distribution (Live Aggregated from DB) -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-bold text-blue-600 uppercase">বিজ্ঞান বিভাগ (Science)</span>
         <span class="text-xs font-semibold bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full">৪র্থ: বায়োলজি/উচ্চতর গণিত</span>
       </div>
-      <div class="text-3xl font-extrabold text-slate-900 font-mono">
+      <div class="text-3xl font-extrabold text-slate-900 font-mono dark:text-white">
         <%= toBanglaNumber(analytics.studentStats.byStream.SCIENCE || 0) %> জন
       </div>
-      <p class="text-xs text-slate-500 mt-1">ল্যাব ও প্র্যাকটিক্যাল ব্যাচ সক্রিয়</p>
+      <p class="text-xs text-slate-500 mt-1 dark:text-slate-400">ল্যাব ও প্র্যাকটিক্যাল ব্যাচ সক্রিয়</p>
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-bold text-emerald-600 uppercase">ব্যবসায় শিক্ষা (Business Studies)</span>
         <span class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">৪র্থ: ফাইন্যান্স/মার্কেটিং</span>
       </div>
-      <div class="text-3xl font-extrabold text-slate-900 font-mono">
+      <div class="text-3xl font-extrabold text-slate-900 font-mono dark:text-white">
         <%= toBanglaNumber(analytics.studentStats.byStream.BUSINESS_STUDIES || 0) %> জন
       </div>
-      <p class="text-xs text-slate-500 mt-1">হিসাববিজ্ঞান ও ব্যাংকিং ট্র্যাকিং</p>
+      <p class="text-xs text-slate-500 mt-1 dark:text-slate-400">হিসাববিজ্ঞান ও ব্যাংকিং ট্র্যাকিং</p>
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-bold text-amber-600 uppercase">মানবিক বিভাগ (Humanities)</span>
         <span class="text-xs font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">৪র্থ: পৌরনীতি/ইতিহাস</span>
       </div>
-      <div class="text-3xl font-extrabold text-slate-900 font-mono">
+      <div class="text-3xl font-extrabold text-slate-900 font-mono dark:text-white">
         <%= toBanglaNumber(analytics.studentStats.byStream.HUMANITIES || 0) %> জন
       </div>
-      <p class="text-xs text-slate-500 mt-1">সামাজিক বিজ্ঞান ও অর্থনীতি</p>
+      <p class="text-xs text-slate-500 mt-1 dark:text-slate-400">সামাজিক বিজ্ঞান ও অর্থনীতি</p>
     </div>
   </div>
 
@@ -182,19 +182,19 @@
   <%- include('partials/charts') %>
 
   <!-- Classes & Academic Sections -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 dark:bg-slate-900 dark:border-slate-800">
     <div class="flex items-center justify-between mb-4">
       <div>
-        <h2 class="text-base font-bold text-slate-900">শ্রেণি ও বর্ষ বণ্টন</h2>
-        <p class="text-xs text-slate-500">একাদশ ও দ্বাদশ শ্রেণির সক্রিয় তালিকা</p>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">শ্রেণি ও বর্ষ বণ্টন</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">একাদশ ও দ্বাদশ শ্রেণির সক্রিয় তালিকা</p>
       </div>
       <a href="/academic/classes" class="text-xs font-semibold text-blue-600 hover:underline">শাখা কনফিগারেশন →</a>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
       <% classes.forEach(c => { %>
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
-          <div class="font-bold text-sm text-slate-800"><%= locale === 'bn' ? c.nameBn : c.name %></div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center dark:bg-slate-800/70 dark:border-slate-800">
+          <div class="font-bold text-sm text-slate-800 dark:text-slate-100"><%= locale === 'bn' ? c.nameBn : c.name %></div>
           <div class="text-xl font-extrabold text-blue-600 mt-1">সক্রিয় শ্রেণি</div>
           <span class="text-[11px] text-slate-400">এইচএসসি শিক্ষাবর্ষ</span>
         </div>
@@ -206,15 +206,15 @@
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
     <!-- Upcoming College Exams Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div class="flex items-center space-x-2">
             <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             </div>
             <div>
-              <h3 class="text-sm font-bold text-slate-900">এইচএসসি আসন্ন পরীক্ষা ও মূল্যায়ন</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">এইচএসসি আসন্ন পরীক্ষা ও মূল্যায়ন</h3>
               <span class="text-[11px] text-slate-400">বোর্ড প্রস্তুতি ও সেমিস্টার</span>
             </div>
           </div>
@@ -225,10 +225,10 @@
 
         <div class="space-y-3">
           <% analytics.upcomingExams.forEach(ex => { %>
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition flex items-center justify-between">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-300 transition flex items-center justify-between dark:bg-slate-800/70 dark:border-slate-800">
               <div>
-                <h4 class="text-xs font-bold text-slate-900"><%= ex.title %></h4>
-                <div class="text-[11px] text-slate-500 mt-0.5">গ্রুপ/বর্ষ: <%= ex.classRange %></div>
+                <h4 class="text-xs font-bold text-slate-900 dark:text-white"><%= ex.title %></h4>
+                <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">গ্রুপ/বর্ষ: <%= ex.classRange %></div>
               </div>
               <div class="text-right">
                 <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
@@ -239,21 +239,21 @@
           <% }) %>
         </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+      <div class="mt-4 pt-3 border-t border-slate-100 text-right dark:border-slate-800">
         <a href="/academic/classes" class="text-xs font-semibold text-blue-600 hover:underline">রুটিন পরিচালনা →</a>
       </div>
     </div>
 
     <!-- College Notices Card -->
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between dark:bg-slate-900 dark:border-slate-800">
       <div>
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div class="flex items-center space-x-2">
             <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
             </div>
             <div>
-              <h3 class="text-sm font-bold text-slate-900">কলেজ নোটিশ ও সার্কুলার</h3>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white">কলেজ নোটিশ ও সার্কুলার</h3>
               <span class="text-[11px] text-slate-400">লাইভ নোটিশ বোর্ড</span>
             </div>
           </div>
@@ -263,10 +263,10 @@
         <div class="space-y-3">
           <% if (analytics.recentNotices && analytics.recentNotices.length > 0) { %>
             <% analytics.recentNotices.forEach(n => { %>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition flex items-center justify-between">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-300 transition flex items-center justify-between dark:bg-slate-800/70 dark:border-slate-800">
                 <div class="max-w-[75%]">
-                  <h4 class="text-xs font-bold text-slate-900 line-clamp-1"><%= n.title %></h4>
-                  <div class="text-[11px] text-slate-500 mt-0.5"><%= n.publishedAtFormatted %> • <%= n.category %></div>
+                  <h4 class="text-xs font-bold text-slate-900 line-clamp-1 dark:text-white"><%= n.title %></h4>
+                  <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400"><%= n.publishedAtFormatted %> • <%= n.category %></div>
                 </div>
                 <% if (n.attachmentUrl) { %>
                   <a href="<%= n.attachmentUrl %>" target="_blank" class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded hover:bg-indigo-100 transition">পিডিএফ</a>
@@ -280,7 +280,7 @@
           <% } %>
         </div>
       </div>
-      <div class="mt-4 pt-3 border-t border-slate-100 text-right">
+      <div class="mt-4 pt-3 border-t border-slate-100 text-right dark:border-slate-800">
         <a href="/site/notices" class="text-xs font-semibold text-indigo-600 hover:underline">পাবলিক নোটিশ বোর্ড →</a>
       </div>
     </div>
@@ -288,44 +288,44 @@
   </div>
 
   <!-- Quick Access Hub (All Modules) -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
-    <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-      <h2 class="text-base font-bold text-slate-900">কলেজ প্রধান মডিউল ও দ্রুত প্রবেশ</h2>
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4 dark:bg-slate-900 dark:border-slate-800">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">কলেজ প্রধান মডিউল ও দ্রুত প্রবেশ</h2>
       <span class="text-xs text-slate-400">একাডেমিক ও হিসাবরক্ষণ লিংক</span>
     </div>
 
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-      <a href="/students" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">শিক্ষার্থী ডিরেক্টরি</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">উচ্চ মাধ্যমিক শিক্ষার্থী তালিকা</div>
+      <a href="/students" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">শিক্ষার্থী ডিরেক্টরি</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">উচ্চ মাধ্যমিক শিক্ষার্থী তালিকা</div>
       </a>
-      <a href="/attendance" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">ক্লাসহাজিরা</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">বায়োমেট্রিক ও ম্যানুয়াল রোলকল</div>
+      <a href="/attendance" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">ক্লাসহাজিরা</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">বায়োমেট্রিক ও ম্যানুয়াল রোলকল</div>
       </a>
-      <a href="/accounts/invoices" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">কলেজ ফি ও ইনভয়েস</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">টিউশন ও বোর্ড পরীক্ষা ফি</div>
+      <a href="/accounts/invoices" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">কলেজ ফি ও ইনভয়েস</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">টিউশন ও বোর্ড পরীক্ষা ফি</div>
       </a>
-      <a href="/accounts/payroll" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">শিক্ষক ও স্টাফ বেতন</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">মাসিক স্যালারি ও পে-স্লিপ</div>
+      <a href="/accounts/payroll" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-teal-400 hover:bg-teal-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">শিক্ষক ও স্টাফ বেতন</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">মাসিক স্যালারি ও পে-স্লিপ</div>
       </a>
-      <a href="/accounts/expenses" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">দৈনিক খরচ ভাউচার</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">ল্যাব, বিদ্যুৎ ও অপারেশনাল খরচ</div>
+      <a href="/accounts/expenses" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">দৈনিক খরচ ভাউচার</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">ল্যাব, বিদ্যুৎ ও অপারেশনাল খরচ</div>
       </a>
-      <a href="/accounts/balance-sheet" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-400 hover:bg-purple-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">ব্যালেন্স শিট</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">কলেজের আয়-ব্যয় প্রতিবেদন</div>
+      <a href="/accounts/balance-sheet" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-400 hover:bg-purple-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">ব্যালেন্স শিট</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">কলেজের আয়-ব্যয় প্রতিবেদন</div>
       </a>
-      <a href="/academic/classes" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">একাদশ-দ্বাদশ শ্রেণি</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">সেকশন ও গ্রুপ বিন্যাস</div>
+      <a href="/academic/classes" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">একাদশ-দ্বাদশ শ্রেণি</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">সেকশন ও গ্রুপ বিন্যাস</div>
       </a>
-      <a href="/academic/subjects" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition group">
-        <div class="text-sm font-bold text-slate-900">বিষয়তালিকা</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">৪র্থ বিষয় ও আবশ্যিক পত্র</div>
+      <a href="/academic/subjects" class="p-4 rounded-xl bg-slate-50 border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 transition group dark:bg-slate-800/70 dark:border-slate-800">
+        <div class="text-sm font-bold text-slate-900 dark:text-white">বিষয়তালিকা</div>
+        <div class="text-[11px] text-slate-500 mt-0.5 dark:text-slate-400">৪র্থ বিষয় ও আবশ্যিক পত্র</div>
       </a>
     </div>
   </div>

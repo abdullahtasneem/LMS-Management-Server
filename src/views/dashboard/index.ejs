@@ -24,11 +24,11 @@
       </div>
 
       <div class="w-full sm:w-64 space-y-1">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 font-mono">
+        <div class="flex items-center justify-between text-[11px] text-slate-500 font-mono dark:text-slate-400">
           <span>ব্যবহার: <%= pct %>%</span>
           <span><%= isFull ? 'কোটা পূর্ণ!' : 'অবশিষ্ট: ' + (limit - currentStudents) + ' জন' %></span>
         </div>
-        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+        <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden dark:bg-slate-800">
           <div class="h-2 rounded-full <%= isFull ? 'bg-rose-600' : (pct > 80 ? 'bg-amber-500' : 'bg-indigo-600') %>" style="width: <%= pct %>%"></div>
         </div>
       </div>

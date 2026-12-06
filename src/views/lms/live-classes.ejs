@@ -1,0 +1,326 @@
+<!-- Dual-Mode Live Online Classroom Console (/teacher/lms/live-classes & /admin/lms/live-classes) -->
+<script>
+  window.__LIVE_CLASS_INIT__ = {
+    baseRoute: <%- JSON.stringify(baseRoute || '/teacher/lms/live-classes') %>,
+    classes: <%- JSON.stringify((classes || []).map(c => ({ id: c.id, name: c.nameBn || c.name }))) %>,
+    sections: <%- JSON.stringify((sections || []).map(s => ({ id: s.id, classId: s.classId, name: s.nameBn || s.name }))) %>,
+    subjects: <%- JSON.stringify((subjects || []).map(sb => ({ id: sb.id, classId: sb.classId, name: sb.nameBn || sb.name }))) %>
+  };
+
+  function liveClassManager() {
+    const init = window.__LIVE_CLASS_INIT__;
+    return {
+      baseRoute: init.baseRoute,
+      showStartModal: true,
+      classes: init.classes,
+      sections: init.sections,
+      subjects: init.subjects,
+
+      // Start Live Class Form State
+      selectedClassId: (init.classes[0] && init.classes[0].id) || '',
+      selectedSectionId: '',
+      selectedSubjectId: (init.subjects[0] && init.subjects[0].id) || '',
+      topicTitle: '',
+      mode: 'IN_APP_BUILT_IN', // 'EXTERNAL_LINK' | 'IN_APP_BUILT_IN'
+      meetingUrl: '',
+      launchTiming: 'LIVE', // 'LIVE' | 'SCHEDULED'
+      scheduledAt: '',
+      autoOpenClassroom: true,
+
+      // Attendance Viewer Modal State
+      attendeeModalOpen: false,
+      attendeeSessionTitle: '',
+      attendeesList: [],
+      loadingAttendees: false,
+
+      get availableSections() {
+        if (!this.selectedClassId) return [];
+        return this.sections.filter((s) => s.classId === this.selectedClassId);
+      },
+
+      get availableSubjects() {
+        if (!this.selectedClassId) return this.subjects;
+        const filtered = this.subjects.filter((sb) => !sb.classId || sb.classId === this.selectedClassId);
+        return filtered.length > 0 ? filtered : this.subjects;
+      },
+
+      onClassChange() {
+        this.selectedSectionId = '';
+        const subs = this.availableSubjects;
+        if (subs.length > 0 && !subs.some((s) => s.id === this.selectedSubjectId)) {
+          this.selectedSubjectId = subs[0].id;
+        }
+      },
+
+      async viewAttendees(sessionId, title) {
+        this.attendeeModalOpen = true;
+        this.attendeeSessionTitle = title;
+        this.attendeesList = [];
+        this.loadingAttendees = true;
+        try {
+          const res = await fetch(`${this.baseRoute}/${sessionId}/attendees`, {
+            headers: { Accept: 'application/json' },
+          });
+          const data = await res.json();
+          if (data.success && Array.isArray(data.attendees)) {
+            this.attendeesList = data.attendees;
+          }
+        } catch (err) {
+          console.error('Error loading attendees:', err);
+        } finally {
+          this.loadingAttendees = false;
+        }
+      }
+    };
+  }
+</script>
+
+<div class="space-y-6" x-data="liveClassManager()">
+
+  <!-- Top Console Header -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 mb-2">
+        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+        <span>Dual-Mode Live Classroom (Zoom/Meet Link + Built-In WebRTC)</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+        লাইভ অনলাইন ক্লাসরুম (Live Online Classes)
+      </h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        নির্দিষ্ট শ্রেণি ও শাখার শিক্ষার্থীদের ইন-অ্যাপ নোটিফিকেশন পাঠিয়ে সরাসরি ওয়েবসাইটের ভেতরে বা Zoom/Google Meet-এ লাইভ ক্লাস নিন।
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/lms" class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+        ← মিনি LMS মেটেরিয়াল
+      </a>
+      <button type="button" @click="showStartModal = !showStartModal"
+              class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-2">
+        <span>+ Start Live Class</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Start Live Class Modal / Panel -->
+  <div x-show="showStartModal" x-transition class="bg-white dark:bg-slate-900 rounded-2xl border border-indigo-200 dark:border-indigo-500/30 p-6 shadow-sm">
+    <div class="flex items-center justify-between pb-3 mb-5 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">নতুন লাইভ ক্লাস শুরু করুন (Start Live Class)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">শুধুমাত্র নির্বাচিত শ্রেণি ও শাখার শিক্ষার্থীরাই লাইভ অ্যালার্ট এবং জয়েন বাটন পাবে।</p>
+      </div>
+      <button type="button" @click="showStartModal = false" class="text-xs font-semibold text-slate-400 hover:text-slate-600">লুকান ✕</button>
+    </div>
+
+    <form action="<%= baseRoute %>" method="POST" class="space-y-5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">শ্রেণি / মারহালা (Class) *</label>
+          <select name="classId" x-model="selectedClassId" @change="onClassChange()" required
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <template x-for="cls in classes" :key="cls.id">
+              <option :value="cls.id" x-text="cls.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">শাখা (Section — ঐচ্ছিক)</label>
+          <select name="sectionId" x-model="selectedSectionId"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="">সকল শাখা (All Sections)</option>
+            <template x-for="sec in availableSections" :key="sec.id">
+              <option :value="sec.id" x-text="sec.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">বিষয় (Subject) *</label>
+          <select name="subjectId" x-model="selectedSubjectId" required
+                  class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <template x-for="sub in availableSubjects" :key="sub.id">
+              <option :value="sub.id" x-text="sub.name"></option>
+            </template>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">পাঠের শিরোনাম (Lesson Topic) *</label>
+          <input type="text" name="title" x-model="topicTitle" required
+                 placeholder="যেমন: অধ্যায় ৪ - ত্রিকোণমিতিক সমীকরণ ও অনুশীলনী আলোচনা"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">ক্লাস শুরুর সময় (Timing)</label>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer flex-1">
+              <input type="radio" name="status" value="LIVE" x-model="launchTiming" class="text-indigo-600">
+              <span>🔴 এখনি লাইভ শুরু (Go Live Now)</span>
+            </label>
+            <label class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium cursor-pointer flex-1">
+              <input type="radio" name="status" value="SCHEDULED" x-model="launchTiming" class="text-indigo-600">
+              <span>🗓️ পরে শিডিউল (Schedule)</span>
+            </label>
+          </div>
+          <input x-show="launchTiming === 'SCHEDULED'" type="datetime-local" name="scheduledAt" x-model="scheduledAt"
+                 class="mt-2 w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+      </div>
+
+      <!-- Dual Mode Selector -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">ক্লাসরুম মোড নির্বাচন করুন (Select Mode)</label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Mode B: In-App Built-In -->
+          <label :class="mode === 'IN_APP_BUILT_IN' ? 'border-indigo-600 bg-indigo-50/60 dark:bg-indigo-500/15 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700'"
+                 class="p-4 rounded-xl border cursor-pointer transition flex items-start gap-3">
+            <input type="radio" name="mode" value="IN_APP_BUILT_IN" x-model="mode" class="mt-1 text-indigo-600">
+            <div>
+              <div class="text-sm font-bold text-slate-900 dark:text-white">Mode B: Built-In Website Classroom (Video + Whiteboard)</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                কোনো থার্ড-পার্টি অ্যাকাউন্ট ছাড়াই সরাসরি ওয়েবসাইটের ভেতরে ক্যামেরা, মাইক, স্ক্রিন শেয়ারিং, হোয়াইটবোর্ড ও লাইভ চ্যাটসহ ক্লাস নিন।
+              </p>
+            </div>
+          </label>
+
+          <!-- Mode A: External Link -->
+          <label :class="mode === 'EXTERNAL_LINK' ? 'border-indigo-600 bg-indigo-50/60 dark:bg-indigo-500/15 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700'"
+                 class="p-4 rounded-xl border cursor-pointer transition flex items-start gap-3">
+            <input type="radio" name="mode" value="EXTERNAL_LINK" x-model="mode" class="mt-1 text-indigo-600">
+            <div>
+              <div class="text-sm font-bold text-slate-900 dark:text-white">Mode A: Paste Zoom / Google Meet / Teams / YouTube Link</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                আপনার Zoom, Google Meet বা YouTube Live মিটিং লিংক পেস্ট করুন; শিক্ষার্থীরা জয়েন বাটনে ক্লিক করলেই অটো হাজিরা যুক্ত হয়ে মিটিংয়ে চলে যাবে।
+              </p>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Mode A External Link Input -->
+      <div x-show="mode === 'EXTERNAL_LINK'" x-cloak class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">External Meeting URL (Zoom / Google Meet / Teams / YouTube Live) *</label>
+        <input type="url" name="meetingUrl" x-model="meetingUrl" :required="mode === 'EXTERNAL_LINK'"
+               placeholder="https://meet.google.com/abc-defg-hij বা https://zoom.us/j/123456789"
+               class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono">
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <label x-show="mode === 'IN_APP_BUILT_IN' && launchTiming === 'LIVE'" class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" name="autoOpenClassroom" value="true" x-model="autoOpenClassroom" class="rounded text-indigo-600">
+          <span>শুরু হওয়ার সাথে সাথেই বিল্ট-ইন ক্লাসরুম ওপেন করুন</span>
+        </label>
+        <button type="submit"
+                class="ml-auto px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          <span x-text="launchTiming === 'LIVE' ? '🔴 Start & Notify Students' : '🗓️ Save Scheduled Class'"></span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Live & Scheduled Sessions Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+      <h2 class="text-sm font-bold text-slate-900 dark:text-white">লাইভ ও সাম্প্রতিক ক্লাস সেশনসমূহ (<%= (sessions || []).length %>)</h2>
+    </div>
+
+    <% if (!sessions || sessions.length === 0) { %>
+      <div class="p-10 text-center text-xs text-slate-400">
+        এখনও কোনো লাইভ ক্লাস তৈরি করা হয়নি। উপরের ফর্ম ব্যবহার করে প্রথম লাইভ ক্লাস শুরু করুন।
+      </div>
+    <% } else { %>
+      <div class="divide-y divide-slate-100 dark:divide-slate-800">
+        <% sessions.forEach(function(sess) { %>
+          <div class="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <% if (sess.status === 'LIVE') { %>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping"></span>
+                    LIVE NOW
+                  </span>
+                <% } else if (sess.status === 'SCHEDULED') { %>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">SCHEDULED</span>
+                <% } else { %>
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">ENDED</span>
+                <% } %>
+
+                <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
+                  <%= sess.mode === 'IN_APP_BUILT_IN' ? 'Built-In WebRTC' : 'External Link' %>
+                </span>
+                <span class="text-xs font-semibold text-slate-700 dark:text-slate-300"><%= sess.className %> • <%= sess.sectionName %></span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">• <%= sess.subjectName %></span>
+              </div>
+
+              <h3 class="text-base font-bold text-slate-900 dark:text-white"><%= sess.title %></h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                শিক্ষক: <strong class="text-slate-700 dark:text-slate-300"><%= sess.teacherName %></strong>
+                <% if (sess.roomSlug) { %> • Room: <code class="font-mono text-[11px]"><%= sess.roomSlug %></code><% } %>
+                • উপস্থিতি: <strong><%= sess.attendeeCount || 0 %></strong> জন
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" @click="viewAttendees('<%= sess.id %>', <%= JSON.stringify(sess.title) %>)"
+                      class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                হাজিরা দেখুন (<%= sess.attendeeCount || 0 %>)
+              </button>
+
+              <% if (sess.status === 'SCHEDULED') { %>
+                <form action="<%= baseRoute %>/<%= sess.id %>/start" method="POST" class="inline">
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    Go Live Now
+                  </button>
+                </form>
+              <% } %>
+
+              <% if (sess.status === 'LIVE') { %>
+                <a href="/classroom/live/<%= sess.id %>" target="<%= sess.mode === 'EXTERNAL_LINK' ? '_blank' : '_self' %>"
+                   class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                  <%= sess.mode === 'IN_APP_BUILT_IN' ? 'Enter Classroom →' : 'Open External Meet ↗' %>
+                </a>
+                <form action="<%= baseRoute %>/<%= sess.id %>/end" method="POST" class="inline">
+                  <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                    End Class
+                  </button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- Live Attendance Modal -->
+  <div x-show="attendeeModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
+    <div @click.away="attendeeModalOpen = false" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">লাইভ ক্লাস উপস্থিতি লগ</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" x-text="attendeeSessionTitle"></p>
+        </div>
+        <button type="button" @click="attendeeModalOpen = false" class="text-xs font-bold text-slate-400 hover:text-slate-600">✕</button>
+      </div>
+      <div x-show="loadingAttendees" class="text-xs text-slate-500 py-4 text-center dark:text-slate-400">তথ্য লোড হচ্ছে...</div>
+      <div x-show="!loadingAttendees && attendeesList.length === 0" class="text-xs text-slate-400 py-4 text-center">এখনও কোনো শিক্ষার্থী জয়েন করেনি।</div>
+      <div x-show="!loadingAttendees && attendeesList.length > 0" class="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+        <template x-for="att in attendeesList" :key="att.id">
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-800 dark:text-slate-200" x-text="att.studentName"></div>
+              <div class="text-[11px] font-mono text-slate-500 dark:text-slate-400" x-text="att.studentIdCode"></div>
+            </div>
+            <span class="text-[11px] text-emerald-600 font-semibold" x-text="new Date(att.joinedAt).toLocaleTimeString()"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+</div>

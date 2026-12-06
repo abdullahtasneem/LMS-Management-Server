@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="h-full bg-slate-100">
+<html lang="bn" class="h-full bg-slate-100 dark:bg-slate-800">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +10,7 @@
 </head>
 <body class="min-h-full flex items-center justify-center p-4">
 
-  <div class="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+  <div class="max-w-md w-full bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
     
     <!-- Top Verified Banner -->
     <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-6 text-white text-center relative">
@@ -22,9 +22,9 @@
     </div>
 
     <!-- Institution Info -->
-    <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 text-center">
-      <h2 class="font-bold text-sm text-slate-900"><%= tenant.nameBn || tenant.name %></h2>
-      <p class="text-xs text-slate-500 font-mono"><%= tenant.name %></p>
+    <div class="px-6 py-4 bg-slate-50 border-b border-slate-100 text-center dark:bg-slate-800/70 dark:border-slate-800">
+      <h2 class="font-bold text-sm text-slate-900 dark:text-white"><%= tenant.nameBn || tenant.name %></h2>
+      <p class="text-xs text-slate-500 font-mono dark:text-slate-400"><%= tenant.name %></p>
       <span class="inline-block mt-1 text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
         কোড: <%= tenant.code %> • EIIN: <%= tenant.eiinNumber || '104821' %>
       </span>
@@ -35,22 +35,22 @@
       <div class="flex items-center space-x-4">
         <img class="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-sm" src="<%= student.user.avatarUrl %>" alt="<%= student.user.fullName %>">
         <div>
-          <h3 class="font-bold text-slate-900 text-base"><%= student.user.fullNameBn || student.user.fullName %></h3>
-          <p class="text-xs text-slate-500 font-mono"><%= student.user.fullName %></p>
+          <h3 class="font-bold text-slate-900 text-base dark:text-white"><%= student.user.fullNameBn || student.user.fullName %></h3>
+          <p class="text-xs text-slate-500 font-mono dark:text-slate-400"><%= student.user.fullName %></p>
           <span class="inline-block font-mono text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 mt-1">
             <%= student.studentIdCode %>
           </span>
         </div>
       </div>
 
-      <div class="divide-y divide-slate-100 text-xs text-slate-700 pt-2">
+      <div class="divide-y divide-slate-100 text-xs text-slate-700 pt-2 dark:divide-slate-800 dark:text-slate-200">
         <div class="py-2 flex justify-between">
           <span class="text-slate-400">শ্রেণি / বিভাগ:</span>
-          <span class="font-bold text-slate-900"><%= enrollment ? (enrollment.academicClass ? enrollment.academicClass.nameBn : enrollment.classNameBn) : '—' %></span>
+          <span class="font-bold text-slate-900 dark:text-white"><%= enrollment ? (enrollment.academicClass ? enrollment.academicClass.nameBn : enrollment.classNameBn) : '—' %></span>
         </div>
         <div class="py-2 flex justify-between">
           <span class="text-slate-400">রোল নম্বর:</span>
-          <span class="font-bold font-mono text-slate-900"><%= enrollment ? enrollment.rollNumber : '১' %></span>
+          <span class="font-bold font-mono text-slate-900 dark:text-white"><%= enrollment ? enrollment.rollNumber : '১' %></span>
         </div>
         <div class="py-2 flex justify-between">
           <span class="text-slate-400">এনরোলমেন্ট স্ট্যাটাস:</span>
@@ -58,7 +58,7 @@
         </div>
         <div class="py-2 flex justify-between">
           <span class="text-slate-400">ভেরিফিকেশন সময়:</span>
-          <span class="font-mono text-slate-500"><%= new Date(verifiedAt).toLocaleString('en-US') %></span>
+          <span class="font-mono text-slate-500 dark:text-slate-400"><%= new Date(verifiedAt).toLocaleString('en-US') %></span>
         </div>
       </div>
     </div>

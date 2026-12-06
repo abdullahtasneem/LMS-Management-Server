@@ -12,7 +12,11 @@
       </p>
     </div>
     <div class="flex flex-wrap items-center gap-3">
-      <a href="/attendance" class="px-5 py-2.5 rounded-xl bg-white text-teal-950 font-bold text-xs shadow-md hover:bg-teal-50 transition-all flex items-center gap-1.5">
+      <a href="/teacher/lms/live-classes" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md transition-all flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-white animate-ping dark:bg-slate-900"></span>
+        🎥 লাইভ ক্লাস শুরু করুন
+      </a>
+      <a href="/attendance" class="px-5 py-2.5 rounded-xl bg-white text-teal-950 font-bold text-xs shadow-md hover:bg-teal-50 transition-all flex items-center gap-1.5 dark:bg-slate-900">
         <svg class="w-4 h-4 text-teal-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
         </svg>
@@ -29,63 +33,63 @@
 
   <!-- Quick Action Cards -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
         📚
       </div>
-      <h3 class="text-sm font-bold text-slate-800">আমার নির্ধারিত ক্লাস</h3>
-      <p class="text-xs text-slate-500">নবম শ্রেণি (পদার্থবিজ্ঞান), দশম শ্রেণি (উচ্চতর গণিত)</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">আমার নির্ধারিত ক্লাস</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">নবম শ্রেণি (পদার্থবিজ্ঞান), দশম শ্রেণি (উচ্চতর গণিত)</p>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-lg">
         📝
       </div>
-      <h3 class="text-sm font-bold text-slate-800">LMS মেটেরিয়াল</h3>
-      <p class="text-xs text-slate-500"><%= lmsMaterials.length %> টি সক্রিয় হ্যান্ডআউট ও ভিডিও লেকচার</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">LMS মেটেরিয়াল</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400"><%= lmsMaterials.length %> টি সক্রিয় হ্যান্ডআউট ও ভিডিও লেকচার</p>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-lg">
         🛡️
       </div>
-      <h3 class="text-sm font-bold text-slate-800">ছুটির আবেদন / গেট পাস</h3>
-      <p class="text-xs text-slate-500"><%= pendingPasses.length %> টি অপেক্ষমাণ শিক্ষার্থী গেট পাস</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">ছুটির আবেদন / গেট পাস</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400"><%= pendingPasses.length %> টি অপেক্ষমাণ শিক্ষার্থী গেট পাস</p>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-2 dark:bg-slate-900 dark:border-slate-800">
       <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-lg">
         🕒
       </div>
-      <h3 class="text-sm font-bold text-slate-800">উপস্থিতি পার্সেন্টেজ</h3>
-      <p class="text-xs text-slate-500">শ্রেণির গড় উপস্থিতি: ৯৪.২%</p>
+      <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">উপস্থিতি পার্সেন্টেজ</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400">শ্রেণির গড় উপস্থিতি: ৯৪.২%</p>
     </div>
   </div>
 
   <!-- LMS Materials & Submissions Waiting for Review -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+    <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
         <div>
-          <h2 class="text-base font-bold text-slate-900 font-siliguri">আমার প্রকাশিত ক্লাসরুম মেটেরিয়াল</h2>
-          <p class="text-xs text-slate-500">শিক্ষার্থীদের জন্য আপলোডকৃত নোটস ও অ্যাসাইনমেন্ট</p>
+          <h2 class="text-base font-bold text-slate-900 font-siliguri dark:text-white">আমার প্রকাশিত ক্লাসরুম মেটেরিয়াল</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">শিক্ষার্থীদের জন্য আপলোডকৃত নোটস ও অ্যাসাইনমেন্ট</p>
         </div>
         <a href="/lms/create" class="px-3.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">
           + নতুন আপলোড
         </a>
       </div>
 
-      <div class="divide-y divide-slate-100">
+      <div class="divide-y divide-slate-100 dark:divide-slate-800">
         <% lmsMaterials.forEach(mat => { %>
           <div class="py-3 flex items-center justify-between gap-4">
             <div>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700"><%= mat.className %></span>
-              <h4 class="text-sm font-bold text-slate-900 hover:text-indigo-600 mt-1">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"><%= mat.className %></span>
+              <h4 class="text-sm font-bold text-slate-900 hover:text-indigo-600 mt-1 dark:text-white">
                 <a href="/lms/<%= mat.id %>"><%= mat.title %></a>
               </h4>
-              <p class="text-xs text-slate-500"><%= mat.subjectName %> • <%= new Date(mat.createdAt).toLocaleDateString('bn-BD') %></p>
+              <p class="text-xs text-slate-500 dark:text-slate-400"><%= mat.subjectName %> • <%= new Date(mat.createdAt).toLocaleDateString('bn-BD') %></p>
             </div>
-            <a href="/lms/<%= mat.id %>" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold">
+            <a href="/lms/<%= mat.id %>" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold dark:hover:bg-slate-800/60 dark:border-slate-800 dark:text-slate-200">
               ওপেন করুন
             </a>
           </div>
@@ -95,35 +99,35 @@
 
     <!-- Quick Tools & Shortcuts -->
     <div class="lg:col-span-4 space-y-4">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-        <h3 class="text-sm font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100">শিক্ষক টুলকিট</h3>
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3 dark:bg-slate-900 dark:border-slate-800">
+        <h3 class="text-sm font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100 dark:border-slate-800 dark:text-white">শিক্ষক টুলকিট</h3>
         <ul class="space-y-2 text-xs">
           <li>
-            <a href="/teacher/classes" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 flex items-center justify-between font-semibold text-slate-800 transition-colors">
+            <a href="/teacher/classes" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 flex items-center justify-between font-semibold text-slate-800 transition-colors dark:bg-slate-800/70 dark:text-slate-100">
               <span>📚 আমার ক্লাস ও বিষয়সমূহ</span>
               <span>→</span>
             </a>
           </li>
           <li>
-            <a href="/examinations" class="p-2.5 rounded-xl bg-slate-50 hover:bg-purple-50 flex items-center justify-between font-semibold text-slate-800 transition-colors">
+            <a href="/examinations" class="p-2.5 rounded-xl bg-slate-50 hover:bg-purple-50 flex items-center justify-between font-semibold text-slate-800 transition-colors dark:bg-slate-800/70 dark:text-slate-100">
               <span>📝 পরীক্ষার নম্বর এন্ট্রি</span>
               <span>→</span>
             </a>
           </li>
           <li>
-            <a href="/ai-generator" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 flex items-center justify-between font-semibold text-slate-800 transition-colors">
+            <a href="/ai-generator" class="p-2.5 rounded-xl bg-slate-50 hover:bg-indigo-50 flex items-center justify-between font-semibold text-slate-800 transition-colors dark:bg-slate-800/70 dark:text-slate-100">
               <span>⚡ AI সৃজনশীল প্রশ্ন তৈরি</span>
               <span>→</span>
             </a>
           </li>
           <li>
-            <a href="/attendance" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 flex items-center justify-between font-semibold text-slate-800 transition-colors">
+            <a href="/attendance" class="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 flex items-center justify-between font-semibold text-slate-800 transition-colors dark:bg-slate-800/70 dark:text-slate-100">
               <span>📋 দৈনিক হাজিরা খাতা</span>
               <span>→</span>
             </a>
           </li>
           <li>
-            <a href="/gatepass" class="p-2.5 rounded-xl bg-slate-50 hover:bg-amber-50 flex items-center justify-between font-semibold text-slate-800 transition-colors">
+            <a href="/gatepass" class="p-2.5 rounded-xl bg-slate-50 hover:bg-amber-50 flex items-center justify-between font-semibold text-slate-800 transition-colors dark:bg-slate-800/70 dark:text-slate-100">
               <span>🚪 গেট পাস পর্যবেক্ষণ</span>
               <span>→</span>
             </a>

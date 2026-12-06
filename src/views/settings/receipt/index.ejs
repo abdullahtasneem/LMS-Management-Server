@@ -75,7 +75,7 @@
     <div class="lg:col-span-7 space-y-6">
       
       <!-- Nav Tabs -->
-      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 flex space-x-1 text-xs font-semibold">
+      <div class="bg-white rounded-2xl p-1.5 shadow-sm border border-slate-200 flex space-x-1 text-xs font-semibold dark:bg-slate-900 dark:border-slate-800">
         <button 
           type="button" 
           @click="activeTab = 'paper'"
@@ -107,10 +107,10 @@
         
         <!-- ================= TAB 1: PAPER SIZES ================= -->
         <div x-show="activeTab === 'paper'" class="space-y-4">
-          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">ডিফল্ট পেপার সাইজ ও প্রিন্ট ফরম্যাট নির্বাচন করুন</h2>
-              <p class="text-xs text-slate-500">আপনার প্রতিষ্ঠানের কাউন্টার প্রিন্টার অনুযায়ী রসিদের লেআউট নির্ধারণ করুন।</p>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">ডিফল্ট পেপার সাইজ ও প্রিন্ট ফরম্যাট নির্বাচন করুন</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">আপনার প্রতিষ্ঠানের কাউন্টার প্রিন্টার অনুযায়ী রসিদের লেআউট নির্ধারণ করুন।</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -137,11 +137,11 @@
                   </div>
 
                   <div>
-                    <h3 class="font-bold text-slate-900 text-xs"><%= p.name %></h3>
-                    <p class="text-[11px] text-slate-500 mt-1 leading-snug"><%= p.description %></p>
+                    <h3 class="font-bold text-slate-900 text-xs dark:text-white"><%= p.name %></h3>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-snug dark:text-slate-400"><%= p.description %></p>
                   </div>
 
-                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] font-mono text-slate-400 dark:border-slate-800">
                     <span>প্রস্থ: <%= p.width %></span>
                     <span x-show="paperSize === '<%= p.id %>'" class="font-bold text-amber-700">✓ সক্রিয়</span>
                   </div>
@@ -169,19 +169,19 @@
 
         <!-- ================= TAB 2: FIELD VISIBILITY ================= -->
         <div x-show="activeTab === 'fields'" class="space-y-4" style="display: none;">
-          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">মানি রিসিটে ফিল্ডের দৃশ্যমানতা নিয়ন্ত্রণ</h2>
-              <p class="text-xs text-slate-500">প্রিন্ট কাগজের আকার অনুযায়ী অপ্রয়োজনীয় ফিল্ড লুকিয়ে কাগজ ও কালি সাশ্রয় করুন।</p>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">মানি রিসিটে ফিল্ডের দৃশ্যমানতা নিয়ন্ত্রণ</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">প্রিন্ট কাগজের আকার অনুযায়ী অপ্রয়োজনীয় ফিল্ড লুকিয়ে কাগজ ও কালি সাশ্রয় করুন।</p>
             </div>
 
-            <div class="divide-y divide-slate-100">
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
               
               <!-- 1. Student Photo -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">শিক্ষার্থীর ছবি (Student Photo)</span>
-                  <span class="text-[11px] text-slate-500">রসিদের উপরের কোণায় শিক্ষার্থীর প্রোফাইল ছবি যুক্ত করুন (হাফ-এ৪ এর জন্য উপযুক্ত)।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">শিক্ষার্থীর ছবি (Student Photo)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">রসিদের উপরের কোণায় শিক্ষার্থীর প্রোফাইল ছবি যুক্ত করুন (হাফ-এ৪ এর জন্য উপযুক্ত)।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showStudentPhoto" value="true" x-model="showStudentPhoto" class="sr-only peer">
@@ -192,8 +192,8 @@
               <!-- 2. Guardian Name -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">অভিভাবক / পিতার নাম (Guardian Name)</span>
-                  <span class="text-[11px] text-slate-500">শিক্ষার্থীর অভিভাবক বা পিতার নাম রসিদের পরিচিতি অংশে প্রদর্শন।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">অভিভাবক / পিতার নাম (Guardian Name)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">শিক্ষার্থীর অভিভাবক বা পিতার নাম রসিদের পরিচিতি অংশে প্রদর্শন।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showGuardianName" value="true" x-model="showGuardianName" class="sr-only peer">
@@ -204,8 +204,8 @@
               <!-- 3. Class & Roll -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">শ্রেণি ও শ্রেণি রোল (Class & Roll)</span>
-                  <span class="text-[11px] text-slate-500">শিক্ষার্থীর নির্ধারিত শ্রেণি, শাখা এবং রোল নম্বর প্রিন্ট করুন।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">শ্রেণি ও শ্রেণি রোল (Class & Roll)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">শিক্ষার্থীর নির্ধারিত শ্রেণি, শাখা এবং রোল নম্বর প্রিন্ট করুন।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showClassRoll" value="true" x-model="showClassRoll" class="sr-only peer">
@@ -216,8 +216,8 @@
               <!-- 4. Previous Due Balance -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">পূর্বের বকেয়া ব্যালেন্স (Previous Due Balance)</span>
-                  <span class="text-[11px] text-slate-500">শিক্ষার্থীর পূর্ববর্তী কোনো বকেয়া থাকলে তা রসিদের টোটাল সেকশনে স্পষ্ট দেখাবে।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">পূর্বের বকেয়া ব্যালেন্স (Previous Due Balance)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">শিক্ষার্থীর পূর্ববর্তী কোনো বকেয়া থাকলে তা রসিদের টোটাল সেকশনে স্পষ্ট দেখাবে।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showPreviousDue" value="true" x-model="showPreviousDue" class="sr-only peer">
@@ -228,8 +228,8 @@
               <!-- 5. Payment Method -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">পরিশোধ মাধ্যম ও ট্রানজেকশন আইডি (Payment Method & TrxID)</span>
-                  <span class="text-[11px] text-slate-500">নগদ ক্যাশ, বিকাশ, নগদ অথবা ব্যাংক ট্রান্সফার মেথড ও আইডি।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">পরিশোধ মাধ্যম ও ট্রানজেকশন আইডি (Payment Method & TrxID)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">নগদ ক্যাশ, বিকাশ, নগদ অথবা ব্যাংক ট্রান্সফার মেথড ও আইডি।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showPaymentMethod" value="true" x-model="showPaymentMethod" class="sr-only peer">
@@ -240,8 +240,8 @@
               <!-- 6. Collected By (Cashier) -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">আদায়কারী কর্মকর্তা / ক্যাশিয়ার (Collected By)</span>
-                  <span class="text-[11px] text-slate-500">যে হিসাবরক্ষক বা ইউজার টাকা গ্রহণ করেছেন তার নাম ফুটারে প্রিন্ট হবে।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">আদায়কারী কর্মকর্তা / ক্যাশিয়ার (Collected By)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">যে হিসাবরক্ষক বা ইউজার টাকা গ্রহণ করেছেন তার নাম ফুটারে প্রিন্ট হবে।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showCollectedBy" value="true" x-model="showCollectedBy" class="sr-only peer">
@@ -252,8 +252,8 @@
               <!-- 7. QR Verification -->
               <div class="py-3 flex items-center justify-between">
                 <div>
-                  <span class="text-xs font-bold text-slate-900 block">ডিজিটাল ভেরিফিকেশন কিউআর কোড (QR Verification)</span>
-                  <span class="text-[11px] text-slate-500">যেকোনো স্মার্টফোন দিয়ে স্ক্যান করে রসিদের সতত্য যাচাইয়ের ডায়নামিক QR কোড।</span>
+                  <span class="text-xs font-bold text-slate-900 block dark:text-white">ডিজিটাল ভেরিফিকেশন কিউআর কোড (QR Verification)</span>
+                  <span class="text-[11px] text-slate-500 dark:text-slate-400">যেকোনো স্মার্টফোন দিয়ে স্ক্যান করে রসিদের সতত্য যাচাইয়ের ডায়নামিক QR কোড।</span>
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer min-w-[44px] min-h-[44px] justify-center">
                   <input type="checkbox" name="showQrCode" value="true" x-model="showQrCode" class="sr-only peer">
@@ -267,65 +267,65 @@
 
         <!-- ================= TAB 3: FOOTER & SIGNATURES ================= -->
         <div x-show="activeTab === 'footer'" class="space-y-4" style="display: none;">
-          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">রসিদ শর্তাবলী, বিদায় বার্তা ও ডিজিটাল স্বাক্ষর</h2>
-              <p class="text-xs text-slate-500">রসিদের ফুটারে প্রদর্শিত ঘোষণা ও সিলমোহর কাস্টমাইজ করুন।</p>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">রসিদ শর্তাবলী, বিদায় বার্তা ও ডিজিটাল স্বাক্ষর</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">রসিদের ফুটারে প্রদর্শিত ঘোষণা ও সিলমোহর কাস্টমাইজ করুন।</p>
             </div>
 
             <div class="space-y-4 text-xs">
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">কাস্টম ফুটার শর্তাবলী (Custom Disclaimer Note)</label>
+                <label class="block font-semibold text-slate-700 mb-1 dark:text-slate-200">কাস্টম ফুটার শর্তাবলী (Custom Disclaimer Note)</label>
                 <textarea 
                   name="customFooterNote" 
                   rows="2" 
                   x-model="customFooterNote"
-                  class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                  class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-slate-700"
                   placeholder="যেমন: Paid fees are non-refundable / জমাকৃত ফি কোনো অবস্থাতেই অফেরতযোগ্য নয়।"
                 ></textarea>
               </div>
 
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">বিদায় বা কৃতজ্ঞতা বার্তা (Farewell / Courtesy Note)</label>
+                <label class="block font-semibold text-slate-700 mb-1 dark:text-slate-200">বিদায় বা কৃতজ্ঞতা বার্তা (Farewell / Courtesy Note)</label>
                 <input 
                   type="text" 
                   name="customNote" 
                   x-model="customNote"
-                  class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                  class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-slate-700"
                   placeholder="ধন্যবাদ! সফটওয়্যার পরিচালনায় RizeX EduCloud."
                 >
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">আদায়কারী কর্মকর্তার সিল ও স্বাক্ষর URL</label>
+                  <label class="block font-semibold text-slate-700 mb-1 dark:text-slate-200">আদায়কারী কর্মকর্তার সিল ও স্বাক্ষর URL</label>
                   <input 
                     type="url" 
                     name="cashierSignatureUrl" 
                     x-model="cashierSignatureUrl"
-                    class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-slate-700"
                     placeholder="https://..."
                   >
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">প্রতিষ্ঠানের গোল সিলমোহর (Seal) URL</label>
+                  <label class="block font-semibold text-slate-700 mb-1 dark:text-slate-200">প্রতিষ্ঠানের গোল সিলমোহর (Seal) URL</label>
                   <input 
                     type="url" 
                     name="instituteSealUrl" 
                     x-model="instituteSealUrl"
-                    class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                    class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-slate-700"
                     placeholder="https://..."
                   >
                 </div>
               </div>
 
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">আদায়কারীর পদবি (Signatory Designation)</label>
+                <label class="block font-semibold text-slate-700 mb-1 dark:text-slate-200">আদায়কারীর পদবি (Signatory Designation)</label>
                 <input 
                   type="text" 
                   name="signatoryTitleBn" 
                   x-model="signatoryTitleBn"
-                  class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                  class="w-full text-xs p-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:outline-none dark:border-slate-700"
                   placeholder="হিসাবরক্ষক / ক্যাশিয়ার"
                 >
               </div>
@@ -359,10 +359,10 @@
 
     <!-- RIGHT COLUMN: Real-Time Live Preview (5 Columns) -->
     <div class="lg:col-span-5 space-y-4">
-      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
           <div>
-            <h3 class="text-xs font-bold text-slate-900">লাইভ রিসিট প্রিভিউ (Live Preview)</h3>
+            <h3 class="text-xs font-bold text-slate-900 dark:text-white">লাইভ রিসিট প্রিভিউ (Live Preview)</h3>
             <span class="text-[10px] text-slate-400 font-mono">কাগজের সাইজ ও ফিল্ড রিয়েল-টাইমে পরিবর্তিত হয়</span>
           </div>
           <span 
@@ -373,25 +373,25 @@
         </div>
 
         <!-- Live Preview Scrollable Box -->
-        <div class="pt-4 flex justify-center overflow-x-auto bg-slate-100/70 p-4 rounded-xl border border-slate-200 min-h-[500px]">
+        <div class="pt-4 flex justify-center overflow-x-auto bg-slate-100/70 p-4 rounded-xl border border-slate-200 min-h-[500px] dark:border-slate-800">
           
           <!-- ================= THERMAL RECEIPT PREVIEW (80mm or 58mm) ================= -->
           <template x-if="paperSize === 'THERMAL_80MM' || paperSize === 'THERMAL_58MM'">
             <div 
-              class="bg-white p-3 shadow-md border border-dashed border-slate-400 text-slate-900 font-mono transition-all duration-300"
+              class="bg-white p-3 shadow-md border border-dashed border-slate-400 text-slate-900 font-mono transition-all duration-300 dark:bg-slate-900 dark:text-white"
               :class="paperSize === 'THERMAL_80MM' ? 'w-[290px] text-[11px]' : 'w-[220px] text-[10px]'"
               style="font-family: 'Courier New', Courier, monospace;"
             >
               <!-- Thermal Header -->
               <div class="text-center pb-2 border-b border-dashed border-slate-400">
                 <!-- Optional Student Photo -->
-                <div x-show="showStudentPhoto" class="w-12 h-12 rounded-full overflow-hidden mx-auto mb-1 border border-slate-300">
+                <div x-show="showStudentPhoto" class="w-12 h-12 rounded-full overflow-hidden mx-auto mb-1 border border-slate-300 dark:border-slate-700">
                   <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=150&q=80" alt="Student" class="w-full h-full object-cover">
                 </div>
 
                 <h4 class="font-bold uppercase tracking-wide leading-tight"><%= tenant.name %></h4>
-                <p class="text-[9px] text-slate-600"><%= tenant.nameBn || tenant.name %></p>
-                <p class="text-[8px] text-slate-500"><%= tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %></p>
+                <p class="text-[9px] text-slate-600 dark:text-slate-300"><%= tenant.nameBn || tenant.name %></p>
+                <p class="text-[8px] text-slate-500 dark:text-slate-400"><%= tenant.addressLine1 || 'ঢাকা, বাংলাদেশ' %></p>
                 <div class="text-[9px] font-bold mt-1.5 border border-slate-900 py-0.5 tracking-wider uppercase">
                   MONEY RECEIPT (রশিদ)
                 </div>
@@ -431,7 +431,7 @@
 
               <!-- Thermal Line Items -->
               <div class="py-2 border-b border-dashed border-slate-400">
-                <div class="flex justify-between font-bold pb-1 mb-1 border-b border-slate-200">
+                <div class="flex justify-between font-bold pb-1 mb-1 border-b border-slate-200 dark:border-slate-800">
                   <span>ফি খাত</span>
                   <span>পরিমাণ</span>
                 </div>
@@ -450,12 +450,12 @@
                   <span>৳ <%= Number(invoice.subtotal).toFixed(2) %></span>
                 </div>
                 <% if (invoice.waiverAmount > 0) { %>
-                  <div class="flex justify-between text-slate-500">
+                  <div class="flex justify-between text-slate-500 dark:text-slate-400">
                     <span>মওকুফ:</span>
                     <span>-৳ <%= Number(invoice.waiverAmount).toFixed(2) %></span>
                   </div>
                 <% } %>
-                <div class="flex justify-between font-bold text-xs pt-1 border-t border-slate-300">
+                <div class="flex justify-between font-bold text-xs pt-1 border-t border-slate-300 dark:border-slate-700">
                   <span>পরিশোধ (PAID):</span>
                   <span>৳ <%= Number(transaction.amount).toFixed(2) %></span>
                 </div>
@@ -473,7 +473,7 @@
 
               <!-- Thermal Footer -->
               <div class="pt-3 text-center space-y-2">
-                <p x-show="customFooterNote" class="text-[8px] text-slate-600 font-sans" x-text="customFooterNote"></p>
+                <p x-show="customFooterNote" class="text-[8px] text-slate-600 font-sans dark:text-slate-300" x-text="customFooterNote"></p>
                 <div class="flex justify-between items-end px-1 pt-3 text-[9px]">
                   <div>
                     <div class="border-b border-slate-400 w-16"></div>
@@ -492,21 +492,21 @@
 
           <!-- ================= HALF-A4 / A5 VOUCHER PREVIEW ================= -->
           <template x-if="paperSize === 'HALF_A4' || paperSize === 'A5_LANDSCAPE'">
-            <div class="w-[440px] bg-white p-4 rounded-xl shadow-md border-2 border-amber-900/40 text-slate-800 text-[11px] space-y-3">
+            <div class="w-[440px] bg-white p-4 rounded-xl shadow-md border-2 border-amber-900/40 text-slate-800 text-[11px] space-y-3 dark:bg-slate-900 dark:text-slate-100">
               
               <!-- Top: Student Copy -->
-              <div class="border border-slate-300 rounded-lg p-3 bg-amber-50/20 relative">
+              <div class="border border-slate-300 rounded-lg p-3 bg-amber-50/20 relative dark:border-slate-700">
                 <span class="absolute top-2 right-2 px-1.5 py-0.5 bg-amber-100 text-amber-900 font-bold text-[8px] rounded border border-amber-200 uppercase">
                   STUDENT COPY
                 </span>
 
-                <div class="flex items-center space-x-2.5 pb-2 border-b border-slate-200">
+                <div class="flex items-center space-x-2.5 pb-2 border-b border-slate-200 dark:border-slate-800">
                   <div class="w-8 h-8 rounded bg-amber-800 text-white font-bold flex items-center justify-center text-xs">
                     <%= tenant.code.substring(0, 2) %>
                   </div>
                   <div>
                     <h5 class="font-extrabold text-xs text-amber-950 leading-tight"><%= tenant.nameBn || tenant.name %></h5>
-                    <p class="text-[9px] text-slate-500 font-mono"><%= tenant.name %></p>
+                    <p class="text-[9px] text-slate-500 font-mono dark:text-slate-400"><%= tenant.name %></p>
                   </div>
                 </div>
 
@@ -514,7 +514,7 @@
                 <div class="grid grid-cols-2 gap-1.5 py-2 text-[10px]">
                   <div><span class="text-slate-400">রসিদ নং:</span> <strong class="font-mono text-indigo-700"><%= transaction.receiptNumber %></strong></div>
                   <div><span class="text-slate-400">তারিখ:</span> <strong><%= new Date().toLocaleDateString('en-GB') %></strong></div>
-                  <div><span class="text-slate-400">শিক্ষার্থী:</span> <strong class="text-slate-900"><%= invoice.studentName %></strong></div>
+                  <div><span class="text-slate-400">শিক্ষার্থী:</span> <strong class="text-slate-900 dark:text-white"><%= invoice.studentName %></strong></div>
                   <div><span class="text-slate-400">আইডি:</span> <span class="font-mono font-bold"><%= invoice.studentIdCode %></span></div>
                   <div x-show="showGuardianName"><span class="text-slate-400">অভিভাবক:</span> <span><%= invoice.guardianName %></span></div>
                   <div x-show="showClassRoll"><span class="text-slate-400">শ্রেণি ও রোল:</span> <span><%= invoice.className %> (রোল: <%= invoice.rollNumber %>)</span></div>
@@ -522,13 +522,13 @@
                 </div>
 
                 <!-- Summary Line -->
-                <div class="bg-amber-100/60 p-2 rounded flex justify-between items-center text-xs font-bold text-slate-900">
+                <div class="bg-amber-100/60 p-2 rounded flex justify-between items-center text-xs font-bold text-slate-900 dark:text-white">
                   <span>গৃহীত পরিমাণ (Amount Paid):</span>
                   <span class="font-mono text-emerald-800 text-sm">৳ <%= Number(transaction.amount).toFixed(2) %></span>
                 </div>
 
                 <!-- Footer with Signatures & QR -->
-                <div class="flex items-end justify-between pt-3 mt-2 border-t border-slate-200 text-[9px]">
+                <div class="flex items-end justify-between pt-3 mt-2 border-t border-slate-200 text-[9px] dark:border-slate-800">
                   <div x-show="showQrCode" class="flex items-center space-x-1.5">
                     <img src="<%= qrCodeDataURI %>" alt="QR" class="w-10 h-10">
                     <span class="text-[8px] text-slate-400">✓ ডিজিটাল রসিদ</span>
@@ -542,17 +542,17 @@
 
               <!-- Scissor Line (Only if enableDualCopy) -->
               <div x-show="enableDualCopy" class="flex items-center justify-between text-slate-400 text-[9px] my-1">
-                <div class="border-t border-dashed border-slate-300 flex-1"></div>
+                <div class="border-t border-dashed border-slate-300 flex-1 dark:border-slate-700"></div>
                 <span class="px-2 italic">✂ অফিস রেকর্ডের জন্য কেটে রাখুন</span>
-                <div class="border-t border-dashed border-slate-300 flex-1"></div>
+                <div class="border-t border-dashed border-slate-300 flex-1 dark:border-slate-700"></div>
               </div>
 
               <!-- Bottom: Office Copy (Only if enableDualCopy) -->
-              <div x-show="enableDualCopy" class="border border-slate-200 rounded-lg p-3 bg-slate-50/50 relative">
-                <span class="absolute top-2 right-2 px-1.5 py-0.5 bg-slate-200 text-slate-800 font-bold text-[8px] rounded uppercase">
+              <div x-show="enableDualCopy" class="border border-slate-200 rounded-lg p-3 bg-slate-50/50 relative dark:border-slate-800">
+                <span class="absolute top-2 right-2 px-1.5 py-0.5 bg-slate-200 text-slate-800 font-bold text-[8px] rounded uppercase dark:text-slate-100">
                   OFFICE COPY
                 </span>
-                <h6 class="font-bold text-xs text-slate-900"><%= tenant.nameBn || tenant.name %> - হিসাব বিভাগ</h6>
+                <h6 class="font-bold text-xs text-slate-900 dark:text-white"><%= tenant.nameBn || tenant.name %> - হিসাব বিভাগ</h6>
                 <div class="flex justify-between items-center text-[10px] pt-1">
                   <span>রসিদ নং: <%= transaction.receiptNumber %></span>
                   <span>আদায়: <strong>৳ <%= Number(transaction.amount).toFixed(2) %></strong> (<%= transaction.method %>)</span>
@@ -560,7 +560,7 @@
               </div>
 
               <!-- Custom Disclaimer Note -->
-              <p x-show="customFooterNote" class="text-[9px] text-slate-500 italic text-center pt-1" x-text="customFooterNote"></p>
+              <p x-show="customFooterNote" class="text-[9px] text-slate-500 italic text-center pt-1 dark:text-slate-400" x-text="customFooterNote"></p>
 
             </div>
           </template>

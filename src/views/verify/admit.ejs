@@ -98,7 +98,7 @@
               <div class="py-2 flex justify-between items-center">
                 <div>
                   <div class="font-semibold text-slate-200"><%= r.subjectNameBn || r.subjectName %></div>
-                  <div class="text-[10px] text-slate-500"><%= r.examDate %> • <%= r.startTime %> - <%= r.endTime %></div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400"><%= r.examDate %> • <%= r.startTime %> - <%= r.endTime %></div>
                 </div>
                 <div class="text-right">
                   <span class="px-2 py-0.5 rounded bg-slate-800 text-indigo-300 font-mono text-[10px]">রুম: <%= r.roomNumber %></span>
@@ -121,7 +121,7 @@
       <div class="text-emerald-400 text-xs font-mono font-semibold flex items-center justify-center gap-1.5">
         <span>✓ অফিসিয়াল পরীক্ষা নিয়ন্ত্রক দপ্তর কর্তৃক অনুমোদিত</span>
       </div>
-      <p class="text-[10px] text-slate-500">
+      <p class="text-[10px] text-slate-500 dark:text-slate-400">
         <%= tenant.name %> • হেল্পলাইন: <%= tenant.phone %>
       </p>
     </div>

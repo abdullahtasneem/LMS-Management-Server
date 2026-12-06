@@ -4,6 +4,9 @@
  */
 
 const lmsRepository = require('../repositories/lms.repository');
+const liveClassRepository = require('../repositories/liveClass.repository');
+const studentRepository = require('../repositories/student.repository');
+const liveClassService = require('../services/liveClass.service');
 const logger = require('../utils/logger');
 
 class LmsController {
@@ -16,10 +19,20 @@ class LmsController {
         className: className || undefined,
       });
 
+      let liveClasses = [];
+      if (req.user && req.user.role === 'STUDENT') {
+        const student = await liveClassService.resolveLoggedInStudent(tenantId, req.user);
+        liveClasses = await liveClassService.getLiveSessionsForStudent(tenantId, student);
+      } else {
+        liveClasses = await liveClassRepository.listSessions(tenantId, { status: 'LIVE' });
+      }
+
       res.render('lms/index', {
         title: 'মিনি LMS ও ডিজিটাল ক্লাসরুম',
         activeMenu: 'lms',
         materials,
+        liveClasses: liveClasses || [],
+        liveSessions: liveClasses || [],
         currentType: type || '',
         currentClass: className || '',
       });

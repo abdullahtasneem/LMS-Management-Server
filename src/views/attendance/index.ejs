@@ -34,18 +34,18 @@
 }">
 
   <!-- Header & Live Attendance Counters -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900"><%= __('nav.attendance') %></h1>
-      <p class="text-sm text-slate-500">
-        <%= tenant.name %> • তারিখ: <strong class="text-slate-800"><%= date %></strong>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white"><%= __('nav.attendance') %></h1>
+      <p class="text-sm text-slate-500 dark:text-slate-400">
+        <%= tenant.name %> • তারিখ: <strong class="text-slate-800 dark:text-slate-100"><%= date %></strong>
       </p>
     </div>
 
     <!-- Live Status Badges -->
     <div class="flex flex-wrap items-center gap-2">
-      <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700">
-        মোট: <span class="font-bold text-slate-900"><%= sheet.totalStudents %></span>
+      <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-800 dark:text-slate-200">
+        মোট: <span class="font-bold text-slate-900 dark:text-white"><%= sheet.totalStudents %></span>
       </div>
       <div class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
         উপস্থিত: <span class="font-bold font-mono" x-text="countPresent"></span>
@@ -84,16 +84,16 @@
   </div>
 
   <!-- Class & Date Selection Bar + Bulk Speed Toggles -->
-  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
     <form action="/attendance" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ (Date)</label>
-        <input type="date" name="date" value="<%= date %>" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 dark:text-slate-300">তারিখ (Date)</label>
+        <input type="date" name="date" value="<%= date %>" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg dark:bg-slate-800/70 dark:border-slate-700">
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">শ্রেণি / মারহালা</label>
-        <select name="classId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 dark:text-slate-300">শ্রেণি / মারহালা</label>
+        <select name="classId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg dark:bg-slate-800/70 dark:border-slate-700">
           <% classes.forEach(c => { %>
             <option value="<%= c.id %>" <%= selectedClassId === c.id ? 'selected' : '' %>><%= locale === 'bn' ? c.nameBn : c.name %></option>
           <% }) %>
@@ -101,8 +101,8 @@
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">শাখা / সেকশন</label>
-        <select name="sectionId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 dark:text-slate-300">শাখা / সেকশন</label>
+        <select name="sectionId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg dark:bg-slate-800/70 dark:border-slate-700">
           <option value="">সকল সেকশন (All)</option>
           <option value="sec-01">শাখা - ক (Section A)</option>
           <option value="sec-02">শাখা - খ (Section B)</option>
@@ -117,9 +117,9 @@
     </form>
 
     <!-- Speed Bulk Toggle Buttons -->
-    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+    <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 dark:border-slate-800">
       <div class="flex items-center space-x-2">
-        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">দ্রুত নিয়ন্ত্রণ (Speed Toggle):</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">দ্রুত নিয়ন্ত্রণ (Speed Toggle):</span>
         <button type="button" @click="markAll('PRESENT')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
           ✓ সবাইকে উপস্থিত করুন (All Present)
         </button>
@@ -137,14 +137,14 @@
   </div>
 
   <!-- Attendance Sheet Table -->
-  <form x-ref="attendanceForm" action="/attendance" method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+  <form x-ref="attendanceForm" action="/attendance" method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
     <input type="hidden" name="date" value="<%= date %>">
     <input type="hidden" name="classId" value="<%= selectedClassId %>">
     <input type="hidden" name="sectionId" value="<%= selectedSectionId || '' %>">
 
     <div class="overflow-x-auto">
       <table class="w-full text-left border-collapse text-sm">
-        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold">
+        <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold dark:bg-slate-800/70 dark:border-slate-800 dark:text-slate-300">
           <tr>
             <th class="py-3.5 px-4 w-16">রোল</th>
             <th class="py-3.5 px-4">শিক্ষার্থী</th>
@@ -154,14 +154,14 @@
             <th class="py-3.5 px-4">মন্তব্য (Remarks)</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
+        <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
           <% if (sheet.students && sheet.students.length > 0) { %>
             <% sheet.students.forEach((s, idx) => { %>
               <tr class="hover:bg-slate-50/60 transition">
                 <input type="hidden" :name="`records[${<%= idx %>}][studentId]`" x-model="records[<%= idx %>].studentId">
                 <input type="hidden" :name="`records[${<%= idx %>}][status]`" x-model="records[<%= idx %>].status">
 
-                <td class="py-3.5 px-4 font-mono font-bold text-slate-900">
+                <td class="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white">
                   <%= s.rollNumber %>
                 </td>
 
@@ -169,7 +169,7 @@
                   <div class="flex items-center space-x-3">
                     <%- renderAvatar(s, { size: 'sm' }) %>
                     <div>
-                      <div class="font-semibold text-slate-900 leading-tight">
+                      <div class="font-semibold text-slate-900 leading-tight dark:text-white">
                         <%= locale === 'bn' && s.fullNameBn ? s.fullNameBn : s.fullName %>
                       </div>
                       <span class="text-[11px] text-slate-400 font-mono"><%= s.studentIdCode %></span>
@@ -185,7 +185,7 @@
 
                 <!-- 4-State Toggle Pills -->
                 <td class="py-3.5 px-4 text-center">
-                  <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 space-x-0.5">
+                  <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-50 space-x-0.5 dark:bg-slate-800/70 dark:border-slate-800">
                     
                     <!-- Present -->
                     <button type="button" @click="setStatus(<%= idx %>, 'PRESENT')" :class="records[<%= idx %>].status === 'PRESENT' ? 'bg-emerald-600 text-white font-bold shadow-sm' : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-200'" class="px-3 py-1 rounded-md text-xs transition">
@@ -209,12 +209,12 @@
                   </div>
                 </td>
 
-                <td class="py-3.5 px-4 font-mono text-xs text-slate-600">
+                <td class="py-3.5 px-4 font-mono text-xs text-slate-600 dark:text-slate-300">
                   <%= s.inTime ? new Date(s.inTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) : '—' %>
                 </td>
 
                 <td class="py-3.5 px-4">
-                  <input type="text" :name="`records[${<%= idx %>}][remarks]`" x-model="records[<%= idx %>].remarks" placeholder="ঐচ্ছিক নোট..." class="w-full text-xs px-2.5 py-1 rounded border border-slate-200 bg-white focus:ring-1 focus:ring-indigo-500">
+                  <input type="text" :name="`records[${<%= idx %>}][remarks]`" x-model="records[<%= idx %>].remarks" placeholder="ঐচ্ছিক নোট..." class="w-full text-xs px-2.5 py-1 rounded border border-slate-200 bg-white focus:ring-1 focus:ring-indigo-500 dark:bg-slate-900 dark:border-slate-800">
                 </td>
               </tr>
             <% }) %>
@@ -230,7 +230,7 @@
     </div>
 
     <!-- Bottom Save Action -->
-    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end">
+    <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end dark:bg-slate-800/70 dark:border-slate-800">
       <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm shadow transition">
         ✓ সমস্ত পরিবর্তন সংরক্ষণ করুন
       </button>

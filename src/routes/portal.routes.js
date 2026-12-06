@@ -10,6 +10,7 @@
 const express = require('express');
 const router = express.Router();
 const rolePortalController = require('../controllers/rolePortal.controller');
+const liveClassController = require('../controllers/liveClass.controller');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 // ==========================================
@@ -26,6 +27,22 @@ router.get('/admin/stats', (req, res, next) => rolePortalController.adminStats(r
 // ==========================================
 // 2. TEACHER PORTAL (/teacher & /teacher/*)
 // ==========================================
+// Live Online Classroom Management (accessible to Teachers and Institute Admins)
+const liveEducatorGuard = authorizeRoles('TEACHER', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'SUPER_ADMIN');
+router.get('/teacher/lms/live-classes', liveEducatorGuard, (req, res, next) => liveClassController.managePage(req, res, next));
+router.post('/teacher/lms/live-classes', liveEducatorGuard, (req, res, next) => liveClassController.createAndStart(req, res, next));
+router.post('/teacher/lms/live-classes/:id/start', liveEducatorGuard, (req, res, next) => liveClassController.goLive(req, res, next));
+router.post('/teacher/lms/live-classes/:id/end', liveEducatorGuard, (req, res, next) => liveClassController.endSession(req, res, next));
+router.get('/teacher/lms/live-classes/:id/attendees', liveEducatorGuard, (req, res, next) => liveClassController.attendees(req, res, next));
+
+// Admin LMS Live Classes alias
+const adminLiveGuard = authorizeRoles('INSTITUTE_ADMIN', 'CO_ADMIN', 'SUPER_ADMIN');
+router.get('/admin/lms/live-classes', adminLiveGuard, (req, res, next) => liveClassController.managePage(req, res, next));
+router.post('/admin/lms/live-classes', adminLiveGuard, (req, res, next) => liveClassController.createAndStart(req, res, next));
+router.post('/admin/lms/live-classes/:id/start', adminLiveGuard, (req, res, next) => liveClassController.goLive(req, res, next));
+router.post('/admin/lms/live-classes/:id/end', adminLiveGuard, (req, res, next) => liveClassController.endSession(req, res, next));
+router.get('/admin/lms/live-classes/:id/attendees', adminLiveGuard, (req, res, next) => liveClassController.attendees(req, res, next));
+
 const teacherGuard = authorizeRoles('TEACHER', 'SUPER_ADMIN');
 router.all('/teacher', teacherGuard);
 router.all('/teacher/*', teacherGuard);

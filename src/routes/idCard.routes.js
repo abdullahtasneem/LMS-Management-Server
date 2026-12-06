@@ -9,8 +9,10 @@ const { checkPermission } = require('../middlewares/permission.middleware');
 
 router.use(checkPermission('settings.manage'));
 
-// Visual Studio Console
-router.get('/', (req, res, next) => idCardController.index(req, res, next));
+// Redirect old standalone ID Card Studio route (301) to unified Documents & ID Card Center
+router.get('/', (req, res) => {
+  return res.redirect(301, '/admin/documents?tab=id-cards');
+});
 
 // Save / Update / Reset Tenant IdCardConfig
 router.post('/config', (req, res, next) => idCardController.saveConfig(req, res, next));

@@ -58,6 +58,9 @@ class ReceiptSettingsController {
         };
       }
 
+      if ((req.body && req.body.returnTab === 'receipts') || (req.query && req.query.returnTab === 'receipts')) {
+        return res.redirect('/admin/documents?tab=receipts');
+      }
       res.redirect('/settings/receipt');
     } catch (error) {
       logger.error('Error saving receipt settings:', error);
@@ -83,6 +86,9 @@ class ReceiptSettingsController {
         };
       }
 
+      if ((req.body && req.body.returnTab === 'receipts') || (req.query && req.query.returnTab === 'receipts')) {
+        return res.redirect('/admin/documents?tab=receipts');
+      }
       res.redirect('/settings/receipt');
     } catch (error) {
       logger.error('Error resetting receipt settings:', error);

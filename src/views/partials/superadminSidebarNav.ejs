@@ -1,0 +1,96 @@
+<%
+  const _isBn = (typeof locale === 'undefined' || locale !== 'en');
+%>
+<div class="py-5 px-3 flex flex-col min-h-full">
+  <!-- Brand Identity -->
+  <div class="px-3 pb-4 mb-2 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800">
+    <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-extrabold text-sm shadow-sm flex-shrink-0">
+      RX
+    </div>
+    <div class="min-w-0 flex-1">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white truncate">RizeX EduCloud</h2>
+      <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-indigo-700 dark:bg-slate-800 dark:text-indigo-400">
+        SUPER ADMIN
+      </span>
+    </div>
+  </div>
+
+  <!-- Navigation Links (Standardized 3-State Component) -->
+  <nav class="flex-1 space-y-1" aria-label="Super Admin Sidebar">
+    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mt-4 mb-2">
+      <%= _isBn ? 'মূল মেনু (Main)' : 'MAIN' %>
+    </div>
+
+    <%- include('./sidebarLink', {
+      href: '/super-admin',
+      label: _isBn ? 'টেন্যান্ট কনসোল' : 'Tenant Console',
+      matchPrefixes: ['/super-admin', '/super-admin/dashboard', '/superadmin'],
+      excludePrefixes: ['/super-admin/revenue', '/superadmin/revenue'],
+      exact: true,
+      activeMenuKey: 'superadmin-dashboard',
+      iconPath: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'
+    }) %>
+
+    <%- include('./sidebarLink', {
+      href: '/super-admin/revenue',
+      label: _isBn ? 'রেভিনিউ ও বিলিং' : 'Revenue & Billing',
+      matchPrefixes: ['/super-admin/revenue', '/superadmin/revenue'],
+      activeMenuKey: 'superadmin-revenue',
+      iconPath: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+    }) %>
+
+    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mt-5 mb-2">
+      <%= _isBn ? 'প্রতিষ্ঠানে প্রবেশ (Portals)' : 'INSTITUTION PORTALS' %>
+    </div>
+
+    <%- include('./sidebarLink', {
+      href: '/?tenant=school',
+      label: _isBn ? 'স্কুল পোর্টাল (RMSC)' : 'School Portal (RMSC)',
+      exact: true,
+      iconPath: 'M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z'
+    }) %>
+
+    <%- include('./sidebarLink', {
+      href: '/?tenant=college',
+      label: _isBn ? 'কলেজ পোর্টাল (RIC)' : 'College Portal (RIC)',
+      exact: true,
+      iconPath: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'
+    }) %>
+
+    <%- include('./sidebarLink', {
+      href: '/?tenant=aliamadrasa',
+      label: _isBn ? 'আলিয়া মাদ্রাসা (AHAM)' : 'Alia Madrasa (AHAM)',
+      exact: true,
+      iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
+    }) %>
+
+    <%- include('./sidebarLink', {
+      href: '/?tenant=qawmi',
+      label: _isBn ? 'কওমি মাদ্রাসা (JIDU)' : 'Qawmi Madrasa (JIDU)',
+      exact: true,
+      iconPath: 'M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z'
+    }) %>
+
+    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-3 mt-5 mb-2">
+      <%= _isBn ? 'সিস্টেম (System)' : 'SYSTEM SETTINGS' %>
+    </div>
+
+    <%- include('./sidebarLink', {
+      href: '/auth/logout',
+      label: _isBn ? 'লগআউট (Sign Out)' : 'Sign Out',
+      exact: true,
+      iconPath: 'M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1'
+    }) %>
+  </nav>
+
+  <!-- Platform Status Card -->
+  <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+    <div class="px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between text-xs">
+      <span class="text-slate-500 dark:text-slate-400">Platform Status</span>
+      <span class="inline-flex items-center gap-1.5 text-slate-800 dark:text-slate-200 font-medium">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        Active
+      </span>
+    </div>
+  </div>
+</div>

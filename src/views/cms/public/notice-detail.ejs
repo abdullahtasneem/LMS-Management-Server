@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col dark:bg-slate-800/70 dark:text-slate-100">
 
   <header class="bg-slate-900 text-white py-4 px-6 shadow-md">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
@@ -25,28 +25,28 @@
   </header>
 
   <main class="max-w-4xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full space-y-6">
-    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 space-y-6">
-      <div class="space-y-2 border-b border-slate-100 pb-4">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 space-y-6 dark:bg-slate-900 dark:border-slate-800">
+      <div class="space-y-2 border-b border-slate-100 pb-4 dark:border-slate-800">
         <div class="flex items-center gap-2">
           <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700"><%= notice.category %></span>
           <span class="text-xs text-slate-400">প্রকাশকাল: <%= new Date(notice.publishedAt).toLocaleDateString('bn-BD') %></span>
         </div>
-        <h1 class="text-2xl sm:text-3xl font-bold font-siliguri text-slate-900 leading-snug">
+        <h1 class="text-2xl sm:text-3xl font-bold font-siliguri text-slate-900 leading-snug dark:text-white">
           <%= notice.title %>
         </h1>
       </div>
 
-      <div class="prose max-w-none text-slate-700 text-sm sm:text-base leading-relaxed font-siliguri whitespace-pre-line">
+      <div class="prose max-w-none text-slate-700 text-sm sm:text-base leading-relaxed font-siliguri whitespace-pre-line dark:text-slate-200">
         <%= notice.content %>
       </div>
 
       <% if (notice.attachmentUrl) { %>
-        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-4 mt-6">
+        <div class="p-6 bg-slate-50 rounded-2xl border border-slate-200 flex items-center justify-between gap-4 mt-6 dark:bg-slate-800/70 dark:border-slate-800">
           <div class="flex items-center gap-3">
             <span class="text-2xl">📎</span>
             <div>
-              <div class="text-sm font-bold text-slate-900">সংযুক্ত সার্কুলার / রুটিন ফাইল</div>
-              <p class="text-xs text-slate-500">পিডিএফ ডকুমেন্টটি ডাউনলোড করে সংরক্ষণ করুন</p>
+              <div class="text-sm font-bold text-slate-900 dark:text-white">সংযুক্ত সার্কুলার / রুটিন ফাইল</div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">পিডিএফ ডকুমেন্টটি ডাউনলোড করে সংরক্ষণ করুন</p>
             </div>
           </div>
           <a href="<%= notice.attachmentUrl %>" target="_blank" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-colors">

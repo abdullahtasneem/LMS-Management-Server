@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="h-full bg-slate-100">
+<html lang="bn" class="h-full bg-slate-100 dark:bg-slate-800">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,7 +39,7 @@
   }
 }">
 
-  <div class="max-w-lg w-full mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+  <div class="max-w-lg w-full mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
     
     <!-- Top Header -->
     <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 text-white text-center">
@@ -51,41 +51,41 @@
     </div>
 
     <!-- Bill Summary Card -->
-    <div class="p-6 bg-slate-50 border-b border-slate-200 space-y-3">
-      <div class="flex items-center justify-between text-xs text-slate-500">
-        <span>ইনভয়েস: <strong class="font-mono text-slate-800"><%= invoice.invoiceNumber %></strong></span>
-        <span>তারিখ: <strong class="text-slate-800"><%= new Date(invoice.dueDate).toLocaleDateString('en-GB') %></strong></span>
+    <div class="p-6 bg-slate-50 border-b border-slate-200 space-y-3 dark:bg-slate-800/70 dark:border-slate-800">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+        <span>ইনভয়েস: <strong class="font-mono text-slate-800 dark:text-slate-100"><%= invoice.invoiceNumber %></strong></span>
+        <span>তারিখ: <strong class="text-slate-800 dark:text-slate-100"><%= new Date(invoice.dueDate).toLocaleDateString('en-GB') %></strong></span>
       </div>
 
-      <div class="flex items-center space-x-3 bg-white p-3 rounded-2xl border border-slate-200">
+      <div class="flex items-center space-x-3 bg-white p-3 rounded-2xl border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
         <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center font-bold text-sm">
           <%= invoice.rollNumber %>
         </div>
         <div>
-          <h3 class="font-bold text-slate-900 text-sm leading-tight"><%= invoice.studentNameBn || invoice.studentName %></h3>
-          <p class="text-[11px] text-slate-500">আইডি: <span class="font-mono font-semibold"><%= invoice.studentIdCode %></span> • <%= invoice.className %></p>
+          <h3 class="font-bold text-slate-900 text-sm leading-tight dark:text-white"><%= invoice.studentNameBn || invoice.studentName %></h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">আইডি: <span class="font-mono font-semibold"><%= invoice.studentIdCode %></span> • <%= invoice.className %></p>
         </div>
       </div>
 
       <!-- Itemized list preview -->
-      <div class="text-xs space-y-1 pt-1 text-slate-600">
+      <div class="text-xs space-y-1 pt-1 text-slate-600 dark:text-slate-300">
         <% (invoice.items || []).forEach(it => { %>
           <div class="flex justify-between">
             <span>• <%= it.title %></span>
-            <span class="font-mono font-semibold text-slate-800">৳ <%= it.amount %></span>
+            <span class="font-mono font-semibold text-slate-800 dark:text-slate-100">৳ <%= it.amount %></span>
           </div>
         <% }) %>
       </div>
 
-      <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
-        <span class="text-xs font-bold text-slate-700">পরিশোধের জন্য নির্ধারিত পরিমাণ:</span>
+      <div class="pt-3 border-t border-slate-200 flex items-center justify-between dark:border-slate-800">
+        <span class="text-xs font-bold text-slate-700 dark:text-slate-200">পরিশোধের জন্য নির্ধারিত পরিমাণ:</span>
         <span class="text-2xl font-extrabold text-emerald-700 font-mono">৳ <%= invoice.dueBalance %></span>
       </div>
     </div>
 
     <!-- Payment Gateway Selection -->
     <div class="p-6 space-y-4">
-      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">পেমেন্ট মেথড নির্বাচন করুন:</label>
+      <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-200">পেমেন্ট মেথড নির্বাচন করুন:</label>
 
       <div class="grid grid-cols-1 gap-3">
         
@@ -96,8 +96,8 @@
               বিকাশ
             </div>
             <div>
-              <div class="font-bold text-sm text-slate-900">bKash (বিকাশ)</div>
-              <p class="text-[11px] text-slate-500">টোকেনাইজড ডিরেক্ট চেকআউট পেমেন্ট</p>
+              <div class="font-bold text-sm text-slate-900 dark:text-white">bKash (বিকাশ)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">টোকেনাইজড ডিরেক্ট চেকআউট পেমেন্ট</p>
             </div>
           </div>
           <input type="radio" name="gateway" value="BKASH" x-model="selectedGateway" class="text-pink-600 focus:ring-pink-500">
@@ -110,8 +110,8 @@
               নগদ
             </div>
             <div>
-              <div class="font-bold text-sm text-slate-900">Nagad (নগদ)</div>
-              <p class="text-[11px] text-slate-500">নগদ অনলাইন গেটওয়ে চেকআউট</p>
+              <div class="font-bold text-sm text-slate-900 dark:text-white">Nagad (নগদ)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">নগদ অনলাইন গেটওয়ে চেকআউট</p>
             </div>
           </div>
           <input type="radio" name="gateway" value="NAGAD" x-model="selectedGateway" class="text-amber-600 focus:ring-amber-500">
@@ -124,8 +124,8 @@
               CARD<br>BANK
             </div>
             <div>
-              <div class="font-bold text-sm text-slate-900">SSLCommerz (কার্ড ও নেট ব্যাংকিং)</div>
-              <p class="text-[11px] text-slate-500">ভিসা, মাস্টারকার্ড, রকেট, উপায় ও ২০+ ব্যাংক</p>
+              <div class="font-bold text-sm text-slate-900 dark:text-white">SSLCommerz (কার্ড ও নেট ব্যাংকিং)</div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">ভিসা, মাস্টারকার্ড, রকেট, উপায় ও ২০+ ব্যাংক</p>
             </div>
           </div>
           <input type="radio" name="gateway" value="SSLCOMMERZ" x-model="selectedGateway" class="text-blue-600 focus:ring-blue-500">

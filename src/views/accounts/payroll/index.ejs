@@ -2,10 +2,10 @@
 <div class="space-y-6">
 
   <!-- Header -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">কর্মকর্তা ও শিক্ষক বেতন ব্যবস্থাপনা (Payroll)</h1>
-      <p class="text-xs text-slate-500"><%= tenant.name %> • বায়োমেট্রিক হাজিরা সমন্বিত স্বয়ংক্রিয় বেতন শিট</p>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">কর্মকর্তা ও শিক্ষক বেতন ব্যবস্থাপনা (Payroll)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400"><%= tenant.name %> • বায়োমেট্রিক হাজিরা সমন্বিত স্বয়ংক্রিয় বেতন শিট</p>
     </div>
 
     <!-- Month & Generate Button -->
@@ -20,34 +20,34 @@
 
   <!-- Metric Highlights -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <span class="text-xs font-semibold text-slate-500 uppercase">মোট গ্রস বেতন (Gross Salary)</span>
-      <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono"><%= formatCurrency(stats.totalGross) %></div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+      <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">মোট গ্রস বেতন (Gross Salary)</span>
+      <div class="text-2xl font-extrabold text-slate-900 mt-1 font-mono dark:text-white"><%= formatCurrency(stats.totalGross) %></div>
       <span class="text-xs text-slate-400">মূল বেতন ও ভাতাসমূহ</span>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <span class="text-xs font-semibold text-slate-500 uppercase">হাজিরা ও ঋণ কর্তন (Deductions)</span>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+      <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">হাজিরা ও ঋণ কর্তন (Deductions)</span>
       <div class="text-2xl font-extrabold text-rose-600 mt-1 font-mono">- <%= formatCurrency(stats.totalDeductions) %></div>
       <span class="text-xs text-rose-700 font-medium">অনুপস্থিতি ও বিলম্ব জরিমানা</span>
     </div>
 
-    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
-      <span class="text-xs font-semibold text-slate-500 uppercase">সর্বমোট নিট প্রদেয় (Net Payable)</span>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
+      <span class="text-xs font-semibold text-slate-500 uppercase dark:text-slate-400">সর্বমোট নিট প্রদেয় (Net Payable)</span>
       <div class="text-2xl font-extrabold text-teal-700 mt-1 font-mono"><%= formatCurrency(stats.totalNet) %></div>
       <span class="text-xs text-teal-800 font-medium">ব্যাংক ও মোবাইল ব্যাংকিংয়ে পরিশোধ</span>
     </div>
   </div>
 
   <!-- Payroll Sheet Table -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900 flex justify-between">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900 flex justify-between dark:border-slate-800 dark:text-white">
       <span>মাসিক বেতন বিবরণী (<%= month %>/<%= year %>)</span>
-      <span class="text-xs text-slate-500 font-normal">৩ দিন দেরিতে আসলে ১ দিনের বেতন কর্তন নীতি প্রযোজ্য</span>
+      <span class="text-xs text-slate-500 font-normal dark:text-slate-400">৩ দিন দেরিতে আসলে ১ দিনের বেতন কর্তন নীতি প্রযোজ্য</span>
     </div>
 
     <table class="w-full text-left text-xs border-collapse">
-      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold">
+      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold dark:bg-slate-800/70 dark:text-slate-300">
         <tr>
           <th class="py-3 px-4">পে-স্লিপ নং</th>
           <th class="py-3 px-4">শিক্ষক / স্টাফের নাম</th>
@@ -60,13 +60,13 @@
           <th class="py-3 px-4 text-right">কার্যক্রম</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 text-slate-700">
+      <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
         <% if (sheets && sheets.length > 0) { %>
           <% sheets.forEach(s => { %>
             <tr class="hover:bg-slate-50/70 transition">
               <td class="py-3 px-4 font-mono font-bold text-indigo-700"><%= s.payslipNumber %></td>
-              <td class="py-3 px-4 font-bold text-slate-900"><%= s.staffName %></td>
-              <td class="py-3 px-4 text-slate-500"><%= s.designationBn || s.designation %></td>
+              <td class="py-3 px-4 font-bold text-slate-900 dark:text-white"><%= s.staffName %></td>
+              <td class="py-3 px-4 text-slate-500 dark:text-slate-400"><%= s.designationBn || s.designation %></td>
               <td class="py-3 px-4 text-right font-mono font-semibold"><%= formatCurrency(s.grossSalary) %></td>
               <td class="py-3 px-4 text-center font-mono">
                 <span class="px-2 py-0.5 rounded <%= s.absentDaysCount > 0 ? 'bg-rose-100 text-rose-800 font-bold' : 'text-slate-400' %>">
@@ -89,7 +89,7 @@
                       </button>
                     </form>
                   <% } %>
-                  <a href="/accounts/payroll/<%= s.id %>/payslip" target="_blank" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition" title="পে-স্লিপ প্রিন্ট">
+                  <a href="/accounts/payroll/<%= s.id %>/payslip" target="_blank" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition dark:text-slate-400" title="পে-স্লিপ প্রিন্ট">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
                   </a>
                 </div>

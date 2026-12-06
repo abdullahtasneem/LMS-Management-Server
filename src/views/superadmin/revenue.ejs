@@ -25,23 +25,23 @@
 <div class="p-6 md:p-8 max-w-7xl mx-auto space-y-8" x-data="{ showRawJson: false }">
 
   <!-- Header Bar -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200 dark:border-slate-800 gap-4">
     <div>
       <div class="flex items-center gap-2">
-        <a href="/super-admin" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="ড্যাশবোর্ডে ফিরে যান">
+        <a href="/super-admin" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition" title="ড্যাশবোর্ডে ফিরে যান">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
-        <h1 class="text-2xl md:text-3xl font-extrabold text-white">প্ল্যাটফর্ম রেভিনিউ ও SaaS অ্যানালিটিক্স</h1>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">প্ল্যাটফর্ম রেভিনিউ ও SaaS অ্যানালিটিক্স</h1>
         <span class="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 rounded-full font-bold text-xs">FINANCIAL KPI</span>
       </div>
-      <p class="text-sm text-slate-400 mt-1">সকল নিবন্ধিত শিক্ষা প্রতিষ্ঠানের সাবস্ক্রিপশন প্ল্যান, মাসিক রিকারিং রেভিনিউ (MRR) ও বার্ষিক রান রেট (ARR)</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">সকল নিবন্ধিত শিক্ষা প্রতিষ্ঠানের সাবস্ক্রিপশন প্ল্যান, মাসিক রিকারিং রেভিনিউ (MRR) ও বার্ষিক রান রেট (ARR)</p>
     </div>
 
     <div class="flex flex-wrap items-center gap-3">
       <button 
         type="button" 
         @click="showRawJson = !showRawJson" 
-        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition flex items-center gap-1.5"
+        class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold text-xs transition flex items-center gap-1.5"
       >
         <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
         <span x-text="showRawJson ? 'JSON লুকান' : 'JSON অডিট ভিউ'"></span>
@@ -50,7 +50,7 @@
       <a 
         href="/api/super-admin/revenue" 
         target="_blank" 
-        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 font-bold text-xs transition flex items-center gap-1.5"
+        class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 font-bold text-xs transition flex items-center gap-1.5"
         title="Dedicated JSON REST API Endpoint"
       >
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -69,24 +69,24 @@
   </div>
 
   <!-- Raw JSON Inspector (collapsible) -->
-  <div x-show="showRawJson" x-cloak class="p-5 bg-slate-950 border border-slate-800 rounded-2xl shadow-xl space-y-3">
+  <div x-show="showRawJson" x-cloak class="p-5 bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl space-y-3">
     <div class="flex items-center justify-between">
       <span class="text-xs font-mono font-bold text-emerald-400">GET /super-admin/revenue (REST API Payload)</span>
       <span class="text-[10px] text-slate-500">application/json</span>
     </div>
-    <pre class="bg-slate-900 p-4 rounded-xl text-xs font-mono text-slate-300 overflow-x-auto max-h-60 border border-slate-800"><%= JSON.stringify({ success: true, revenue: safeRevenue }, null, 2) %></pre>
+    <pre class="bg-white dark:bg-slate-900 p-4 rounded-xl text-xs font-mono text-slate-600 dark:text-slate-300 overflow-x-auto max-h-60 border border-slate-200 dark:border-slate-800"><%= JSON.stringify({ success: true, revenue: safeRevenue }, null, 2) %></pre>
   </div>
 
   <!-- SaaS Revenue & Platform KPIs (5 Cards Grid) -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
     <!-- Card 1: Total MRR -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>মাসিক আয় (MRR)</span>
         <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 font-bold font-mono">৳</span>
       </div>
       <div class="mt-2">
-        <div class="text-2xl font-black text-white font-mono">
+        <div class="text-2xl font-black text-slate-900 dark:text-white font-mono">
           ৳ <%= totalMRRVal.toLocaleString() %>
         </div>
         <div class="flex items-center gap-1.5 mt-1 text-[11px] text-emerald-400 font-semibold">
@@ -97,8 +97,8 @@
     </div>
 
     <!-- Card 2: Annual Run Rate (ARR) -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>বার্ষিক রান রেট (ARR)</span>
         <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400 font-bold">📈</span>
       </div>
@@ -106,20 +106,20 @@
         <div class="text-2xl font-black text-indigo-300 font-mono">
           ৳ <%= totalARRVal.toLocaleString() %>
         </div>
-        <div class="flex items-center gap-1.5 mt-1 text-[11px] text-slate-400">
+        <div class="flex items-center gap-1.5 mt-1 text-[11px] text-slate-500 dark:text-slate-400">
           <span>১২ মাসের প্রক্ষেপিত বাৎসরিক আয়</span>
         </div>
       </div>
     </div>
 
     <!-- Card 3: Active Subscribers -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>সক্রিয় গ্রাহক (Active)</span>
         <span class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 font-bold">🏫</span>
       </div>
       <div class="mt-2">
-        <div class="text-2xl font-black text-white">
+        <div class="text-2xl font-black text-slate-900 dark:text-white">
           <%= activeSubCount %> টি
         </div>
         <div class="flex items-center gap-2 mt-1 text-[11px]">
@@ -129,8 +129,8 @@
     </div>
 
     <!-- Card 4: Trial Subscribers -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>ট্রায়াল গ্রাহক (Trial)</span>
         <span class="p-2 rounded-xl bg-amber-500/10 text-amber-400 font-bold">⏳</span>
       </div>
@@ -145,8 +145,8 @@
     </div>
 
     <!-- Card 5: Suspended / Expired Subscribers -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>স্থগিত ও মেয়াদোত্তীর্ণ</span>
         <span class="p-2 rounded-xl bg-rose-500/10 text-rose-400 font-bold">⚠️</span>
       </div>
@@ -165,10 +165,10 @@
   <div class="space-y-4">
     <div class="flex items-center justify-between">
       <div>
-        <h2 class="text-lg font-bold text-white">SaaS সাবস্ক্রিপশন প্ল্যানভিত্তিক বিভাজন (Plan Breakdown)</h2>
-        <p class="text-xs text-slate-400 mt-0.5">৫টি বিশেষায়িত শিক্ষা প্ল্যাটফর্ম প্যাকেজের গ্রাহক সংখ্যা ও রাজস্ব অবদান</p>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">SaaS সাবস্ক্রিপশন প্ল্যানভিত্তিক বিভাজন (Plan Breakdown)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">৫টি বিশেষায়িত শিক্ষা প্ল্যাটফর্ম প্যাকেজের গ্রাহক সংখ্যা ও রাজস্ব অবদান</p>
       </div>
-      <span class="text-xs text-slate-400 font-mono bg-slate-800 px-3 py-1 rounded-lg border border-slate-700">Currency: BDT (৳)</span>
+      <span class="text-xs text-slate-500 dark:text-slate-400 font-mono bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-lg border border-slate-300 dark:border-slate-700">Currency: BDT (৳)</span>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -185,19 +185,19 @@
           <span class="text-indigo-400 font-mono font-bold text-xs">৳ ৫,০০০/মাস</span>
         </div>
         <div>
-          <div class="font-bold text-white text-base">Standard School Pro</div>
-          <div class="text-xs text-slate-400 mt-0.5">কেজি, প্রাইমারি ও হাই স্কুল (NCTB)</div>
+          <div class="font-bold text-slate-900 dark:text-white text-base">Standard School Pro</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">কেজি, প্রাইমারি ও হাই স্কুল (NCTB)</div>
         </div>
         <div class="space-y-2 pt-2 border-t border-indigo-900/60">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">গ্রাহক:</span>
-            <span class="font-bold text-white"><%= schoolCount %> টি প্রতিষ্ঠান</span>
+            <span class="text-slate-500 dark:text-slate-400">গ্রাহক:</span>
+            <span class="font-bold text-slate-900 dark:text-white"><%= schoolCount %> টি প্রতিষ্ঠান</span>
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">মাসিক আয়:</span>
+            <span class="text-slate-500 dark:text-slate-400">মাসিক আয়:</span>
             <span class="font-mono font-bold text-emerald-400">৳ <%= schoolRev.toLocaleString() %></span>
           </div>
-          <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+          <div class="w-full bg-white dark:bg-slate-900 rounded-full h-1.5 overflow-hidden">
             <div class="bg-indigo-500 h-1.5 rounded-full" style="width: <%= schoolShare %>%"></div>
           </div>
         </div>
@@ -216,19 +216,19 @@
           <span class="text-blue-400 font-mono font-bold text-xs">৳ ১২,০০০/মাস</span>
         </div>
         <div>
-          <div class="font-bold text-white text-base">College Enterprise</div>
-          <div class="text-xs text-slate-400 mt-0.5">উচ্চমাধ্যমিক ও ইন্টারমিডিয়েট কলেজ</div>
+          <div class="font-bold text-slate-900 dark:text-white text-base">College Enterprise</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">উচ্চমাধ্যমিক ও ইন্টারমিডিয়েট কলেজ</div>
         </div>
         <div class="space-y-2 pt-2 border-t border-blue-900/60">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">গ্রাহক:</span>
-            <span class="font-bold text-white"><%= collegeCount %> টি প্রতিষ্ঠান</span>
+            <span class="text-slate-500 dark:text-slate-400">গ্রাহক:</span>
+            <span class="font-bold text-slate-900 dark:text-white"><%= collegeCount %> টি প্রতিষ্ঠান</span>
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">মাসিক আয়:</span>
+            <span class="text-slate-500 dark:text-slate-400">মাসিক আয়:</span>
             <span class="font-mono font-bold text-emerald-400">৳ <%= collegeRev.toLocaleString() %></span>
           </div>
-          <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+          <div class="w-full bg-white dark:bg-slate-900 rounded-full h-1.5 overflow-hidden">
             <div class="bg-blue-500 h-1.5 rounded-full" style="width: <%= collegeShare %>%"></div>
           </div>
         </div>
@@ -247,19 +247,19 @@
           <span class="text-teal-400 font-mono font-bold text-xs">৳ ৪,৫০০/মাস</span>
         </div>
         <div>
-          <div class="font-bold text-white text-base">Madrasa Pro</div>
-          <div class="text-xs text-slate-400 mt-0.5">দাখিল, আলিম ও কামিল মাদ্রাসা (BMEB)</div>
+          <div class="font-bold text-slate-900 dark:text-white text-base">Madrasa Pro</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">দাখিল, আলিম ও কামিল মাদ্রাসা (BMEB)</div>
         </div>
         <div class="space-y-2 pt-2 border-t border-teal-900/60">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">গ্রাহক:</span>
-            <span class="font-bold text-white"><%= madrasaCount %> টি প্রতিষ্ঠান</span>
+            <span class="text-slate-500 dark:text-slate-400">গ্রাহক:</span>
+            <span class="font-bold text-slate-900 dark:text-white"><%= madrasaCount %> টি প্রতিষ্ঠান</span>
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">মাসিক আয়:</span>
+            <span class="text-slate-500 dark:text-slate-400">মাসিক আয়:</span>
             <span class="font-mono font-bold text-emerald-400">৳ <%= madrasaRev.toLocaleString() %></span>
           </div>
-          <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+          <div class="w-full bg-white dark:bg-slate-900 rounded-full h-1.5 overflow-hidden">
             <div class="bg-teal-500 h-1.5 rounded-full" style="width: <%= madrasaShare %>%"></div>
           </div>
         </div>
@@ -278,19 +278,19 @@
           <span class="text-amber-400 font-mono font-bold text-xs">৳ ৩,৫০০/মাস</span>
         </div>
         <div>
-          <div class="font-bold text-white text-base">Qawmi Darul Uloom Plan</div>
-          <div class="text-xs text-slate-400 mt-0.5">হিফজ ও দাওরায়ে হাদিস মাদ্রাসা</div>
+          <div class="font-bold text-slate-900 dark:text-white text-base">Qawmi Darul Uloom Plan</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">হিফজ ও দাওরায়ে হাদিস মাদ্রাসা</div>
         </div>
         <div class="space-y-2 pt-2 border-t border-amber-900/60">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">গ্রাহক:</span>
-            <span class="font-bold text-white"><%= qawmiCount %> টি প্রতিষ্ঠান</span>
+            <span class="text-slate-500 dark:text-slate-400">গ্রাহক:</span>
+            <span class="font-bold text-slate-900 dark:text-white"><%= qawmiCount %> টি প্রতিষ্ঠান</span>
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">মাসিক আয়:</span>
+            <span class="text-slate-500 dark:text-slate-400">মাসিক আয়:</span>
             <span class="font-mono font-bold text-emerald-400">৳ <%= qawmiRev.toLocaleString() %></span>
           </div>
-          <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+          <div class="w-full bg-white dark:bg-slate-900 rounded-full h-1.5 overflow-hidden">
             <div class="bg-amber-500 h-1.5 rounded-full" style="width: <%= qawmiShare %>%"></div>
           </div>
         </div>
@@ -309,19 +309,19 @@
           <span class="text-purple-400 font-mono font-bold text-xs">৳ ২৫,০০০/মাস</span>
         </div>
         <div>
-          <div class="font-bold text-white text-base">University Cloud Enterprise</div>
-          <div class="text-xs text-slate-400 mt-0.5">বিশ্ববিদ্যালয় ও উচ্চশিক্ষা প্রতিষ্ঠান (OBE UGC)</div>
+          <div class="font-bold text-slate-900 dark:text-white text-base">University Cloud Enterprise</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">বিশ্ববিদ্যালয় ও উচ্চশিক্ষা প্রতিষ্ঠান (OBE UGC)</div>
         </div>
         <div class="space-y-2 pt-2 border-t border-purple-900/60">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">গ্রাহক:</span>
-            <span class="font-bold text-white"><%= univCount %> টি প্রতিষ্ঠান</span>
+            <span class="text-slate-500 dark:text-slate-400">গ্রাহক:</span>
+            <span class="font-bold text-slate-900 dark:text-white"><%= univCount %> টি প্রতিষ্ঠান</span>
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400">মাসিক আয়:</span>
+            <span class="text-slate-500 dark:text-slate-400">মাসিক আয়:</span>
             <span class="font-mono font-bold text-emerald-400">৳ <%= univRev.toLocaleString() %></span>
           </div>
-          <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden">
+          <div class="w-full bg-white dark:bg-slate-900 rounded-full h-1.5 overflow-hidden">
             <div class="bg-purple-500 h-1.5 rounded-full" style="width: <%= univShare %>%"></div>
           </div>
         </div>
@@ -330,20 +330,20 @@
   </div>
 
   <!-- Detailed Institutional Billing & Subscription History Table -->
-  <div class="bg-slate-800/70 border border-slate-700 rounded-2xl overflow-hidden shadow-lg">
-    <div class="p-5 border-b border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <div class="bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-lg">
+    <div class="p-5 border-b border-slate-300 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-white">প্রতিষ্ঠানভিত্তিক বিস্তারিত বিলিং ও সাবস্ক্রিপশন হিস্ট্রি লেজার</h2>
-        <p class="text-xs text-slate-400 mt-0.5">সকল শিক্ষা প্রতিষ্ঠানের সক্রিয় সাবস্ক্রিপশন প্ল্যান, বিলিং সাইকেল, মাসিক MRR ও রিনিউয়াল শিডিউল</p>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">প্রতিষ্ঠানভিত্তিক বিস্তারিত বিলিং ও সাবস্ক্রিপশন হিস্ট্রি লেজার</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">সকল শিক্ষা প্রতিষ্ঠানের সক্রিয় সাবস্ক্রিপশন প্ল্যান, বিলিং সাইকেল, মাসিক MRR ও রিনিউয়াল শিডিউল</p>
       </div>
-      <span class="text-xs text-slate-400 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 font-mono">
+      <span class="text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 font-mono">
         মোট <%= safeTenants.length %> টি নিবন্ধিত প্রতিষ্ঠান
       </span>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs text-slate-300">
-        <thead class="bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">
+      <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+        <thead class="bg-slate-100 dark:bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
           <tr>
             <th class="py-3.5 px-4 font-semibold">প্রতিষ্ঠান ও কোড</th>
             <th class="py-3.5 px-4 font-semibold">ক্যাটেগরি ও সাবডোমেন</th>
@@ -356,7 +356,7 @@
             <th class="py-3.5 px-4 font-semibold text-right">অ্যাকশন</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-700/60 font-sans">
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-700/60 font-sans">
           <% safeTenants.forEach(t => { 
             const planPrices = {
               'University Cloud Enterprise': 25000,
@@ -381,8 +381,8 @@
                     <%= t.code || 'EMS' %>
                   </div>
                   <div>
-                    <div class="font-bold text-white text-sm"><%= t.name %></div>
-                    <div class="text-[11px] text-slate-400 font-mono">
+                    <div class="font-bold text-slate-900 dark:text-white text-sm"><%= t.name %></div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                       <%= t.email || t.phone || 'N/A' %>
                       <% if (t.universityCode) { %> • UGC: <%= t.universityCode %><% } %>
                       <% if (t.eiinNumber) { %> • EIIN: <%= t.eiinNumber %><% } %>
@@ -393,7 +393,7 @@
 
               <!-- Type & Subdomain -->
               <td class="py-4 px-4">
-                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-slate-300">
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-slate-600 dark:text-slate-300">
                   <%= t.instituteType %>
                 </span>
                 <div class="text-[11px] text-indigo-400 mt-1 font-mono">
@@ -406,19 +406,19 @@
 
               <!-- Plan -->
               <td class="py-4 px-4">
-                <div class="font-bold text-slate-200"><%= planName %></div>
+                <div class="font-bold text-slate-700 dark:text-slate-200"><%= planName %></div>
                 <div class="text-[10px] mt-0.5">
                   <% if (t.billingModel === 'PER_STUDENT') { %>
                     <span class="text-purple-400 font-semibold font-mono">প্রতি-শিক্ষার্থী (৳<%= t.perStudentRate || 25 %>/ছাত্র)</span>
                   <% } else { %>
-                    <span class="text-slate-400">ফিক্সড মাসিক রেন্টাল</span>
+                    <span class="text-slate-500 dark:text-slate-400">ফিক্সড মাসিক রেন্টাল</span>
                   <% } %>
                 </div>
               </td>
 
               <!-- Billing Cycle -->
               <td class="py-4 px-4 text-center">
-                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-slate-800 text-slate-300 border border-slate-700">
+                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
                   <%= cycleText %>
                 </span>
               </td>
@@ -466,7 +466,7 @@
 
               <!-- Renewal Date -->
               <td class="py-4 px-4">
-                <div class="font-mono text-slate-300 text-xs">
+                <div class="font-mono text-slate-600 dark:text-slate-300 text-xs">
                   <%= t.subscriptionExpiryDate ? new Date(t.subscriptionExpiryDate).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' }) : (t.subscriptionEndsAt ? new Date(t.subscriptionEndsAt).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A') %>
                 </div>
                 <% if (t.subscriptionExpiryDate) { 

@@ -21,16 +21,16 @@
   <script id="superadmin-tenants-json" type="application/json"><%- JSON.stringify(safeTenants) %></script>
 
   <!-- Header Bar -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-800 gap-4">
+  <div class="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-slate-200 dark:border-slate-800 gap-4">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-2xl md:text-3xl font-extrabold text-white">RizeX Multi-Tenant Platform Console</h1>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">RizeX Multi-Tenant Platform Console</h1>
         <span class="px-2.5 py-0.5 bg-indigo-500/20 text-indigo-400 border border-indigo-500/30 rounded-full font-bold text-xs">ROOT ADMIN</span>
       </div>
-      <p class="text-sm text-slate-400 mt-1">সেন্ট্রাল প্ল্যাটফর্ম সুপার-অ্যাডমিন ব্যবস্থাপনা, টেন্যান্ট প্রোভিশনিং ও রেন্টাল আর্কিটেকচার</p>
+      <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">সেন্ট্রাল প্ল্যাটফর্ম সুপার-অ্যাডমিন ব্যবস্থাপনা, টেন্যান্ট প্রোভিশনিং ও রেন্টাল আর্কিটেকচার</p>
     </div>
     <div class="flex items-center gap-3">
-      <a href="/super-admin/revenue" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold text-xs transition flex items-center gap-1.5" title="প্ল্যাটফর্ম রেভিনিউ অ্যানালিটিক্স ড্যাশবোর্ড দেখুন">
+      <a href="/super-admin/revenue" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold text-xs transition flex items-center gap-1.5" title="প্ল্যাটফর্ম রেভিনিউ অ্যানালিটিক্স ড্যাশবোর্ড দেখুন">
         <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
         <span>রেভিনিউ অ্যানালিটিক্স</span>
       </a>
@@ -63,12 +63,12 @@
   <!-- SaaS Revenue & Platform KPIs -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
     <!-- Total MRR -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>মাসিক আয় (MRR)</span>
         <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">৳</span>
       </div>
-      <div class="text-2xl font-black text-white mt-2 font-mono">
+      <div class="text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
         ৳ <%= totalMRRVal.toLocaleString() %>
       </div>
       <p class="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
@@ -77,12 +77,12 @@
     </div>
 
     <!-- Annual Projected (ARR) -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>বার্ষিক পূর্বাভাস (ARR)</span>
         <span class="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">📊</span>
       </div>
-      <div class="text-2xl font-black text-white mt-2 font-mono">
+      <div class="text-2xl font-black text-slate-900 dark:text-white mt-2 font-mono">
         ৳ <%= totalARRVal.toLocaleString() %>
       </div>
       <p class="text-[11px] text-indigo-400 mt-1">
@@ -91,12 +91,12 @@
     </div>
 
     <!-- Active Institutions -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>মোট শিক্ষা প্রতিষ্ঠান</span>
         <span class="p-2 rounded-xl bg-blue-500/10 text-blue-400">🏫</span>
       </div>
-      <div class="text-2xl font-black text-white mt-2">
+      <div class="text-2xl font-black text-slate-900 dark:text-white mt-2">
         <%= totalTenantsCount %> টি
       </div>
       <div class="flex items-center gap-2 mt-1 text-[11px]">
@@ -107,8 +107,8 @@
     </div>
 
     <!-- System Status -->
-    <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-5 shadow-sm">
-      <div class="flex items-center justify-between text-xs text-slate-400">
+    <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
         <span>ক্লাউড ক্লাস্টার স্ট্যাটাস</span>
         <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">⚡</span>
       </div>
@@ -116,18 +116,18 @@
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
         সব নোড সক্রিয় (100% Uptime)
       </div>
-      <p class="text-[11px] text-slate-400 mt-1">Multi-Tenant PostgreSQL + Redis</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Multi-Tenant PostgreSQL + Redis</p>
     </div>
   </div>
 
   <!-- Real-Time Search & Multi-Criteria Filter Bar (Step 26) -->
-  <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-700/60 pb-3">
+  <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-700/60 pb-3">
       <div class="flex items-center gap-2">
         <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        <h3 class="text-sm font-bold text-white">শিক্ষা প্রতিষ্ঠান ও অ্যাডমিন অনুসন্ধান ও ফিল্টার</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">শিক্ষা প্রতিষ্ঠান ও অ্যাডমিন অনুসন্ধান ও ফিল্টার</h3>
       </div>
-      <div class="text-[11px] text-slate-400">
+      <div class="text-[11px] text-slate-500 dark:text-slate-400">
         প্রতিষ্ঠান নাম, সাবডোমেন, কোড, অ্যাডমিন নাম, ইউজারনেম, ইমেইল বা ফোন দিয়ে নিমেষেই খুঁজুন
       </div>
     </div>
@@ -135,15 +135,15 @@
     <form method="GET" action="/super-admin" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
       <!-- Search input -->
       <div class="sm:col-span-5 relative">
-        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
-        <input type="text" name="q" value="<%= safeFilters.q || '' %>" placeholder="প্রতিষ্ঠান, সাবডোমেন, অ্যাডমিন নাম, ইমেইল বা ফোন..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+        <input type="text" name="q" value="<%= safeFilters.q || '' %>" placeholder="প্রতিষ্ঠান, সাবডোমেন, অ্যাডমিন নাম, ইমেইল বা ফোন..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs placeholder-slate-500 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
       </div>
 
       <!-- Type Filter Dropdown -->
       <div class="sm:col-span-3">
-        <select name="type" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+        <select name="type" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
           <option value="ALL" <%= (!safeFilters.type || safeFilters.type === 'ALL') ? 'selected' : '' %>>সকল ক্যাটাগরি (All Types)</option>
           <option value="SCHOOL" <%= safeFilters.type === 'SCHOOL' ? 'selected' : '' %>>স্কুল ও কিন্ডারগার্টেন (SCHOOL)</option>
           <option value="COLLEGE" <%= safeFilters.type === 'COLLEGE' ? 'selected' : '' %>>কলেজ (COLLEGE)</option>
@@ -155,7 +155,7 @@
 
       <!-- Status Filter Dropdown -->
       <div class="sm:col-span-2">
-        <select name="status" class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+        <select name="status" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
           <option value="ALL" <%= (!safeFilters.status || safeFilters.status === 'ALL') ? 'selected' : '' %>>সকল স্ট্যাটাস</option>
           <option value="ACTIVE" <%= safeFilters.status === 'ACTIVE' ? 'selected' : '' %>>সক্রিয় (ACTIVE)</option>
           <option value="TRIAL" <%= safeFilters.status === 'TRIAL' ? 'selected' : '' %>>ট্রায়াল (TRIAL)</option>
@@ -171,7 +171,7 @@
           <span>খুঁজুন</span>
         </button>
         <% if (safeFilters.q || (safeFilters.type && safeFilters.type !== 'ALL') || (safeFilters.status && safeFilters.status !== 'ALL')) { %>
-          <a href="/super-admin" class="py-2.5 px-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold text-xs transition" title="ফিল্টার মুছুন ও সকল প্রতিষ্ঠান দেখুন">
+          <a href="/super-admin" class="py-2.5 px-3 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-300 font-semibold text-xs transition" title="ফিল্টার মুছুন ও সকল প্রতিষ্ঠান দেখুন">
             মুছুন
           </a>
         <% } %>
@@ -180,22 +180,22 @@
   </div>
 
   <!-- Tenants Management Table -->
-  <div class="bg-slate-800/70 border border-slate-700 rounded-2xl overflow-hidden shadow-lg">
-    <div class="p-5 border-b border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+  <div class="bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden shadow-lg">
+    <div class="p-5 border-b border-slate-300 dark:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-white">নিবন্ধিত শিক্ষা প্রতিষ্ঠান ও SaaS রেন্টাল ব্যবস্থাপনা</h2>
-        <p class="text-xs text-slate-400 mt-0.5">ইনস্টিটিউশন ক্যাটাগরি লক, রেন্টাল টার্মস, সাবস্ক্রিপশন মেয়াদ ও অ্যাডমিন সাপোর্ট</p>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">নিবন্ধিত শিক্ষা প্রতিষ্ঠান ও SaaS রেন্টাল ব্যবস্থাপনা</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">ইনস্টিটিউশন ক্যাটাগরি লক, রেন্টাল টার্মস, সাবস্ক্রিপশন মেয়াদ ও অ্যাডমিন সাপোর্ট</p>
       </div>
       <div class="flex items-center gap-2">
-        <span class="text-xs text-slate-300 bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-700 font-mono">
+        <span class="text-xs text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 font-mono">
           মোট <%= safePagination.total %> টি প্রতিষ্ঠানের মধ্যে <%= safeTenants.length %> টি দেখানো হচ্ছে (পৃষ্ঠা <%= safePagination.page %> / <%= safePagination.totalPages %>)
         </span>
       </div>
     </div>
 
     <div class="overflow-x-auto">
-      <table class="w-full text-left text-xs text-slate-300">
-        <thead class="bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-700">
+      <table class="w-full text-left text-xs text-slate-600 dark:text-slate-300">
+        <thead class="bg-slate-100 dark:bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
           <tr>
             <th class="py-3.5 px-4 font-semibold">প্রতিষ্ঠান ও কোড</th>
             <th class="py-3.5 px-4 font-semibold">ক্যাটাগরি ও সাবডোমেন</th>
@@ -204,9 +204,9 @@
             <th class="py-3.5 px-4 font-semibold text-right">পদক্ষেপ (Actions)</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-700/60 font-sans">
+        <tbody class="divide-y divide-slate-200 dark:divide-slate-700/60 font-sans">
           <% safeTenants.forEach(t => { %>
-            <tr class="hover:bg-slate-750 transition-colors">
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
               <!-- Name & Code -->
               <td class="py-4 px-4">
                 <div class="flex items-center gap-3">
@@ -214,17 +214,17 @@
                     <%= t.code || 'EMS' %>
                   </div>
                   <div>
-                    <div class="font-bold text-white text-sm"><%= t.name %></div>
-                    <div class="text-[11px] text-slate-400 font-mono">
+                    <div class="font-bold text-slate-900 dark:text-white text-sm"><%= t.name %></div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
                       <%= t.email || t.phone || 'N/A' %>
                       <% if (t.universityCode) { %> • UGC: <%= t.universityCode %><% } %>
                       <% if (t.eiinNumber) { %> • EIIN: <%= t.eiinNumber %><% } %>
                     </div>
                     <% if (t.adminUser) { %>
-                      <div class="text-[10px] text-slate-300 mt-1 flex items-center gap-1">
+                      <div class="text-[10px] text-slate-600 dark:text-slate-300 mt-1 flex items-center gap-1">
                         <span class="text-indigo-400 font-bold">👤 অ্যাডমিন:</span>
-                        <span class="font-semibold text-white"><%= t.adminUser.fullName || t.adminUser.username %></span>
-                        <span class="text-slate-400 font-mono">(<%= t.adminUser.email || t.adminUser.phone || t.adminUser.username %>)</span>
+                        <span class="font-semibold text-slate-900 dark:text-white"><%= t.adminUser.fullName || t.adminUser.username %></span>
+                        <span class="text-slate-500 dark:text-slate-400 font-mono">(<%= t.adminUser.email || t.adminUser.phone || t.adminUser.username %>)</span>
                       </div>
                     <% } %>
                   </div>
@@ -254,7 +254,7 @@
                     UNIVERSITY (UGC)
                   </span>
                 <% } else { %>
-                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-slate-300">
+                  <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-700 text-slate-600 dark:text-slate-300">
                     <%= t.instituteType %>
                   </span>
                 <% } %>
@@ -269,7 +269,7 @@
               <!-- Plan & Rental (Step 27 Dual Model & Quota) -->
               <td class="py-4 px-4">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-bold text-slate-200">
+                  <span class="font-bold text-slate-700 dark:text-slate-200">
                     <%= t.plan ? t.plan.name : 'Standard School Pro' %>
                   </span>
                   <% if (t.billingModel === 'PER_STUDENT') { %>
@@ -289,7 +289,7 @@
                 <!-- Student Quota Usage Progress Bar (Step 27) -->
                 <% if (t.maxStudentsLimit && Number(t.maxStudentsLimit) > 0) { %>
                   <div class="mt-2 space-y-1">
-                    <div class="flex items-center justify-between text-[10px] text-slate-400 font-mono">
+                    <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                       <span>শিক্ষার্থী কোটা:</span>
                       <span class="font-bold <%= ((t.activeStudentCount || 0) >= t.maxStudentsLimit) ? 'text-rose-400 font-bold' : 'text-slate-200' %>">
                         <%= t.activeStudentCount || 0 %> / <%= t.maxStudentsLimit %>
@@ -300,7 +300,7 @@
                     </div>
                   </div>
                 <% } else { %>
-                  <div class="mt-1 flex items-center gap-1 text-[10px] text-slate-400 font-mono">
+                  <div class="mt-1 flex items-center gap-1 text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                     <span>শিক্ষার্থী:</span>
                     <span class="text-emerald-400 font-bold"><%= t.activeStudentCount || 0 %> (সীমাহীন কোটা)</span>
                   </div>
@@ -330,7 +330,7 @@
                     স্থগিত (Suspended)
                   </span>
                 <% } %>
-                <div class="text-[10px] text-slate-400 mt-1 font-mono">
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-mono">
                   মেয়াদ: <%= t.subscriptionExpiryDate ? new Date(t.subscriptionExpiryDate).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' }) : (t.subscriptionEndsAt ? new Date(t.subscriptionEndsAt).toLocaleDateString('bn-BD', { year: 'numeric', month: 'short', day: 'numeric' }) : 'N/A') %>
                 </div>
               </td>
@@ -354,7 +354,7 @@
                   </button>
 
                   <!-- Plan Update Trigger -->
-                  <button type="button" @click="openPlanModal('<%= t.id %>')" class="px-2.5 py-1.5 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-700 text-xs font-semibold transition">
+                  <button type="button" @click="openPlanModal('<%= t.id %>')" class="px-2.5 py-1.5 rounded-lg border border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
                     প্ল্যান
                   </button>
 
@@ -377,10 +377,10 @@
 
           <% if (safeTenants.length === 0) { %>
             <tr>
-              <td colspan="5" class="py-12 text-center text-slate-400">
+              <td colspan="5" class="py-12 text-center text-slate-500 dark:text-slate-400">
                 <div class="flex flex-col items-center justify-center space-y-2">
                   <svg class="w-8 h-8 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                  <div class="font-bold text-sm text-slate-300">কোনো শিক্ষা প্রতিষ্ঠান পাওয়া যায়নি</div>
+                  <div class="font-bold text-sm text-slate-600 dark:text-slate-300">কোনো শিক্ষা প্রতিষ্ঠান পাওয়া যায়নি</div>
                   <p class="text-xs text-slate-500">আপনার অনুসন্ধানের সাথে মিল রেখে কোনো প্রতিষ্ঠান বা অ্যাডমিন অ্যাকাউন্ট পাওয়া যায়নি।</p>
                   <% if (safeFilters.q || (safeFilters.type && safeFilters.type !== 'ALL') || (safeFilters.status && safeFilters.status !== 'ALL')) { %>
                     <a href="/super-admin" class="mt-2 px-3 py-1.5 rounded-lg bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold hover:bg-indigo-600/50 transition">
@@ -397,9 +397,9 @@
 
     <!-- Server-Side Pagination Bar (Step 26) -->
     <% if (safePagination.totalPages > 1) { %>
-      <div class="p-4 border-t border-slate-700 bg-slate-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="p-4 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
         <div>
-          মোট <span class="font-bold text-white"><%= safePagination.total %></span> টি প্রতিষ্ঠানের মধ্যে <span class="font-bold text-white"><%= safeTenants.length %></span> টি দেখানো হচ্ছে (পৃষ্ঠা <span class="font-bold text-indigo-400"><%= safePagination.page %></span> / <%= safePagination.totalPages %>)
+          মোট <span class="font-bold text-slate-900 dark:text-white"><%= safePagination.total %></span> টি প্রতিষ্ঠানের মধ্যে <span class="font-bold text-slate-900 dark:text-white"><%= safeTenants.length %></span> টি দেখানো হচ্ছে (পৃষ্ঠা <span class="font-bold text-indigo-400"><%= safePagination.page %></span> / <%= safePagination.totalPages %>)
         </div>
         <div class="flex items-center gap-1 font-mono">
           <%
@@ -407,11 +407,11 @@
           %>
           <!-- Previous Button -->
           <% if (safePagination.page > 1) { %>
-            <a href="?page=<%= safePagination.page - 1 %>&<%= queryBase %>" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition">
+            <a href="?page=<%= safePagination.page - 1 %>&<%= queryBase %>" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold transition">
               ← পূর্ববর্তী
             </a>
           <% } else { %>
-            <span class="px-3 py-1.5 rounded-lg bg-slate-800/40 text-slate-600 border border-slate-800 cursor-not-allowed">
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800 cursor-not-allowed">
               ← পূর্ববর্তী
             </span>
           <% } %>
@@ -423,7 +423,7 @@
                 <%= p %>
               </span>
             <% } else if (p === 1 || p === safePagination.totalPages || (p >= safePagination.page - 1 && p <= safePagination.page + 1)) { %>
-              <a href="?page=<%= p %>&<%= queryBase %>" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              <a href="?page=<%= p %>&<%= queryBase %>" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700 transition">
                 <%= p %>
               </a>
             <% } else if (p === 2 && safePagination.page > 3) { %>
@@ -435,11 +435,11 @@
 
           <!-- Next Button -->
           <% if (safePagination.page < safePagination.totalPages) { %>
-            <a href="?page=<%= safePagination.page + 1 %>&<%= queryBase %>" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition">
+            <a href="?page=<%= safePagination.page + 1 %>&<%= queryBase %>" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 font-semibold transition">
               পরবর্তী →
             </a>
           <% } else { %>
-            <span class="px-3 py-1.5 rounded-lg bg-slate-800/40 text-slate-600 border border-slate-800 cursor-not-allowed">
+            <span class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/40 text-slate-400 dark:text-slate-600 border border-slate-200 dark:border-slate-800 cursor-not-allowed">
               পরবর্তী →
             </span>
           <% } %>
@@ -450,16 +450,16 @@
 
   <!-- Step 20: Super Admin SaaS Tenant Provisioning Modal -->
   <div x-show="provisionModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-    <div @click.away="provisionModal = false" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+    <div @click.away="provisionModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-lg font-bold text-white">নতুন শিক্ষা প্রতিষ্ঠান প্রোভিশন করুন</h3>
+            <h3 class="text-lg font-bold text-slate-900 dark:text-white">নতুন শিক্ষা প্রতিষ্ঠান প্রোভিশন করুন</h3>
             <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Step 20 SaaS</span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">ইনস্টিটিউশন ক্যাটাগরি লক, রেন্টাল টার্মস এবং প্রাথমিক ইনস্টিটিউট অ্যাডমিন অ্যাকাউন্ট তৈরি</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ইনস্টিটিউশন ক্যাটাগরি লক, রেন্টাল টার্মস এবং প্রাথমিক ইনস্টিটিউট অ্যাডমিন অ্যাকাউন্ট তৈরি</p>
         </div>
-        <button type="button" @click="provisionModal = false" class="text-slate-400 hover:text-white p-1">✕</button>
+        <button type="button" @click="provisionModal = false" class="text-slate-500 dark:text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
       <form action="/super-admin/tenants/provision" method="POST" class="space-y-6">
@@ -470,39 +470,39 @@
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">প্রতিষ্ঠানের নাম (ইংরেজি) *</label>
-              <input type="text" name="name" required placeholder="e.g. Al-Noor International Academy" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">প্রতিষ্ঠানের নাম (ইংরেজি) *</label>
+              <input type="text" name="name" required placeholder="e.g. Al-Noor International Academy" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">প্রতিষ্ঠানের নাম (বাংলা)</label>
-              <input type="text" name="nameBn" placeholder="e.g. আল-নূর ইন্টারন্যাশনাল একাডেমি" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">প্রতিষ্ঠানের নাম (বাংলা)</label>
+              <input type="text" name="nameBn" placeholder="e.g. আল-নূর ইন্টারন্যাশনাল একাডেমি" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">সাবডোমেইন (Unique Subdomain) *</label>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">সাবডোমেইন (Unique Subdomain) *</label>
               <div class="relative">
-                <input type="text" name="subdomain" x-model="provSubdomain" required placeholder="e.g. alnoor" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-indigo-300 text-xs font-mono lowercase focus:ring-2 focus:ring-indigo-500">
+                <input type="text" name="subdomain" x-model="provSubdomain" required placeholder="e.g. alnoor" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-indigo-300 text-xs font-mono lowercase focus:ring-2 focus:ring-indigo-500">
               </div>
-              <div class="text-[10px] text-slate-400 mt-1 font-mono">
+              <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-mono">
                 ইউআরএল প্রিভিউ: <span class="text-emerald-400" x-text="provSubdomain ? provSubdomain.toLowerCase().replace(/[^a-z0-9-]/g, '') + '.rizexems.com' : 'subdomain.rizexems.com'"></span>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">ইনস্টিটিউট কোড (Short Code)</label>
-              <input type="text" name="code" placeholder="e.g. ANIA" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono uppercase focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ইনস্টিটিউট কোড (Short Code)</label>
+              <input type="text" name="code" placeholder="e.g. ANIA" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono uppercase focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">অফিসিয়াল ইমেইল</label>
-              <input type="email" name="email" placeholder="info@alnoor.edu.bd" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">অফিসিয়াল ইমেইল</label>
+              <input type="email" name="email" placeholder="info@alnoor.edu.bd" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">হেল্পলাইন ফোন</label>
-              <input type="text" name="phone" placeholder="+880 1711-000000" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">হেল্পলাইন ফোন</label>
+              <input type="text" name="phone" placeholder="+880 1711-000000" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
             </div>
           </div>
         </div>
 
         <!-- 2. Strict Institution Mode Locking -->
-        <div class="space-y-3 pt-3 border-t border-slate-800">
+        <div class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
               ২. ইনস্টিটিউশন ক্যাটাগরি ও মোড লক (Strict Mode Locking)
@@ -515,7 +515,7 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <!-- SCHOOL -->
-            <label class="relative flex items-start p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-emerald-500 transition" :class="provType === 'SCHOOL' ? 'bg-emerald-950/30 border-emerald-500 text-white' : 'bg-slate-800/60 text-slate-300'">
+            <label class="relative flex items-start p-3 rounded-xl border border-slate-300 dark:border-slate-700 cursor-pointer hover:border-emerald-500 transition" :class="provType === 'SCHOOL' ? 'bg-emerald-950/30 border-emerald-500 text-white' : 'bg-slate-800/60 text-slate-300'">
               <input type="radio" name="instituteType" value="SCHOOL" x-model="provType" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provType === 'SCHOOL' ? 'border-emerald-500 bg-emerald-500 text-slate-900' : 'border-slate-500'">
@@ -523,13 +523,13 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">স্কুল ও কিন্ডারগার্টেন (SCHOOL)</div>
-                  <div class="text-[10px] text-slate-400">NCTB GPA 5.0, শ্রেণি ও সেকশন</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">NCTB GPA 5.0, শ্রেণি ও সেকশন</div>
                 </div>
               </div>
             </label>
 
             <!-- COLLEGE -->
-            <label class="relative flex items-start p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-blue-500 transition" :class="provType === 'COLLEGE' ? 'bg-blue-950/30 border-blue-500 text-white' : 'bg-slate-800/60 text-slate-300'">
+            <label class="relative flex items-start p-3 rounded-xl border border-slate-300 dark:border-slate-700 cursor-pointer hover:border-blue-500 transition" :class="provType === 'COLLEGE' ? 'bg-blue-950/30 border-blue-500 text-white' : 'bg-slate-800/60 text-slate-300'">
               <input type="radio" name="instituteType" value="COLLEGE" x-model="provType" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provType === 'COLLEGE' ? 'border-blue-500 bg-blue-500 text-slate-900' : 'border-slate-500'">
@@ -537,13 +537,13 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">কলেজ ও উচ্চ মাধ্যমিক (COLLEGE)</div>
-                  <div class="text-[10px] text-slate-400">একাদশ/দ্বাদশ, বিজ্ঞান/মানবিক/ব্যবসায় গ্রুপ</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">একাদশ/দ্বাদশ, বিজ্ঞান/মানবিক/ব্যবসায় গ্রুপ</div>
                 </div>
               </div>
             </label>
 
             <!-- ALIA_MADRASA -->
-            <label class="relative flex items-start p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-teal-500 transition" :class="provType === 'ALIA_MADRASA' ? 'bg-teal-950/30 border-teal-500 text-white' : 'bg-slate-800/60 text-slate-300'">
+            <label class="relative flex items-start p-3 rounded-xl border border-slate-300 dark:border-slate-700 cursor-pointer hover:border-teal-500 transition" :class="provType === 'ALIA_MADRASA' ? 'bg-teal-950/30 border-teal-500 text-white' : 'bg-slate-800/60 text-slate-300'">
               <input type="radio" name="instituteType" value="ALIA_MADRASA" x-model="provType" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provType === 'ALIA_MADRASA' ? 'border-teal-500 bg-teal-500 text-slate-900' : 'border-slate-500'">
@@ -551,13 +551,13 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">আলিয়া মাদ্রাসা (ALIA_MADRASA)</div>
-                  <div class="text-[10px] text-slate-400">BMEB বোর্ড, ইবতেদায়ী/দাখিল/আলিম ও হিফজ</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">BMEB বোর্ড, ইবতেদায়ী/দাখিল/আলিম ও হিফজ</div>
                 </div>
               </div>
             </label>
 
             <!-- QAWMI_MADRASA -->
-            <label class="relative flex items-start p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-amber-500 transition" :class="provType === 'QAWMI_MADRASA' ? 'bg-amber-950/30 border-amber-500 text-white' : 'bg-slate-800/60 text-slate-300'">
+            <label class="relative flex items-start p-3 rounded-xl border border-slate-300 dark:border-slate-700 cursor-pointer hover:border-amber-500 transition" :class="provType === 'QAWMI_MADRASA' ? 'bg-amber-950/30 border-amber-500 text-white' : 'bg-slate-800/60 text-slate-300'">
               <input type="radio" name="instituteType" value="QAWMI_MADRASA" x-model="provType" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provType === 'QAWMI_MADRASA' ? 'border-amber-500 bg-amber-500 text-slate-900' : 'border-slate-500'">
@@ -565,13 +565,13 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">কওমি মাদ্রাসা (QAWMI_MADRASA)</div>
-                  <div class="text-[10px] text-slate-400">বেফাক, মারহালা/কিতাব, হিফজ ছবক ট্র্যাকার</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">বেফাক, মারহালা/কিতাব, হিফজ ছবক ট্র্যাকার</div>
                 </div>
               </div>
             </label>
 
             <!-- UNIVERSITY -->
-            <label class="relative flex items-start p-3 rounded-xl border border-slate-700 cursor-pointer hover:border-purple-500 transition sm:col-span-2" :class="provType === 'UNIVERSITY' ? 'bg-purple-950/30 border-purple-500 text-white' : 'bg-slate-800/60 text-slate-300'">
+            <label class="relative flex items-start p-3 rounded-xl border border-slate-300 dark:border-slate-700 cursor-pointer hover:border-purple-500 transition sm:col-span-2" :class="provType === 'UNIVERSITY' ? 'bg-purple-950/30 border-purple-500 text-white' : 'bg-slate-800/60 text-slate-300'">
               <input type="radio" name="instituteType" value="UNIVERSITY" x-model="provType" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provType === 'UNIVERSITY' ? 'border-purple-500 bg-purple-500 text-slate-900' : 'border-slate-500'">
@@ -579,7 +579,7 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">বিশ্ববিদ্যালয় ও উচ্চশিক্ষা প্রতিষ্ঠান (UNIVERSITY)</div>
-                  <div class="text-[10px] text-slate-400">UGC OBE, ডিপার্টমেন্ট, সেমিস্টার, ক্রেডিট আওয়ার ও CGPA 4.00 স্কেল</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">UGC OBE, ডিপার্টমেন্ট, সেমিস্টার, ক্রেডিট আওয়ার ও CGPA 4.00 স্কেল</div>
                 </div>
               </div>
             </label>
@@ -587,7 +587,7 @@
         </div>
 
         <!-- 3. SaaS Subscription & Dual Billing Model (Step 27) -->
-        <div class="space-y-4 pt-3 border-t border-slate-800">
+        <div class="space-y-4 pt-3 border-t border-slate-200 dark:border-slate-800">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
               ৩. SaaS সাবস্ক্রিপশন প্ল্যান ও ডুয়াল বিলিং ক্যালকুলেটর (Step 27)
@@ -597,7 +597,7 @@
 
           <!-- Billing Model Toggle (Fixed Monthly vs Per-Student) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="flex items-start p-3 rounded-xl border cursor-pointer transition" :class="provBillingModel === 'FIXED_MONTHLY' ? 'bg-indigo-950/40 border-indigo-500 text-white' : 'bg-slate-800/60 border-slate-700 text-slate-300'">
+            <label class="flex items-start p-3 rounded-xl border cursor-pointer transition" :class="provBillingModel === 'FIXED_MONTHLY' ? 'bg-indigo-950/40 border-indigo-500 text-white' : 'bg-slate-800/60 border-slate-300 dark:border-slate-700 text-slate-300'">
               <input type="radio" name="billingModel" value="FIXED_MONTHLY" x-model="provBillingModel" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provBillingModel === 'FIXED_MONTHLY' ? 'border-indigo-500 bg-indigo-500 text-white' : 'border-slate-500'">
@@ -605,12 +605,12 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">ফিক্সড মাসিক রেন্টাল (Fixed Monthly Rent)</div>
-                  <div class="text-[10px] text-slate-400">নির্দিষ্ট মাসিক ফি + অপশনাল শিক্ষার্থী কোটা</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">নির্দিষ্ট মাসিক ফি + অপশনাল শিক্ষার্থী কোটা</div>
                 </div>
               </div>
             </label>
 
-            <label class="flex items-start p-3 rounded-xl border cursor-pointer transition" :class="provBillingModel === 'PER_STUDENT' ? 'bg-purple-950/40 border-purple-500 text-white' : 'bg-slate-800/60 border-slate-700 text-slate-300'">
+            <label class="flex items-start p-3 rounded-xl border cursor-pointer transition" :class="provBillingModel === 'PER_STUDENT' ? 'bg-purple-950/40 border-purple-500 text-white' : 'bg-slate-800/60 border-slate-300 dark:border-slate-700 text-slate-300'">
               <input type="radio" name="billingModel" value="PER_STUDENT" x-model="provBillingModel" class="sr-only">
               <div class="flex items-center gap-2.5">
                 <div class="w-4 h-4 rounded-full border flex items-center justify-center" :class="provBillingModel === 'PER_STUDENT' ? 'border-purple-500 bg-purple-500 text-white' : 'border-slate-500'">
@@ -618,42 +618,42 @@
                 </div>
                 <div>
                   <div class="font-bold text-xs">প্রতি-শিক্ষার্থী বিলিং (Per-Student Quota)</div>
-                  <div class="text-[10px] text-slate-400">অনুমোদিত ছাত্র সংখ্যা × প্রতি ছাত্রের রেট</div>
+                  <div class="text-[10px] text-slate-500 dark:text-slate-400">অনুমোদিত ছাত্র সংখ্যা × প্রতি ছাত্রের রেট</div>
                 </div>
               </div>
             </label>
           </div>
 
           <!-- Dynamic Pricing Inputs & Live Calculation Preview -->
-          <div class="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-700/80 space-y-3">
+          <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-700/80 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <!-- When Fixed Monthly -->
               <div x-show="provBillingModel === 'FIXED_MONTHLY'">
-                <label class="block text-xs font-semibold text-slate-300 mb-1">ফিক্সড মাসিক রেট (টাকা) *</label>
-                <input type="number" name="fixedMonthlyRate" x-model.number="provFixedRate" min="0" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 font-mono text-xs focus:ring-2 focus:ring-indigo-500">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">ফিক্সড মাসিক রেট (টাকা) *</label>
+                <input type="number" name="fixedMonthlyRate" x-model.number="provFixedRate" min="0" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-emerald-400 font-mono text-xs focus:ring-2 focus:ring-indigo-500">
               </div>
 
               <!-- When Per Student -->
               <div x-show="provBillingModel === 'PER_STUDENT'">
-                <label class="block text-xs font-semibold text-slate-300 mb-1">প্রতি শিক্ষার্থী রেট (টাকা/মাস) *</label>
-                <input type="number" name="perStudentRate" x-model.number="provPerStudentRate" min="1" step="0.5" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-purple-300 font-mono text-xs focus:ring-2 focus:ring-purple-500">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">প্রতি শিক্ষার্থী রেট (টাকা/মাস) *</label>
+                <input type="number" name="perStudentRate" x-model.number="provPerStudentRate" min="1" step="0.5" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-purple-300 font-mono text-xs focus:ring-2 focus:ring-purple-500">
               </div>
 
               <!-- Max Student Limit / Capacity Quota -->
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
                   সর্বোচ্চ শিক্ষার্থী সীমা (Quota Cap) *
                 </label>
-                <input type="number" name="maxStudentsLimit" x-model.number="provMaxStudents" min="0" required placeholder="0 = আনলিমিটেড" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-amber-300 font-mono text-xs focus:ring-2 focus:ring-amber-500">
+                <input type="number" name="maxStudentsLimit" x-model.number="provMaxStudents" min="0" required placeholder="0 = আনলিমিটেড" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-amber-300 font-mono text-xs focus:ring-2 focus:ring-amber-500">
                 <span class="text-[10px] text-slate-500" x-text="provMaxStudents > 0 ? provMaxStudents + ' জন পর্যন্ত সীমাবদ্ধ' : '০ লিখলে আনলিমিটেড ক্যাপাসিটি'"></span>
               </div>
 
               <!-- Computed Effective Monthly Bill -->
-              <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 flex flex-col justify-center">
-                <div class="text-[10px] text-slate-400">হিসাবকৃত মাসিক বিল:</div>
+              <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 flex flex-col justify-center">
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">হিসাবকৃত মাসিক বিল:</div>
                 <div class="text-base font-black text-emerald-400 font-mono mt-0.5">
                   ৳ <span x-text="provBillingModel === 'PER_STUDENT' ? (Number(provMaxStudents || 0) * Number(provPerStudentRate || 0)).toLocaleString() : Number(provFixedRate || 0).toLocaleString()"></span>
-                  <span class="text-[10px] text-slate-400 font-normal">/মাস</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-normal">/মাস</span>
                 </div>
                 <template x-if="provBillingModel === 'PER_STUDENT'">
                   <div class="text-[9px] text-purple-300 mt-0.5 font-mono">
@@ -670,8 +670,8 @@
           <!-- Subscription terms: Plan, Billing Cycle, Status, Dates -->
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">সাবস্ক্রিপশন প্ল্যান</label>
-              <select name="planName" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">সাবস্ক্রিপশন প্ল্যান</label>
+              <select name="planName" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-emerald-500">
                 <option value="Standard School Pro">Standard School Pro</option>
                 <option value="College Enterprise">College Enterprise</option>
                 <option value="Madrasa Pro">Madrasa Pro</option>
@@ -680,15 +680,15 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">বিলিং সাইকেল</label>
-              <select name="billingCycle" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">বিলিং সাইকেল</label>
+              <select name="billingCycle" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-emerald-500">
                 <option value="MONTHLY">মাসিক (Monthly)</option>
                 <option value="YEARLY">বার্ষিক (Yearly)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">সাবস্ক্রিপশন স্ট্যাটাস</label>
-              <select name="subscriptionStatus" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-emerald-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">সাবস্ক্রিপশন স্ট্যাটাস</label>
+              <select name="subscriptionStatus" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-emerald-500">
                 <option value="ACTIVE" selected>সক্রিয় (ACTIVE)</option>
                 <option value="TRIAL">ট্রায়াল (TRIAL)</option>
                 <option value="EXPIRED">মেয়াদোত্তীর্ণ (EXPIRED)</option>
@@ -696,39 +696,39 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">মেয়াদোত্তীর্ণের তারিখ *</label>
-              <input type="date" name="subscriptionExpiryDate" value="<%= new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10) %>" required class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-amber-300 text-xs focus:ring-2 focus:ring-emerald-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">মেয়াদোত্তীর্ণের তারিখ *</label>
+              <input type="date" name="subscriptionExpiryDate" value="<%= new Date(Date.now() + 365 * 86400000).toISOString().slice(0, 10) %>" required class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-amber-300 text-xs focus:ring-2 focus:ring-emerald-500">
             </div>
           </div>
         </div>
 
         <!-- 4. Primary Institute Admin Account -->
-        <div class="space-y-3 pt-3 border-t border-slate-800">
+        <div class="space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
           <h4 class="text-xs font-bold uppercase tracking-wider text-purple-400 flex items-center gap-1.5">
             ৪. প্রাইমারি ইনস্টিটিউট অ্যাডমিন অ্যাকাউন্ট (Master Login)
           </h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">অ্যাডমিন পুরো নাম *</label>
-              <input type="text" name="adminFullName" required placeholder="e.g. Principal Dr. M. Rahman" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-purple-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">অ্যাডমিন পুরো নাম *</label>
+              <input type="text" name="adminFullName" required placeholder="e.g. Principal Dr. M. Rahman" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-purple-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">অ্যাডমিন লগইন ইমেইল *</label>
-              <input type="email" name="adminEmail" required placeholder="e.g. admin@alnoor.edu.bd" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-2 focus:ring-purple-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">অ্যাডমিন লগইন ইমেইল *</label>
+              <input type="email" name="adminEmail" required placeholder="e.g. admin@alnoor.edu.bd" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-purple-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">মোবাইল নম্বর</label>
-              <input type="text" name="adminPhone" placeholder="017XXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-purple-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">মোবাইল নম্বর</label>
+              <input type="text" name="adminPhone" placeholder="017XXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-purple-500">
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">প্রাথমিক পাসওয়ার্ড *</label>
-              <input type="password" name="adminPassword" required placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs font-mono focus:ring-2 focus:ring-purple-500">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">প্রাথমিক পাসওয়ার্ড *</label>
+              <input type="password" name="adminPassword" required placeholder="••••••••" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-mono focus:ring-2 focus:ring-purple-500">
             </div>
           </div>
         </div>
 
-        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
-          <button type="button" @click="provisionModal = false" class="px-5 py-2.5 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800">
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200 dark:border-slate-800">
+          <button type="button" @click="provisionModal = false" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">
             বাতিল
           </button>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30 flex items-center gap-2">
@@ -741,28 +741,28 @@
 
   <!-- Step 20: Tenant Rental Terms & Expiry Customization Modal -->
   <div x-show="rentalModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div @click.away="rentalModal = false" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div @click.away="rentalModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h3 class="text-base font-bold text-white">রেন্টাল শর্তাবলী ও সাবস্ক্রিপশন মেয়াদ</h3>
-          <p class="text-xs text-slate-400 mt-0.5" x-text="selectedRentalTenant?.name"></p>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">রেন্টাল শর্তাবলী ও সাবস্ক্রিপশন মেয়াদ</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" x-text="selectedRentalTenant?.name"></p>
         </div>
-        <button type="button" @click="rentalModal = false" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" @click="rentalModal = false" class="text-slate-500 dark:text-slate-400 hover:text-white">✕</button>
       </div>
 
       <template x-if="selectedRentalTenant">
         <form :action="'/super-admin/tenants/' + selectedRentalTenant.id + '/rental'" method="POST" class="space-y-4">
           <!-- Billing Model Selector (Step 27) -->
           <div class="space-y-2">
-            <label class="block text-xs font-semibold text-slate-300">বিলিং মডেল (Dual SaaS Model):</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">বিলিং মডেল (Dual SaaS Model):</label>
             <div class="grid grid-cols-2 gap-2">
-              <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs transition" :class="selectedRentalTenant.billingModel === 'FIXED_MONTHLY' ? 'bg-indigo-950/40 border-indigo-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs transition" :class="selectedRentalTenant.billingModel === 'FIXED_MONTHLY' ? 'bg-indigo-950/40 border-indigo-500 text-white' : 'bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400'">
                 <input type="radio" name="billingModel" value="FIXED_MONTHLY" x-model="selectedRentalTenant.billingModel" class="sr-only">
                 <span class="w-2.5 h-2.5 rounded-full" :class="selectedRentalTenant.billingModel === 'FIXED_MONTHLY' ? 'bg-indigo-500' : 'bg-slate-600'"></span>
                 <span class="font-bold">ফিক্সড মাসিক</span>
               </label>
 
-              <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs transition" :class="selectedRentalTenant.billingModel === 'PER_STUDENT' ? 'bg-purple-950/40 border-purple-500 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'">
+              <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer text-xs transition" :class="selectedRentalTenant.billingModel === 'PER_STUDENT' ? 'bg-purple-950/40 border-purple-500 text-white' : 'bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-400'">
                 <input type="radio" name="billingModel" value="PER_STUDENT" x-model="selectedRentalTenant.billingModel" class="sr-only">
                 <span class="w-2.5 h-2.5 rounded-full" :class="selectedRentalTenant.billingModel === 'PER_STUDENT' ? 'bg-purple-500' : 'bg-slate-600'"></span>
                 <span class="font-bold">প্রতি-শিক্ষার্থী</span>
@@ -771,27 +771,27 @@
           </div>
 
           <!-- Dynamic Pricing Fields & Quota Cap -->
-          <div class="p-3 rounded-xl bg-slate-950/50 border border-slate-700 space-y-3">
+          <div class="p-3 rounded-xl bg-slate-950/50 border border-slate-300 dark:border-slate-700 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div x-show="selectedRentalTenant.billingModel === 'FIXED_MONTHLY'">
-                <label class="block text-xs font-semibold text-slate-400 mb-1">ফিক্সড মাসিক রেট (টাকা):</label>
-                <input type="number" name="fixedMonthlyRate" x-model.number="selectedRentalTenant.fixedMonthlyRate" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-emerald-400 text-xs font-mono">
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ফিক্সড মাসিক রেট (টাকা):</label>
+                <input type="number" name="fixedMonthlyRate" x-model.number="selectedRentalTenant.fixedMonthlyRate" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-emerald-400 text-xs font-mono">
               </div>
 
               <div x-show="selectedRentalTenant.billingModel === 'PER_STUDENT'">
-                <label class="block text-xs font-semibold text-slate-400 mb-1">প্রতি শিক্ষার্থী রেট (টাকা/মাস):</label>
-                <input type="number" name="perStudentRate" x-model.number="selectedRentalTenant.perStudentRate" step="0.5" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-purple-300 text-xs font-mono">
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">প্রতি শিক্ষার্থী রেট (টাকা/মাস):</label>
+                <input type="number" name="perStudentRate" x-model.number="selectedRentalTenant.perStudentRate" step="0.5" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-purple-300 text-xs font-mono">
               </div>
 
               <div>
-                <label class="block text-xs font-semibold text-slate-400 mb-1">সর্বোচ্চ শিক্ষার্থী সীমা (Quota Cap):</label>
-                <input type="number" name="maxStudentsLimit" x-model.number="selectedRentalTenant.maxStudentsLimit" min="0" placeholder="0 = আনলিমিটেড" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-amber-300 text-xs font-mono">
+                <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">সর্বোচ্চ শিক্ষার্থী সীমা (Quota Cap):</label>
+                <input type="number" name="maxStudentsLimit" x-model.number="selectedRentalTenant.maxStudentsLimit" min="0" placeholder="0 = আনলিমিটেড" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-amber-300 text-xs font-mono">
               </div>
             </div>
 
             <!-- Live Bill Summary -->
-            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-750 flex items-center justify-between text-xs">
-              <span class="text-slate-400">হিসাবকৃত মাসিক বিল:</span>
+            <div class="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-750 flex items-center justify-between text-xs">
+              <span class="text-slate-500 dark:text-slate-400">হিসাবকৃত মাসিক বিল:</span>
               <div class="font-mono font-bold text-emerald-400">
                 ৳ <span x-text="selectedRentalTenant.billingModel === 'PER_STUDENT' ? (Number(selectedRentalTenant.maxStudentsLimit || 0) * Number(selectedRentalTenant.perStudentRate || 0)).toLocaleString() : Number(selectedRentalTenant.fixedMonthlyRate || selectedRentalTenant.rentAmount || 0).toLocaleString()"></span> /মাস
               </div>
@@ -802,15 +802,15 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">বিলিং সাইকেল:</label>
-              <select name="billingCycle" :value="selectedRentalTenant.billingCycle" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs">
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">বিলিং সাইকেল:</label>
+              <select name="billingCycle" :value="selectedRentalTenant.billingCycle" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
                 <option value="MONTHLY">মাসিক (Monthly)</option>
                 <option value="YEARLY">বার্ষিক (Yearly)</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">সাবস্ক্রিপশন স্ট্যাটাস:</label>
-              <select name="subscriptionStatus" :value="selectedRentalTenant.subscriptionStatus" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs">
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">সাবস্ক্রিপশন স্ট্যাটাস:</label>
+              <select name="subscriptionStatus" :value="selectedRentalTenant.subscriptionStatus" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
                 <option value="ACTIVE">সক্রিয় (ACTIVE)</option>
                 <option value="TRIAL">ট্রায়াল (TRIAL)</option>
                 <option value="EXPIRED">মেয়াদোত্তীর্ণ (EXPIRED)</option>
@@ -818,14 +818,14 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-400 mb-1">মেয়াদোত্তীর্ণের তারিখ:</label>
-              <input type="date" name="subscriptionExpiryDate" :value="selectedRentalTenant.subscriptionExpiryDate" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs">
+              <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">মেয়াদোত্তীর্ণের তারিখ:</label>
+              <input type="date" name="subscriptionExpiryDate" :value="selectedRentalTenant.subscriptionExpiryDate" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs">
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">ইনস্টিটিউশন ক্যাটাগরি (Super Admin Override):</label>
-            <select name="instituteType" :value="selectedRentalTenant.instituteType" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-amber-300 text-xs font-bold">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">ইনস্টিটিউশন ক্যাটাগরি (Super Admin Override):</label>
+            <select name="instituteType" :value="selectedRentalTenant.instituteType" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-amber-300 text-xs font-bold">
               <option value="SCHOOL">SCHOOL (স্কুল ও কিন্ডারগার্টেন)</option>
               <option value="COLLEGE">COLLEGE (কলেজ ও উচ্চ মাধ্যমিক)</option>
               <option value="ALIA_MADRASA">ALIA_MADRASA (আলিয়া মাদ্রাসা)</option>
@@ -834,8 +834,8 @@
             </select>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
-            <button type="button" @click="rentalModal = false" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold">বাতিল</button>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" @click="rentalModal = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold">বাতিল</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30">সংরক্ষণ করুন</button>
           </div>
         </form>
@@ -845,22 +845,22 @@
 
   <!-- Plan Change Modal (Alpine.js) -->
   <div x-show="changePlanModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div @click.away="changePlanModal = false" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
-        <h3 class="text-base font-bold text-white">সাবস্ক্রিপশন প্ল্যান পরিবর্তন</h3>
-        <button type="button" @click="changePlanModal = false" class="text-slate-400 hover:text-white">✕</button>
+    <div @click.away="changePlanModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">সাবস্ক্রিপশন প্ল্যান পরিবর্তন</h3>
+        <button type="button" @click="changePlanModal = false" class="text-slate-500 dark:text-slate-400 hover:text-white">✕</button>
       </div>
 
       <template x-if="selectedTenant">
         <form :action="'/super-admin/tenants/' + selectedTenant.id + '/plan'" method="POST" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">প্রতিষ্ঠান:</label>
-            <div class="p-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-white" x-text="selectedTenant.name"></div>
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">প্রতিষ্ঠান:</label>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white" x-text="selectedTenant.name"></div>
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-400 mb-1">নতুন SaaS প্ল্যান নির্বাচন করুন:</label>
-            <select name="planName" class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white text-xs focus:ring-2 focus:ring-indigo-500">
+            <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">নতুন SaaS প্ল্যান নির্বাচন করুন:</label>
+            <select name="planName" class="w-full px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-indigo-500">
               <option value="Standard School Pro">Standard School Pro (৳5,000/মাস)</option>
               <option value="College Enterprise">College Enterprise (৳12,000/মাস)</option>
               <option value="Madrasa Pro">Madrasa Pro (৳4,500/মাস)</option>
@@ -869,8 +869,8 @@
             </select>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
-            <button type="button" @click="changePlanModal = false" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold">বাতিল</button>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" @click="changePlanModal = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold">বাতিল</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30">সংরক্ষণ করুন</button>
           </div>
         </form>
@@ -880,97 +880,97 @@
 
   <!-- Level 1: Tenant Modules Control Modal (Alpine.js) -->
   <div x-show="moduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div @click.away="moduleModal = false" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+    <div @click.away="moduleModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <h3 class="text-base font-bold text-white">মডিউল ও ফিচার প্যাকেজ নিয়ন্ত্রণ (Level 1)</h3>
-          <p class="text-xs text-slate-400 mt-0.5" x-text="selectedModulesTenant?.name"></p>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">মডিউল ও ফিচার প্যাকেজ নিয়ন্ত্রণ (Level 1)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" x-text="selectedModulesTenant?.name"></p>
         </div>
-        <button type="button" @click="moduleModal = false" class="text-slate-400 hover:text-white">✕</button>
+        <button type="button" @click="moduleModal = false" class="text-slate-500 dark:text-slate-400 hover:text-white">✕</button>
       </div>
 
       <template x-if="selectedModulesTenant">
         <form :action="'/super-admin/tenants/' + selectedModulesTenant.id + '/features'" method="POST" class="space-y-4">
-          <p class="text-xs text-slate-300 leading-relaxed">
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             সুপার অ্যাডমিন হিসেবে আপনি নির্দিষ্ট প্রতিষ্ঠানের জন্য মডিউল সক্রিয় বা নিষ্ক্রিয় করতে পারেন। মডিউল বন্ধ থাকলে প্রতিষ্ঠানের অ্যাডমিন বা শিক্ষক কেউই তা ব্যবহার করতে পারবে না।
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1">
             <!-- MODULE_STAFF_PAYROLL -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_STAFF_PAYROLL" value="true" :checked="tenantModules.MODULE_STAFF_PAYROLL" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
-                <div class="font-bold text-white">বেতন ও পেরোল</div>
-                <div class="text-[10px] text-slate-400">Staff Payroll</div>
+                <div class="font-bold text-slate-900 dark:text-white">বেতন ও পেরোল</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Staff Payroll</div>
               </div>
             </label>
 
             <!-- MODULE_FEES_COLLECTION -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_FEES_COLLECTION" value="true" :checked="tenantModules.MODULE_FEES_COLLECTION" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
-                <div class="font-bold text-white">ফি আদায় ও হিসাব</div>
-                <div class="text-[10px] text-slate-400">Fees Collection</div>
+                <div class="font-bold text-slate-900 dark:text-white">ফি আদায় ও হিসাব</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Fees Collection</div>
               </div>
             </label>
 
             <!-- MODULE_EXAMINATION_RESULTS -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_EXAMINATION_RESULTS" value="true" :checked="tenantModules.MODULE_EXAMINATION_RESULTS" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
-                <div class="font-bold text-white">পরীক্ষা ও ফলাফল</div>
-                <div class="text-[10px] text-slate-400">Exams & Results</div>
+                <div class="font-bold text-slate-900 dark:text-white">পরীক্ষা ও ফলাফল</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Exams & Results</div>
               </div>
             </label>
 
             <!-- MODULE_SMS_GATEWAY -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_SMS_GATEWAY" value="true" :checked="tenantModules.MODULE_SMS_GATEWAY" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
-                <div class="font-bold text-white">SMS ও হোয়াটসঅ্যাপ</div>
-                <div class="text-[10px] text-slate-400">Communication</div>
+                <div class="font-bold text-slate-900 dark:text-white">SMS ও হোয়াটসঅ্যাপ</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Communication</div>
               </div>
             </label>
 
             <!-- MODULE_AI_GENERATOR -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_AI_GENERATOR" value="true" :checked="tenantModules.MODULE_AI_GENERATOR" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
                 <div class="font-bold text-amber-300">AI প্রশ্ন জেনারেটর</div>
-                <div class="text-[10px] text-slate-400">AI Lesson/Exam</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">AI Lesson/Exam</div>
               </div>
             </label>
 
             <!-- MODULE_LMS -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_LMS" value="true" :checked="tenantModules.MODULE_LMS" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
                 <div class="font-bold text-emerald-300">মিনি LMS ক্লাসরুম</div>
-                <div class="text-[10px] text-slate-400">E-Learning LMS</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">E-Learning LMS</div>
               </div>
             </label>
 
             <!-- MODULE_GATEPASS -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_GATEPASS" value="true" :checked="tenantModules.MODULE_GATEPASS" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
                 <div class="font-bold text-rose-300">ডিজিটাল গেট পাস</div>
-                <div class="text-[10px] text-slate-400">Digital Gate Pass</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Digital Gate Pass</div>
               </div>
             </label>
 
             <!-- MODULE_HIFZ_DAILY_TRACKER -->
-            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-slate-800/80 border border-slate-700 cursor-pointer hover:bg-slate-800 transition">
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               <input type="checkbox" name="MODULE_HIFZ_DAILY_TRACKER" value="true" :checked="tenantModules.MODULE_HIFZ_DAILY_TRACKER" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
               <div class="text-xs">
                 <div class="font-bold text-amber-400">হিফজ ট্র্যাকার</div>
-                <div class="text-[10px] text-slate-400">Qawmi/Alia Hifz</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Qawmi/Alia Hifz</div>
               </div>
             </label>
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-800">
-            <button type="button" @click="moduleModal = false" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold">বাতিল</button>
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" @click="moduleModal = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold">বাতিল</button>
             <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow-lg shadow-indigo-600/30">সংরক্ষণ করুন</button>
           </div>
         </form>
@@ -980,20 +980,20 @@
 
   <!-- Step 26: Super Admin Client Password Reset Modal (Alpine.js) -->
   <div x-show="resetPasswordModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-    <div @click.away="resetPasswordModal = false" class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
+    <div @click.away="resetPasswordModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
       
       <!-- Modal Header -->
-      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 flex items-center justify-center text-lg">
             🔑
           </div>
           <div>
-            <h3 class="text-base font-bold text-white">ইনস্টিটিউট অ্যাডমিন পাসওয়ার্ড রিসেট</h3>
-            <p class="text-xs text-slate-400 mt-0.5" x-text="selectedResetTenant?.name"></p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">ইনস্টিটিউট অ্যাডমিন পাসওয়ার্ড রিসেট</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5" x-text="selectedResetTenant?.name"></p>
           </div>
         </div>
-        <button type="button" @click="resetPasswordModal = false" class="text-slate-400 hover:text-white p-1">✕</button>
+        <button type="button" @click="resetPasswordModal = false" class="text-slate-500 dark:text-slate-400 hover:text-white p-1">✕</button>
       </div>
 
       <!-- Live Feedback Alert -->
@@ -1016,27 +1016,27 @@
         <form :action="'/super-admin/tenants/' + selectedResetTenant.id + '/reset-password'" method="POST" @submit.prevent="submitPasswordReset" class="space-y-4">
           
           <!-- Tenant & Admin Profile Card -->
-          <div class="p-3.5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2 text-xs">
-            <div class="flex items-center justify-between text-slate-400">
+          <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 space-y-2 text-xs">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span>প্রতিষ্ঠান:</span>
-              <span class="font-bold text-white" x-text="selectedResetTenant.name"></span>
+              <span class="font-bold text-slate-900 dark:text-white" x-text="selectedResetTenant.name"></span>
             </div>
-            <div class="flex items-center justify-between text-slate-400">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span>সাবডোমেইন:</span>
               <span class="font-mono text-indigo-400" x-text="selectedResetTenant.subdomain + '.rizexems.com'"></span>
             </div>
-            <div class="flex items-center justify-between text-slate-400">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span>অ্যাডমিন নাম:</span>
-              <span class="font-semibold text-slate-200" x-text="selectedResetTenant.adminName || 'ইনস্টিটিউট অ্যাডমিন'"></span>
+              <span class="font-semibold text-slate-700 dark:text-slate-200" x-text="selectedResetTenant.adminName || 'ইনস্টিটিউট অ্যাডমিন'"></span>
             </div>
-            <div class="flex items-center justify-between text-slate-400">
+            <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
               <span>লগইন ইমেইল / ইউজারনেম:</span>
               <span class="font-mono text-emerald-400" x-text="selectedResetTenant.adminEmail || selectedResetTenant.adminUsername || selectedResetTenant.email"></span>
             </div>
             <template x-if="selectedResetTenant.adminPhone">
-              <div class="flex items-center justify-between text-slate-400">
+              <div class="flex items-center justify-between text-slate-500 dark:text-slate-400">
                 <span>মোবাইল নম্বর:</span>
-                <span class="font-mono text-slate-300" x-text="selectedResetTenant.adminPhone"></span>
+                <span class="font-mono text-slate-600 dark:text-slate-300" x-text="selectedResetTenant.adminPhone"></span>
               </div>
             </template>
           </div>
@@ -1044,29 +1044,29 @@
           <!-- Password Field with Toggle, Generator & Copy -->
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <label class="block text-xs font-semibold text-slate-300">নতুন পাসওয়ার্ড (New Password):</label>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">নতুন পাসওয়ার্ড (New Password):</label>
               <button type="button" @click="generateStrongPassword()" class="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition">
                 <span>⚡ অটো-জেনারেট স্ট্রং পাসওয়ার্ড</span>
               </button>
             </div>
 
             <div class="relative">
-              <input :type="showPassword ? 'text' : 'password'" name="password" x-model="resetPasswordVal" required minlength="6" placeholder="নতুন পাসওয়ার্ড লিখুন অথবা অটো-জেনারেট করুন" class="w-full pl-3 pr-20 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white font-mono text-xs focus:ring-2 focus:ring-rose-500">
+              <input :type="showPassword ? 'text' : 'password'" name="password" x-model="resetPasswordVal" required minlength="6" placeholder="নতুন পাসওয়ার্ড লিখুন অথবা অটো-জেনারেট করুন" class="w-full pl-3 pr-20 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white font-mono text-xs focus:ring-2 focus:ring-rose-500">
               
               <div class="absolute inset-y-0 right-0 pr-2 flex items-center gap-1">
                 <!-- Show/Hide Toggle -->
-                <button type="button" @click="showPassword = !showPassword" class="p-1 text-slate-400 hover:text-slate-200 text-xs" :title="showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'">
+                <button type="button" @click="showPassword = !showPassword" class="p-1 text-slate-500 dark:text-slate-400 hover:text-slate-200 text-xs" :title="showPassword ? 'পাসওয়ার্ড লুকান' : 'পাসওয়ার্ড দেখুন'">
                   <span x-text="showPassword ? '👁️' : '🔒'"></span>
                 </button>
                 <!-- Copy Button -->
-                <button type="button" @click="copyPasswordToClipboard()" :disabled="!resetPasswordVal" class="p-1 text-slate-400 hover:text-emerald-400 disabled:opacity-40 text-xs" title="পাসওয়ার্ড ক্লিপবোর্ডে কপি করুন">
+                <button type="button" @click="copyPasswordToClipboard()" :disabled="!resetPasswordVal" class="p-1 text-slate-500 dark:text-slate-400 hover:text-emerald-400 disabled:opacity-40 text-xs" title="পাসওয়ার্ড ক্লিপবোর্ডে কপি করুন">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                 </button>
               </div>
             </div>
             
             <!-- Copy Toast / Notice -->
-            <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
               <span x-show="!copiedToast">কমপক্ষে ৬ অক্ষরের নিরাপদ পাসওয়ার্ড নির্বাচন করুন।</span>
               <span x-show="copiedToast" class="text-emerald-400 font-bold flex items-center gap-1">
                 ✓ পাসওয়ার্ড ক্লিপবোর্ডে কপি হয়েছে! ক্লায়েন্টকে হোয়াটসঅ্যাপ বা ফোনে শেয়ার করুন।
@@ -1075,14 +1075,14 @@
           </div>
 
           <!-- Action Buttons -->
-          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-800">
-            <button type="button" @click="resetPasswordModal = false" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 text-xs font-semibold hover:bg-slate-800 transition">
+          <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" @click="resetPasswordModal = false" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
               বাতিল
             </button>
             <button type="submit" :disabled="isSubmittingReset" class="px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-bold text-xs shadow-lg shadow-rose-600/30 flex items-center gap-1.5 transition">
               <span x-show="!isSubmittingReset">পাসওয়ার্ড রিসেট সম্পন্ন করুন</span>
               <span x-show="isSubmittingReset" class="flex items-center gap-1">
-                <svg class="animate-spin h-3.5 w-3.5 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                <svg class="animate-spin h-3.5 w-3.5 text-slate-900 dark:text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                 সংরক্ষণ হচ্ছে...
               </span>
             </button>

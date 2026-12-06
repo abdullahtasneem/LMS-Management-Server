@@ -2,21 +2,21 @@
 <div class="max-w-5xl mx-auto" x-data="studentEditWizard" x-cloak>
 
   <!-- Top Breadcrumb & Actions Bar -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-200 gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 mb-6 border-b border-slate-200 gap-4 dark:border-slate-800">
     <div>
-      <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+      <div class="flex items-center space-x-2 text-xs text-slate-500 mb-1 dark:text-slate-400">
         <a href="/students" class="hover:text-indigo-600">শিক্ষার্থী তালিকা</a>
         <span>/</span>
         <a href="/students/<%= student.id %>" class="hover:text-indigo-600"><%= student.user.fullName %></a>
         <span>/</span>
-        <span class="text-slate-800 font-semibold">তথ্য ও ছবি সম্পাদনা</span>
+        <span class="text-slate-800 font-semibold dark:text-slate-100">তথ্য ও ছবি সম্পাদনা</span>
       </div>
-      <h1 class="text-2xl font-bold text-slate-900 font-siliguri">শিক্ষার্থীর প্রোফাইল ও ছবি সম্পাদনা</h1>
-      <p class="text-xs text-slate-500">আইডি: <span class="font-mono font-bold text-indigo-600"><%= student.studentIdCode %></span> • <%= tenant.name %></p>
+      <h1 class="text-2xl font-bold text-slate-900 font-siliguri dark:text-white">শিক্ষার্থীর প্রোফাইল ও ছবি সম্পাদনা</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">আইডি: <span class="font-mono font-bold text-indigo-600"><%= student.studentIdCode %></span> • <%= tenant.name %></p>
     </div>
 
     <div class="flex items-center space-x-3">
-      <a href="/students/<%= student.id %>" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition">
+      <a href="/students/<%= student.id %>" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition dark:hover:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200">
         বাতিল (Cancel)
       </a>
       <a href="/students/<%= student.id %>/id-card" target="_blank" class="px-3.5 py-2 rounded-xl bg-slate-800 text-white hover:bg-slate-900 text-xs font-semibold transition">
@@ -68,7 +68,7 @@
           </div>
           <!-- Live Status Badge -->
           <div class="absolute -bottom-2 -right-2 bg-emerald-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md border-2 border-slate-900 flex items-center space-x-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse dark:bg-slate-900"></span>
             <span>লাইভ প্রিভিউ</span>
           </div>
         </div>
@@ -120,39 +120,39 @@
     </div>
 
     <!-- 2. PERSONAL DETAILS CARD -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 dark:bg-slate-900 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2 dark:border-slate-800 dark:text-white">
         <span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span>
         <span>ব্যক্তিগত তথ্য (Personal Information)</span>
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1">পূর্ণ নাম (ইংরেজি) *</label>
+          <label for="fullName" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পূর্ণ নাম (ইংরেজি) *</label>
           <input 
             type="text" 
             id="fullName" 
             name="fullName" 
             required 
             value="<%= student.user.fullName %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="fullNameBn" class="block text-xs font-semibold text-slate-700 mb-1">পূর্ণ নাম (বাংলা) *</label>
+          <label for="fullNameBn" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পূর্ণ নাম (বাংলা) *</label>
           <input 
             type="text" 
             id="fullNameBn" 
             name="fullNameBn" 
             required 
             value="<%= student.user.fullNameBn || student.user.fullName %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="dateOfBirth" class="block text-xs font-semibold text-slate-700 mb-1">জন্ম তারিখ (Date of Birth) *</label>
+          <label for="dateOfBirth" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">জন্ম তারিখ (Date of Birth) *</label>
           <% 
             const dob = student.dateOfBirth ? new Date(student.dateOfBirth).toISOString().split('T')[0] : '2012-05-10';
           %>
@@ -162,13 +162,13 @@
             name="dateOfBirth" 
             required 
             value="<%= dob %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="gender" class="block text-xs font-semibold text-slate-700 mb-1">লিঙ্গ (Gender) *</label>
-          <select id="gender" name="gender" x-model="gender" required class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+          <label for="gender" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">লিঙ্গ (Gender) *</label>
+          <select id="gender" name="gender" x-model="gender" required class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700">
             <option value="MALE" <%= student.gender === 'MALE' ? 'selected' : '' %>>ছাত্র (Male)</option>
             <option value="FEMALE" <%= student.gender === 'FEMALE' ? 'selected' : '' %>>ছাত্রী (Female)</option>
             <option value="OTHER" <%= student.gender === 'OTHER' ? 'selected' : '' %>>অন্যান্য (Other)</option>
@@ -176,8 +176,8 @@
         </div>
 
         <div>
-          <label for="bloodGroup" class="block text-xs font-semibold text-slate-700 mb-1">রক্তের গ্রুপ (Blood Group)</label>
-          <select id="bloodGroup" name="bloodGroup" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+          <label for="bloodGroup" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">রক্তের গ্রুপ (Blood Group)</label>
+          <select id="bloodGroup" name="bloodGroup" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700">
             <option value="A_POSITIVE" <%= student.bloodGroup === 'A_POSITIVE' ? 'selected' : '' %>>A+ (A Positive)</option>
             <option value="A_NEGATIVE" <%= student.bloodGroup === 'A_NEGATIVE' ? 'selected' : '' %>>A- (A Negative)</option>
             <option value="B_POSITIVE" <%= student.bloodGroup === 'B_POSITIVE' ? 'selected' : '' %>>B+ (B Positive)</option>
@@ -190,8 +190,8 @@
         </div>
 
         <div>
-          <label for="religion" class="block text-xs font-semibold text-slate-700 mb-1">ধর্ম (Religion)</label>
-          <select id="religion" name="religion" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+          <label for="religion" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ধর্ম (Religion)</label>
+          <select id="religion" name="religion" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700">
             <option value="Islam" <%= student.religion === 'Islam' ? 'selected' : '' %>>ইসলাম (Islam)</option>
             <option value="Hinduism" <%= student.religion === 'Hinduism' ? 'selected' : '' %>>হিন্দু (Hinduism)</option>
             <option value="Buddhism" <%= student.religion === 'Buddhism' ? 'selected' : '' %>>বৌদ্ধ (Buddhism)</option>
@@ -200,26 +200,26 @@
         </div>
 
         <div>
-          <label for="birthRegNumber" class="block text-xs font-semibold text-slate-700 mb-1">জন্ম নিবন্ধন নম্বর (BRN)</label>
+          <label for="birthRegNumber" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">জন্ম নিবন্ধন নম্বর (BRN)</label>
           <input 
             type="text" 
             id="birthRegNumber" 
             name="birthRegNumber" 
             value="<%= student.birthRegNumber || '' %>"
             placeholder="১৭ ডিজিটের জন্ম নিবন্ধন নম্বর"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="student_email" class="block text-xs font-semibold text-slate-700 mb-1">শিক্ষার্থীর নিজস্ব ইমেইল (Student Email)</label>
+          <label for="student_email" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শিক্ষার্থীর নিজস্ব ইমেইল (Student Email)</label>
           <input 
             type="email" 
             id="student_email" 
             name="student_email" 
             value="<%= student.studentEmail || (student.user && student.user.email) || '' %>"
             placeholder="student@example.com"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono dark:border-slate-700"
           >
           <p class="text-[11px] text-slate-400 mt-1">শিক্ষার্থী পোর্টাল ও গুগল লগইনে ব্যবহৃত হবে (ঐচ্ছিক)</p>
         </div>
@@ -227,8 +227,8 @@
     </div>
 
     <!-- 3. ACADEMIC ENROLLMENT & INSTITUTION CONDITIONAL DETAILS -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 dark:bg-slate-900 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2 dark:border-slate-800 dark:text-white">
         <span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
         <span>একাডেমিক এনরোলমেন্ট ও শ্রেণি বিবরণ (Academic Details)</span>
       </h3>
@@ -239,8 +239,8 @@
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div>
-          <label for="classId" class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি / মারহালা *</label>
-          <select id="classId" name="classId" x-model="selectedClassId" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+          <label for="classId" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শ্রেণি / মারহালা *</label>
+          <select id="classId" name="classId" x-model="selectedClassId" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700">
             <% classes.forEach(c => { %>
               <option value="<%= c.id %>" <%= activeEnrollment && (activeEnrollment.classId === c.id || activeEnrollment.className === c.name) ? 'selected' : '' %>>
                 <%= c.nameBn || c.name %> (<%= c.name %>)
@@ -250,8 +250,8 @@
         </div>
 
         <div>
-          <label for="sectionId" class="block text-xs font-semibold text-slate-700 mb-1"> শাখা / সেকশন</label>
-          <select id="sectionId" name="sectionId" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500">
+          <label for="sectionId" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200"> শাখা / সেকশন</label>
+          <select id="sectionId" name="sectionId" class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700">
             <option value="sec-01" <%= activeEnrollment && activeEnrollment.sectionId === 'sec-01' ? 'selected' : '' %>>শাখা - ক (Section A)</option>
             <option value="sec-02" <%= activeEnrollment && activeEnrollment.sectionId === 'sec-02' ? 'selected' : '' %>>শাখা - খ (Section B)</option>
             <option value="sec-03" <%= activeEnrollment && activeEnrollment.sectionId === 'sec-03' ? 'selected' : '' %>>শাখা - গ (Section C)</option>
@@ -259,27 +259,27 @@
         </div>
 
         <div>
-          <label for="rollNumber" class="block text-xs font-semibold text-slate-700 mb-1">রোল নম্বর *</label>
+          <label for="rollNumber" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">রোল নম্বর *</label>
           <input 
             type="number" 
             id="rollNumber" 
             name="rollNumber" 
             required 
             value="<%= activeEnrollment ? activeEnrollment.rollNumber : 1 %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono dark:border-slate-700"
           >
         </div>
       </div>
 
       <!-- Conditional High School / College Stream -->
       <% if (tenant.instituteType === 'KINDERGARTEN_HIGH_SCHOOL' || tenant.instituteType === 'COLLEGE') { %>
-        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">বিভাগ ও শাখা নির্বাচন (Stream & Subjects)</h4>
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 dark:bg-slate-800/70 dark:border-slate-800">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">বিভাগ ও শাখা নির্বাচন (Stream & Subjects)</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="stream" class="block text-xs font-semibold text-slate-700 mb-1">বিভাগ বা গ্রুপ (Stream)</label>
+              <label for="stream" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">বিভাগ বা গ্রুপ (Stream)</label>
               <% const curStream = student.groupInfo ? student.groupInfo.stream : 'SCIENCE'; %>
-              <select id="stream" name="stream" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white">
+              <select id="stream" name="stream" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700">
                 <option value="GENERAL" <%= curStream === 'GENERAL' ? 'selected' : '' %>>সাধারণ / প্রযোজ্য নয় (General)</option>
                 <option value="SCIENCE" <%= curStream === 'SCIENCE' ? 'selected' : '' %>>বিজ্ঞান বিভাগ (Science)</option>
                 <option value="HUMANITIES" <%= curStream === 'HUMANITIES' ? 'selected' : '' %>>মানবিক বিভাগ (Humanities)</option>
@@ -288,14 +288,14 @@
             </div>
 
             <div>
-              <label for="fourthSubject" class="block text-xs font-semibold text-slate-700 mb-1">৪র্থ ঐচ্ছিক বিষয় (Optional 4th Subject)</label>
+              <label for="fourthSubject" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">৪র্থ ঐচ্ছিক বিষয় (Optional 4th Subject)</label>
               <input 
                 type="text" 
                 id="fourthSubject" 
                 name="fourthSubject" 
                 value="<%= student.groupInfo ? student.groupInfo.fourthSubject || '' : '' %>"
                 placeholder="যেমন: জীববিজ্ঞান (Biology)"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700"
               >
             </div>
           </div>
@@ -309,8 +309,8 @@
           <% const qawmi = student.qawmiDetails || {}; %>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label for="marhala" class="block text-xs font-semibold text-slate-700 mb-1">মারহালা (Marhala)</label>
-              <select id="marhala" name="marhala" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white">
+              <label for="marhala" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">মারহালা (Marhala)</label>
+              <select id="marhala" name="marhala" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700">
                 <option value="HIFZUL_QURAN" <%= qawmi.marhala === 'HIFZUL_QURAN' ? 'selected' : '' %>>হিফজুল কুরআন বিভাগ (Hifz)</option>
                 <option value="NAZERA" <%= qawmi.marhala === 'NAZERA' ? 'selected' : '' %>>নাজেরা বিভাগ (Nazera)</option>
                 <option value="IBTIDAIYAH" <%= qawmi.marhala === 'IBTIDAIYAH' ? 'selected' : '' %>>ইবতিদায়্যাহ (প্রাথমিক কিতাব)</option>
@@ -321,7 +321,7 @@
             </div>
 
             <div>
-              <label for="totalParasMemorized" class="block text-xs font-semibold text-slate-700 mb-1">মুখস্থ পারা সংখ্যা</label>
+              <label for="totalParasMemorized" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">মুখস্থ পারা সংখ্যা</label>
               <input 
                 type="number" 
                 id="totalParasMemorized" 
@@ -329,19 +329,19 @@
                 min="0" 
                 max="30" 
                 value="<%= qawmi.totalParasMemorized || 0 %>"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700"
               >
             </div>
 
             <div>
-              <label for="boardRegistrationNo" class="block text-xs font-semibold text-slate-700 mb-1">বেফাক / বোর্ড রেজিস্ট্রেশন নং</label>
+              <label for="boardRegistrationNo" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">বেফাক / বোর্ড রেজিস্ট্রেশন নং</label>
               <input 
                 type="text" 
                 id="boardRegistrationNo" 
                 name="boardRegistrationNo" 
                 value="<%= qawmi.boardRegistrationNo || '' %>"
                 placeholder="BEFAQ-2026-9042"
-                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-mono"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700"
               >
             </div>
           </div>
@@ -357,7 +357,7 @@
             <span class="text-xl">💰</span>
             <span>কাস্টম ফি ও ওয়েভার কনফিগারেশন (Student-Specific Custom Fee Overrides)</span>
           </h3>
-          <p class="text-xs text-slate-500 mt-1">
+          <p class="text-xs text-slate-500 mt-1 dark:text-slate-400">
             এই শিক্ষার্থীর জন্য মাসিক বেতন বা নির্দিষ্ট ফি খাতে বিশেষ ছাড় (ওয়েভার) বা সরাসরি কাস্টম ফি নির্ধারণ করুন। এটি মাসিক ইনভয়েসে স্বয়ংক্রিয় কার্যকর হবে।
           </p>
         </div>
@@ -385,10 +385,10 @@
               <th class="py-3 px-3 text-right rounded-r-xl">নিট প্রদেয় (Net)</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-indigo-50 text-slate-700">
+          <tbody class="divide-y divide-indigo-50 text-slate-700 dark:text-slate-200">
             <template x-for="item in currentStructures" :key="item.id">
               <tr class="hover:bg-indigo-50/30 transition">
-                <td class="py-3 px-3 font-semibold text-slate-900">
+                <td class="py-3 px-3 font-semibold text-slate-900 dark:text-white">
                   <span x-text="item.headNameBn || item.headName"></span>
                   <span class="text-[10px] text-slate-400 font-mono block" x-text="item.headCode"></span>
                 </td>
@@ -399,12 +399,12 @@
                     x-text="item.periodicity === 'MONTHLY' ? 'মাসিক' : (item.periodicity === 'YEARLY' ? 'বাৎসরিক' : 'এককালীন')"
                   ></span>
                 </td>
-                <td class="py-3 px-3 text-right font-mono font-medium text-slate-600">
+                <td class="py-3 px-3 text-right font-mono font-medium text-slate-600 dark:text-slate-300">
                   ৳ <span x-text="item.amount"></span>
                 </td>
                 <td class="py-3 px-3">
                   <select 
-                    class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 font-medium"
+                    class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-indigo-500 font-medium dark:bg-slate-900 dark:border-slate-700"
                     x-model="configsMap[item.feeHeadId].discountType"
                   >
                     <option value="NONE">কোনো ছাড় নেই (Regular)</option>
@@ -419,7 +419,7 @@
                       <input 
                         type="number" 
                         min="0" 
-                        class="w-24 px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 font-mono text-right focus:ring-2 focus:ring-indigo-500"
+                        class="w-24 px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 font-mono text-right focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
                         x-model.number="configsMap[item.feeHeadId].amount"
                         :placeholder="configsMap[item.feeHeadId].discountType === 'PERCENTAGE' ? '50%' : '500'"
                       >
@@ -434,7 +434,7 @@
                   <template x-if="configsMap[item.feeHeadId].discountType !== 'NONE'">
                     <input 
                       type="text" 
-                      class="w-40 px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+                      class="w-40 px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
                       placeholder="যেমন: সহোদর ওয়েভার / হাফ ফ্রি"
                       x-model="configsMap[item.feeHeadId].remarks"
                     >
@@ -452,10 +452,10 @@
               </tr>
             </template>
           </tbody>
-          <tfoot class="border-t-2 border-indigo-200 bg-indigo-50/50 text-xs font-bold text-slate-900">
+          <tfoot class="border-t-2 border-indigo-200 bg-indigo-50/50 text-xs font-bold text-slate-900 dark:text-white">
             <tr>
               <td colspan="2" class="py-3.5 px-3">মাসিক বেতনের সামগ্রিক হিসাব:</td>
-              <td class="py-3.5 px-3 text-right font-mono text-slate-600">৳ <span x-text="totalBaseMonthly"></span></td>
+              <td class="py-3.5 px-3 text-right font-mono text-slate-600 dark:text-slate-300">৳ <span x-text="totalBaseMonthly"></span></td>
               <td colspan="2" class="py-3.5 px-3 text-right text-emerald-700 font-bold">
                 মোট পুনরাবৃত্ত ওয়েভার / ছাড়:
               </td>
@@ -472,8 +472,8 @@
     </div>
 
     <!-- 4. GUARDIAN & CONTACT DETAILS CARD -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 dark:bg-slate-900 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2 dark:border-slate-800 dark:text-white">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
         <span>অভিভাবক ও যোগাযোগের তথ্য (Guardian Details)</span>
       </h3>
@@ -482,128 +482,128 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label for="fatherName" class="block text-xs font-semibold text-slate-700 mb-1">পিতার নাম (ইংরেজি)</label>
+          <label for="fatherName" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পিতার নাম (ইংরেজি)</label>
           <input 
             type="text" 
             id="fatherName" 
             name="fatherName" 
             value="<%= guardian ? guardian.fatherName || '' : '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="fatherNameBn" class="block text-xs font-semibold text-slate-700 mb-1">পিতার নাম (বাংলা)</label>
+          <label for="fatherNameBn" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পিতার নাম (বাংলা)</label>
           <input 
             type="text" 
             id="fatherNameBn" 
             name="fatherNameBn" 
             value="<%= guardian ? guardian.fatherNameBn || guardian.fatherName || '' : '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="fatherPhone" class="block text-xs font-semibold text-slate-700 mb-1">পিতার মোবাইল নম্বর *</label>
+          <label for="fatherPhone" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পিতার মোবাইল নম্বর *</label>
           <input 
             type="tel" 
             id="fatherPhone" 
             name="fatherPhone" 
             required 
             value="<%= guardian ? guardian.fatherPhone || '' : '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="guardian_email" class="block text-xs font-semibold text-slate-700 mb-1">অভিভাবকের ইমেইল (Guardian Email)</label>
+          <label for="guardian_email" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">অভিভাবকের ইমেইল (Guardian Email)</label>
           <input 
             type="email" 
             id="guardian_email" 
             name="guardian_email" 
             value="<%= student.guardianEmail || (guardian && guardian.guardianEmail) || (guardian && guardian.guardian && guardian.guardian.email) || '' %>"
             placeholder="guardian@example.com"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono dark:border-slate-700"
           >
           <p class="text-[11px] text-slate-400 mt-1">অভিভাবক পোর্টাল লগইন ও স্বয়ংক্রিয় নোটিফিকেশন পেতে (ঐচ্ছিক)</p>
         </div>
 
         <div>
-          <label for="motherNameBn" class="block text-xs font-semibold text-slate-700 mb-1">মাতার নাম (বাংলা)</label>
+          <label for="motherNameBn" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">মাতার নাম (বাংলা)</label>
           <input 
             type="text" 
             id="motherNameBn" 
             name="motherNameBn" 
             value="<%= guardian ? guardian.motherNameBn || guardian.motherName || '' : '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="emergencyPhone" class="block text-xs font-semibold text-slate-700 mb-1">জরুরি যোগাযোগ নম্বর</label>
+          <label for="emergencyPhone" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">জরুরি যোগাযোগ নম্বর</label>
           <input 
             type="tel" 
             id="emergencyPhone" 
             name="emergencyPhone" 
             value="<%= student.emergencyPhone || '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono dark:border-slate-700"
           >
         </div>
 
         <div>
-          <label for="fatherProfession" class="block text-xs font-semibold text-slate-700 mb-1">পেশা</label>
+          <label for="fatherProfession" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পেশা</label>
           <input 
             type="text" 
             id="fatherProfession" 
             name="fatherProfession" 
             value="<%= guardian ? guardian.fatherProfession || '' : '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <div class="md:col-span-2">
-          <label for="presentAddress" class="block text-xs font-semibold text-slate-700 mb-1">বর্তমান ঠিকানা (Present Address)</label>
+          <label for="presentAddress" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">বর্তমান ঠিকানা (Present Address)</label>
           <input 
             type="text" 
             id="presentAddress" 
             name="presentAddress" 
             value="<%= student.presentAddress || '' %>"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
       </div>
     </div>
 
     <!-- 5. SMART DEVICE HARDWARE ENROLLMENT -->
-    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6 dark:bg-slate-900 dark:border-slate-800">
+      <h3 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center space-x-2 dark:border-slate-800 dark:text-white">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
         <span>স্মার্ট ডিভাইস ও বায়োমেট্রিক আইডি (Hardware Attendance Tags)</span>
       </h3>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-          <label for="rfidCardNumber" class="block text-xs font-semibold text-slate-700 mb-1">RFID কার্ড নাম্বার</label>
+          <label for="rfidCardNumber" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">RFID কার্ড নাম্বার</label>
           <input 
             type="text" 
             id="rfidCardNumber" 
             name="rfidCardNumber" 
             value="<%= student.rfidCardNumber || '' %>"
             placeholder="RFID-RMSC-1001"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 font-mono focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 font-mono focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
           <p class="text-[11px] text-slate-400 mt-1">কার্ড স্ক্যানার দিয়ে পাঞ্চ করলে শিক্ষার্থী শনাক্ত হবে</p>
         </div>
 
         <div>
-          <label for="biometricId" class="block text-xs font-semibold text-slate-700 mb-1">বায়োমেট্রিক ফিঙ্গারপ্রিন্ট আইডি</label>
+          <label for="biometricId" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">বায়োমেট্রিক ফিঙ্গারপ্রিন্ট আইডি</label>
           <input 
             type="text" 
             id="biometricId" 
             name="biometricId" 
             value="<%= student.biometricId || '' %>"
             placeholder="BIO-1001"
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 font-mono focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 font-mono focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
           <p class="text-[11px] text-slate-400 mt-1">ZKTeco অথবা বায়োমেট্রিক মেশিনের ইউজার আইডি</p>
         </div>
@@ -612,7 +612,7 @@
 
     <!-- Bottom Submit Bar -->
     <div class="flex items-center justify-between pt-4">
-      <a href="/students/<%= student.id %>" class="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition">
+      <a href="/students/<%= student.id %>" class="px-6 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold transition dark:hover:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200">
         ← ফিরে যান
       </a>
       <button 

@@ -2,26 +2,26 @@
 <div class="space-y-6" x-data="studentProfileTab" x-cloak>
   
   <!-- Profile Header Card -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 dark:bg-slate-900 dark:border-slate-800">
     <div class="flex items-center space-x-5">
       <%- renderAvatar(student, { size: 'xl', shape: '2xl', customClass: 'border-2 border-indigo-500/20 shadow-md' }) %>
       <div>
         <div class="flex items-center space-x-3">
-          <h1 class="text-2xl font-bold text-slate-900"><%= locale === 'bn' && student.user.fullNameBn ? student.user.fullNameBn : student.user.fullName %></h1>
+          <h1 class="text-2xl font-bold text-slate-900 dark:text-white"><%= locale === 'bn' && student.user.fullNameBn ? student.user.fullNameBn : student.user.fullName %></h1>
           <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
             <%= student.status %>
           </span>
         </div>
-        <p class="text-sm text-slate-500 mt-0.5"><%= student.user.fullName %> • <%= student.studentEmail || student.user.email %></p>
+        <p class="text-sm text-slate-500 mt-0.5 dark:text-slate-400"><%= student.user.fullName %> • <%= student.studentEmail || student.user.email %></p>
         <div class="flex items-center space-x-3 mt-2 text-xs">
           <span class="font-mono font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md border border-indigo-200">
             ID: <%= student.studentIdCode %>
           </span>
-          <span class="text-slate-500">
-            রক্তের গ্রুপ: <strong class="text-slate-700"><%= student.bloodGroup ? student.bloodGroup.replace('_', ' ') : 'N/A' %></strong>
+          <span class="text-slate-500 dark:text-slate-400">
+            রক্তের গ্রুপ: <strong class="text-slate-700 dark:text-slate-200"><%= student.bloodGroup ? student.bloodGroup.replace('_', ' ') : 'N/A' %></strong>
           </span>
-          <span class="text-slate-500">
-            লিঙ্গ: <strong class="text-slate-700"><%= student.gender === 'FEMALE' ? 'ছাত্রী (Female)' : 'ছাত্র (Male)' %></strong>
+          <span class="text-slate-500 dark:text-slate-400">
+            লিঙ্গ: <strong class="text-slate-700 dark:text-slate-200"><%= student.gender === 'FEMALE' ? 'ছাত্রী (Female)' : 'ছাত্র (Male)' %></strong>
           </span>
         </div>
       </div>
@@ -79,28 +79,28 @@
   <% } %>
 
   <!-- Profile Tabs Navigation -->
-  <div class="border-b border-slate-200">
+  <div class="border-b border-slate-200 dark:border-slate-800">
     <nav class="flex space-x-6 text-sm font-semibold overflow-x-auto">
-      <button @click="activeTab = 'personal'" :class="activeTab === 'personal' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+      <button @click="activeTab = 'personal'" :class="activeTab === 'personal' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700' dark:text-slate-400" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
         ব্যক্তিগত ও অভিভাবক তথ্য
       </button>
-      <button @click="activeTab = 'academic'" :class="activeTab === 'academic' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+      <button @click="activeTab = 'academic'" :class="activeTab === 'academic' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700' dark:text-slate-400" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
         একাডেমিক এনরোলমেন্ট
       </button>
-      <button @click="activeTab = 'custom-fees'" :class="activeTab === 'custom-fees' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5">
+      <button @click="activeTab = 'custom-fees'" :class="activeTab === 'custom-fees' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700' dark:text-slate-400" class="py-3 px-1 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5">
         <span>কাস্টম ফি ও ওয়েভার</span>
         <% if (student.feeCalculation && student.feeCalculation.totalDiscount > 0) { %>
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
         <% } %>
       </button>
-      <button @click="activeTab = 'hardware'" :class="activeTab === 'hardware' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+      <button @click="activeTab = 'hardware'" :class="activeTab === 'hardware' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700' dark:text-slate-400" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
         স্মার্ট ডিভাইস ও বায়োমেট্রিক আইডি
       </button>
-      <button @click="activeTab = 'accounts'" :class="activeTab === 'accounts' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+      <button @click="activeTab = 'accounts'" :class="activeTab === 'accounts' ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700' dark:text-slate-400" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
         হিসাব ও ফি হিস্টোরি
       </button>
       <% if (tenant.instituteType === 'QAWMI_MADRASA' || student.qawmiDetails) { %>
-        <button @click="activeTab = 'hifz'" :class="activeTab === 'hifz' ? 'border-amber-600 text-amber-600' : 'border-transparent text-slate-500 hover:text-slate-700'" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
+        <button @click="activeTab = 'hifz'" :class="activeTab === 'hifz' ? 'border-amber-600 text-amber-600' : 'border-transparent text-slate-500 hover:text-slate-700' dark:text-slate-400" class="py-3 px-1 border-b-2 whitespace-nowrap transition">
           হিফজ ও ছবক হিস্টোরি
         </button>
       <% } %>
@@ -108,7 +108,7 @@
   </div>
 
   <!-- TAB CONTENT -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 dark:bg-slate-900 dark:border-slate-800">
     
     <!-- 1. Personal Tab -->
     <div x-show="activeTab === 'personal'" class="space-y-6">
@@ -116,32 +116,32 @@
       <% const guardian = student.guardians && student.guardians[0]; %>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 text-sm">
         <div>
-          <span class="text-slate-500 text-xs block">পিতার নাম</span>
-          <span class="font-medium text-slate-800"><%= guardian ? guardian.fatherNameBn || guardian.fatherName : 'N/A' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">পিতার নাম</span>
+          <span class="font-medium text-slate-800 dark:text-slate-100"><%= guardian ? guardian.fatherNameBn || guardian.fatherName : 'N/A' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">পিতার ফোন নম্বর</span>
-          <span class="font-medium text-slate-800 font-mono"><%= guardian ? guardian.fatherPhone : 'N/A' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">পিতার ফোন নম্বর</span>
+          <span class="font-medium text-slate-800 font-mono dark:text-slate-100"><%= guardian ? guardian.fatherPhone : 'N/A' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">অভিভাবকের ইমেইল</span>
-          <span class="font-medium text-slate-800 font-mono"><%= student.guardianEmail || (guardian && guardian.guardianEmail) || (guardian && guardian.guardian && guardian.guardian.email) || 'দেওয়া হয়নি (None)' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">অভিভাবকের ইমেইল</span>
+          <span class="font-medium text-slate-800 font-mono dark:text-slate-100"><%= student.guardianEmail || (guardian && guardian.guardianEmail) || (guardian && guardian.guardian && guardian.guardian.email) || 'দেওয়া হয়নি (None)' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">মাতার নাম</span>
-          <span class="font-medium text-slate-800"><%= guardian ? guardian.motherNameBn || guardian.motherName : 'N/A' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">মাতার নাম</span>
+          <span class="font-medium text-slate-800 dark:text-slate-100"><%= guardian ? guardian.motherNameBn || guardian.motherName : 'N/A' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">শিক্ষার্থীর নিজস্ব ইমেইল</span>
-          <span class="font-medium text-slate-800 font-mono"><%= student.studentEmail || (student.user && student.user.email) || 'দেওয়া হয়নি (None)' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">শিক্ষার্থীর নিজস্ব ইমেইল</span>
+          <span class="font-medium text-slate-800 font-mono dark:text-slate-100"><%= student.studentEmail || (student.user && student.user.email) || 'দেওয়া হয়নি (None)' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">জরুরি যোগাযোগ</span>
-          <span class="font-medium text-slate-800 font-mono"><%= student.emergencyPhone || (guardian ? guardian.fatherPhone : 'N/A') %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">জরুরি যোগাযোগ</span>
+          <span class="font-medium text-slate-800 font-mono dark:text-slate-100"><%= student.emergencyPhone || (guardian ? guardian.fatherPhone : 'N/A') %></span>
         </div>
         <div class="sm:col-span-3">
-          <span class="text-slate-500 text-xs block">বর্তমান ঠিকানা</span>
-          <span class="font-medium text-slate-800"><%= student.presentAddress || 'N/A' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">বর্তমান ঠিকানা</span>
+          <span class="font-medium text-slate-800 dark:text-slate-100"><%= student.presentAddress || 'N/A' %></span>
         </div>
       </div>
     </div>
@@ -152,27 +152,27 @@
       <% const enrollment = student.enrollments && student.enrollments[0]; %>
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-6 text-sm">
         <div>
-          <span class="text-slate-500 text-xs block">শ্রেণি / মারহালা</span>
-          <span class="font-bold text-slate-800"><%= enrollment ? (locale === 'bn' ? (enrollment.academicClass ? enrollment.academicClass.nameBn : enrollment.classNameBn) : (enrollment.academicClass ? enrollment.academicClass.name : enrollment.className)) : '—' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">শ্রেণি / মারহালা</span>
+          <span class="font-bold text-slate-800 dark:text-slate-100"><%= enrollment ? (locale === 'bn' ? (enrollment.academicClass ? enrollment.academicClass.nameBn : enrollment.classNameBn) : (enrollment.academicClass ? enrollment.academicClass.name : enrollment.className)) : '—' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">সেকশন / শাখা</span>
-          <span class="font-bold text-slate-800"><%= enrollment ? (enrollment.section ? enrollment.section.name : enrollment.sectionName) : 'A' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">সেকশন / শাখা</span>
+          <span class="font-bold text-slate-800 dark:text-slate-100"><%= enrollment ? (enrollment.section ? enrollment.section.name : enrollment.sectionName) : 'A' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">রোল নম্বর</span>
-          <span class="font-bold text-slate-800 font-mono"><%= enrollment ? enrollment.rollNumber : '—' %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">রোল নম্বর</span>
+          <span class="font-bold text-slate-800 font-mono dark:text-slate-100"><%= enrollment ? enrollment.rollNumber : '—' %></span>
         </div>
         <div>
-          <span class="text-slate-500 text-xs block">শিক্ষাবর্ষ</span>
-          <span class="font-bold text-slate-800"><%= new Date().getFullYear() %></span>
+          <span class="text-slate-500 text-xs block dark:text-slate-400">শিক্ষাবর্ষ</span>
+          <span class="font-bold text-slate-800 dark:text-slate-100"><%= new Date().getFullYear() %></span>
         </div>
       </div>
 
       <!-- Specific conditional data if available -->
       <% if (student.groupInfo) { %>
-        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <div class="text-xs font-semibold text-slate-600 mb-2">বিভাগ ও বিষয় নির্বাচন (Group / Stream Details)</div>
+        <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-800/70 dark:border-slate-800">
+          <div class="text-xs font-semibold text-slate-600 mb-2 dark:text-slate-300">বিভাগ ও বিষয় নির্বাচন (Group / Stream Details)</div>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs">
             <div><span class="text-slate-400 block">বিভাগ:</span> <strong><%= student.groupInfo.streamBn || student.groupInfo.stream %></strong></div>
             <% if (student.groupInfo.fourthSubject) { %>
@@ -190,12 +190,12 @@
     <div x-show="activeTab === 'custom-fees'" class="space-y-6">
       
       <!-- Top Action Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200 gap-4 dark:border-slate-800">
         <div>
-          <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2">
+          <h3 class="text-base font-bold text-slate-900 flex items-center space-x-2 dark:text-white">
             <span>কাস্টম ফি ওভাররাইড ও পুনরাবৃত্ত ওয়েভার (Custom Fee & Recurring Discounts)</span>
           </h3>
-          <p class="text-xs text-slate-500 mt-0.5">
+          <p class="text-xs text-slate-500 mt-0.5 dark:text-slate-400">
             এই শিক্ষার্থীর জন্য নির্ধারিত বিশেষ ফি এবং শিক্ষাবর্ষব্যাপী স্বয়ংক্রিয় মাসিক ছাড়। মাসিক ইনভয়েসে স্বয়ংক্রিয়ভাবে এই হিসাব প্রয়োগ করা হয়।
           </p>
         </div>
@@ -227,9 +227,9 @@
           <span class="text-[11px] text-emerald-600/80 mt-1 block">সহোদর কোটা, শিক্ষক সন্তান বা মেধাবৃত্তি বাবদ মওকুফ</span>
         </div>
 
-        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
-          <span class="text-xs text-slate-500 block font-semibold">শ্রেণির সাধারণ মূল ফি (Class Base Fee)</span>
-          <span class="text-2xl font-bold text-slate-800 font-mono mt-1.5 block">
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-800/70 dark:border-slate-800">
+          <span class="text-xs text-slate-500 block font-semibold dark:text-slate-400">শ্রেণির সাধারণ মূল ফি (Class Base Fee)</span>
+          <span class="text-2xl font-bold text-slate-800 font-mono mt-1.5 block dark:text-slate-100">
             ৳ <%= (student.feeCalculation && student.feeCalculation.totalBaseFee !== undefined) ? student.feeCalculation.totalBaseFee : '0.00' %>
           </span>
           <span class="text-[11px] text-slate-400 mt-1 block">শ্রেণি কাঠামো অনুযায়ী নিয়মিত শিক্ষার্থীদের ডিফল্ট ফি</span>
@@ -237,15 +237,15 @@
       </div>
 
       <!-- Breakdown Table of Configured Items -->
-      <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
-        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">ফি খাতভিত্তিক বিস্তারিত হিসাব (Fee Head Breakdown)</span>
-          <span class="text-xs text-slate-500 font-medium">শিক্ষাবর্ষ: ২০২৬</span>
+      <div class="border border-slate-200 rounded-2xl overflow-hidden shadow-sm dark:border-slate-800">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between dark:bg-slate-800/70 dark:border-slate-800">
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider dark:text-slate-200">ফি খাতভিত্তিক বিস্তারিত হিসাব (Fee Head Breakdown)</span>
+          <span class="text-xs text-slate-500 font-medium dark:text-slate-400">শিক্ষাবর্ষ: ২০২৬</span>
         </div>
 
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs border-collapse">
-            <thead class="bg-slate-100/70 text-slate-600 font-semibold uppercase">
+            <thead class="bg-slate-100/70 text-slate-600 font-semibold uppercase dark:text-slate-300">
               <tr>
                 <th class="py-3 px-4">ফি খাত (Fee Head)</th>
                 <th class="py-3 px-4">মেয়াদ</th>
@@ -256,7 +256,7 @@
                 <th class="py-3 px-4 text-center">অ্যাকশন</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-slate-700">
+            <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
               <% 
                 const calcItems = (student.feeCalculation && student.feeCalculation.items) || [];
                 if (calcItems.length === 0) { 
@@ -270,7 +270,7 @@
                 <% calcItems.forEach(item => { %>
                   <tr class="hover:bg-slate-50/50 transition">
                     <td class="py-3 px-4">
-                      <strong class="text-slate-900 block"><%= item.headNameBn || item.headName %></strong>
+                      <strong class="text-slate-900 block dark:text-white"><%= item.headNameBn || item.headName %></strong>
                       <span class="text-[10px] text-slate-400 font-mono"><%= item.headCode %></span>
                     </td>
                     <td class="py-3 px-4">
@@ -278,7 +278,7 @@
                         <%= item.periodicity === 'MONTHLY' ? 'মাসিক' : (item.periodicity === 'YEARLY' ? 'বাৎসরিক' : 'এককালীন') %>
                       </span>
                     </td>
-                    <td class="py-3 px-4 text-right font-mono font-medium text-slate-600">
+                    <td class="py-3 px-4 text-right font-mono font-medium text-slate-600 dark:text-slate-300">
                       ৳ <%= Number(item.baseFee).toFixed(2) %>
                     </td>
                     <td class="py-3 px-4">
@@ -303,7 +303,7 @@
                     </td>
                     <td class="py-3 px-4">
                       <% if (item.remarks) { %>
-                        <span class="text-slate-700 text-xs"><%= item.remarks %></span>
+                        <span class="text-slate-700 text-xs dark:text-slate-200"><%= item.remarks %></span>
                       <% } else { %>
                         <span class="text-slate-300">—</span>
                       <% } %>
@@ -343,22 +343,22 @@
     <div x-show="activeTab === 'hardware'" class="space-y-6">
       <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">স্মার্ট কার্ড ও বায়োমেট্রিক পাঞ্চ ইন্টিগ্রেশন</h3>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-800/70 dark:border-slate-800">
           <div class="flex items-center space-x-2 text-indigo-700 font-bold mb-1">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4z"/></svg>
             <span>RFID কার্ড ট্যাগ</span>
           </div>
-          <span class="font-mono font-bold text-base text-slate-800"><%= student.rfidCardNumber || 'কার্ড অ্যাসাইন করা হয়নি' %></span>
-          <p class="text-xs text-slate-500 mt-2">গেইট বা বাসে কার্ড ছোঁয়ালে স্বয়ংক্রিয় এসএমএস অ্যালার্ট পাঠানো হয়।</p>
+          <span class="font-mono font-bold text-base text-slate-800 dark:text-slate-100"><%= student.rfidCardNumber || 'কার্ড অ্যাসাইন করা হয়নি' %></span>
+          <p class="text-xs text-slate-500 mt-2 dark:text-slate-400">গেইট বা বাসে কার্ড ছোঁয়ালে স্বয়ংক্রিয় এসএমএস অ্যালার্ট পাঠানো হয়।</p>
         </div>
 
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-800/70 dark:border-slate-800">
           <div class="flex items-center space-x-2 text-indigo-700 font-bold mb-1">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 004 11a7.973 7.973 0 00.742 3.332"/></svg>
             <span>বায়োমেট্রিক ফিঙ্গারপ্রিন্ট আইডি</span>
           </div>
-          <span class="font-mono font-bold text-base text-slate-800"><%= student.biometricId || 'বায়োমেট্রিক আইডি ম্যাপিং বাকি' %></span>
-          <p class="text-xs text-slate-500 mt-2">ZKTeco বায়োমেট্রিক মেশিনে শিক্ষার্থী লগইন কোড।</p>
+          <span class="font-mono font-bold text-base text-slate-800 dark:text-slate-100"><%= student.biometricId || 'বায়োমেট্রিক আইডি ম্যাপিং বাকি' %></span>
+          <p class="text-xs text-slate-500 mt-2 dark:text-slate-400">ZKTeco বায়োমেট্রিক মেশিনে শিক্ষার্থী লগইন কোড।</p>
         </div>
       </div>
     </div>
@@ -366,17 +366,17 @@
     <!-- 5. Accounts & Fees Tab -->
     <div x-show="activeTab === 'accounts'" class="space-y-6">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700">ফি ও একাউন্টস প্রোফাইল</h3>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">ফি ও একাউন্টস প্রোফাইল</h3>
         <div class="space-x-2">
           <a href="/accounts/invoices/create?studentIdCode=<%= student.studentIdCode %>" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-200 hover:bg-indigo-100 transition">+ নতুন ইনভয়েস</a>
           <a href="/accounts/invoices?search=<%= student.studentIdCode %>" class="text-xs font-semibold text-indigo-600 hover:underline">ইনভয়েস তালিকা দেখুন →</a>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
-          <span class="text-xs text-slate-500 block">শিক্ষার্থী আইডি কোড</span>
-          <span class="font-mono font-bold text-base text-slate-900"><%= student.studentIdCode %></span>
-          <p class="text-[11px] text-slate-500 mt-1">সব ফি লেনদেনে ব্যবহৃত প্রধান রেফারেন্স আইডি।</p>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 dark:bg-slate-800/70 dark:border-slate-800">
+          <span class="text-xs text-slate-500 block dark:text-slate-400">শিক্ষার্থী আইডি কোড</span>
+          <span class="font-mono font-bold text-base text-slate-900 dark:text-white"><%= student.studentIdCode %></span>
+          <p class="text-[11px] text-slate-500 mt-1 dark:text-slate-400">সব ফি লেনদেনে ব্যবহৃত প্রধান রেফারেন্স আইডি।</p>
         </div>
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
           <span class="text-xs text-emerald-700 block">অনলাইন পেমেন্ট গেটওয়ে</span>
@@ -435,7 +435,7 @@
   >
     <div 
       @click.away="modalOpen = false" 
-      class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200"
+      class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 dark:bg-slate-900 dark:border-slate-800"
     >
       <div class="px-6 py-5 bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white flex items-center justify-between">
         <div>
@@ -448,12 +448,12 @@
       <form action="/students/<%= student.id %>/fee-configs" method="POST" class="p-6 space-y-4">
         
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ফি খাত (Fee Head) *</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ফি খাত (Fee Head) *</label>
           <select 
             name="feeHeadId" 
             x-model="selectedHeadId" 
             required 
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-slate-900 dark:border-slate-700"
           >
             <% (feeHeads || []).forEach(h => { %>
               <option value="<%= h.id %>"><%= h.nameBn || h.name %> (<%= h.periodicity === 'MONTHLY' ? 'মাসিক' : (h.periodicity === 'YEARLY' ? 'বাৎসরিক' : 'এককালীন') %>)</option>
@@ -462,12 +462,12 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ছাড়ের ধরন (Discount Type) *</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ছাড়ের ধরন (Discount Type) *</label>
           <select 
             name="discountType" 
             x-model="discountType" 
             required 
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 bg-white dark:bg-slate-900 dark:border-slate-700"
           >
             <option value="FIXED_AMOUNT">নির্দিষ্ট টাকা ছাড় (Fixed BDT Off, e.g. -500 BDT)</option>
             <option value="PERCENTAGE">শতকরা ছাড় (% Percent Off, e.g. 50%)</option>
@@ -477,7 +477,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">
             <span x-show="discountType === 'FIXED_AMOUNT'">মওকুফ / ছাড়ের পরিমাণ (টাকা) *</span>
             <span x-show="discountType === 'PERCENTAGE'">ছাড়ের শতকরা হার (%) *</span>
             <span x-show="discountType === 'CUSTOM_FINAL_FEE'">চূড়ান্ত প্রদেয় নিট ফি (টাকা) *</span>
@@ -490,30 +490,30 @@
               x-model.number="amount" 
               min="0" 
               required 
-              class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono pr-12"
+              class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 font-mono pr-12 dark:border-slate-700"
             >
             <span class="absolute right-4 top-2.5 text-xs font-bold text-slate-400" x-text="discountType === 'PERCENTAGE' ? '%' : 'BDT'"></span>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ছাড়ের কারণ বা মন্তব্য (Remarks)</label>
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ছাড়ের কারণ বা মন্তব্য (Remarks)</label>
           <input 
             type="text" 
             name="remarks" 
             x-model="remarks" 
             placeholder="যেমন: সহোদর ওয়েভার ৫০০ টাকা / এতিম ফান্ড বৃত্তি" 
-            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500"
+            class="w-full px-4 py-2.5 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 dark:border-slate-700"
           >
         </div>
 
         <input type="hidden" name="academicYear" value="2026">
 
-        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
+        <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100 dark:border-slate-800">
           <button 
             type="button" 
             @click="modalOpen = false" 
-            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition"
+            class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition dark:hover:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200"
           >
             বাতিল
           </button>

@@ -346,6 +346,9 @@ model Tenant {
   staffLeaves          StaffLeave[]
   staffAttendance      StaffAttendance[]
   staffAdvanceLoans    StaffAdvanceLoan[]
+  liveClassSessions    LiveClassSession[]
+  liveAttendanceLogs   LiveAttendanceLog[]
+  notifications        Notification[]
 
   @@index([subdomain])
   @@index([customDomain])
@@ -430,6 +433,8 @@ model User {
   // Auditing
   auditLogs          AuditLog[]
   StaffSalaryProfile StaffSalaryProfile[]
+  liveClassSessions  LiveClassSession[]
+  notifications      Notification[]
 
   @@unique([tenantId, username])
   @@unique([tenantId, email])
@@ -524,6 +529,7 @@ model StudentProfile {
   StudentWaiver StudentWaiver[]
   feeConfigs    StudentFeeConfig[]
   Invoice       Invoice[]
+  liveAttendances LiveAttendanceLog[]
 
   @@map("student_profiles")
 }
@@ -708,6 +714,7 @@ model AcademicClass {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
   FeeStructure FeeStructure[]
+  liveClasses  LiveClassSession[]
 
   @@unique([tenantId, code])
   @@index([tenantId, numericLevel])
@@ -737,6 +744,7 @@ model Section {
 
   enrollments StudentEnrollment[]
   attendances StudentAttendance[]
+  liveClasses LiveClassSession[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -764,6 +772,7 @@ model Subject {
   credits        Decimal? @default(3.0) @db.Decimal(4, 2)
 
   classSubjects ClassSubject[]
+  liveClasses   LiveClassSession[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1948,4 +1957,101 @@ model IdCardConfig {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("id_card_configs")
+}
+
+// ============================================================================
+// Step 32: Dual-Mode Live Online Classroom & Targeted Student Notifications
+// ============================================================================
+
+enum LiveClassMode {
+  EXTERNAL_LINK
+  IN_APP_BUILT_IN
+}
+
+enum LiveClassStatus {
+  SCHEDULED
+  LIVE
+  ENDED
+}
+
+model LiveClassSession {
+  id        String  @id @default(uuid())
+  tenantId  String  @map("tenant_id")
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  classId   String        @map("class_id")
+  academicClass AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  sectionId String?  @map("section_id")
+  section   Section? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+
+  subjectId String  @map("subject_id")
+  subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  teacherId String  @map("teacher_id")
+  teacher   User    @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  title       String
+  mode        LiveClassMode   @default(IN_APP_BUILT_IN)
+  meetingUrl  String?         @map("meeting_url")
+  roomSlug    String?         @map("room_slug")
+  status      LiveClassStatus @default(LIVE)
+  scheduledAt DateTime?       @map("scheduled_at")
+  startedAt   DateTime?       @default(now()) @map("started_at")
+  endedAt     DateTime?       @map("ended_at")
+
+  attendanceLogs LiveAttendanceLog[]
+  notifications  Notification[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, classId, status])
+  @@index([tenantId, sectionId, status])
+  @@map("live_class_sessions")
+}
+
+model LiveAttendanceLog {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  sessionId String           @map("session_id")
+  session   LiveClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  studentId String         @map("student_id")
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  @@unique([sessionId, studentId])
+  @@index([tenantId, studentId])
+  @@map("live_attendance_logs")
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  tenantId  String   @map("tenant_id")
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  studentId String?  @map("student_id")
+  classId   String?  @map("class_id")
+  sectionId String?  @map("section_id")
+  sessionId String?  @map("session_id")
+  session   LiveClassSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  type      String   @default("LIVE_CLASS")
+  title     String
+  message   String   @db.Text
+  actionUrl String?  @map("action_url")
+  isRead    Boolean  @default(false) @map("is_read")
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, userId, isRead])
+  @@index([sessionId])
+  @@map("notifications")
 }

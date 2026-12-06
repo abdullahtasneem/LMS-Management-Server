@@ -1,0 +1,83 @@
+<%
+/**
+ * Reusable Standardized Sidebar Navigation Link Component (3-State Design System)
+ * Props:
+ *   href: string (required)
+ *   label: string (required)
+ *   iconPath: string (SVG path d attribute)
+ *   iconPaths: string[] (optional multiple SVG paths)
+ *   exact: boolean (exact path match, default false)
+ *   matchPrefixes: string[] (route prefixes that activate this link, including nested sub-routes)
+ *   excludePrefixes: string[] (route prefixes that should NOT activate this link)
+ *   matchQuery: object (optional query key/value match, e.g. { tab: 'ADMINS' })
+ *   excludeQueryKeys: string[] (optional query keys whose presence prevents match)
+ *   activeMenuKey: string (optional fallback matching locals.activeMenu)
+ *   badge: string (optional subtle badge text)
+ *   target: string (optional e.g. '_blank')
+ */
+const _reqPath = (typeof currentPath !== 'undefined' && currentPath) ? String(currentPath) : '/';
+const _reqQuery = (typeof currentQuery !== 'undefined' && currentQuery) ? currentQuery : {};
+const _activeMenu = (typeof activeMenu !== 'undefined' && activeMenu) ? String(activeMenu) : '';
+const _href = String(href || '/');
+const _hrefPath = _href.split('?')[0];
+const _isExact = typeof exact !== 'undefined' ? Boolean(exact) : (_hrefPath === '/' || _hrefPath === '/super-admin' || _hrefPath === '/admin' || _hrefPath === '/teacher' || _hrefPath === '/student' || _hrefPath === '/guardian');
+const _prefixes = Array.isArray(typeof matchPrefixes !== 'undefined' ? matchPrefixes : null) ? matchPrefixes : [_hrefPath];
+const _excludes = Array.isArray(typeof excludePrefixes !== 'undefined' ? excludePrefixes : null) ? excludePrefixes : [];
+const _excludeQueryKeys = Array.isArray(typeof excludeQueryKeys !== 'undefined' ? excludeQueryKeys : null) ? excludeQueryKeys : [];
+
+let isActive = false;
+
+// 1. Check exclusions first
+const isExcludedPath = _excludes.some(ex => _reqPath === ex || _reqPath.startsWith(ex + '/'));
+const isExcludedQuery = _excludeQueryKeys.some(k => typeof _reqQuery[k] !== 'undefined' && String(_reqQuery[k]) !== '');
+
+if (!isExcludedPath && !isExcludedQuery) {
+  if (_isExact) {
+    isActive = (_reqPath === _hrefPath);
+  } else {
+    isActive = _prefixes.some(pref => {
+      if (!pref) return false;
+      if (pref === '/') return _reqPath === '/';
+      return _reqPath === pref || _reqPath.startsWith(pref + '/');
+    });
+  }
+
+  // Optional query matching (e.g. ?tab=ADMINS)
+  if (typeof matchQuery !== 'undefined' && matchQuery && typeof matchQuery === 'object') {
+    const queryMatched = Object.entries(matchQuery).every(([k, v]) => String(_reqQuery[k] || '') === String(v));
+    isActive = isActive && queryMatched;
+  }
+
+  // Optional activeMenuKey fallback
+  if (!isActive && typeof activeMenuKey !== 'undefined' && activeMenuKey && _activeMenu === activeMenuKey) {
+    isActive = true;
+  }
+}
+
+const _linkStateClasses = isActive
+  ? 'bg-indigo-50 text-indigo-700 font-semibold dark:bg-indigo-500/15 dark:text-indigo-300 border-l-4 border-indigo-600 dark:border-indigo-400'
+  : 'text-slate-600 dark:text-slate-400 border-l-4 border-transparent hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white';
+
+const _iconStateClasses = isActive
+  ? 'text-indigo-600 dark:text-indigo-400'
+  : 'text-slate-400 dark:text-slate-500 group-hover:text-slate-700 dark:group-hover:text-slate-200';
+
+const _paths = Array.isArray(typeof iconPaths !== 'undefined' ? iconPaths : null)
+  ? iconPaths
+  : [typeof iconPath !== 'undefined' && iconPath ? iconPath : 'M4 6h16M4 12h16M4 18h16'];
+%>
+<a href="<%= _href %>"
+   <% if (typeof target !== 'undefined' && target) { %>target="<%= target %>" rel="noopener noreferrer"<% } %>
+   <% if (isActive) { %>aria-current="page"<% } %>
+   class="group px-3 py-2.5 rounded-lg text-sm flex items-center gap-3 transition-all duration-150 <%= _linkStateClasses %>">
+  <svg class="w-5 h-5 flex-shrink-0 transition-colors duration-150 <%= _iconStateClasses %>"
+       fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+    <% _paths.forEach(function(p) { %>
+      <path stroke-linecap="round" stroke-linejoin="round" d="<%= p %>" />
+    <% }); %>
+  </svg>
+  <span class="truncate flex-1"><%= label %></span>
+  <% if (typeof badge !== 'undefined' && badge) { %>
+    <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded-md bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"><%= badge %></span>
+  <% } %>
+</a>

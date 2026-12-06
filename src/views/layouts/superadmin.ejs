@@ -1,24 +1,16 @@
 <!DOCTYPE html>
-<html lang="<%= (typeof locale !== 'undefined' && locale) ? locale : 'bn' %>" class="h-full bg-slate-900">
+<html lang="<%= (typeof locale !== 'undefined' && locale) ? locale : 'bn' %>"
+      class="h-full bg-slate-50 dark:bg-slate-950"
+      x-data="{ darkMode: Boolean(window.__rizexIsDark), sidebarOpen: false, toggleTheme() { this.darkMode = window.toggleRizexTheme(); } }"
+      @rizex-theme-change.window="darkMode = $event.detail.darkMode"
+      x-init="darkMode = document.documentElement.classList.contains('dark')">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== 'undefined' ? title : 'RizeX Multi-Tenant Platform Console' %></title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+
+  <!-- Zero-Flash Theme Initializer, Tailwind Dark Config, Global Surface Tokens & Print Isolation -->
+  <%- include('../partials/themeHead') %>
 
   <!-- Google Fonts: Hind Siliguri (Bangla) + Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -27,112 +19,100 @@
 
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
-
-  <style>
-    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
-    [x-cloak] { display: none !important; }
-  </style>
 </head>
-<body class="min-h-full flex flex-col antialiased text-slate-100 bg-slate-900 selection:bg-indigo-600 selection:text-white">
+<body class="h-full flex flex-col antialiased text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950 selection:bg-indigo-600 selection:text-white">
 
   <!-- Toast Notifications (persistent-toast-notifications) -->
   <%- include('../partials/toast') %>
 
-  <!-- Platform Top Navigation Bar -->
-  <header class="bg-slate-950/80 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30 px-6 py-3.5">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
-      
-      <!-- Brand & Mode -->
-      <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/20">
-          RX
-        </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <span class="font-extrabold text-base tracking-tight text-white">RizeX EduCloud</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-              SaaS Multi-Tenant
-            </span>
+  <div class="flex h-screen overflow-hidden">
+    <!-- Desktop Standardized Sidebar -->
+    <aside class="z-20 flex-shrink-0 hidden w-64 overflow-y-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 md:block transition-colors duration-150">
+      <%- include('../partials/superadminSidebarNav') %>
+    </aside>
+
+    <!-- Mobile Backdrop -->
+    <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-30 bg-slate-950/60 md:hidden"></div>
+
+    <!-- Mobile Drawer Sidebar -->
+    <aside x-show="sidebarOpen" x-cloak @click.away="sidebarOpen = false" class="fixed inset-y-0 left-0 z-40 w-64 overflow-y-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 md:hidden">
+      <%- include('../partials/superadminSidebarNav') %>
+    </aside>
+
+    <!-- Main Super Admin Content Shell -->
+    <div class="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden bg-slate-50 dark:bg-slate-950">
+      <!-- Slim Top Header -->
+      <header class="no-print bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20 px-6 py-3">
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button @click="sidebarOpen = !sidebarOpen" class="p-1.5 rounded-lg md:hidden text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Menu">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm tracking-tight text-slate-900 dark:text-white">RizeX EduCloud Platform Console</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/20 dark:text-indigo-300 dark:border-indigo-500/30">SaaS Multi-Tenant</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">সেন্ট্রাল সুপার অ্যাডমিন প্ল্যাটফর্ম ম্যানেজমেন্ট</p>
+            </div>
           </div>
-          <p class="text-[11px] text-slate-400">সেন্ট্রাল অ্যাডমিন প্ল্যাটফর্ম কনসোল</p>
+
+          <div class="flex items-center gap-3">
+            <div class="hidden sm:flex items-center gap-2 px-3 py-1 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 rounded-full text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span>সার্ভিস সক্রিয়</span>
+            </div>
+
+            <!-- Unified Light/Dark Mode Toggle -->
+            <button type="button" @click="toggleTheme()" title="Toggle Light/Dark Mode" aria-label="Toggle Theme"
+                    class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+              <svg x-show="!darkMode" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+              </svg>
+              <svg x-show="darkMode" x-cloak class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </button>
+
+            <div class="flex items-center border border-slate-200 dark:border-slate-700 rounded-lg overflow-hidden text-xs">
+              <a href="?tenant=admin&lang=bn" class="px-2.5 py-1 <%= (typeof locale !== 'undefined' && locale === 'bn') ? 'bg-indigo-600 text-white font-bold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %> transition">বাংলা</a>
+              <a href="?tenant=admin&lang=en" class="px-2.5 py-1 <%= (typeof locale !== 'undefined' && locale === 'en') ? 'bg-indigo-600 text-white font-bold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %> transition">ENG</a>
+            </div>
+          </div>
         </div>
-      </div>
+      </header>
 
-      <!-- Super Admin Primary Navigation -->
-      <nav class="hidden sm:flex items-center space-x-1.5 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
-        <a href="/super-admin" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= (typeof activeMenu !== 'undefined' && activeMenu === 'superadmin-dashboard') ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' %> transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          <span>টেন্যান্ট কনসোল</span>
-        </a>
-        <a href="/super-admin/revenue" class="px-3 py-1.5 rounded-lg text-xs font-semibold <%= (typeof activeMenu !== 'undefined' && activeMenu === 'superadmin-revenue') ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-300 hover:bg-slate-800 hover:text-white' %> transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <span>রেভিনিউ ও বিলিং</span>
-        </a>
-      </nav>
-
-      <!-- Quick Switcher to All 4 Demo Institutions -->
-      <div class="hidden lg:flex items-center space-x-2 bg-slate-900 p-1 rounded-xl border border-slate-800 text-xs">
-        <span class="text-slate-400 px-2 text-[11px] font-semibold">প্রতিষ্ঠানে প্রবেশ:</span>
-        <a href="/?tenant=school" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-emerald-400 font-semibold hover:bg-slate-700 transition">
-          🏫 স্কুল (RMSC)
-        </a>
-        <a href="/?tenant=college" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-blue-400 font-semibold hover:bg-slate-700 transition">
-          🎓 কলেজ (RIC)
-        </a>
-        <a href="/?tenant=aliamadrasa" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-teal-400 font-semibold hover:bg-slate-700 transition">
-          🕌 আলিয়া মাদ্রাসা (AHAM)
-        </a>
-        <a href="/?tenant=qawmi" class="px-2.5 py-1.5 rounded-lg bg-slate-800 text-amber-400 font-semibold hover:bg-slate-700 transition">
-          📖 কওমি মাদ্রাসা (JIDU)
-        </a>
-      </div>
-
-      <!-- Right: System Status & Language -->
-      <div class="flex items-center space-x-4">
-        <div class="hidden sm:flex items-center space-x-2 px-3 py-1 bg-emerald-950/60 border border-emerald-800/60 rounded-full text-xs text-emerald-400 font-medium">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>সার্ভিস সক্রিয় (Active)</span>
+      <!-- Flash Notification Banner -->
+      <% if (typeof flash !== 'undefined' && flash) { %>
+        <div class="max-w-7xl mx-auto px-6 mt-4 w-full">
+          <div class="p-4 rounded-xl border <%= flash.type === 'success' ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' %> flex items-center justify-between text-sm">
+            <span><%= flash.message %></span>
+          </div>
         </div>
+      <% } %>
 
-        <!-- Bilingual Switcher -->
-        <div class="flex items-center border border-slate-700 rounded-lg overflow-hidden text-xs">
-          <a href="?tenant=admin&lang=bn" class="px-2.5 py-1 <%= (typeof locale !== 'undefined' && locale === 'bn') ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-800 text-slate-400 hover:text-white' %> transition">বাংলা</a>
-          <a href="?tenant=admin&lang=en" class="px-2.5 py-1 <%= (typeof locale !== 'undefined' && locale === 'en') ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-800 text-slate-400 hover:text-white' %> transition">ENG</a>
+      <!-- Dynamic Body -->
+      <main class="w-full flex-grow py-6 px-6 bg-slate-50 dark:bg-slate-950">
+        <%- body %>
+      </main>
+
+      <!-- Footer -->
+      <footer class="no-print bg-white dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 py-3.5 px-6 text-xs text-slate-500">
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-2">
+          <span>© <%= new Date().getFullYear() %> RizeX EduCloud Inc. Multi-Tenant EMS Platform.</span>
+          <div class="flex items-center gap-3">
+            <a href="/?tenant=school" class="text-indigo-600 dark:text-indigo-400 hover:underline">স্কুল</a>
+            <span>•</span>
+            <a href="/?tenant=college" class="text-indigo-600 dark:text-indigo-400 hover:underline">কলেজ</a>
+            <span>•</span>
+            <a href="/?tenant=aliamadrasa" class="text-indigo-600 dark:text-indigo-400 hover:underline">আলিয়া মাদ্রাসা</a>
+            <span>•</span>
+            <a href="/?tenant=qawmi" class="text-indigo-600 dark:text-indigo-400 hover:underline">কওমি</a>
+          </div>
         </div>
-      </div>
-
+      </footer>
     </div>
-  </header>
-
-  <!-- Flash Notification Banner -->
-  <% if (typeof flash !== 'undefined' && flash) { %>
-    <div class="max-w-7xl mx-auto px-6 mt-4 w-full">
-      <div class="p-4 rounded-xl border <%= flash.type === 'success' ? 'bg-emerald-950/60 border-emerald-800 text-emerald-200' : 'bg-rose-950/60 border-rose-800 text-rose-200' %> flex items-center justify-between text-sm">
-        <span><%= flash.message %></span>
-      </div>
-    </div>
-  <% } %>
-
-  <!-- Main Body Content -->
-  <main class="w-full flex-grow py-8 bg-slate-900">
-    <%- body %>
-  </main>
-
-  <!-- Footer -->
-  <footer class="bg-slate-950 border-t border-slate-800 py-4 px-6 text-xs text-slate-500">
-    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-      <span>© <%= new Date().getFullYear() %> RizeX EduCloud Inc. Bangladesh's Premier Next-Gen Multi-Tenant EMS Platform.</span>
-      <div class="flex items-center space-x-4">
-        <a href="/?tenant=school" class="text-indigo-400 hover:underline">স্কুল পোর্টাল</a>
-        <span>•</span>
-        <a href="/?tenant=college" class="text-indigo-400 hover:underline">কলেজ পোর্টাল</a>
-        <span>•</span>
-        <a href="/?tenant=aliamadrasa" class="text-indigo-400 hover:underline">আলিয়া মাদ্রাসা</a>
-        <span>•</span>
-        <a href="/?tenant=qawmi" class="text-indigo-400 hover:underline">কওমি মাদ্রাসা</a>
-      </div>
-    </div>
-  </footer>
+  </div>
 
 </body>
 </html>

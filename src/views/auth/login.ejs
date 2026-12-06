@@ -51,7 +51,7 @@
     <div class="bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
       
       <!-- Google OAuth Button -->
-      <a href="/auth/google" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs shadow-md flex items-center justify-center gap-3 transition-all hover:scale-[1.01]">
+      <a href="/auth/google" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs shadow-md flex items-center justify-center gap-3 transition-all hover:scale-[1.01] dark:bg-slate-900 dark:hover:bg-slate-800 dark:text-slate-100">
         <svg class="w-4 h-4" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.66-5.17 3.66-9.17z"/>
           <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.25v3.15C3.26 21.36 7.36 24 12 24z"/>
@@ -63,7 +63,7 @@
 
       <div class="relative flex py-1 items-center">
         <div class="flex-grow border-t border-slate-800"></div>
-        <span class="flex-shrink mx-4 text-slate-500 text-[11px] uppercase tracking-wider">অথবা পাসওয়ার্ড দিয়ে</span>
+        <span class="flex-shrink mx-4 text-slate-500 text-[11px] uppercase tracking-wider dark:text-slate-400">অথবা পাসওয়ার্ড দিয়ে</span>
         <div class="flex-grow border-t border-slate-800"></div>
       </div>
 
@@ -144,7 +144,7 @@
     <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
       <div class="flex items-center justify-between text-slate-400 pb-2 border-b border-slate-800">
         <span class="font-bold text-[10px] uppercase tracking-wider text-indigo-400">⚡ ডেমো অ্যাকাউন্ট ফাস্ট ফিল (5 Roles)</span>
-        <span class="text-[10px] text-slate-500">ক্লিক করলেই ফিল হবে</span>
+        <span class="text-[10px] text-slate-500 dark:text-slate-400">ক্লিক করলেই ফিল হবে</span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" @click="fillDemo('superadmin@rizex.io', 'admin123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="h-full bg-slate-50">
+<html lang="bn" class="h-full bg-slate-50 dark:bg-slate-800/70">
 <head>
   <meta charset="UTF-8">
   <title><%= title %></title>
@@ -8,12 +8,12 @@
   <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
 </head>
 <body class="h-full flex items-center justify-center p-6 text-center">
-  <div class="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-200">
+  <div class="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-200 dark:bg-slate-900 dark:border-slate-800">
     <div class="w-16 h-16 bg-red-100 text-red-600 rounded-2xl mx-auto flex items-center justify-center font-bold text-2xl mb-4">
       !
     </div>
-    <h1 class="text-xl font-bold text-slate-900"><%= title %></h1>
-    <p class="text-xs text-slate-600 mt-2"><%= reason %></p>
+    <h1 class="text-xl font-bold text-slate-900 dark:text-white"><%= title %></h1>
+    <p class="text-xs text-slate-600 mt-2 dark:text-slate-300"><%= reason %></p>
   </div>
 </body>
 </html>

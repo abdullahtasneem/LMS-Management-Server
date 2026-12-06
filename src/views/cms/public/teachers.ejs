@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col dark:bg-slate-800/70 dark:text-slate-100">
 
   <header class="bg-slate-900 text-white py-4 px-6 shadow-md">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -26,18 +26,18 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-6">
     <div class="text-center space-y-2 pb-4">
-      <h1 class="text-3xl font-bold font-siliguri text-slate-900">আমাদের সুযোগ্য শিক্ষকমণ্ডলী</h1>
-      <p class="text-xs text-slate-500 max-w-lg mx-auto">জ্ঞান, অভিজ্ঞতা ও নিবিড় পাঠদানের মাধ্যমে শিক্ষার্থীদের আলোকিত ভবিষ্যৎ গঠনে অঙ্গীকারবদ্ধ শিক্ষকবৃন্দ।</p>
+      <h1 class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white">আমাদের সুযোগ্য শিক্ষকমণ্ডলী</h1>
+      <p class="text-xs text-slate-500 max-w-lg mx-auto dark:text-slate-400">জ্ঞান, অভিজ্ঞতা ও নিবিড় পাঠদানের মাধ্যমে শিক্ষার্থীদের আলোকিত ভবিষ্যৎ গঠনে অঙ্গীকারবদ্ধ শিক্ষকবৃন্দ।</p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       <% teachers.forEach(t => { %>
-        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow text-center p-6 space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow text-center p-6 space-y-4 dark:bg-slate-900 dark:border-slate-800">
           <img src="<%= t.photoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80' %>" alt="<%= t.name %>" class="w-24 h-24 rounded-full mx-auto object-cover border-4 border-indigo-50 shadow-sm">
           <div>
-            <h3 class="text-base font-bold text-slate-900 font-siliguri"><%= t.name %></h3>
+            <h3 class="text-base font-bold text-slate-900 font-siliguri dark:text-white"><%= t.name %></h3>
             <p class="text-xs font-semibold text-indigo-700 mt-0.5"><%= t.designation %></p>
-            <p class="text-[11px] text-slate-500 mt-1"><%= t.qualification %></p>
+            <p class="text-[11px] text-slate-500 mt-1 dark:text-slate-400"><%= t.qualification %></p>
           </div>
         </div>
       <% }) %>

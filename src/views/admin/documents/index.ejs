@@ -1,0 +1,998 @@
+<!-- Unified 5-Tab Documents & ID Card Center (/admin/documents) -->
+<script>
+  window.__UNIFIED_DOCS_INIT__ = {
+    activeTab: <%- JSON.stringify(activeTab || 'id-cards') %>,
+    config: <%- JSON.stringify(idCardConfig) %>,
+    templates: <%- JSON.stringify(idCardTemplates) %>,
+    palettes: <%- JSON.stringify(palettes) %>,
+    classes: <%- JSON.stringify((classes || []).map(c => ({ id: c.id, name: c.name, nameBn: c.nameBn, sections: (c.sections || []).map(s => ({ id: s.id, name: s.name })) }))) %>,
+    students: <%- JSON.stringify((studentsList || []).map(s => ({ id: s.id, code: s.studentIdCode, name: s.user ? (s.user.fullNameBn || s.user.fullName) : s.studentIdCode }))) %>,
+    staff: <%- JSON.stringify((staffList || []).map(st => ({ id: st.id, code: st.employeeId, name: st.fullNameBn || st.fullName, designation: st.designationBn || st.designation || '' }))) %>,
+    exams: <%- JSON.stringify((exams || []).map(ex => ({ id: ex.id, title: ex.title, titleEn: ex.titleEn || ex.title, status: ex.status }))) %>,
+    initialHtml: <%- JSON.stringify(initialCardHtml) %>
+  };
+
+  function unifiedDocumentsCenter() {
+    const init = window.__UNIFIED_DOCS_INIT__;
+    return {
+      activeTab: init.activeTab || 'id-cards',
+      cfg: JSON.parse(JSON.stringify(init.config)),
+      templates: init.templates || [],
+      palettes: init.palettes || [],
+      classes: init.classes || [],
+      students: init.students || [],
+      staff: init.staff || [],
+      exams: init.exams || [],
+      previewHtml: init.initialHtml || '',
+
+      // Tab 1: CR80 Live Preview State
+      previewEntityType: 'STUDENT',
+      previewPersonId: (init.students[0] && init.students[0].id) || '',
+      renderSide: 'BOTH',
+      previewScale: 0.9,
+      isLoadingPreview: false,
+      isSaving: false,
+      toastMessage: '',
+      toastType: 'success',
+      activeControlSubTab: 'design', // 'design' | 'fields' | 'legacy'
+      _previewTimer: null,
+
+      // Tab 2: Bulk ID Card Filters
+      bulkEntityType: 'STUDENT',
+      bulkClassId: '',
+      bulkSectionId: '',
+      bulkStaffCategory: 'ALL',
+      bulkSearch: '',
+      bulkSide: 'FRONT',
+      bulkCropMarks: true,
+
+      // Tab 3: Admit Card & Seat Plan Filters
+      selectedExamId: (init.exams[0] && init.exams[0].id) || '',
+      selectedExamClassId: (init.classes[0] && init.classes[0].id) || '',
+
+      // Tab 4: Certificates & Testimonials Lookup
+      certStudentId: (init.students[0] && init.students[0].id) || '',
+      certStudentFilter: '',
+      certStaffId: (init.staff[0] && init.staff[0].id) || '',
+
+      // Tab 5: Live Receipt Preview State
+      receiptPaperSize: <%- JSON.stringify((receiptSettings && receiptSettings.paperSize) || 'THERMAL_80MM') %>,
+
+      switchTab(tab) {
+        this.activeTab = tab;
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', tab);
+        window.history.replaceState({}, '', url.toString());
+      },
+
+      get availableSections() {
+        if (!this.bulkClassId) return [];
+        const cls = this.classes.find((c) => c.id === this.bulkClassId);
+        return cls ? (cls.sections || []) : [];
+      },
+
+      get filteredCertStudents() {
+        const q = this.certStudentFilter.trim().toLowerCase();
+        if (!q) return this.students;
+        return this.students.filter((s) =>
+          String(s.name || '').toLowerCase().includes(q) || String(s.code || '').toLowerCase().includes(q)
+        );
+      },
+
+      get bulkPrintUrl() {
+        const params = new URLSearchParams();
+        params.set('entityType', this.bulkEntityType);
+        params.set('side', this.bulkSide);
+        params.set('cropMarks', this.bulkCropMarks ? 'true' : 'false');
+        params.set('template', this.cfg.selectedTemplate);
+        if (this.bulkEntityType === 'STUDENT') {
+          if (this.bulkClassId) params.set('classId', this.bulkClassId);
+          if (this.bulkSectionId) params.set('sectionId', this.bulkSectionId);
+        } else if (this.bulkStaffCategory) {
+          params.set('category', this.bulkStaffCategory);
+        }
+        if (this.bulkSearch.trim()) params.set('search', this.bulkSearch.trim());
+        return `/admin/id-cards/bulk-print?${params.toString()}`;
+      },
+
+      get singlePrintUrl() {
+        if (!this.previewPersonId) return '#';
+        const base = this.previewEntityType === 'STAFF'
+          ? `/admin/id-cards/staff/${this.previewPersonId}`
+          : `/admin/id-cards/student/${this.previewPersonId}`;
+        return `${base}?side=${this.renderSide}`;
+      },
+
+      get admitCardsUrl() {
+        const params = new URLSearchParams();
+        if (this.selectedExamId) params.set('examId', this.selectedExamId);
+        if (this.selectedExamClassId) params.set('classId', this.selectedExamClassId);
+        const qs = params.toString();
+        return '/examinations/admit-cards' + (qs ? '?' + qs : '');
+      },
+
+      get seatPlanUrl() {
+        return '/examinations/seat-plan' + (this.selectedExamId ? '?examId=' + encodeURIComponent(this.selectedExamId) : '');
+      },
+
+      get hallSheetUrl() {
+        const params = new URLSearchParams();
+        if (this.selectedExamId) params.set('examId', this.selectedExamId);
+        if (this.selectedExamClassId) params.set('classId', this.selectedExamClassId);
+        const qs = params.toString();
+        return '/examinations/hall-sheet' + (qs ? '?' + qs : '');
+      },
+
+      selectTemplate(tplId, applyDefaultColors = true) {
+        this.cfg.selectedTemplate = tplId;
+        const tpl = this.templates.find((t) => t.id === tplId);
+        if (tpl && applyDefaultColors && tpl.defaultColors) {
+          this.cfg.primaryColor = tpl.defaultColors.primaryColor;
+          this.cfg.secondaryColor = tpl.defaultColors.secondaryColor;
+          this.cfg.accentColor = tpl.defaultColors.accentColor;
+          this.cfg.textOnPrimary = tpl.defaultColors.textOnPrimary;
+        }
+        if (tpl && tpl.defaultCodeType) {
+          this.cfg.codeType = tpl.defaultCodeType;
+          this.cfg.fieldVisibility.code_type = tpl.defaultCodeType;
+        }
+        this.refreshPreview();
+      },
+
+      applyPalette(palette) {
+        this.cfg.primaryColor = palette.primaryColor;
+        this.cfg.secondaryColor = palette.secondaryColor;
+        this.cfg.accentColor = palette.accentColor;
+        this.cfg.textOnPrimary = palette.textOnPrimary;
+        this.refreshPreview();
+      },
+
+      onPrimaryColorChange() {
+        const hex = (this.cfg.primaryColor || '').replace('#', '');
+        if (/^[0-9A-Fa-f]{6}$/.test(hex)) {
+          const r = parseInt(hex.substring(0, 2), 16) / 255;
+          const g = parseInt(hex.substring(2, 4), 16) / 255;
+          const b = parseInt(hex.substring(4, 6), 16) / 255;
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          this.cfg.textOnPrimary = lum > 0.62 ? '#111827' : '#FFFFFF';
+        }
+        this.debouncedPreview();
+      },
+
+      onEntityTypeChange() {
+        if (this.previewEntityType === 'STAFF') {
+          this.previewPersonId = (this.staff[0] && this.staff[0].id) || '';
+        } else {
+          this.previewPersonId = (this.students[0] && this.students[0].id) || '';
+        }
+        this.refreshPreview();
+      },
+
+      debouncedPreview() {
+        clearTimeout(this._previewTimer);
+        this._previewTimer = setTimeout(() => {
+          this.refreshPreview();
+        }, 90);
+      },
+
+      async refreshPreview() {
+        this.isLoadingPreview = true;
+        try {
+          const res = await fetch('/admin/id-cards/preview', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+              ...this.cfg,
+              codeType: this.cfg.codeType,
+              fieldVisibility: { ...this.cfg.fieldVisibility, code_type: this.cfg.codeType },
+              previewEntityType: this.previewEntityType,
+              previewPersonId: this.previewPersonId,
+              renderSide: this.renderSide,
+            }),
+          });
+          const data = await res.json();
+          if (data && data.success && data.html) {
+            this.previewHtml = data.html;
+          }
+        } catch (err) {
+          console.error('Preview update error:', err);
+        } finally {
+          this.isLoadingPreview = false;
+        }
+      },
+
+      async saveIdCardConfig() {
+        this.isSaving = true;
+        this.toastMessage = '';
+        try {
+          const res = await fetch('/admin/id-cards/config', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+            },
+            body: JSON.stringify({
+              ...this.cfg,
+              fieldVisibility: { ...this.cfg.fieldVisibility, code_type: this.cfg.codeType },
+            }),
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.cfg = data.config;
+            this.showToast(data.message || 'আইডি কার্ড সেটিংস সংরক্ষিত হয়েছে!', 'success');
+            this.refreshPreview();
+          } else {
+            this.showToast(data.message || 'সংরক্ষণ ব্যর্থ হয়েছে', 'error');
+          }
+        } catch (err) {
+          this.showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে', 'error');
+        } finally {
+          this.isSaving = false;
+        }
+      },
+
+      async resetIdCardConfig() {
+        try {
+          const res = await fetch('/admin/id-cards/config/reset', {
+            method: 'POST',
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+          });
+          const data = await res.json();
+          if (data.success && data.config) {
+            this.cfg = data.config;
+            this.showToast('ডিফল্ট ডিজাইনে রিসেট করা হয়েছে।', 'success');
+            this.refreshPreview();
+          }
+        } catch (err) {
+          this.showToast('রিসেট ব্যর্থ হয়েছে', 'error');
+        }
+      },
+
+      showToast(msg, type = 'success') {
+        this.toastMessage = msg;
+        this.toastType = type;
+        setTimeout(() => { this.toastMessage = ''; }, 4000);
+      }
+    };
+  }
+</script>
+
+<div class="space-y-6" x-data="unifiedDocumentsCenter()">
+
+  <!-- Top Header Banner -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-500/30 mb-2">
+          <span>ডকুমেন্টস ও প্রিন্ট স্টুডিও (Unified Center)</span>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+          ডকুমেন্টস ও আইডি কার্ড সেন্টার (Documents & ID Cards)
+        </h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          ডকুমেন্ট কাস্টমাইজেশন ও আইডি কার্ড টেমপ্লেট ডিজাইনার — CR80 আইডি কার্ড, বাল্ক প্রিন্ট, অ্যাডমিট কার্ড, সনদপত্র ও মানি রিসিট এক জায়গায়।
+        </p>
+      </div>
+
+      <!-- Quick Header Actions -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" @click="switchTab('bulk-id-cards')"
+                class="px-3.5 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          বাল্ক আইডি প্রিন্ট শিট →
+        </button>
+        <a :href="singlePrintUrl" target="_blank" x-show="activeTab === 'id-cards'"
+           class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+          একক CR80 কার্ড প্রিন্ট ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Alpine 5-Tab Navigation Bar -->
+    <div class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-2" role="tablist">
+      <button type="button" @click="switchTab('id-cards')"
+              :class="activeTab === 'id-cards' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+        <span>১. ID Card Designer</span>
+      </button>
+      <button type="button" @click="switchTab('bulk-id-cards')"
+              :class="activeTab === 'bulk-id-cards' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+        <span>২. Bulk ID Generator</span>
+      </button>
+      <button type="button" @click="switchTab('admit-cards')"
+              :class="activeTab === 'admit-cards' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+        <span>৩. Admit Cards & Seat Plans</span>
+      </button>
+      <button type="button" @click="switchTab('certificates')"
+              :class="activeTab === 'certificates' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+        <span>৪. Testimonials, TC & Certificates</span>
+      </button>
+      <button type="button" @click="switchTab('receipts')"
+              :class="activeTab === 'receipts' ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-700'"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+        <span>৫. Money Receipt Settings</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Inline Toast Notification -->
+  <div x-show="toastMessage" x-cloak
+       :class="toastType === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'"
+       class="px-4 py-3 rounded-xl border text-sm font-medium flex items-center justify-between">
+    <span x-text="toastMessage"></span>
+    <button type="button" @click="toastMessage = ''" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB 1: ID CARD DESIGNER & LIVE PREVIEW                           -->
+  <!-- ================================================================ -->
+  <div x-show="activeTab === 'id-cards'" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT PANEL: STUDIO CONTROLS (6 Cols) -->
+    <div class="xl:col-span-6 space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <!-- Studio Sub-tabs -->
+        <div class="px-5 py-3 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" @click="activeControlSubTab = 'design'"
+                    :class="activeControlSubTab === 'design' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700'"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">টেমপ্লেট ও রঙ</button>
+            <button type="button" @click="activeControlSubTab = 'fields'"
+                    :class="activeControlSubTab === 'fields' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700'"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">ফিল্ড ও ভাষা</button>
+            <button type="button" @click="activeControlSubTab = 'legacy'"
+                    :class="activeControlSubTab === 'legacy' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700'"
+                    class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">ডকুমেন্ট ডিফল্ট</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" @click="resetIdCardConfig()"
+                    class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">রিসেট</button>
+            <button type="button" @click="saveIdCardConfig()" :disabled="isSaving"
+                    class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-xs font-semibold transition">
+              <span x-text="isSaving ? 'সংরক্ষণ হচ্ছে...' : 'ডিজাইন সেভ করুন'"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUBTAB A: TEMPLATES & COLORS -->
+        <div x-show="activeControlSubTab === 'design'" class="p-5 space-y-6">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+              ১. ৪টি CR80 ভেক্টর টেমপ্লেট (Select Template)
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <template x-for="tpl in templates" :key="tpl.id">
+                <button type="button" @click="selectTemplate(tpl.id, true)"
+                        :class="cfg.selectedTemplate === tpl.id ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'"
+                        class="text-left p-3.5 rounded-xl border transition">
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-xs font-bold text-slate-900 dark:text-white" x-text="tpl.nameBn || tpl.name"></span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300" x-text="tpl.badge"></span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2" x-text="tpl.description"></p>
+                  <div class="mt-2 flex items-center gap-1.5">
+                    <span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs" :style="`background:${tpl.defaultColors.primaryColor}`"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs" :style="`background:${tpl.defaultColors.secondaryColor}`"></span>
+                    <span class="w-3.5 h-3.5 rounded-full border border-white shadow-xs" :style="`background:${tpl.defaultColors.accentColor}`"></span>
+                    <span class="text-[10px] font-mono text-slate-400 ml-auto" x-text="tpl.id"></span>
+                  </div>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Preset Color Palettes -->
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2.5">
+              ২. প্রিসেট ব্র্যান্ড কালার প্যালেট
+            </h3>
+            <div class="flex flex-wrap gap-2">
+              <template x-for="pal in palettes" :key="pal.id">
+                <button type="button" @click="applyPalette(pal)"
+                        class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2 transition">
+                  <span class="w-3 h-3 rounded-full" :style="`background:${pal.primaryColor}`"></span>
+                  <span x-text="pal.label"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Custom Color Pickers -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label class="block">
+              <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Primary</span>
+              <div class="flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg p-1.5">
+                <input type="color" x-model="cfg.primaryColor" @input="onPrimaryColorChange()" class="w-7 h-7 rounded cursor-pointer border-0">
+                <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300" x-text="cfg.primaryColor"></span>
+              </div>
+            </label>
+            <label class="block">
+              <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Secondary</span>
+              <div class="flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg p-1.5">
+                <input type="color" x-model="cfg.secondaryColor" @input="debouncedPreview()" class="w-7 h-7 rounded cursor-pointer border-0">
+                <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300" x-text="cfg.secondaryColor"></span>
+              </div>
+            </label>
+            <label class="block">
+              <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Accent</span>
+              <div class="flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg p-1.5">
+                <input type="color" x-model="cfg.accentColor" @input="debouncedPreview()" class="w-7 h-7 rounded cursor-pointer border-0">
+                <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300" x-text="cfg.accentColor"></span>
+              </div>
+            </label>
+            <label class="block">
+              <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Text Contrast</span>
+              <div class="flex items-center gap-2 border border-slate-200 dark:border-slate-700 rounded-lg p-1.5">
+                <input type="color" x-model="cfg.textOnPrimary" @input="debouncedPreview()" class="w-7 h-7 rounded cursor-pointer border-0">
+                <span class="text-[11px] font-mono text-slate-600 dark:text-slate-300" x-text="cfg.textOnPrimary"></span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- SUBTAB B: FIELDS, PHOTO, LOGO, SIGNATURE & LANGUAGE -->
+        <div x-show="activeControlSubTab === 'fields'" class="p-5 space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">কার্ডের ভাষা (Language)</label>
+              <select x-model="cfg.cardLanguage" @change="refreshPreview()"
+                      class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <option value="EN">English (EN)</option>
+                <option value="BN">বাংলা (BN)</option>
+                <option value="BILINGUAL">দ্বিভাষিক (Bilingual)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">স্ক্যানিং কোড (QR / Barcode)</label>
+              <select x-model="cfg.codeType" @change="refreshPreview()"
+                      class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                <option value="QR_CODE">Dynamic QR Code</option>
+                <option value="BARCODE">Code128 Barcode</option>
+                <option value="NONE">None</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Core Photo / Signature / Logo / Watermark Toggles -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input type="checkbox" x-model="cfg.showPhoto" @change="refreshPreview()" class="rounded text-indigo-600">
+              <span>Show Photo (ছবি দেখান)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input type="checkbox" x-model="cfg.showSignature" @change="refreshPreview()" class="rounded text-indigo-600">
+              <span>Principal Signature</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input type="checkbox" x-model="cfg.showInstituteLogo" @change="refreshPreview()" class="rounded text-indigo-600">
+              <span>Institute Logo / Crest</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-xs font-medium text-slate-700 dark:text-slate-300">
+              <input type="checkbox" x-model="cfg.showWatermark" @change="refreshPreview()" class="rounded text-indigo-600">
+              <span>Vector Watermark</span>
+            </label>
+          </div>
+
+          <!-- Granular Card Field Checkboxes -->
+          <div>
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">দৃশ্যমান ফিল্ডসমূহ (Card Fields)</h4>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <% [
+                ['father_name', 'Father Name'],
+                ['mother_name', 'Mother Name'],
+                ['blood_group', 'Blood Group'],
+                ['dob', 'Date of Birth'],
+                ['class_roll', 'Class & Roll'],
+                ['guardian_phone', 'Phone / Contact'],
+                ['address', 'Address'],
+                ['validity', 'Validity'],
+                ['id_number', 'ID Number'],
+                ['designation', 'Designation'],
+                ['department', 'Department'],
+                ['emergency_note', 'Emergency Note']
+              ].forEach(function([key, label]) { %>
+                <label class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/60 cursor-pointer text-slate-700 dark:text-slate-300">
+                  <input type="checkbox" x-model="cfg.fieldVisibility['<%= key %>']" @change="refreshPreview()" class="rounded text-indigo-600">
+                  <span><%= label %></span>
+                </label>
+              <% }); %>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <label class="block">
+              <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Validity Label</span>
+              <input type="text" x-model="cfg.validityLabel" @input="debouncedPreview()"
+                     class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200">
+            </label>
+            <label class="block">
+              <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">Back Side Note</span>
+              <input type="text" x-model="cfg.backInstructions" @input="debouncedPreview()"
+                     class="w-full px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-200">
+            </label>
+          </div>
+        </div>
+
+        <!-- SUBTAB C: DOCUMENT CUSTOMIZATION DEFAULTS (Preserves /settings/document form controls) -->
+        <form x-show="activeControlSubTab === 'legacy'" action="/settings/document" method="POST" class="p-5 space-y-4">
+          <input type="hidden" name="returnTab" value="id-cards">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            ডকুমেন্ট কাস্টমাইজেশন ও লেগ্যাসি প্রিন্ট ডিফল্টস
+          </h3>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ডকুমেন্ট টেমপ্লেট (Legacy Preset)</label>
+              <select name="idCardTemplate" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+                <option value="TEMPLATE_1" <%= settings.idCardTemplate === 'TEMPLATE_1' ? 'selected' : '' %>>TEMPLATE_1 — Classic Wave</option>
+                <option value="TEMPLATE_2" <%= settings.idCardTemplate === 'TEMPLATE_2' ? 'selected' : '' %>>TEMPLATE_2 — Corporate Minimalist</option>
+                <option value="TEMPLATE_3" <%= settings.idCardTemplate === 'TEMPLATE_3' ? 'selected' : '' %>>TEMPLATE_3 — Landscape Split</option>
+                <option value="TEMPLATE_4" <%= settings.idCardTemplate === 'TEMPLATE_4' ? 'selected' : '' %>>TEMPLATE_4 — Madrasa Crest</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ব্র্যান্ড প্রাইমারি রঙ (idCardPrimaryColor)</label>
+              <input type="color" name="idCardPrimaryColor" value="<%= settings.idCardPrimaryColor || '#4f46e5' %>"
+                     class="w-full h-9 rounded-lg border border-slate-200 dark:border-slate-700 p-1 bg-white dark:bg-slate-800">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+              <input type="checkbox" name="showPhotoIdCard" value="true" <%= settings.showPhotoIdCard ? 'checked' : '' %> class="rounded text-indigo-600">
+              <span>আইডি কার্ডে ছবি (showPhotoIdCard)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+              <input type="checkbox" name="showPhotoAdmitCard" value="true" <%= settings.showPhotoAdmitCard ? 'checked' : '' %> class="rounded text-indigo-600">
+              <span>অ্যাডমিট কার্ডে ছবি (showPhotoAdmitCard)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700">
+              <input type="checkbox" name="showPhotoMarksheet" value="true" <%= settings.showPhotoMarksheet ? 'checked' : '' %> class="rounded text-indigo-600">
+              <span>মার্কশিটে ছবি (showPhotoMarksheet)</span>
+            </label>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 dark:bg-indigo-600 text-white text-xs font-semibold hover:bg-slate-800 transition">
+              ডিফল্ট সংরক্ষণ করুন
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: INSTANT CR80 LIVE PREVIEW (6 Cols) -->
+    <div class="xl:col-span-6 space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              রিয়েল-টাইম CR80 প্রিভিউ (85.6×54mm)
+            </h3>
+            <span x-show="isLoadingPreview" class="text-[11px] font-semibold text-indigo-600">Updating...</span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select x-model="previewEntityType" @change="onEntityTypeChange()"
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              <option value="STUDENT">Student</option>
+              <option value="STAFF">Teacher / Staff</option>
+            </select>
+
+            <select x-show="previewEntityType === 'STUDENT'" x-model="previewPersonId" @change="refreshPreview()"
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[175px]">
+              <template x-for="st in students" :key="st.id">
+                <option :value="st.id" x-text="`${st.name} (${st.code})`"></option>
+              </template>
+            </select>
+
+            <select x-show="previewEntityType === 'STAFF'" x-model="previewPersonId" @change="refreshPreview()"
+                    class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[175px]">
+              <template x-for="sf in staff" :key="sf.id">
+                <option :value="sf.id" x-text="`${sf.name} (${sf.code})`"></option>
+              </template>
+            </select>
+
+            <select x-show="cfg.selectedTemplate === 'TEMPLATE_2_DUAL_WAVE'" x-model="renderSide" @change="refreshPreview()"
+                    class="px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-semibold text-indigo-700">
+              <option value="BOTH">Front & Back</option>
+              <option value="FRONT">Front Only</option>
+              <option value="BACK">Back Only</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="idCardLiveCanvas" class="p-6 min-h-[540px] flex flex-col items-center justify-center overflow-x-auto bg-slate-100 dark:bg-slate-950"
+             style="background-image: radial-gradient(#cbd5e1 1px, transparent 1px); background-size: 16px 16px;">
+          <div class="transition-transform duration-200 origin-top flex items-center justify-center"
+               :style="`transform: scale(${previewScale})`" x-html="previewHtml"></div>
+        </div>
+
+        <div class="px-5 py-3 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+            <span>জুম (Zoom):</span>
+            <input type="range" min="0.65" max="1.1" step="0.05" x-model="previewScale" class="w-24 accent-indigo-600">
+            <span class="font-mono font-bold text-slate-700 dark:text-slate-300" x-text="Math.round(previewScale * 100) + '%'"></span>
+          </div>
+          <a :href="singlePrintUrl" target="_blank"
+             class="px-3.5 py-1.5 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white font-semibold text-xs transition">
+            একক কার্ড প্রিন্ট করুন →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB 2: BULK ID CARD GENERATOR & PRINT                            -->
+  <!-- ================================================================ -->
+  <div x-show="activeTab === 'bulk-id-cards'" x-cloak class="space-y-6">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">বাল্ক আইডি কার্ড জেনারেটর ও প্রিন্ট (CR80 A4 Sheets)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">একসাথে পুরো শ্রেণি, শাখা বা সকল স্টাফদের CR80 (9-up Front / Duplex Front+Back) A4 প্রিন্ট শিট তৈরি করুন।</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 text-xs font-semibold">
+          Active Template: <span class="font-mono" x-text="cfg.selectedTemplate"></span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">ক্যাটাগরি (Entity)</label>
+          <select x-model="bulkEntityType" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="STUDENT">শিক্ষার্থী (Students)</option>
+            <option value="STAFF">শিক্ষক ও স্টাফ (Staff & HR)</option>
+          </select>
+        </div>
+
+        <div x-show="bulkEntityType === 'STUDENT'">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">শ্রেণি / ক্লাস (Class)</label>
+          <select x-model="bulkClassId" @change="bulkSectionId = ''" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="">সকল শ্রেণি (All Classes)</option>
+            <template x-for="cls in classes" :key="cls.id">
+              <option :value="cls.id" x-text="cls.nameBn || cls.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <div x-show="bulkEntityType === 'STUDENT'">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">শাখা (Section)</label>
+          <select x-model="bulkSectionId" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="">সকল শাখা (All Sections)</option>
+            <template x-for="sec in availableSections" :key="sec.id">
+              <option :value="sec.id" x-text="sec.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <div x-show="bulkEntityType === 'STAFF'">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">স্টাফ বিভাগ (Department)</label>
+          <select x-model="bulkStaffCategory" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="ALL">সকল শিক্ষক ও স্টাফ</option>
+            <option value="TEACHING">শুধু শিক্ষক (Teaching)</option>
+            <option value="NON_TEACHING">অ্যাডমিন ও অফিস স্টাফ</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">প্রিন্ট সাইড (Print Side)</label>
+          <select x-model="bulkSide" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="FRONT">Front Only (9 Cards / A4 Sheet)</option>
+            <option value="BOTH">Front & Back Duplex Pairs</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">খুঁজুন (নাম বা কোড)</label>
+          <input type="text" x-model="bulkSearch" placeholder="নাম বা আইডি লিখুন..."
+                 class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" x-model="bulkCropMarks" class="rounded text-indigo-600">
+          <span>প্রিন্ট কাটিং মার্ক (Crop & Bleed Marks) দেখান</span>
+        </label>
+        <a :href="bulkPrintUrl" target="_blank"
+           class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          Generate Bulk ID Cards (A4 Sheet Open) →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB 3: ADMIT CARDS & SEAT PLANS                                  -->
+  <!-- ================================================================ -->
+  <div x-show="activeTab === 'admit-cards'" x-cloak class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left: Exam & Class Batch Launcher -->
+    <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">অ্যাডমিট কার্ড, সিট প্ল্যান ও হল শিট জেনারেটর</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">পরীক্ষার টার্ম ও শ্রেণি নির্বাচন করে এক ক্লিকে বাল্ক অ্যাডমিট কার্ড বা সিট প্ল্যান প্রিন্ট করুন।</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">পরীক্ষা নির্বাচন (Exam Term)</label>
+          <select x-model="selectedExamId" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <template x-for="ex in exams" :key="ex.id">
+              <option :value="ex.id" x-text="ex.title"></option>
+            </template>
+            <option value="" x-show="exams.length === 0">ডিফল্ট চলমান পরীক্ষা</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">শ্রেণি (Class)</label>
+          <select x-model="selectedExamClassId" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="">সকল শ্রেণি</option>
+            <template x-for="cls in classes" :key="cls.id">
+              <option :value="cls.id" x-text="cls.nameBn || cls.name"></option>
+            </template>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <a :href="admitCardsUrl" target="_blank"
+           class="p-4 rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/70 dark:bg-indigo-500/10 hover:bg-indigo-100/70 transition block">
+          <div class="text-sm font-bold text-indigo-800 dark:text-indigo-300">বাল্ক অ্যাডমিট কার্ড প্রিন্ট ↗</div>
+          <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-1">শিক্ষার্থীদের ছবি, রোল ও রুটিনসহ প্রিন্ট-রেডি প্রবেশপত্র।</p>
+        </a>
+        <a :href="seatPlanUrl" target="_blank"
+           class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition block">
+          <div class="text-sm font-bold text-slate-800 dark:text-slate-200">পরীক্ষার সিট প্ল্যান (Seat Plan) ↗</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">বেঞ্চ ও কক্ষ ভিত্তিক রোল নম্বর স্টিকার শিট জেনারেট করুন।</p>
+        </a>
+        <a :href="hallSheetUrl" target="_blank"
+           class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition block">
+          <div class="text-sm font-bold text-slate-800 dark:text-slate-200">হল অ্যাটেনডেন্স ও স্বাক্ষর শিট ↗</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">পরীক্ষার হলে পরীক্ষার্থীর উপস্থিতি ও খাতার সিরিয়াল শিট।</p>
+        </a>
+        <a href="/examinations/routine" target="_blank"
+           class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition block">
+          <div class="text-sm font-bold text-slate-800 dark:text-slate-200">পরীক্ষার সময়সূচি (Exam Routine) ↗</div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">রুটিন তৈরি, সম্পাদনা ও প্রিন্ট কপি দেখুন।</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Admit Card & Marksheet Config Form -->
+    <form action="/settings/document" method="POST" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <input type="hidden" name="returnTab" value="admit-cards">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white">অ্যাডমিট ও মার্কশিট প্রিন্ট সেটিংস</h3>
+
+      <div class="space-y-2.5 text-xs">
+        <label class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+          <span class="font-medium text-slate-700 dark:text-slate-300">অ্যাডমিট কার্ডে শিক্ষার্থীর ছবি দেখান</span>
+          <input type="checkbox" name="showPhotoAdmitCard" value="true" <%= settings.showPhotoAdmitCard ? 'checked' : '' %> class="rounded text-indigo-600">
+        </label>
+        <label class="flex items-center justify-between p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+          <span class="font-medium text-slate-700 dark:text-slate-300">মার্কশিট / ট্রান্সক্রিপ্টে ছবি দেখান</span>
+          <input type="checkbox" name="showPhotoMarksheet" value="true" <%= settings.showPhotoMarksheet ? 'checked' : '' %> class="rounded text-indigo-600">
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">অ্যাডমিট কার্ড ভাষা</label>
+          <select name="languageAdmitCard" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <option value="BILINGUAL" <%= settings.languageAdmitCard === 'BILINGUAL' ? 'selected' : '' %>>Bilingual (বাংলা + EN)</option>
+            <option value="BN" <%= settings.languageAdmitCard === 'BN' ? 'selected' : '' %>>বাংলা (Bangla)</option>
+            <option value="EN" <%= settings.languageAdmitCard === 'EN' ? 'selected' : '' %>>English</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">মার্কশিট ভাষা</label>
+          <select name="languageMarksheet" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <option value="EN" <%= settings.languageMarksheet === 'EN' ? 'selected' : '' %>>English</option>
+            <option value="BN" <%= settings.languageMarksheet === 'BN' ? 'selected' : '' %>>বাংলা</option>
+            <option value="BILINGUAL" <%= settings.languageMarksheet === 'BILINGUAL' ? 'selected' : '' %>>Bilingual</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+        অ্যাডমিট কার্ড সেটিংস সংরক্ষণ করুন
+      </button>
+    </form>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB 4: TESTIMONIALS, TC & CERTIFICATES                           -->
+  <!-- ================================================================ -->
+  <div x-show="activeTab === 'certificates'" x-cloak class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Left: Student Testimonials & TC Launcher -->
+    <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">প্রশংসাপত্র (Testimonial), ছাড়পত্র (TC) ও সনদপত্র</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">QR ভেরিফিকেশনসহ শিক্ষার্থী প্রশংসাপত্র, চারিত্রিক সনদ এবং স্টাফ নিয়োগপত্র / অভিজ্ঞতা সনদ তৈরি করুন।</p>
+      </div>
+
+      <!-- Student Certificate Generator -->
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">শিক্ষার্থী প্রশংসাপত্র ও টিসি (Student Certificate)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" x-model="certStudentFilter" placeholder="শিক্ষার্থীর নাম বা আইডি খুঁজুন..."
+                 class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+          <select x-model="certStudentId" class="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <template x-for="st in filteredCertStudents" :key="st.id">
+              <option :value="st.id" x-text="`${st.name} (${st.code})`"></option>
+            </template>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a :href="certStudentId ? `/students/${certStudentId}/testimonial` : '#'" target="_blank"
+             class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+            প্রশংসাপত্র / Testimonial (QR Verified) ↗
+          </a>
+          <a :href="certStudentId ? `/students/${certStudentId}/id-card` : '#'" target="_blank"
+             class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
+            স্টুডেন্ট ডকুমেন্ট আইডি ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Staff Official Letters -->
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">শিক্ষক ও স্টাফ অফিসিয়াল সনদ (HR Letters)</div>
+        <select x-model="certStaffId" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+          <template x-for="sf in staff" :key="sf.id">
+            <option :value="sf.id" x-text="`${sf.name} — ${sf.designation} (${sf.code})`"></option>
+          </template>
+        </select>
+        <div class="flex flex-wrap gap-2.5 pt-1">
+          <a :href="certStaffId ? `/admin/hr/staff/${certStaffId}/appointment-letter` : '#'" target="_blank"
+             class="px-4 py-2 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white text-xs font-semibold transition">
+            নিয়োগপত্র (Appointment Letter) ↗
+          </a>
+          <a :href="certStaffId ? `/admin/hr/staff/${certStaffId}/experience-letter` : '#'" target="_blank"
+             class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold transition">
+            অভিজ্ঞতা সনদ (Experience Letter) ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Testimonial Settings Form -->
+    <form action="/settings/document" method="POST" class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <input type="hidden" name="returnTab" value="certificates">
+      <h3 class="text-sm font-bold text-slate-900 dark:text-white">সনদপত্র ও প্রশংসাপত্র সেটিংস</h3>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">প্রশংসাপত্রের ভাষা (Testimonial Language)</label>
+        <select name="languageTestimonial" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+          <option value="BN" <%= settings.languageTestimonial === 'BN' ? 'selected' : '' %>>বাংলা (Bangla)</option>
+          <option value="EN" <%= settings.languageTestimonial === 'EN' ? 'selected' : '' %>>English</option>
+          <option value="BILINGUAL" <%= settings.languageTestimonial === 'BILINGUAL' ? 'selected' : '' %>>Bilingual</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ফুটার নোট / ডিসক্লেইমার (Custom Footer)</label>
+        <textarea name="customFooterText" rows="3" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs"><%= settings.customFooterText || '' %></textarea>
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+        সনদপত্র সেটিংস সংরক্ষণ করুন
+      </button>
+    </form>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- TAB 5: MONEY RECEIPT PRINT SETTINGS                              -->
+  <!-- ================================================================ -->
+  <div x-show="activeTab === 'receipts'" x-cloak class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <form action="/settings/receipt" method="POST" class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+      <input type="hidden" name="returnTab" value="receipts">
+
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">মানি রিসিট ও থার্মাল প্রিন্ট সেটিংস</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">থার্মাল POS (80mm/58mm) এবং হাফ-এ৪ ক্যাশ মেমো লেআউট ও দৃশ্যমান ফিল্ড কাস্টমাইজ করুন।</p>
+        </div>
+        <a href="/settings/receipt" target="_blank" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">পূর্ণ প্রিভিউ ↗</a>
+      </div>
+
+      <!-- Paper Sizes -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">পেপার সাইজ নির্বাচন (Paper Size)</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <% (paperSizes || []).forEach(function(ps) { %>
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/60">
+              <input type="radio" name="paperSize" value="<%= ps.id %>" x-model="receiptPaperSize"
+                     <%= receiptSettings && receiptSettings.paperSize === ps.id ? 'checked' : '' %> class="mt-0.5 text-indigo-600">
+              <div class="text-xs">
+                <div class="font-bold text-slate-800 dark:text-slate-200"><%= ps.name %></div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400"><%= ps.width %></div>
+              </div>
+            </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <!-- Field Toggles -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">রিসিটে প্রদর্শিত তথ্যসমূহ</label>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <% [
+            ['showStudentPhoto', 'শিক্ষার্থীর ছবি'],
+            ['showGuardianName', 'অভিভাবকের নাম'],
+            ['showClassRoll', 'শ্রেণি ও রোল নম্বর'],
+            ['showPreviousDue', 'পূর্বের বকেয়া (Due)'],
+            ['showPaymentMethod', 'পেমেন্ট মাধ্যম (Cash/bKash)'],
+            ['showCollectedBy', 'আদায়কারীর নাম'],
+            ['showQrCode', 'QR কোড যাচাই'],
+            ['enableDualCopy', 'ডুয়াল কপি (অফিস + শিক্ষার্থী)']
+          ].forEach(function([field, label]) { %>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-slate-700 dark:text-slate-300">
+              <input type="checkbox" name="<%= field %>" value="true" <%= receiptSettings && receiptSettings[field] ? 'checked' : '' %> class="rounded text-indigo-600">
+              <span><%= label %></span>
+            </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">স্বাক্ষরকারীর পদবি (Signatory Title)</label>
+          <input type="text" name="signatoryTitleBn" value="<%= (receiptSettings && receiptSettings.signatoryTitleBn) || 'হিসাবরক্ষক / ক্যাশিয়ার' %>"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ফুটার নোট (Footer Note)</label>
+          <input type="text" name="customFooterNote" value="<%= (receiptSettings && receiptSettings.customFooterNote) || '' %>"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button type="submit" class="px-5 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+          মানি রিসিট সেটিংস সংরক্ষণ করুন
+        </button>
+      </div>
+    </form>
+
+    <!-- Live Receipt Summary Preview -->
+    <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">স্যাম্পল মানি রিসিট প্রিভিউ</h3>
+        <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-mono font-bold" x-text="receiptPaperSize"></span>
+      </div>
+
+      <div class="print-surface mx-auto border border-dashed border-slate-300 rounded-xl p-4 bg-white text-slate-800 shadow-inner transition-all"
+           :class="receiptPaperSize === 'THERMAL_58MM' ? 'max-w-[240px]' : receiptPaperSize === 'THERMAL_80MM' ? 'max-w-[310px]' : 'w-full'">
+        <div class="text-center border-b border-dashed border-slate-300 pb-2 mb-3 dark:border-slate-700">
+          <div class="font-bold text-sm"><%= tenant ? (tenant.nameBn || tenant.name) : 'RizeX Academy' %></div>
+          <div class="text-[10px] text-slate-500 dark:text-slate-400">মানি রিসিট • <%= (receiptInvoice && receiptInvoice.invoiceNumber) || 'INV-2026-001' %></div>
+        </div>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">শিক্ষার্থী:</span><span class="font-semibold"><%= (receiptInvoice && receiptInvoice.studentName) || 'তাহমিদুর রহমান' %></span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">মোট ফি:</span><span class="font-mono font-bold">৳<%= (receiptTransaction && receiptTransaction.amount) || '1500' %></span></div>
+          <div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">মাধ্যম:</span><span><%= (receiptTransaction && receiptTransaction.paymentMethod) || 'CASH' %></span></div>
+        </div>
+        <% if (receiptQrCodeDataURI) { %>
+          <div class="mt-3 pt-2 border-t border-dashed border-slate-300 flex items-center justify-between dark:border-slate-700">
+            <img src="<%= receiptQrCodeDataURI %>" alt="Receipt QR" class="w-12 h-12 rounded border border-slate-200 dark:border-slate-800">
+            <div class="text-right text-[10px] text-slate-500 dark:text-slate-400">
+              <div class="font-semibold text-slate-700 dark:text-slate-200"><%= (receiptSettings && receiptSettings.signatoryTitleBn) || 'হিসাবরক্ষক' %></div>
+              <div>QR ভেরিফাইড রিসিট</div>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+</div>

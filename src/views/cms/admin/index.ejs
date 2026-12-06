@@ -26,49 +26,49 @@
   </div>
 
   <!-- Tabs Navigation -->
-  <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2">
-    <button type="button" @click="activeTab = 'hero-about'" :class="activeTab === 'hero-about' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'" class="px-4 py-2 text-xs rounded-xl transition-all">
+  <div class="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap gap-2 dark:bg-slate-900 dark:border-slate-800">
+    <button type="button" @click="activeTab = 'hero-about'" :class="activeTab === 'hero-about' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' dark:hover:bg-slate-800" class="px-4 py-2 text-xs rounded-xl transition-all">
       হিরো ব্যানার ও মূল পরিচিতি
     </button>
-    <button type="button" @click="activeTab = 'principal'" :class="activeTab === 'principal' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'" class="px-4 py-2 text-xs rounded-xl transition-all">
+    <button type="button" @click="activeTab = 'principal'" :class="activeTab === 'principal' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' dark:hover:bg-slate-800" class="px-4 py-2 text-xs rounded-xl transition-all">
       অধ্যক্ষের বাণী ও পরিসংখ্যান
     </button>
-    <button type="button" @click="activeTab = 'notices'" :class="activeTab === 'notices' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'" class="px-4 py-2 text-xs rounded-xl transition-all">
+    <button type="button" @click="activeTab = 'notices'" :class="activeTab === 'notices' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' dark:hover:bg-slate-800" class="px-4 py-2 text-xs rounded-xl transition-all">
       নোটিশ বোর্ড পরিচালনা (<%= notices.length %>)
     </button>
-    <button type="button" @click="activeTab = 'gallery'" :class="activeTab === 'gallery' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'" class="px-4 py-2 text-xs rounded-xl transition-all">
+    <button type="button" @click="activeTab = 'gallery'" :class="activeTab === 'gallery' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' dark:hover:bg-slate-800" class="px-4 py-2 text-xs rounded-xl transition-all">
       ফটো গ্যালারি (<%= galleries.length %>)
     </button>
-    <button type="button" @click="activeTab = 'theme-contact'" :class="activeTab === 'theme-contact' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium'" class="px-4 py-2 text-xs rounded-xl transition-all">
+    <button type="button" @click="activeTab = 'theme-contact'" :class="activeTab === 'theme-contact' ? 'bg-indigo-600 text-white font-bold' : 'text-slate-700 hover:bg-slate-100 font-medium' dark:hover:bg-slate-800" class="px-4 py-2 text-xs rounded-xl transition-all">
       থিম কালার ও যোগাযোগ
     </button>
   </div>
 
   <!-- Main Forms Container -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8 dark:bg-slate-900 dark:border-slate-800">
     <!-- Tab 1: Hero & About -->
     <div x-show="activeTab === 'hero-about'" class="space-y-6">
-      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100">হিরো ব্যানার ও প্রতিষ্ঠান পরিচিতি</h2>
+      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100 dark:border-slate-800 dark:text-white">হিরো ব্যানার ও প্রতিষ্ঠান পরিচিতি</h2>
       <form action="/settings/cms/config" method="POST" class="space-y-4">
         <div>
-          <label for="heroTitle" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">ব্যানার প্রধান শিরোনাম (Hero Title) *</label>
-          <input type="text" id="heroTitle" name="heroTitle" value="<%= config.heroTitle %>" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          <label for="heroTitle" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">ব্যানার প্রধান শিরোনাম (Hero Title) *</label>
+          <input type="text" id="heroTitle" name="heroTitle" value="<%= config.heroTitle %>" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
         </div>
         <div>
-          <label for="heroSubtitle" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">উপশিরোনাম / স্লোগান (Subtitle)</label>
-          <input type="text" id="heroSubtitle" name="heroSubtitle" value="<%= config.heroSubtitle %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          <label for="heroSubtitle" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">উপশিরোনাম / স্লোগান (Subtitle)</label>
+          <input type="text" id="heroSubtitle" name="heroSubtitle" value="<%= config.heroSubtitle %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
         </div>
         <div>
-          <label for="heroImageUrl" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">ব্যানার ছবি বা ক্যাম্পাস ফটোর লিংক (Image URL)</label>
-          <input type="text" id="heroImageUrl" name="heroImageUrl" value="<%= config.heroImageUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          <label for="heroImageUrl" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">ব্যানার ছবি বা ক্যাম্পাস ফটোর লিংক (Image URL)</label>
+          <input type="text" id="heroImageUrl" name="heroImageUrl" value="<%= config.heroImageUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
         </div>
         <div>
-          <label for="aboutTitle" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">পরিচিতি সেকশনের শিরোনাম</label>
-          <input type="text" id="aboutTitle" name="aboutTitle" value="<%= config.aboutTitle %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          <label for="aboutTitle" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">পরিচিতি সেকশনের শিরোনাম</label>
+          <input type="text" id="aboutTitle" name="aboutTitle" value="<%= config.aboutTitle %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
         </div>
         <div>
-          <label for="aboutText" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">প্রতিষ্ঠান সম্পর্কিত বিবরণ (About Text) *</label>
-          <textarea id="aboutText" name="aboutText" rows="5" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 font-siliguri"><%= config.aboutText %></textarea>
+          <label for="aboutText" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">প্রতিষ্ঠান সম্পর্কিত বিবরণ (About Text) *</label>
+          <textarea id="aboutText" name="aboutText" rows="5" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 font-siliguri dark:border-slate-700"><%= config.aboutText %></textarea>
         </div>
         <div class="pt-3">
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md">
@@ -80,46 +80,46 @@
 
     <!-- Tab 2: Principal & Stats -->
     <div x-show="activeTab === 'principal'" class="space-y-6">
-      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100">অধ্যক্ষের বাণী ও প্রাতিষ্ঠানিক পরিসংখ্যান</h2>
+      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100 dark:border-slate-800 dark:text-white">অধ্যক্ষের বাণী ও প্রাতিষ্ঠানিক পরিসংখ্যান</h2>
       <form action="/settings/cms/config" method="POST" class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="principalName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">অধ্যক্ষ / প্রধান শিক্ষকের নাম *</label>
-            <input type="text" id="principalName" name="principalName" value="<%= config.principalName %>" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <label for="principalName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">অধ্যক্ষ / প্রধান শিক্ষকের নাম *</label>
+            <input type="text" id="principalName" name="principalName" value="<%= config.principalName %>" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
           </div>
           <div>
-            <label for="principalDesignation" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">পদবি (Designation)</label>
-            <input type="text" id="principalDesignation" name="principalDesignation" value="<%= config.principalDesignation %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <label for="principalDesignation" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">পদবি (Designation)</label>
+            <input type="text" id="principalDesignation" name="principalDesignation" value="<%= config.principalDesignation %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
           </div>
         </div>
         <div>
-          <label for="principalPhotoUrl" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">অধ্যক্ষের ছবির লিংক</label>
-          <input type="text" id="principalPhotoUrl" name="principalPhotoUrl" value="<%= config.principalPhotoUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          <label for="principalPhotoUrl" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">অধ্যক্ষের ছবির লিংক</label>
+          <input type="text" id="principalPhotoUrl" name="principalPhotoUrl" value="<%= config.principalPhotoUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
         </div>
         <div>
-          <label for="principalMessage" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">অধ্যক্ষের বাণী / স্বাগত বক্তব্য *</label>
-          <textarea id="principalMessage" name="principalMessage" rows="5" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 font-siliguri"><%= config.principalMessage %></textarea>
+          <label for="principalMessage" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">অধ্যক্ষের বাণী / স্বাগত বক্তব্য *</label>
+          <textarea id="principalMessage" name="principalMessage" rows="5" required class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 font-siliguri dark:border-slate-700"><%= config.principalMessage %></textarea>
         </div>
 
         <!-- Key Stats -->
-        <div class="pt-4 border-t border-slate-100">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">হোমপেজ পরিসংখ্যান কাউন্টার</h3>
+        <div class="pt-4 border-t border-slate-100 dark:border-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-3 dark:text-slate-300">হোমপেজ পরিসংখ্যান কাউন্টার</h3>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
-              <label for="statsStudents" class="block text-[11px] font-semibold text-slate-600 mb-1">শিক্ষার্থী সংখ্যা</label>
-              <input type="text" id="statsStudents" name="statsStudents" value="<%= config.statsStudents %>" class="w-full text-xs border-slate-300 rounded-lg p-2">
+              <label for="statsStudents" class="block text-[11px] font-semibold text-slate-600 mb-1 dark:text-slate-300">শিক্ষার্থী সংখ্যা</label>
+              <input type="text" id="statsStudents" name="statsStudents" value="<%= config.statsStudents %>" class="w-full text-xs border-slate-300 rounded-lg p-2 dark:border-slate-700">
             </div>
             <div>
-              <label for="statsTeachers" class="block text-[11px] font-semibold text-slate-600 mb-1">শিক্ষকমণ্ডলী</label>
-              <input type="text" id="statsTeachers" name="statsTeachers" value="<%= config.statsTeachers %>" class="w-full text-xs border-slate-300 rounded-lg p-2">
+              <label for="statsTeachers" class="block text-[11px] font-semibold text-slate-600 mb-1 dark:text-slate-300">শিক্ষকমণ্ডলী</label>
+              <input type="text" id="statsTeachers" name="statsTeachers" value="<%= config.statsTeachers %>" class="w-full text-xs border-slate-300 rounded-lg p-2 dark:border-slate-700">
             </div>
             <div>
-              <label for="statsPassRate" class="block text-[11px] font-semibold text-slate-600 mb-1">পাসের হার</label>
-              <input type="text" id="statsPassRate" name="statsPassRate" value="<%= config.statsPassRate %>" class="w-full text-xs border-slate-300 rounded-lg p-2">
+              <label for="statsPassRate" class="block text-[11px] font-semibold text-slate-600 mb-1 dark:text-slate-300">পাসের হার</label>
+              <input type="text" id="statsPassRate" name="statsPassRate" value="<%= config.statsPassRate %>" class="w-full text-xs border-slate-300 rounded-lg p-2 dark:border-slate-700">
             </div>
             <div>
-              <label for="statsCampusAcre" class="block text-[11px] font-semibold text-slate-600 mb-1">ক্যাম্পাস আয়তন</label>
-              <input type="text" id="statsCampusAcre" name="statsCampusAcre" value="<%= config.statsCampusAcre %>" class="w-full text-xs border-slate-300 rounded-lg p-2">
+              <label for="statsCampusAcre" class="block text-[11px] font-semibold text-slate-600 mb-1 dark:text-slate-300">ক্যাম্পাস আয়তন</label>
+              <input type="text" id="statsCampusAcre" name="statsCampusAcre" value="<%= config.statsCampusAcre %>" class="w-full text-xs border-slate-300 rounded-lg p-2 dark:border-slate-700">
             </div>
           </div>
         </div>
@@ -134,21 +134,21 @@
 
     <!-- Tab 3: Notices Management -->
     <div x-show="activeTab === 'notices'" class="space-y-6">
-      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
-        <h2 class="text-lg font-bold text-slate-900 font-siliguri">নোটিশ বোর্ড প্রকাশ ও ব্যবস্থাপনা</h2>
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h2 class="text-lg font-bold text-slate-900 font-siliguri dark:text-white">নোটিশ বোর্ড প্রকাশ ও ব্যবস্থাপনা</h2>
       </div>
 
       <!-- Add Notice Form -->
-      <form action="/settings/cms/notices" method="POST" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">নতুন নোটিশ যোগ করুন</h3>
+      <form action="/settings/cms/notices" method="POST" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 dark:bg-slate-800/70 dark:border-slate-800">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">নতুন নোটিশ যোগ করুন</h3>
         <div>
-          <label for="noticeTitle" class="block text-xs font-semibold text-slate-700 mb-1">নোটিশের শিরোনাম *</label>
-          <input type="text" id="noticeTitle" name="title" required placeholder="e.g. ২০২৬ শিক্ষাবর্ষের ভর্তি কার্যক্রম ও পরীক্ষার সূচি" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+          <label for="noticeTitle" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">নোটিশের শিরোনাম *</label>
+          <input type="text" id="noticeTitle" name="title" required placeholder="e.g. ২০২৬ শিক্ষাবর্ষের ভর্তি কার্যক্রম ও পরীক্ষার সূচি" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="noticeCategory" class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি</label>
-            <select id="noticeCategory" name="category" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <label for="noticeCategory" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ক্যাটাগরি</label>
+            <select id="noticeCategory" name="category" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
               <option value="GENERAL">সাধারণ নোটিশ (General)</option>
               <option value="EXAM">পরীক্ষা ও রুটিন (Exam)</option>
               <option value="ADMISSION">ভর্তি বিজ্ঞপ্তি (Admission)</option>
@@ -157,17 +157,17 @@
             </select>
           </div>
           <div>
-            <label for="attachmentUrl" class="block text-xs font-semibold text-slate-700 mb-1">পিডিএফ সার্কুলার লিংক (ঐচ্ছিক)</label>
-            <input type="text" id="attachmentUrl" name="attachmentUrl" placeholder="/uploads/notices/routine.pdf" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+            <label for="attachmentUrl" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পিডিএফ সার্কুলার লিংক (ঐচ্ছিক)</label>
+            <input type="text" id="attachmentUrl" name="attachmentUrl" placeholder="/uploads/notices/routine.pdf" class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
           </div>
         </div>
         <div>
-          <label for="noticeContent" class="block text-xs font-semibold text-slate-700 mb-1">বিস্তারিত বিবরণ *</label>
-          <textarea id="noticeContent" name="content" rows="3" required placeholder="বিজ্ঞপ্তির মূল বক্তব্য..." class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+          <label for="noticeContent" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">বিস্তারিত বিবরণ *</label>
+          <textarea id="noticeContent" name="content" rows="3" required placeholder="বিজ্ঞপ্তির মূল বক্তব্য..." class="w-full text-sm border-slate-300 rounded-lg shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700"></textarea>
         </div>
         <div class="flex items-center gap-2">
-          <input type="checkbox" id="isPinned" name="isPinned" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-          <label for="isPinned" class="text-xs font-medium text-slate-700">পিন নোটিশ হিসেবে সবার উপরে প্রদর্শন করুন</label>
+          <input type="checkbox" id="isPinned" name="isPinned" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 dark:border-slate-700">
+          <label for="isPinned" class="text-xs font-medium text-slate-700 dark:text-slate-200">পিন নোটিশ হিসেবে সবার উপরে প্রদর্শন করুন</label>
         </div>
         <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
           ওয়েবসাইটে প্রকাশ করুন
@@ -176,8 +176,8 @@
 
       <!-- Existing Notices List -->
       <div class="space-y-3 pt-2">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">প্রকাশিত নোটিশসমূহ</h3>
-        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">প্রকাশিত নোটিশসমূহ</h3>
+        <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden dark:border-slate-800 dark:divide-slate-800">
           <% notices.forEach(n => { %>
             <div class="p-4 flex items-center justify-between gap-4 hover:bg-slate-50/50">
               <div>
@@ -186,10 +186,10 @@
                   <% if (n.isPinned) { %>
                     <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">📌 পিন করা</span>
                   <% } %>
-                  <span class="text-xs text-slate-500"><%= new Date(n.publishedAt).toLocaleDateString('bn-BD') %></span>
+                  <span class="text-xs text-slate-500 dark:text-slate-400"><%= new Date(n.publishedAt).toLocaleDateString('bn-BD') %></span>
                 </div>
-                <h4 class="text-sm font-bold text-slate-900"><%= n.title %></h4>
-                <p class="text-xs text-slate-600 line-clamp-1"><%= n.content %></p>
+                <h4 class="text-sm font-bold text-slate-900 dark:text-white"><%= n.title %></h4>
+                <p class="text-xs text-slate-600 line-clamp-1 dark:text-slate-300"><%= n.content %></p>
               </div>
               <form action="/settings/cms/notices/<%= n.id %>/delete" method="POST" onsubmit="return confirm('আপনি কি নিশ্চিত এই নোটিশটি মুছে ফেলতে চান?')">
                 <button type="submit" class="text-rose-600 hover:text-rose-800 text-xs font-bold p-2">মুছুন</button>
@@ -202,18 +202,18 @@
 
     <!-- Tab 4: Photo Gallery -->
     <div x-show="activeTab === 'gallery'" class="space-y-6">
-      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100">ক্যাম্পাস ফটো গ্যালারি</h2>
+      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100 dark:border-slate-800 dark:text-white">ক্যাম্পাস ফটো গ্যালারি</h2>
       <!-- Add Photo Form -->
-      <form action="/settings/cms/gallery" method="POST" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">নতুন ছবি যুক্ত করুন</h3>
+      <form action="/settings/cms/gallery" method="POST" class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4 dark:bg-slate-800/70 dark:border-slate-800">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">নতুন ছবি যুক্ত করুন</h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="galTitle" class="block text-xs font-semibold text-slate-700 mb-1">ছবির শিরোনাম *</label>
-            <input type="text" id="galTitle" name="title" required placeholder="e.g. পদার্থবিজ্ঞান ল্যাব ও ব্যবহারিক ক্লাস" class="w-full text-sm border-slate-300 rounded-lg">
+            <label for="galTitle" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ছবির শিরোনাম *</label>
+            <input type="text" id="galTitle" name="title" required placeholder="e.g. পদার্থবিজ্ঞান ল্যাব ও ব্যবহারিক ক্লাস" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
           </div>
           <div>
-            <label for="galCategory" class="block text-xs font-semibold text-slate-700 mb-1">ক্যাটাগরি</label>
-            <select id="galCategory" name="category" class="w-full text-sm border-slate-300 rounded-lg">
+            <label for="galCategory" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ক্যাটাগরি</label>
+            <select id="galCategory" name="category" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
               <option value="Campus">ক্যাম্পাস (Campus)</option>
               <option value="Science Lab">বিজ্ঞানাগার (Science Lab)</option>
               <option value="Computer Lab">কম্পিউটার ল্যাব (Computer Lab)</option>
@@ -223,12 +223,12 @@
           </div>
         </div>
         <div>
-          <label for="galImageUrl" class="block text-xs font-semibold text-slate-700 mb-1">ছবির ওয়েব লিংক (Image URL) *</label>
-          <input type="text" id="galImageUrl" name="imageUrl" required placeholder="https://images.unsplash.com/... বা ইমেজ পাথ" class="w-full text-sm border-slate-300 rounded-lg">
+          <label for="galImageUrl" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ছবির ওয়েব লিংক (Image URL) *</label>
+          <input type="text" id="galImageUrl" name="imageUrl" required placeholder="https://images.unsplash.com/... বা ইমেজ পাথ" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
         </div>
         <div>
-          <label for="galCaption" class="block text-xs font-semibold text-slate-700 mb-1">ক্যাপশন / সংক্ষিপ্ত বিবরণ</label>
-          <input type="text" id="galCaption" name="caption" placeholder="সংক্ষিপ্ত ক্যাপশন..." class="w-full text-sm border-slate-300 rounded-lg">
+          <label for="galCaption" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ক্যাপশন / সংক্ষিপ্ত বিবরণ</label>
+          <input type="text" id="galCaption" name="caption" placeholder="সংক্ষিপ্ত ক্যাপশন..." class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
         </div>
         <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
           গ্যালারিতে যুক্ত করুন
@@ -238,11 +238,11 @@
       <!-- Photos Grid -->
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2">
         <% galleries.forEach(g => { %>
-          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+          <div class="group relative rounded-xl overflow-hidden border border-slate-200 bg-slate-50 dark:bg-slate-800/70 dark:border-slate-800">
             <img src="<%= g.imageUrl %>" alt="<%= g.title %>" class="w-full h-32 object-cover">
             <div class="p-2 space-y-1">
-              <h5 class="text-xs font-bold text-slate-900 truncate"><%= g.title %></h5>
-              <span class="text-[10px] text-slate-500 block"><%= g.category %></span>
+              <h5 class="text-xs font-bold text-slate-900 truncate dark:text-white"><%= g.title %></h5>
+              <span class="text-[10px] text-slate-500 block dark:text-slate-400"><%= g.category %></span>
             </div>
             <form action="/settings/cms/gallery/<%= g.id %>/delete" method="POST" onsubmit="return confirm('মুছে ফেলতে চান?')" class="p-2 pt-0">
               <button type="submit" class="w-full text-[10px] text-rose-600 hover:text-rose-800 font-bold border border-rose-200 rounded py-1">মুছুন</button>
@@ -254,50 +254,50 @@
 
     <!-- Tab 5: Theme Colors & Contacts -->
     <div x-show="activeTab === 'theme-contact'" class="space-y-6">
-      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100">থিম কালার ও যোগাযোগ তথ্য</h2>
+      <h2 class="text-lg font-bold text-slate-900 font-siliguri pb-2 border-b border-slate-100 dark:border-slate-800 dark:text-white">থিম কালার ও যোগাযোগ তথ্য</h2>
       <form action="/settings/cms/config" method="POST" class="space-y-4">
         <!-- Color Pickers -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="primaryColor" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">ওয়েবসাইট প্রাইমারি ব্র্যান্ড কালার</label>
+            <label for="primaryColor" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">ওয়েবসাইট প্রাইমারি ব্র্যান্ড কালার</label>
             <div class="flex items-center gap-3">
-              <input type="color" id="primaryColor" name="primaryColor" x-model="primaryColor" class="w-10 h-10 rounded-lg border border-slate-300 p-0.5 cursor-pointer">
-              <input type="text" x-model="primaryColor" class="text-xs font-mono border-slate-300 rounded-lg w-28">
+              <input type="color" id="primaryColor" name="primaryColor" x-model="primaryColor" class="w-10 h-10 rounded-lg border border-slate-300 p-0.5 cursor-pointer dark:border-slate-700">
+              <input type="text" x-model="primaryColor" class="text-xs font-mono border-slate-300 rounded-lg w-28 dark:border-slate-700">
             </div>
           </div>
           <div>
-            <label for="accentColor" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">অ্যাকসেন্ট কালার (বাটন ও হাইলাইট)</label>
+            <label for="accentColor" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">অ্যাকসেন্ট কালার (বাটন ও হাইলাইট)</label>
             <div class="flex items-center gap-3">
-              <input type="color" id="accentColor" name="accentColor" x-model="accentColor" class="w-10 h-10 rounded-lg border border-slate-300 p-0.5 cursor-pointer">
-              <input type="text" x-model="accentColor" class="text-xs font-mono border-slate-300 rounded-lg w-28">
+              <input type="color" id="accentColor" name="accentColor" x-model="accentColor" class="w-10 h-10 rounded-lg border border-slate-300 p-0.5 cursor-pointer dark:border-slate-700">
+              <input type="text" x-model="accentColor" class="text-xs font-mono border-slate-300 rounded-lg w-28 dark:border-slate-700">
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div>
-            <label for="contactEmail" class="block text-xs font-semibold text-slate-700 mb-1">ইমেইল ঠিকানা</label>
-            <input type="email" id="contactEmail" name="contactEmail" value="<%= config.contactEmail || '' %>" class="w-full text-sm border-slate-300 rounded-lg">
+            <label for="contactEmail" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ইমেইল ঠিকানা</label>
+            <input type="email" id="contactEmail" name="contactEmail" value="<%= config.contactEmail || '' %>" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
           </div>
           <div>
-            <label for="contactPhone" class="block text-xs font-semibold text-slate-700 mb-1">মোবাইল / হেল্পলাইন নম্বর</label>
-            <input type="text" id="contactPhone" name="contactPhone" value="<%= config.contactPhone || '' %>" class="w-full text-sm border-slate-300 rounded-lg">
+            <label for="contactPhone" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">মোবাইল / হেল্পলাইন নম্বর</label>
+            <input type="text" id="contactPhone" name="contactPhone" value="<%= config.contactPhone || '' %>" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
           </div>
         </div>
 
         <div>
-          <label for="contactAddress" class="block text-xs font-semibold text-slate-700 mb-1">প্রতিষ্ঠানটির পূর্ণাঙ্গ ঠিকানা</label>
-          <input type="text" id="contactAddress" name="contactAddress" value="<%= config.contactAddress || '' %>" class="w-full text-sm border-slate-300 rounded-lg">
+          <label for="contactAddress" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">প্রতিষ্ঠানটির পূর্ণাঙ্গ ঠিকানা</label>
+          <input type="text" id="contactAddress" name="contactAddress" value="<%= config.contactAddress || '' %>" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="facebookUrl" class="block text-xs font-semibold text-slate-700 mb-1">ফেসবুক পেজ লিংক</label>
-            <input type="url" id="facebookUrl" name="facebookUrl" value="<%= config.facebookUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg">
+            <label for="facebookUrl" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ফেসবুক পেজ লিংক</label>
+            <input type="url" id="facebookUrl" name="facebookUrl" value="<%= config.facebookUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
           </div>
           <div>
-            <label for="youtubeUrl" class="block text-xs font-semibold text-slate-700 mb-1">ইউটিউব চ্যানেল লিংক</label>
-            <input type="url" id="youtubeUrl" name="youtubeUrl" value="<%= config.youtubeUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg">
+            <label for="youtubeUrl" class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ইউটিউব চ্যানেল লিংক</label>
+            <input type="url" id="youtubeUrl" name="youtubeUrl" value="<%= config.youtubeUrl || '' %>" class="w-full text-sm border-slate-300 rounded-lg dark:border-slate-700">
           </div>
         </div>
 

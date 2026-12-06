@@ -2,14 +2,14 @@
 <div class="max-w-4xl mx-auto space-y-6" x-data="{ cashModal: false, printDropdown: false, cashAmount: <%= invoice.dueBalance %> }">
 
   <!-- Header & Status -->
-  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
     <div class="flex items-center space-x-4">
-      <a href="/accounts/invoices" class="p-2 bg-white rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition">
+      <a href="/accounts/invoices" class="p-2 bg-white rounded-lg border border-slate-200 text-slate-600 hover:text-slate-900 shadow-sm transition dark:bg-slate-900 dark:border-slate-800 dark:text-slate-300">
         ← ফিরে যান
       </a>
       <div>
         <div class="flex items-center space-x-3">
-          <h1 class="text-2xl font-bold font-mono text-slate-900"><%= invoice.invoiceNumber %></h1>
+          <h1 class="text-2xl font-bold font-mono text-slate-900 dark:text-white"><%= invoice.invoiceNumber %></h1>
           <% if (invoice.status === 'PAID') { %>
             <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">পরিশোধিত (PAID)</span>
           <% } else if (invoice.status === 'PARTIAL') { %>
@@ -18,7 +18,7 @@
             <span class="px-3 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">বকেয়া (UNPAID)</span>
           <% } %>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5"><%= invoice.titleBn || invoice.title %> • মেয়াদ: <%= formatDate(invoice.dueDate) %></p>
+        <p class="text-xs text-slate-500 mt-0.5 dark:text-slate-400"><%= invoice.titleBn || invoice.title %> • মেয়াদ: <%= formatDate(invoice.dueDate) %></p>
       </div>
     </div>
 
@@ -53,10 +53,10 @@
         <div 
           x-show="printDropdown" 
           x-transition
-          class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-xs"
+          class="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-slate-200 py-2 z-50 text-xs dark:bg-slate-900 dark:border-slate-800"
           style="display: none;"
         >
-          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100">
+          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 dark:border-slate-800">
             রসিদ প্রিন্ট বিকল্প
           </div>
 
@@ -64,7 +64,7 @@
           <a 
             href="/accounts/invoices/<%= invoice.id %>/receipt-thermal" 
             target="_blank"
-            class="flex items-center space-x-2 px-3.5 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-medium transition"
+            class="flex items-center space-x-2 px-3.5 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-medium transition dark:text-slate-200"
           >
             <span class="text-base">🧾</span>
             <div>
@@ -77,7 +77,7 @@
           <a 
             href="/accounts/invoices/<%= invoice.id %>/receipt-a4" 
             target="_blank"
-            class="flex items-center space-x-2 px-3.5 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-medium transition"
+            class="flex items-center space-x-2 px-3.5 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-900 font-medium transition dark:text-slate-200"
           >
             <span class="text-base">📄</span>
             <div>
@@ -86,12 +86,12 @@
             </div>
           </a>
 
-          <div class="border-t border-slate-100 my-1"></div>
+          <div class="border-t border-slate-100 my-1 dark:border-slate-800"></div>
 
           <!-- Settings Link -->
           <a 
             href="/settings/receipt" 
-            class="flex items-center space-x-2 px-3.5 py-2 text-slate-500 hover:bg-slate-50 text-[11px] transition"
+            class="flex items-center space-x-2 px-3.5 py-2 text-slate-500 hover:bg-slate-50 text-[11px] transition dark:hover:bg-slate-800/60 dark:text-slate-400"
           >
             <span>⚙️</span>
             <span>রসিদ প্রিন্ট কনফিগারেশন</span>
@@ -129,10 +129,10 @@
   <% } %>
 
   <!-- Student & Invoice Meta Card -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-xs dark:bg-slate-900 dark:border-slate-800">
     <div>
       <span class="text-slate-400 block">শিক্ষার্থীর নাম:</span>
-      <a href="/students/<%= invoice.studentId %>" class="font-bold text-slate-900 text-sm hover:text-indigo-600 hover:underline transition"><%= invoice.studentNameBn || invoice.studentName %></a>
+      <a href="/students/<%= invoice.studentId %>" class="font-bold text-slate-900 text-sm hover:text-indigo-600 hover:underline transition dark:text-white"><%= invoice.studentNameBn || invoice.studentName %></a>
     </div>
     <div>
       <span class="text-slate-400 block">আইডি কোড:</span>
@@ -140,22 +140,22 @@
     </div>
     <div>
       <span class="text-slate-400 block">শ্রেণি ও রোল:</span>
-      <span class="font-bold text-slate-800"><%= invoice.className %> • রোল: <%= invoice.rollNumber %></span>
+      <span class="font-bold text-slate-800 dark:text-slate-100"><%= invoice.className %> • রোল: <%= invoice.rollNumber %></span>
     </div>
     <div>
       <span class="text-slate-400 block">বিলিং মাস ও বছর:</span>
-      <span class="font-bold text-slate-800"><%= invoice.month %> / <%= invoice.year %></span>
+      <span class="font-bold text-slate-800 dark:text-slate-100"><%= invoice.month %> / <%= invoice.year %></span>
     </div>
   </div>
 
   <!-- Itemized Breakdown Table -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900 dark:border-slate-800 dark:text-white">
       ফি বিবরণী (Fee Head Breakdown)
     </div>
 
     <table class="w-full text-left text-xs border-collapse">
-      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold">
+      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold dark:bg-slate-800/70 dark:text-slate-300">
         <tr>
           <th class="py-3 px-6">খাত / বিবরণ</th>
           <th class="py-3 px-6 text-right">মূল ফি (Base Fee)</th>
@@ -163,16 +163,16 @@
           <th class="py-3 px-6 text-right">নিট প্রদেয় (Net Payable)</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 text-slate-700">
+      <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
         <% (invoice.items || []).forEach(it => { %>
           <tr>
-            <td class="py-3 px-6 font-medium text-slate-900">
+            <td class="py-3 px-6 font-medium text-slate-900 dark:text-white">
               <%= it.title %>
               <% if (it.discountRemarks) { %>
                 <span class="block text-[11px] text-emerald-600 font-normal">🏷️ <%= it.discountRemarks %></span>
               <% } %>
             </td>
-            <td class="py-3 px-6 text-right font-mono text-slate-600">
+            <td class="py-3 px-6 text-right font-mono text-slate-600 dark:text-slate-300">
               <%= formatCurrency(it.baseAmount !== undefined ? it.baseAmount : it.amount) %>
             </td>
             <td class="py-3 px-6 text-right font-mono text-emerald-700 font-semibold">
@@ -182,13 +182,13 @@
                 <span class="text-slate-300 font-normal">—</span>
               <% } %>
             </td>
-            <td class="py-3 px-6 text-right font-mono font-bold text-slate-900">
+            <td class="py-3 px-6 text-right font-mono font-bold text-slate-900 dark:text-white">
               <%= formatCurrency(it.amount) %>
             </td>
           </tr>
         <% }) %>
       </tbody>
-      <tfoot class="bg-slate-50/80 border-t border-slate-200 text-slate-800 font-semibold">
+      <tfoot class="bg-slate-50/80 border-t border-slate-200 text-slate-800 font-semibold dark:border-slate-800 dark:text-slate-100">
         <tr>
           <td colspan="3" class="py-2.5 px-6 text-right">মূল ফি সাবটোটাল (Base Subtotal):</td>
           <td class="py-2.5 px-6 text-right font-mono"><%= formatCurrency(invoice.subtotal) %></td>
@@ -222,13 +222,13 @@
   </div>
 
   <!-- Payment Transactions History -->
-  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900">
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
+    <div class="px-6 py-4 border-b border-slate-200 font-bold text-sm text-slate-900 dark:border-slate-800 dark:text-white">
       পরিশোধ ইতিহাস ও ট্রানজেকশন লগ
     </div>
 
     <table class="w-full text-left text-xs border-collapse">
-      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold">
+      <thead class="bg-slate-50 text-slate-600 uppercase font-semibold dark:bg-slate-800/70 dark:text-slate-300">
         <tr>
           <th class="py-3 px-6">রসিদ নং</th>
           <th class="py-3 px-6">মাধ্যম</th>
@@ -238,7 +238,7 @@
           <th class="py-3 px-6 text-center">রসিদ প্রিন্ট</th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-slate-100 text-slate-700">
+      <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
         <% if (invoice.transactions && invoice.transactions.length > 0) { %>
           <% invoice.transactions.forEach(t => { %>
             <tr>
@@ -248,7 +248,7 @@
                   <%= t.method %>
                 </span>
               </td>
-              <td class="py-3 px-6 font-mono text-slate-500"><%= t.gatewayTrxId || 'N/A' %></td>
+              <td class="py-3 px-6 font-mono text-slate-500 dark:text-slate-400"><%= t.gatewayTrxId || 'N/A' %></td>
               <td class="py-3 px-6 text-slate-400"><%= new Date(t.paidAt).toLocaleString('en-US') %></td>
               <td class="py-3 px-6 text-right font-mono font-bold text-emerald-700"><%= formatCurrency(t.amount) %></td>
               <td class="py-3 px-6 text-center">
@@ -257,7 +257,7 @@
                     href="/accounts/invoices/<%= invoice.id %>/receipt-thermal?receiptNumber=<%= t.receiptNumber %>" 
                     target="_blank" 
                     title="Print Thermal Receipt"
-                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition"
+                    class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition dark:bg-slate-800 dark:text-slate-100"
                   >
                     🧾
                   </a>
@@ -284,23 +284,23 @@
 
   <!-- Cash Payment Modal -->
   <div x-show="cashModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4" @click.away="cashModal = false">
-      <h3 class="font-bold text-base text-slate-900">কাউন্টারে নগদ টাকা গ্রহণ (Collect Cash)</h3>
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800" @click.away="cashModal = false">
+      <h3 class="font-bold text-base text-slate-900 dark:text-white">কাউন্টারে নগদ টাকা গ্রহণ (Collect Cash)</h3>
       
       <form action="/accounts/invoices/<%= invoice.id %>/collect-cash" method="POST" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">গ্রহণের পরিমাণ (BDT) *</label>
-          <input type="number" name="amount" x-model="cashAmount" required max="<%= invoice.dueBalance %>" class="w-full text-base font-bold font-mono px-3 py-2 rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">গ্রহণের পরিমাণ (BDT) *</label>
+          <input type="number" name="amount" x-model="cashAmount" required max="<%= invoice.dueBalance %>" class="w-full text-base font-bold font-mono px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700">
           <span class="text-[11px] text-slate-400 mt-1 block">বকেয়া: <%= formatCurrency(invoice.dueBalance) %></span>
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ক্যাশিয়ার মন্তব্য / নোট</label>
-          <input type="text" name="notes" placeholder="যেমন: সম্পূর্ণ পরিশোধ" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ক্যাশিয়ার মন্তব্য / নোট</label>
+          <input type="text" name="notes" placeholder="যেমন: সম্পূর্ণ পরিশোধ" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700">
         </div>
 
         <div class="flex justify-end space-x-2 pt-2 border-t">
-          <button type="button" @click="cashModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition">
+          <button type="button" @click="cashModal = false" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition dark:bg-slate-800 dark:text-slate-200">
             বাতিল
           </button>
           <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow transition">

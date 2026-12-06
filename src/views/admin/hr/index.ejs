@@ -81,7 +81,7 @@
   <div class="grid grid-cols-2 md:grid-cols-6 gap-3">
     <!-- Total Staff -->
     <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">মোট কর্মী (Total)</div>
+      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">মোট কর্মী (Total)</div>
       <div class="text-2xl font-black text-slate-800 dark:text-white mt-1" x-text="counts.total || 0"></div>
       <div class="text-[10px] text-slate-400 mt-0.5">সকল শিক্ষক ও স্টাফ</div>
     </div>
@@ -116,7 +116,7 @@
 
     <!-- Active Now -->
     <div class="bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm">
-      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">কর্মরত (Active)</div>
+      <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider dark:text-slate-400">কর্মরত (Active)</div>
       <div class="text-2xl font-black text-slate-800 dark:text-white mt-1" x-text="counts.active || 0"></div>
       <div class="text-[10px] text-slate-400 mt-0.5">ছুটিতে আছেন: <span x-text="counts.onLeave || 0" class="font-bold text-rose-500"></span></div>
     </div>
@@ -256,7 +256,7 @@
                   <div>
                     <div class="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                       <a :href="'/admin/hr/staff/' + staff.id" class="hover:text-emerald-500 transition" x-text="staff.fullName"></a>
-                      <span class="text-[10px] px-1.5 py-0.2 rounded font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-500" x-text="staff.employeeId"></span>
+                      <span class="text-[10px] px-1.5 py-0.2 rounded font-mono font-medium bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400" x-text="staff.employeeId"></span>
                     </div>
                     <div class="text-xs text-slate-400 mt-0.5 flex items-center gap-2">
                       <span x-text="staff.phone"></span>
@@ -641,7 +641,7 @@
             
             <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
               <label class="flex items-center gap-3 cursor-pointer">
-                <input type="checkbox" x-model="staffForm.grantLoginNow" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300" />
+                <input type="checkbox" x-model="staffForm.grantLoginNow" class="w-5 h-5 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 dark:border-slate-700" />
                 <div>
                   <div class="text-sm font-bold text-slate-800 dark:text-white">এখনই সফটওয়্যার লগইন একাউন্ট সক্রিয় করুন (Grant Software Login Now)</div>
                   <div class="text-xs text-slate-500 dark:text-slate-400">ডিফল্টভাবে বন্ধ থাকে। টিক দিলে ইনিশিয়ালি লগইন ইউজার তৈরি হবে। পরে যেকোনো সময়ও দেওয়া বা প্রত্যাহার করা যায়।</div>
@@ -826,7 +826,7 @@
 
         <!-- Submit Actions -->
         <div class="pt-3 flex justify-end gap-2 border-t border-slate-200 dark:border-slate-800">
-          <button type="button" @click="closeAccessModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition">বাতিল</button>
+          <button type="button" @click="closeAccessModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 transition dark:hover:bg-slate-800 dark:text-slate-400">বাতিল</button>
           <button
             type="submit"
             :disabled="isSubmitting"

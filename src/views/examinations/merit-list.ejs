@@ -5,15 +5,15 @@
   class="space-y-6 pb-12"
 >
   <!-- Top Navigation & Summary Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
     <div>
       <div class="flex items-center gap-2">
         <a href="/examinations" class="p-2 text-slate-400 hover:text-purple-600 hover:bg-purple-50 rounded-xl transition">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </a>
         <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight">মেধাতালিকা ও ফলাফল বিশ্লেষণ</h1>
-          <p class="text-xs text-slate-500 font-medium mt-0.5"><%= tenant.name %> • শ্রেণি মেধা স্থান, জিপিএ ও অকৃতকার্য পরীক্ষার্থীদের তালিকা</p>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight dark:text-white">মেধাতালিকা ও ফলাফল বিশ্লেষণ</h1>
+          <p class="text-xs text-slate-500 font-medium mt-0.5 dark:text-slate-400"><%= tenant.name %> • শ্রেণি মেধা স্থান, জিপিএ ও অকৃতকার্য পরীক্ষার্থীদের তালিকা</p>
         </div>
       </div>
     </div>
@@ -23,9 +23,9 @@
       <button 
         type="button" 
         onclick="window.print()"
-        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow"
+        class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow dark:bg-slate-900 dark:hover:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200"
       >
-        <svg class="w-4 h-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        <svg class="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
         <span>প্রিন্ট করুন</span>
       </button>
 
@@ -39,13 +39,13 @@
   </div>
 
   <!-- Filter Controls -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
     <div>
-      <label class="block text-xs font-semibold text-slate-700 mb-1">পরীক্ষার টার্ম</label>
+      <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পরীক্ষার টার্ম</label>
       <select 
         x-model="selectedExamId" 
         @change="changeFilter()" 
-        class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+        class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-slate-800/70 dark:border-slate-700"
       >
         <template x-for="ex in exams" :key="ex.id">
           <option :value="ex.id" x-text="ex.title" :selected="ex.id === selectedExamId"></option>
@@ -54,11 +54,11 @@
     </div>
 
     <div>
-      <label class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি / মারহালা</label>
+      <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শ্রেণি / মারহালা</label>
       <select 
         x-model="selectedClassId" 
         @change="changeFilter()" 
-        class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+        class="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 dark:bg-slate-800/70 dark:border-slate-700"
       >
         <template x-for="c in classes" :key="c.id">
           <option :value="c.id" x-text="c.nameBn || c.name" :selected="c.id === selectedClassId"></option>
@@ -69,31 +69,31 @@
 
   <!-- KPI Analytics Summary -->
   <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">মোট পরীক্ষার্থী</span>
-      <h3 class="text-2xl font-extrabold text-slate-900 mt-1"><%= stats.totalCandidatesBn %></h3>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm dark:bg-slate-900">
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider dark:text-slate-400">মোট পরীক্ষার্থী</span>
+      <h3 class="text-2xl font-extrabold text-slate-900 mt-1 dark:text-white"><%= stats.totalCandidatesBn %></h3>
       <p class="text-[11px] text-slate-400">অংশগ্রহণকারী</p>
     </div>
 
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm dark:bg-slate-900">
       <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">উত্তীর্ণ (Passed)</span>
       <h3 class="text-2xl font-extrabold text-emerald-700 mt-1"><%= stats.passedCountBn %></h3>
       <p class="text-[11px] text-emerald-600/80">সকল বিষয়ে পাস</p>
     </div>
 
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm dark:bg-slate-900">
       <span class="text-xs font-semibold text-rose-600 uppercase tracking-wider">অনুত্তীর্ণ (Failed)</span>
       <h3 class="text-2xl font-extrabold text-rose-700 mt-1"><%= stats.failedCountBn %></h3>
       <p class="text-[11px] text-rose-600/80">কম্পার্টমেন্টাল</p>
     </div>
 
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm dark:bg-slate-900">
       <span class="text-xs font-semibold text-purple-600 uppercase tracking-wider">জিপিএ ৫.০০ (A+)</span>
       <h3 class="text-2xl font-extrabold text-purple-700 mt-1"><%= stats.gpa5CountBn %></h3>
       <p class="text-[11px] text-purple-600/80">সর্বোচ্চ গ্রেড</p>
     </div>
 
-    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm dark:bg-slate-900">
       <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">পাসের শতকরা হার</span>
       <h3 class="text-2xl font-extrabold text-indigo-800 mt-1"><%= stats.passPercentageBn %></h3>
       <p class="text-[11px] text-indigo-600/80">সাফল্যের হার</p>
@@ -101,11 +101,11 @@
   </div>
 
   <!-- Tabs Navigation -->
-  <div class="flex items-center gap-3 border-b border-slate-200">
+  <div class="flex items-center gap-3 border-b border-slate-200 dark:border-slate-800">
     <button 
       type="button" 
       @click="activeTab = 'merit'"
-      :class="activeTab === 'merit' ? 'border-purple-600 text-purple-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
+      :class="activeTab === 'merit' ? 'border-purple-600 text-purple-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700 font-medium' dark:text-slate-400"
       class="pb-3 px-2 border-b-2 text-sm flex items-center gap-2 transition"
     >
       <span>শ্রেণি মেধাতালিকা (Merit List)</span>
@@ -115,7 +115,7 @@
     <button 
       type="button" 
       @click="activeTab = 'failed'"
-      :class="activeTab === 'failed' ? 'border-purple-600 text-purple-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
+      :class="activeTab === 'failed' ? 'border-purple-600 text-purple-600 font-bold' : 'border-transparent text-slate-500 hover:text-slate-700 font-medium' dark:text-slate-400"
       class="pb-3 px-2 border-b-2 text-sm flex items-center gap-2 transition"
     >
       <span>অকৃতকার্য / ফেল তালিকা (Failed List)</span>
@@ -125,10 +125,10 @@
 
   <!-- TAB 1: Merit List -->
   <div x-show="activeTab === 'merit'">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
-          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 text-xs uppercase font-semibold dark:bg-slate-800/70 dark:border-slate-800 dark:text-slate-300">
             <tr>
               <th class="py-3 px-4 text-center">মেধা স্থান (Rank)</th>
               <th class="py-3 px-4">রোল</th>
@@ -139,7 +139,7 @@
               <th class="py-3 px-4 text-right">নম্বরপত্র</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
             <% if (meritList && meritList.length > 0) { %>
               <% meritList.forEach((row, idx) => { %>
                 <tr class="hover:bg-slate-50/70 transition">
@@ -148,12 +148,12 @@
                       <%= row.meritPositionBn %>
                     </span>
                   </td>
-                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900"><%= row.rollNumberBn %> (<%= row.rollNumber %>)</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white"><%= row.rollNumberBn %> (<%= row.rollNumber %>)</td>
                   <td class="py-3.5 px-4">
                     <div class="flex items-center space-x-3">
                       <%- renderAvatar(row, { size: 'sm' }) %>
                       <div>
-                        <strong class="text-xs text-slate-900 block"><%= row.fullNameBn || row.fullName %></strong>
+                        <strong class="text-xs text-slate-900 block dark:text-white"><%= row.fullNameBn || row.fullName %></strong>
                         <span class="text-[10px] text-slate-400 font-mono"><%= row.studentIdCode %></span>
                       </div>
                     </div>
@@ -185,7 +185,7 @@
 
   <!-- TAB 2: Failed List -->
   <div x-show="activeTab === 'failed'">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse text-sm">
           <thead class="bg-rose-50 border-b border-rose-200 text-rose-900 text-xs uppercase font-semibold">
@@ -197,15 +197,15 @@
               <th class="py-3 px-4 text-right">নম্বরপত্র</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-100 text-slate-700">
+          <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
             <% if (failedList && failedList.length > 0) { %>
               <% failedList.forEach(row => { 
                   const failedSubjects = (row.subjects || []).filter(s => s.grade === 'F' || s.isAbsent);
               %>
                 <tr class="hover:bg-rose-50/30 transition">
-                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900"><%= row.rollNumberBn %> (<%= row.rollNumber %>)</td>
+                  <td class="py-3.5 px-4 font-mono font-bold text-slate-900 dark:text-white"><%= row.rollNumberBn %> (<%= row.rollNumber %>)</td>
                   <td class="py-3.5 px-4">
-                    <strong class="text-xs text-slate-900 block"><%= row.fullNameBn || row.fullName %></strong>
+                    <strong class="text-xs text-slate-900 block dark:text-white"><%= row.fullNameBn || row.fullName %></strong>
                     <span class="text-[10px] text-slate-400 font-mono"><%= row.studentIdCode %></span>
                   </td>
                   <td class="py-3.5 px-4">
@@ -217,7 +217,7 @@
                       <% }) %>
                     </div>
                   </td>
-                  <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-700"><%= row.totalMarks %> / <%= row.totalFullMarks %></td>
+                  <td class="py-3.5 px-4 text-center font-mono font-bold text-slate-700 dark:text-slate-200"><%= row.totalMarks %> / <%= row.totalFullMarks %></td>
                   <td class="py-3.5 px-4 text-right">
                     <a 
                       href="/examinations/marksheet/<%= row.studentId %>?examId=<%= activeExamId %>"

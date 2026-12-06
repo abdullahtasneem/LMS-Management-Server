@@ -132,7 +132,7 @@
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
         <span>আপনি পারমিশন পরিবর্তন করেছেন। পরিবর্তনগুলো কার্যকর করতে <strong>"পারমিশন সংরক্ষণ করুন"</strong> বাটনে ক্লিক করুন।</span>
       </div>
-      <button @click="saveMatrix()" class="px-3 py-1 bg-amber-500 text-slate-900 rounded-lg font-bold text-[11px] hover:bg-amber-400 transition">এখনই সেভ করুন</button>
+      <button @click="saveMatrix()" class="px-3 py-1 bg-amber-500 text-slate-900 rounded-lg font-bold text-[11px] hover:bg-amber-400 transition dark:text-white">এখনই সেভ করুন</button>
     </div>
 
     <div x-show="saveSuccess" x-cloak class="mt-4 p-3 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center gap-2 text-emerald-200 text-xs">
@@ -187,7 +187,7 @@
         type="text" 
         x-model="searchQuery"
         placeholder="পারমিশন খুঁজুন (Search permissions)..." 
-        class="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        class="w-full pl-9 pr-4 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:placeholder-slate-500"
       >
       <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>

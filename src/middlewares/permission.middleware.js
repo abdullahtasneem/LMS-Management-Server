@@ -83,20 +83,21 @@ function checkPermission(permissionKey) {
  * for synchronous use in all EJS templates (e.g. sidebar navigation & action buttons)
  */
 function attachPermissionHelpers(req, res, next) {
-  const user = req.user;
   const tenant = req.tenant;
   const features = req.features || res.locals.features || {};
 
-  // View helper: can('payroll.view')
+  // View helper: can('payroll.view') - resolves active req.user dynamically so demo fallback users also get menu access
   res.locals.can = (permissionKey) => {
-    if (!user) return false;
-    if (user.role === 'SUPER_ADMIN') return true;
-    return permissionService.canSync(tenant, user.role, permissionKey, features);
+    const activeUser = req.user || res.locals.currentUser;
+    if (!activeUser) return false;
+    if (activeUser.role === 'SUPER_ADMIN') return true;
+    return permissionService.canSync(tenant, activeUser.role, permissionKey, features);
   };
 
   // View helper: hasFeature('MODULE_STAFF_PAYROLL')
   res.locals.hasFeature = (featureKey) => {
-    if (req.isSuperAdmin || (user && user.role === 'SUPER_ADMIN')) return true;
+    const activeUser = req.user || res.locals.currentUser;
+    if (req.isSuperAdmin || (activeUser && activeUser.role === 'SUPER_ADMIN')) return true;
     if (!featureKey) return true;
     return Boolean(features[featureKey]);
   };

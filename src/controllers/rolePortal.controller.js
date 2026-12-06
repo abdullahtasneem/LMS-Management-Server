@@ -13,7 +13,9 @@ const lmsRepository = require('../repositories/lms.repository');
 const gatePassRepository = require('../repositories/gatepass.repository');
 const academicRepository = require('../repositories/academic.repository');
 const examRepository = require('../repositories/exam.repository');
+const liveClassRepository = require('../repositories/liveClass.repository');
 const dashboardService = require('../services/dashboard.service');
+const liveClassService = require('../services/liveClass.service');
 const academicService = require('../services/academic.service');
 const { INSTITUTE_METADATA } = require('../config/constants');
 const logger = require('../utils/logger');
@@ -73,11 +75,12 @@ class RolePortalController {
     try {
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
       const instituteType = req.tenant?.instituteType || 'KINDERGARTEN_HIGH_SCHOOL';
-      const [lmsMaterials, pendingPasses, academicData, exams] = await Promise.all([
+      const [lmsMaterials, pendingPasses, academicData, exams, liveSessions] = await Promise.all([
         lmsRepository.listMaterials(tenantId),
         gatePassRepository.listPasses(tenantId, { status: 'PENDING_OTP' }),
         academicRepository.getDashboardData(tenantId, instituteType),
         examRepository.getExams(tenantId),
+        liveClassRepository.listSessions(tenantId, { status: 'LIVE' }),
       ]);
 
       // Filter classes/subjects assigned to teacher if applicable
@@ -109,6 +112,7 @@ class RolePortalController {
         lmsMaterials: lmsMaterials.slice(0, 10),
         pendingPasses: pendingPasses.slice(0, 5),
         upcomingExams: exams.slice(0, 3),
+        liveSessions: liveSessions || [],
       });
     } catch (err) {
       logger.error(`Error in RolePortalController.teacherDashboard: ${err.message}`);
@@ -204,11 +208,14 @@ class RolePortalController {
   async studentDashboard(req, res, next) {
     try {
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
-      const studentIdCode = req.user?.studentIdCode || 'RMSC-2026-0001';
-      const student = await studentRepository.findByStudentIdCode(tenantId, studentIdCode);
-      const invoiceData = await feeRepository.findInvoices(tenantId, { studentIdCode });
+      const student = await liveClassService.resolveLoggedInStudent(tenantId, req.user);
+      const studentIdCode = student?.studentIdCode || req.user?.studentIdCode || 'RMSC-2026-0001';
+      const [invoiceData, materials, liveClasses] = await Promise.all([
+        feeRepository.findInvoices(tenantId, { studentIdCode }),
+        lmsRepository.listMaterials(tenantId),
+        liveClassService.getLiveSessionsForStudent(tenantId, student),
+      ]);
       const invoices = Array.isArray(invoiceData) ? invoiceData : (invoiceData?.invoices || []);
-      const materials = await lmsRepository.listMaterials(tenantId);
 
       const isApiRequest = req.xhr || (req.headers.accept?.includes('application/json') && !req.headers.accept?.includes('text/html'));
       if (isApiRequest) {
@@ -218,6 +225,8 @@ class RolePortalController {
           student,
           invoices,
           materials,
+          liveClasses: liveClasses || [],
+          liveSessions: liveClasses || [],
           attendanceRate: 94.6,
         });
       }
@@ -231,6 +240,8 @@ class RolePortalController {
         student,
         invoices: invoices.slice(0, 10),
         materials: materials.slice(0, 10),
+        liveClasses: liveClasses || [],
+        liveSessions: liveClasses || [],
         attendanceRate: 94.6,
       });
     } catch (err) {
@@ -329,21 +340,27 @@ class RolePortalController {
   async studentLms(req, res, next) {
     try {
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
-      const materials = await lmsRepository.listMaterials(tenantId);
+      const student = await liveClassService.resolveLoggedInStudent(tenantId, req.user);
+      const [materials, liveClasses] = await Promise.all([
+        lmsRepository.listMaterials(tenantId),
+        liveClassService.getLiveSessionsForStudent(tenantId, student),
+      ]);
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
-        return res.json({ success: true, materials });
+        return res.json({ success: true, materials, liveClasses: liveClasses || [], liveSessions: liveClasses || [] });
       }
 
       res.render('portals/student', {
         layout: 'layouts/main',
-        title: 'অনলাইন পাঠ্য উপকরণ ও লেকচার - শিক্ষার্থী পোর্টাল',
+        title: 'অনলাইন পাঠ্য উপকরণ ও লাইভ ক্লাস - শিক্ষার্থী পোর্টাল',
         activeMenu: 'student-lms',
         activeTab: 'lms',
         user: req.user,
-        student: await studentRepository.findByStudentIdCode(tenantId, req.user?.studentIdCode || 'RMSC-2026-0001'),
+        student,
         invoices: [],
         materials,
+        liveClasses: liveClasses || [],
+        liveSessions: liveClasses || [],
       });
     } catch (err) {
       next(err);

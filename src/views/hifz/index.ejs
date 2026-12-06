@@ -27,7 +27,7 @@
         <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
       </div>
       <div>
-        <h1 class="text-2xl font-bold text-slate-900"><%= __('nav.hifz_tracker') %></h1>
+        <h1 class="text-2xl font-bold text-slate-900 dark:text-white"><%= __('nav.hifz_tracker') %></h1>
         <p class="text-sm text-amber-800">
           কওমি মাদ্রাসা ও হিফজখানা দৈনিক ছবক, ছবকী ও মনজিল মনিটরিং পোর্টাল
         </p>
@@ -45,16 +45,16 @@
   </div>
 
   <!-- Selector Form -->
-  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+  <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm dark:bg-slate-900 dark:border-slate-800">
     <form action="/hifz" method="GET" class="grid grid-cols-1 sm:grid-cols-4 gap-4">
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ (Date)</label>
-        <input type="date" name="date" value="<%= date %>" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 dark:text-slate-300">তারিখ (Date)</label>
+        <input type="date" name="date" value="<%= date %>" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg dark:bg-slate-800/70 dark:border-slate-700">
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">হিফজ জামাত / হালকা</label>
-        <select name="classId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 dark:text-slate-300">হিফজ জামাত / হালকা</label>
+        <select name="classId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg dark:bg-slate-800/70 dark:border-slate-700">
           <% classes.forEach(c => { %>
             <option value="<%= c.id %>" <%= selectedClassId === c.id ? 'selected' : '' %>><%= locale === 'bn' ? c.nameBn : c.name %></option>
           <% }) %>
@@ -62,8 +62,8 @@
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-600 mb-1">শাখা / রুম</label>
-        <select name="sectionId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg">
+        <label class="block text-xs font-semibold text-slate-600 mb-1 dark:text-slate-300">শাখা / রুম</label>
+        <select name="sectionId" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg dark:bg-slate-800/70 dark:border-slate-700">
           <option value="">সকল হালকা (All Halqa)</option>
           <option value="sec-01">হালকা - ১ (উস্তাদ হাফেজ মাহমুদ)</option>
           <option value="sec-02">হালকা - ২ (উস্তাদ কারী ইব্রাহীম)</option>
@@ -79,7 +79,7 @@
   </div>
 
   <!-- Hifz Tracking Table -->
-  <form action="/hifz" method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+  <form action="/hifz" method="POST" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden dark:bg-slate-900 dark:border-slate-800">
     <input type="hidden" name="date" value="<%= date %>">
     <input type="hidden" name="classId" value="<%= selectedClassId %>">
     <input type="hidden" name="sectionId" value="<%= selectedSectionId || '' %>">
@@ -102,18 +102,18 @@
             <th class="py-3 px-4">উস্তাদের মূল্যায়ন ও নোটিশ</th>
           </tr>
         </thead>
-        <tbody class="divide-y divide-slate-100 text-slate-700">
+        <tbody class="divide-y divide-slate-100 text-slate-700 dark:divide-slate-800 dark:text-slate-200">
           <% if (sheet.students && sheet.students.length > 0) { %>
             <% sheet.students.forEach((s, idx) => { %>
               <tr class="hover:bg-amber-50/20 transition">
                 <input type="hidden" :name="`logs[${<%= idx %>}][studentId]`" x-model="logs[<%= idx %>].studentId">
 
-                <td class="py-3 px-4 font-mono font-bold text-slate-800">
+                <td class="py-3 px-4 font-mono font-bold text-slate-800 dark:text-slate-100">
                   <%= s.rollNumber %>
                 </td>
 
                 <td class="py-3 px-4">
-                  <div class="font-semibold text-slate-900 leading-tight">
+                  <div class="font-semibold text-slate-900 leading-tight dark:text-white">
                     <%= locale === 'bn' && s.fullNameBn ? s.fullNameBn : s.fullName %>
                   </div>
                   <div class="text-[11px] text-amber-700 mt-0.5">
@@ -127,15 +127,15 @@
                   <div class="grid grid-cols-3 gap-1 text-xs">
                     <div>
                       <span class="text-[10px] text-slate-400 block">পারা</span>
-                      <input type="number" :name="`logs[${<%= idx %>}][sabaqPara]`" x-model="logs[<%= idx %>].sabaqPara" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                      <input type="number" :name="`logs[${<%= idx %>}][sabaqPara]`" x-model="logs[<%= idx %>].sabaqPara" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700">
                     </div>
                     <div>
                       <span class="text-[10px] text-slate-400 block">পৃষ্ঠা</span>
-                      <input type="number" :name="`logs[${<%= idx %>}][sabaqPageNumber]`" x-model="logs[<%= idx %>].sabaqPageNumber" min="1" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                      <input type="number" :name="`logs[${<%= idx %>}][sabaqPageNumber]`" x-model="logs[<%= idx %>].sabaqPageNumber" min="1" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700">
                     </div>
                     <div>
                       <span class="text-[10px] text-slate-400 block">লাইন</span>
-                      <input type="number" :name="`logs[${<%= idx %>}][sabaqLinesCount]`" x-model="logs[<%= idx %>].sabaqLinesCount" min="1" max="16" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                      <input type="number" :name="`logs[${<%= idx %>}][sabaqLinesCount]`" x-model="logs[<%= idx %>].sabaqLinesCount" min="1" max="16" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700">
                     </div>
                   </div>
                   <div>
@@ -154,11 +154,11 @@
                   <div class="grid grid-cols-2 gap-1 text-xs">
                     <div>
                       <span class="text-[10px] text-slate-400 block">পারা নং</span>
-                      <input type="number" :name="`logs[${<%= idx %>}][sabqiPara]`" x-model="logs[<%= idx %>].sabqiPara" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                      <input type="number" :name="`logs[${<%= idx %>}][sabqiPara]`" x-model="logs[<%= idx %>].sabqiPara" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700">
                     </div>
                     <div>
                       <span class="text-[10px] text-slate-400 block">পৃষ্ঠা সংখ্যা</span>
-                      <input type="number" :name="`logs[${<%= idx %>}][sabqiPagesCount]`" x-model="logs[<%= idx %>].sabqiPagesCount" min="1" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                      <input type="number" :name="`logs[${<%= idx %>}][sabqiPagesCount]`" x-model="logs[<%= idx %>].sabqiPagesCount" min="1" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700">
                     </div>
                   </div>
                   <div>
@@ -177,11 +177,11 @@
                   <div class="grid grid-cols-2 gap-1 text-xs">
                     <div>
                       <span class="text-[10px] text-slate-400 block">পারা নং</span>
-                      <input type="number" :name="`logs[${<%= idx %>}][manzilParaNumber]`" x-model="logs[<%= idx %>].manzilParaNumber" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono">
+                      <input type="number" :name="`logs[${<%= idx %>}][manzilParaNumber]`" x-model="logs[<%= idx %>].manzilParaNumber" min="1" max="30" class="w-full text-xs p-1 rounded border border-slate-300 bg-white font-mono dark:bg-slate-900 dark:border-slate-700">
                     </div>
                     <div>
                       <span class="text-[10px] text-slate-400 block">পরিমাণ</span>
-                      <select :name="`logs[${<%= idx %>}][manzilQuarter]`" x-model="logs[<%= idx %>].manzilQuarter" class="w-full text-xs p-1 rounded border border-slate-300 bg-white">
+                      <select :name="`logs[${<%= idx %>}][manzilQuarter]`" x-model="logs[<%= idx %>].manzilQuarter" class="w-full text-xs p-1 rounded border border-slate-300 bg-white dark:bg-slate-900 dark:border-slate-700">
                         <option value="Rub (১/৪ পারা)">১/৪ পারা</option>
                         <option value="Nisf (১/২ পারা)">১/২ পারা</option>
                         <option value="Full Para">সম্পূর্ণ ১ পারা</option>
@@ -202,8 +202,8 @@
 
                 <!-- Remarks & SMS Toggle -->
                 <td class="py-3 px-4 space-y-2">
-                  <textarea :name="`logs[${<%= idx %>}][remarks]`" x-model="logs[<%= idx %>].remarks" rows="2" placeholder="তাজবীদ ও মাখরাজ সংক্রান্ত মন্তব্য..." class="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white"></textarea>
-                  <label class="flex items-center space-x-1.5 text-xs text-slate-600 cursor-pointer">
+                  <textarea :name="`logs[${<%= idx %>}][remarks]`" x-model="logs[<%= idx %>].remarks" rows="2" placeholder="তাজবীদ ও মাখরাজ সংক্রান্ত মন্তব্য..." class="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white dark:bg-slate-900 dark:border-slate-800"></textarea>
+                  <label class="flex items-center space-x-1.5 text-xs text-slate-600 cursor-pointer dark:text-slate-300">
                     <input type="checkbox" :name="`logs[${<%= idx %>}][isParentNotified]`" x-model="logs[<%= idx %>].isParentNotified" class="rounded text-amber-600 focus:ring-amber-500">
                     <span>অভিভাবককে এসএমএস পাঠান</span>
                   </label>

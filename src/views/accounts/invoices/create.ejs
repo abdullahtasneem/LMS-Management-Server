@@ -21,13 +21,13 @@
 }">
 
   <!-- Mode Selector Tabs -->
-  <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+  <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
     <div>
-      <h1 class="text-2xl font-bold text-slate-900">ইনভয়েস জেনারেশন পোর্টাল</h1>
-      <p class="text-xs text-slate-500">একক শিক্ষার্থী অথবা শ্রেণিভিত্তিক স্বয়ংক্রিয় মাসিক বিলিং</p>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">ইনভয়েস জেনারেশন পোর্টাল</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">একক শিক্ষার্থী অথবা শ্রেণিভিত্তিক স্বয়ংক্রিয় মাসিক বিলিং</p>
     </div>
 
-    <div class="flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+    <div class="flex rounded-xl bg-slate-100 p-1 border border-slate-200 text-xs font-semibold dark:bg-slate-800 dark:border-slate-800">
       <button type="button" @click="mode = 'bulk'" :class="mode === 'bulk' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600'" class="px-4 py-2 rounded-lg transition">
         শ্রেণিভিত্তিক এককালীন জেনারেশন (Bulk)
       </button>
@@ -38,7 +38,7 @@
   </div>
 
   <!-- 1. BULK GENERATOR FORM -->
-  <div x-show="mode === 'bulk'" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+  <div x-show="mode === 'bulk'" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6 dark:bg-slate-900 dark:border-slate-800">
     <div class="flex items-center space-x-3 text-indigo-800 font-bold border-b pb-3">
       <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
       <h2>শ্রেণির সকল শিক্ষার্থীর জন্য স্বয়ংক্রিয় মাসিক ইনভয়েস তৈরি</h2>
@@ -47,8 +47,8 @@
     <form action="/accounts/invoices/bulk-generate" method="POST" class="space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">শ্রেণি / মারহালা নির্বাচন *</label>
-          <select name="classId" required class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শ্রেণি / মারহালা নির্বাচন *</label>
+          <select name="classId" required class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700">
             <% classes.forEach(c => { %>
               <option value="<%= c.id %>"><%= locale === 'bn' ? c.nameBn : c.name %></option>
             <% }) %>
@@ -56,8 +56,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">বিলিং মাস (Month) *</label>
-          <select name="month" required class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">বিলিং মাস (Month) *</label>
+          <select name="month" required class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700">
             <% for (let m = 1; m <= 12; m++) { %>
               <option value="<%= m %>" <%= m === (new Date().getMonth() + 1) ? 'selected' : '' %>>
                 <%= m %> - <%= new Date(2026, m - 1, 1).toLocaleString('default', { month: 'long' }) %>
@@ -67,13 +67,13 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">শিক্ষাবর্ষ (Year) *</label>
-          <input type="number" name="year" value="<%= new Date().getFullYear() %>" required class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শিক্ষাবর্ষ (Year) *</label>
+          <input type="number" name="year" value="<%= new Date().getFullYear() %>" required class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700">
         </div>
       </div>
 
-      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-        <div class="font-bold text-slate-800">স্বয়ংক্রিয় রুলস (Automated Rules):</div>
+      <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1 dark:bg-slate-800/70 dark:border-slate-800 dark:text-slate-300">
+        <div class="font-bold text-slate-800 dark:text-slate-100">স্বয়ংক্রিয় রুলস (Automated Rules):</div>
         <p>• প্রতিটি শিক্ষার্থীর ক্ষেত্রে প্রতিষ্ঠান নির্ধারিত ফি স্ট্রাকচার প্রযোজ্য হবে।</p>
         <p>• কোনো শিক্ষার্থীর পূর্বনির্ধারিত মেধাবৃত্তি বা ছাড় (Waiver) থাকলে তা স্বয়ংক্রিয়ভাবে বাদ যাবে।</p>
         <p>• ইনভয়েসের নির্ধারিত পরিশোধ তারিখ (Due Date) চলতি মাসের ১৫ তারিখ ধার্য হবে।</p>
@@ -88,7 +88,7 @@
   </div>
 
   <!-- 2. SINGLE INVOICE FORM -->
-  <div x-show="mode === 'single'" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+  <div x-show="mode === 'single'" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6 dark:bg-slate-900 dark:border-slate-800">
     <div class="flex items-center space-x-3 text-indigo-800 font-bold border-b pb-3">
       <svg class="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
       <h2>নির্দিষ্ট শিক্ষার্থীর জন্য কাস্টম ইনভয়েস তৈরি</h2>
@@ -97,29 +97,29 @@
     <form action="/accounts/invoices" method="POST" class="space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">শিক্ষার্থীর আইডি কোড *</label>
-          <input type="text" name="studentIdCode" required placeholder="e.g. RMSC-2026-0001" value="<%= typeof studentIdCode !== 'undefined' && studentIdCode ? studentIdCode : 'RMSC-2026-0001' %>" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 font-mono">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">শিক্ষার্থীর আইডি কোড *</label>
+          <input type="text" name="studentIdCode" required placeholder="e.g. RMSC-2026-0001" value="<%= typeof studentIdCode !== 'undefined' && studentIdCode ? studentIdCode : 'RMSC-2026-0001' %>" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 font-mono dark:border-slate-700">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">ইনভয়েসের শিরোনাম *</label>
-          <input type="text" name="title" required value="Custom Tuition & Lab Fee" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">ইনভয়েসের শিরোনাম *</label>
+          <input type="text" name="title" required value="Custom Tuition & Lab Fee" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700">
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1">পরিশোধের শেষ তারিখ (Due Date) *</label>
-          <input type="date" name="dueDate" required value="<%= new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0] %>" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300">
+          <label class="block text-xs font-semibold text-slate-700 mb-1 dark:text-slate-200">পরিশোধের শেষ তারিখ (Due Date) *</label>
+          <input type="date" name="dueDate" required value="<%= new Date(Date.now() + 10 * 86400000).toISOString().split('T')[0] %>" class="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 dark:border-slate-700">
         </div>
       </div>
 
       <!-- Dynamic Fee Head Line Items -->
       <div class="space-y-3">
-        <label class="block text-xs font-semibold text-slate-700">ফি আইটেম ও পরিমাণসমূহ (Fee Breakdown)</label>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200">ফি আইটেম ও পরিমাণসমূহ (Fee Breakdown)</label>
         
         <template x-for="(it, idx) in items" :key="idx">
           <div class="flex items-center space-x-3">
-            <input type="text" :name="`items[${idx}][title]`" x-model="it.title" placeholder="ফি খাতের নাম..." required class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300">
-            <input type="number" :name="`items[${idx}][amount]`" x-model="it.amount" placeholder="পরিমাণ (BDT)" required class="w-36 px-3 py-2 text-sm rounded-lg border border-slate-300 font-mono text-right">
+            <input type="text" :name="`items[${idx}][title]`" x-model="it.title" placeholder="ফি খাতের নাম..." required class="flex-1 px-3 py-2 text-sm rounded-lg border border-slate-300 dark:border-slate-700">
+            <input type="number" :name="`items[${idx}][amount]`" x-model="it.amount" placeholder="পরিমাণ (BDT)" required class="w-36 px-3 py-2 text-sm rounded-lg border border-slate-300 font-mono text-right dark:border-slate-700">
             <button type="button" @click="removeItem(idx)" class="p-2 text-rose-500 hover:bg-rose-50 rounded-lg">✕</button>
           </div>
         </template>
@@ -130,17 +130,17 @@
       </div>
 
       <!-- Calculations Card -->
-      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-3 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 grid grid-cols-3 gap-4 text-xs dark:bg-slate-800/70 dark:border-slate-800">
         <div>
-          <span class="text-slate-500 block">সাবটোটাল:</span>
-          <span class="text-base font-bold font-mono text-slate-800">৳ <span x-text="subtotal"></span></span>
+          <span class="text-slate-500 block dark:text-slate-400">সাবটোটাল:</span>
+          <span class="text-base font-bold font-mono text-slate-800 dark:text-slate-100">৳ <span x-text="subtotal"></span></span>
         </div>
         <div>
-          <label class="text-slate-500 block mb-0.5">মওকুফ / ছাড় (Waiver):</label>
-          <input type="number" name="waiverAmount" x-model="waiverAmount" min="0" class="w-28 text-xs p-1 rounded border border-slate-300 font-mono">
+          <label class="text-slate-500 block mb-0.5 dark:text-slate-400">মওকুফ / ছাড় (Waiver):</label>
+          <input type="number" name="waiverAmount" x-model="waiverAmount" min="0" class="w-28 text-xs p-1 rounded border border-slate-300 font-mono dark:border-slate-700">
         </div>
         <div>
-          <span class="text-slate-500 block">সর্বমোট প্রদেয়:</span>
+          <span class="text-slate-500 block dark:text-slate-400">সর্বমোট প্রদেয়:</span>
           <span class="text-lg font-bold font-mono text-emerald-700">৳ <span x-text="totalAmount"></span></span>
         </div>
       </div>

@@ -1,0 +1,485 @@
+<%
+  const hasPerm = typeof can === 'function' ? can : () => true;
+  const hasModule = typeof hasFeature === 'function' ? hasFeature : () => true;
+  const _role = (typeof currentUser !== 'undefined' && currentUser && currentUser.role) ? String(currentUser.role).toUpperCase() : 'INSTITUTE_ADMIN';
+  const _isTeacher = _role === 'TEACHER';
+  const _isStudent = _role === 'STUDENT';
+  const _isGuardian = (_role === 'PARENT' || _role === 'GUARDIAN');
+  const _isAdminStaff = !_isTeacher && !_isStudent && !_isGuardian;
+  const _isBn = (typeof locale === 'undefined' || locale !== 'en');
+%>
+
+<div class="py-5 px-3 flex flex-col min-h-full">
+
+  <!-- Institution Brand Identity -->
+  <div class="px-3 pb-4 mb-2 flex items-center gap-3 border-b border-slate-200 dark:border-slate-800">
+    <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
+      <%= (typeof tenant !== 'undefined' && tenant && tenant.code) ? tenant.code.substring(0, 2) : 'RX' %>
+    </div>
+    <div class="min-w-0 flex-1">
+      <h2 class="text-sm font-semibold text-slate-900 dark:text-white truncate">
+        <%= (typeof tenant !== 'undefined' && tenant) ? (_isBn && tenant.nameBn ? tenant.nameBn : tenant.name) : 'RizeX EduCloud' %>
+      </h2>
+      <div class="flex items-center gap-1.5 mt-0.5">
+        <span class="inline-block px-1.5 py-0.5 text-[10px] font-semibold rounded bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+          <%= (typeof tenant !== 'undefined' && tenant && tenant.code) ? tenant.code : 'PORTAL' %>
+        </span>
+        <span class="text-[10px] text-slate-400 dark:text-slate-500 font-medium truncate"><%= _role %></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Sections -->
+  <nav class="flex-1 space-y-1" aria-label="Sidebar Navigation">
+
+    <% if (_isTeacher) { %>
+      <!-- TEACHER PORTAL NAVIGATION -->
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-4 mb-2">
+        <%= _isBn ? 'মূল মেনু (Main)' : 'MAIN' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/teacher',
+        label: _isBn ? 'শিক্ষক ড্যাশবোর্ড' : 'Teacher Dashboard',
+        matchPrefixes: ['/teacher', '/teacher/dashboard'],
+        excludePrefixes: ['/teacher/classes', '/teacher/attendance', '/teacher/marks', '/teacher/lms'],
+        exact: true,
+        activeMenuKey: 'teacher-dashboard',
+        iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'
+      }) %>
+
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= _isBn ? 'একাডেমিক (Academics)' : 'ACADEMICS' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/teacher/classes',
+        label: _isBn ? 'আমার ক্লাসসমূহ' : 'My Classes',
+        iconPath: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/attendance',
+        label: __('nav.attendance'),
+        matchPrefixes: ['/attendance', '/teacher/attendance'],
+        iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/lms',
+        label: _isBn ? 'মিনি LMS ও ক্লাসরুম' : 'LMS & Materials',
+        matchPrefixes: ['/lms', '/teacher/lms'],
+        excludePrefixes: ['/lms/live-classes', '/teacher/lms/live-classes'],
+        iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/teacher/lms/live-classes',
+        label: _isBn ? 'লাইভ ক্লাসরুম (Live Class)' : 'Live Online Classroom',
+        matchPrefixes: ['/teacher/lms/live-classes', '/lms/live-classes', '/classroom/live'],
+        iconPath: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'
+      }) %>
+
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= _isBn ? 'পরীক্ষা ও এআই (Exams)' : 'EXAMS & DOCUMENTS' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/examinations',
+        label: __('nav.examinations'),
+        matchPrefixes: ['/examinations', '/exams', '/teacher/marks'],
+        iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/ai-generator',
+        label: _isBn ? 'AI প্রশ্ন ও লেসন প্ল্যান' : 'AI Lesson & Exam Tools',
+        iconPath: 'M13 10V3L4 14h7v7l9-11h-7z'
+      }) %>
+
+    <% } else if (_isStudent) { %>
+      <!-- STUDENT PORTAL NAVIGATION -->
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-4 mb-2">
+        <%= _isBn ? 'মূল মেনু (Main)' : 'MAIN' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/student',
+        label: _isBn ? 'শিক্ষার্থী ড্যাশবোর্ড' : 'Student Dashboard',
+        matchPrefixes: ['/student', '/student/portal', '/student/dashboard'],
+        excludePrefixes: ['/student/routine', '/student/results', '/student/fees', '/student/lms'],
+        exact: true,
+        iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'
+      }) %>
+
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= _isBn ? 'একাডেমিক (Academics)' : 'ACADEMICS' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/student/routine',
+        label: _isBn ? 'ক্লাস রুটিন' : 'Class Routine',
+        iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/student/lms',
+        label: _isBn ? 'লাইভ ক্লাস ও লেকচার' : 'Live Classes & LMS',
+        matchPrefixes: ['/student/lms', '/lms', '/classroom/live'],
+        iconPath: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/student/results',
+        label: _isBn ? 'পরীক্ষার ফলাফল' : 'Exam Results',
+        iconPath: 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'
+      }) %>
+
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= _isBn ? 'ফি ও অর্থায়ন (Finance)' : 'FINANCE & HR' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/student/fees',
+        label: _isBn ? 'বেতন ও ফি লেজার' : 'Fee Ledger & Pay',
+        matchPrefixes: ['/student/fees', '/payment'],
+        iconPath: 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z'
+      }) %>
+
+    <% } else if (_isGuardian) { %>
+      <!-- GUARDIAN / PARENT PORTAL NAVIGATION -->
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-4 mb-2">
+        <%= _isBn ? 'মূল মেনু (Main)' : 'MAIN' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/guardian',
+        label: _isBn ? 'অভিভাবক ড্যাশবোর্ড' : 'Guardian Dashboard',
+        matchPrefixes: ['/guardian', '/guardian/portal', '/guardian/dashboard'],
+        exact: true,
+        iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'
+      }) %>
+
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= _isBn ? 'শিক্ষার্থী অগ্রগতি (Academics)' : 'ACADEMICS' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/student/routine',
+        label: _isBn ? 'সন্তানের ক্লাস রুটিন' : 'Class Routine',
+        iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/examinations',
+        label: _isBn ? 'পরীক্ষার রেজাল্ট ও মার্কশিট' : 'Results & Marksheet',
+        iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2'
+      }) %>
+
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= _isBn ? 'ফি ও নিরাপত্তা (Finance & Gatepass)' : 'FINANCE & COMMUNICATION' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/payment',
+        label: _isBn ? 'অনলাইন ফি পেমেন্ট' : 'Online Fee Payment',
+        iconPath: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+      }) %>
+      <%- include('./sidebarLink', {
+        href: '/gatepass',
+        label: _isBn ? 'স্মার্ট গেট পাস (OTP)' : 'Smart Gatepass (OTP)',
+        iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
+      }) %>
+
+    <% } else { %>
+      <!-- INSTITUTE ADMIN / STAFF UNIFIED NAVIGATION -->
+
+      <!-- Section 1: MAIN -->
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-4 mb-2">
+        <%= _isBn ? 'মূল মেনু (Main)' : 'MAIN' %>
+      </div>
+      <%- include('./sidebarLink', {
+        href: '/',
+        label: __('nav.dashboard'),
+        matchPrefixes: ['/', '/admin', '/admin/dashboard'],
+        exact: true,
+        activeMenuKey: 'dashboard',
+        iconPath: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'
+      }) %>
+
+      <!-- Section 2: ACADEMICS -->
+      <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+        <%= __('nav.academic') %>
+      </div>
+
+      <% if (hasPerm('students.view')) { %>
+        <%- include('./sidebarLink', {
+          href: '/students',
+          label: __('nav.students'),
+          matchPrefixes: ['/students', '/admin/students'],
+          excludePrefixes: ['/students/admission', '/admin/students/admission'],
+          iconPath: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z'
+        }) %>
+      <% } %>
+
+      <% if (hasPerm('students.create')) { %>
+        <%- include('./sidebarLink', {
+          href: '/students/admission',
+          label: __('nav.admissions'),
+          matchPrefixes: ['/students/admission', '/admin/students/admission'],
+          iconPath: 'M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z'
+        }) %>
+      <% } %>
+
+      <% if (hasPerm('attendance.view')) { %>
+        <%- include('./sidebarLink', {
+          href: '/attendance',
+          label: __('nav.attendance'),
+          iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'
+        }) %>
+      <% } %>
+
+      <% if (typeof tenant !== 'undefined' && tenant && (tenant.instituteType === 'QAWMI_MADRASA' || tenant.instituteType === 'ALIA_MADRASA') && (typeof typeConfig === 'undefined' || typeConfig.hasHifz || hasModule('MODULE_HIFZ_DAILY_TRACKER'))) { %>
+        <%- include('./sidebarLink', {
+          href: '/hifz',
+          label: __('nav.hifz_tracker'),
+          iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
+        }) %>
+      <% } %>
+
+      <% if (hasPerm('academic.view')) { %>
+        <% if (typeof tenant !== 'undefined' && tenant && tenant.instituteType === 'UNIVERSITY') { %>
+          <%- include('./sidebarLink', {
+            href: '/academic/classes',
+            label: _isBn ? 'বিভাগ ও সেমিস্টার (OBE)' : 'Departments & Semesters',
+            iconPath: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'
+          }) %>
+        <% } else { %>
+          <%- include('./sidebarLink', {
+            href: '/academic/classes',
+            label: (typeof tenantTerm === 'function' ? tenantTerm('class', __('nav.classes')) : __('nav.classes')) + ' ও ' + (typeof tenantTerm === 'function' ? tenantTerm('section', 'শাখা') : 'শাখা'),
+            iconPath: 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10'
+          }) %>
+          <%- include('./sidebarLink', {
+            href: '/academic/subjects',
+            label: typeof tenantTerm === 'function' ? tenantTerm('subject', __('nav.subjects')) : __('nav.subjects'),
+            iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
+          }) %>
+        <% } %>
+      <% } %>
+
+      <% if (hasPerm('lms.view') && hasModule('MODULE_LMS')) { %>
+        <%- include('./sidebarLink', {
+          href: '/lms',
+          label: _isBn ? 'মিনি LMS ও লেকচার' : 'Mini LMS & Materials',
+          matchPrefixes: ['/lms'],
+          excludePrefixes: ['/lms/live-classes'],
+          iconPath: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'
+        }) %>
+        <%- include('./sidebarLink', {
+          href: '/admin/lms/live-classes',
+          label: _isBn ? 'লাইভ অনলাইন ক্লাসরুম' : 'Live Online Classroom',
+          matchPrefixes: ['/admin/lms/live-classes', '/teacher/lms/live-classes', '/lms/live-classes', '/classroom/live'],
+          iconPath: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z'
+        }) %>
+      <% } %>
+
+      <!-- Section 3: EXAMS & DOCUMENTS (Unified Documents & ID Card Center) -->
+      <% if ((hasPerm('exams.view') && hasModule('MODULE_EXAMINATION_RESULTS')) || hasPerm('settings.manage') || (hasPerm('exams.manage') && hasModule('MODULE_AI_GENERATOR'))) { %>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+          <%= _isBn ? 'পরীক্ষা ও ডকুমেন্টস (Exams & Docs)' : 'EXAMS & DOCUMENTS' %>
+        </div>
+
+        <% if (hasPerm('exams.view') && hasModule('MODULE_EXAMINATION_RESULTS')) { %>
+          <%- include('./sidebarLink', {
+            href: '/examinations',
+            label: __('nav.examinations'),
+            matchPrefixes: ['/examinations', '/exams'],
+            iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('exams.manage') && hasModule('MODULE_AI_GENERATOR')) { %>
+          <%- include('./sidebarLink', {
+            href: '/ai-generator',
+            label: _isBn ? 'AI প্রশ্ন ও লেসন প্ল্যান' : 'AI Question & Lesson Plan',
+            iconPath: 'M13 10V3L4 14h7v7l9-11h-7z'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('settings.manage')) { %>
+          <%- include('./sidebarLink', {
+            href: '/admin/documents',
+            label: _isBn ? 'ডকুমেন্ট ও আইডি কার্ড' : 'Documents & ID Cards',
+            matchPrefixes: ['/admin/documents', '/settings/document', '/settings/receipt', '/admin/id-cards', '/id-cards'],
+            activeMenuKey: 'admin-documents',
+            iconPath: 'M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2'
+          }) %>
+        <% } %>
+      <% } %>
+
+      <!-- Section 4: FINANCE & HR -->
+      <% if (hasPerm('fees.view') || hasPerm('accounts.view') || hasPerm('payroll.view') || hasPerm('hr.view') || hasPerm('hr.manage')) { %>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+          <%= _isBn ? 'হিসাব ও এইচআর (Finance & HR)' : 'FINANCE & HR' %>
+        </div>
+
+        <% if (hasPerm('fees.view') && hasModule('MODULE_FEES_COLLECTION')) { %>
+          <%- include('./sidebarLink', {
+            href: '/accounts/invoices',
+            label: _isBn ? 'ফি আদায় ও ইনভয়েস' : 'Fee Collection & Invoices',
+            matchPrefixes: ['/accounts/invoices', '/admin/accounts/invoices'],
+            iconPath: 'M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('fees.manage') && hasModule('MODULE_FEES_COLLECTION')) { %>
+          <%- include('./sidebarLink', {
+            href: '/admin/accounts/fee-structure',
+            label: _isBn ? 'ফি কাঠামো ও রেট' : 'Fee Structure & Waivers',
+            matchPrefixes: ['/admin/accounts/fee-structure', '/accounts/fee-structure'],
+            iconPath: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('accounts.view')) { %>
+          <%- include('./sidebarLink', {
+            href: '/accounts/expenses',
+            label: _isBn ? 'দৈনিক খরচ ও ভাউচার' : 'Daily Expenses',
+            matchPrefixes: ['/accounts/expenses', '/admin/accounts/expenses'],
+            iconPath: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'
+          }) %>
+          <%- include('./sidebarLink', {
+            href: '/accounts/balance-sheet',
+            label: _isBn ? 'ব্যালেন্স শিট' : 'Balance Sheet',
+            matchPrefixes: ['/accounts/balance-sheet', '/admin/accounts/balance-sheet'],
+            iconPath: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('payroll.view') && hasModule('MODULE_STAFF_PAYROLL')) { %>
+          <%- include('./sidebarLink', {
+            href: '/accounts/payroll',
+            label: _isBn ? 'বেতন ও পেরোল' : 'Staff Payroll',
+            matchPrefixes: ['/accounts/payroll', '/admin/accounts/payroll'],
+            iconPath: 'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('hr.view') || hasPerm('hr.manage')) { %>
+          <%- include('./sidebarLink', {
+            href: '/admin/hr',
+            label: _isBn ? 'স্টাফ ও শিক্ষক তালিকা' : 'Staff Directory',
+            matchPrefixes: ['/admin/hr', '/admin/hr/staff', '/hr'],
+            excludePrefixes: ['/admin/hr/attendance', '/admin/hr/leaves', '/hr/attendance', '/hr/leaves'],
+            excludeQueryKeys: ['tab'],
+            iconPath: 'M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z'
+          }) %>
+          <%- include('./sidebarLink', {
+            href: '/admin/hr/attendance',
+            label: _isBn ? 'স্টাফ হাজিরা (HR)' : 'Staff Attendance',
+            matchPrefixes: ['/admin/hr/attendance', '/hr/attendance'],
+            iconPath: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
+          }) %>
+          <%- include('./sidebarLink', {
+            href: '/admin/hr/leaves',
+            label: _isBn ? 'ছুটি ব্যবস্থাপনা' : 'Leave Management',
+            matchPrefixes: ['/admin/hr/leaves', '/hr/leaves'],
+            iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
+          }) %>
+        <% } %>
+      <% } %>
+
+      <!-- Section 5: COMMUNICATION -->
+      <% if ((hasPerm('communication.view') && hasModule('MODULE_SMS_GATEWAY')) || (hasPerm('attendance.view') && hasModule('MODULE_GATEPASS'))) { %>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+          <%= _isBn ? 'যোগাযোগ ও নিরাপত্তা (Communication)' : 'COMMUNICATION' %>
+        </div>
+
+        <% if (hasPerm('communication.view') && hasModule('MODULE_SMS_GATEWAY')) { %>
+          <%- include('./sidebarLink', {
+            href: '/settings/communication',
+            label: _isBn ? 'SMS, WhatsApp ও n8n' : 'SMS, WhatsApp & n8n',
+            matchPrefixes: ['/settings/communication', '/communication'],
+            iconPath: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'
+          }) %>
+        <% } %>
+
+        <% if (hasPerm('attendance.view') && hasModule('MODULE_GATEPASS')) { %>
+          <%- include('./sidebarLink', {
+            href: '/gatepass',
+            label: _isBn ? 'স্মার্ট গেট পাস (OTP)' : 'Smart Gatepass (OTP)',
+            iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
+          }) %>
+        <% } %>
+      <% } %>
+
+      <!-- Section 6: SYSTEM SETTINGS -->
+      <% if (hasPerm('settings.manage')) { %>
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 px-3 mt-5 mb-2">
+          <%= _isBn ? 'সিস্টেম সেটিংস (Settings)' : 'SYSTEM SETTINGS' %>
+        </div>
+
+        <%- include('./sidebarLink', {
+          href: '/admin/hr/staff?tab=ADMINS',
+          label: _isBn ? 'রোল ও সাব-অ্যাডমিন (HR)' : 'Roles & Sub-Admins (HR)',
+          matchPrefixes: ['/admin/hr/staff', '/admin/staff-users'],
+          matchQuery: { tab: 'ADMINS' },
+          iconPath: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197'
+        }) %>
+
+        <%- include('./sidebarLink', {
+          href: '/settings/permissions',
+          label: _isBn ? 'রোল পারমিশন মেট্রিক্স' : 'Role Permission Matrix',
+          matchPrefixes: ['/settings/permissions', '/settings/permission'],
+          iconPath: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z'
+        }) %>
+
+        <%- include('./sidebarLink', {
+          href: '/settings/cms',
+          label: _isBn ? 'পাবলিক ওয়েবসাইট CMS' : 'Public Website CMS',
+          iconPath: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9'
+        }) %>
+      <% } %>
+
+      <%- include('./sidebarLink', {
+        href: '/site',
+        target: '_blank',
+        label: _isBn ? 'লাইভ ওয়েবসাইট দেখুন' : 'View Live Website',
+        iconPath: 'M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14'
+      }) %>
+
+    <% } %>
+
+  </nav>
+
+  <!-- Bottom Tenant Switcher (Admin/Demo convenience) & Account Card -->
+  <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+    <% if (_isAdminStaff) { %>
+      <div class="px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs">
+        <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+          <%= _isBn ? 'প্রতিষ্ঠান পরিবর্তন' : 'Switch Tenant' %>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <a href="/?tenant=school" class="py-1 px-2 rounded text-center font-medium transition <%= (typeof tenant !== 'undefined' && tenant && tenant.code === 'RMSC') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">School</a>
+          <a href="/?tenant=college" class="py-1 px-2 rounded text-center font-medium transition <%= (typeof tenant !== 'undefined' && tenant && tenant.code === 'RIC') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">College</a>
+          <a href="/?tenant=aliamadrasa" class="py-1 px-2 rounded text-center font-medium transition <%= (typeof tenant !== 'undefined' && tenant && tenant.code === 'AHAM') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">Alia Mad.</a>
+          <a href="/?tenant=qawmi" class="py-1 px-2 rounded text-center font-medium transition <%= (typeof tenant !== 'undefined' && tenant && tenant.code === 'JIDU') ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 font-semibold' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white' %>">Qawmi</a>
+        </div>
+        <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'SUPER_ADMIN') { %>
+          <div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700/60 flex items-center justify-between">
+            <span class="text-[11px] text-slate-400 dark:text-slate-500">Platform</span>
+            <a href="/super-admin" class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">Super Admin →</a>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+      <div class="px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-slate-800 dark:text-slate-200 truncate"><%= currentUser.fullNameBn || currentUser.fullName %></div>
+          <div class="text-[10px] font-mono text-slate-500 dark:text-slate-400 truncate"><%= currentUser.role %></div>
+        </div>
+        <a href="/auth/logout" title="<%= _isBn ? 'লগআউট' : 'Sign Out' %>"
+           class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+        </a>
+      </div>
+    <% } else { %>
+      <a href="/auth/login" class="w-full py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs flex items-center justify-center gap-2 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
+        </svg>
+        <span><%= _isBn ? 'লগইন করুন (Sign In)' : 'Sign In' %></span>
+      </a>
+    <% } %>
+  </div>
+
+</div>

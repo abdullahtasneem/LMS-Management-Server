@@ -89,29 +89,29 @@
       <!-- Credential Breakdown Grid -->
       <div class="grid grid-cols-2 gap-3 text-xs">
         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[11px]">পদবি (Designation):</span>
+          <span class="text-slate-500 block text-[11px] dark:text-slate-400">পদবি (Designation):</span>
           <span class="font-semibold text-slate-200"><%= staff.designationBn || staff.designation %></span>
         </div>
         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[11px]">বিভাগ / বিষয় (Department):</span>
+          <span class="text-slate-500 block text-[11px] dark:text-slate-400">বিভাগ / বিষয় (Department):</span>
           <span class="font-semibold text-slate-200"><%= staff.department || 'সাধারণ' %></span>
         </div>
         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[11px]">চাকরির ধরন (Type):</span>
+          <span class="text-slate-500 block text-[11px] dark:text-slate-400">চাকরির ধরন (Type):</span>
           <span class="font-semibold text-slate-200">
             <%= staff.employmentType === 'PERMANENT' ? 'স্থায়ী (Permanent)' : staff.employmentType === 'PART_TIME' ? 'খণ্ডকালীন (Part-Time)' : 'চুক্তিভিত্তিক' %>
           </span>
         </div>
         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[11px]">রক্তের গ্রুপ (Blood Group):</span>
+          <span class="text-slate-500 block text-[11px] dark:text-slate-400">রক্তের গ্রুপ (Blood Group):</span>
           <span class="font-bold text-rose-400 font-mono"><%= (staff.bloodGroup || 'B+').replace('_POSITIVE', '+').replace('_NEGATIVE', '-') %></span>
         </div>
         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[11px]">যোগদানের তারিখ:</span>
+          <span class="text-slate-500 block text-[11px] dark:text-slate-400">যোগদানের তারিখ:</span>
           <span class="font-mono text-slate-300"><%= new Date(staff.joiningDate).toLocaleDateString('bn-BD') %></span>
         </div>
         <div class="bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-          <span class="text-slate-500 block text-[11px]">বর্তমান অবস্থা (Status):</span>
+          <span class="text-slate-500 block text-[11px] dark:text-slate-400">বর্তমান অবস্থা (Status):</span>
           <span class="inline-flex items-center gap-1 font-bold <%= staff.status === 'ACTIVE' ? 'text-emerald-400' : 'text-amber-400' %>">
             <span class="w-1.5 h-1.5 rounded-full <%= staff.status === 'ACTIVE' ? 'bg-emerald-400' : 'bg-amber-400' %>"></span>
             <%= staff.status === 'ACTIVE' ? 'সক্রিয় কর্মরত' : staff.status %>
@@ -120,7 +120,7 @@
       </div>
 
       <!-- Live Digital Security Stamp -->
-      <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500">
+      <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
         <div class="flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"></span>
           <span>অনলাইন ডাটাবেজের সাথে সরাসরি যাচাইকৃত</span>
@@ -131,7 +131,7 @@
     </div>
 
     <!-- Footer Security Notice -->
-    <div class="p-4 bg-slate-950 text-center border-t border-slate-800 text-[11px] text-slate-500">
+    <div class="p-4 bg-slate-950 text-center border-t border-slate-800 text-[11px] text-slate-500 dark:text-slate-400">
       RizeX Cloud Security Verified • বাংলাদেশ জাতীয় শিক্ষা কোড সুরক্ষিত
     </div>
 

@@ -268,7 +268,7 @@
     <div class="xl:col-span-6 space-y-5">
 
       <!-- Sub-Navigation Tabs -->
-      <div class="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex gap-1.5">
+      <div class="bg-white rounded-2xl p-1.5 border border-slate-200 shadow-sm flex gap-1.5 dark:bg-slate-900 dark:border-slate-800">
         <button
           type="button"
           @click="activeControlTab = 'design'"
@@ -298,11 +298,11 @@
       <!-- TAB A: 4 TEMPLATE GALLERY & DYNAMIC COLOR PALETTES -->
       <div x-show="activeControlTab === 'design'" class="space-y-5">
         <!-- Template Gallery -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
           <div class="flex items-center justify-between">
             <div>
-              <h2 class="text-sm font-bold text-slate-900">৪টি প্রফেশনাল CR80 টেমপ্লেট</h2>
-              <p class="text-xs text-slate-500">যেকোনো ডিজাইনে ক্লিক করে তাৎক্ষণিক প্রিভিউ দেখুন</p>
+              <h2 class="text-sm font-bold text-slate-900 dark:text-white">৪টি প্রফেশনাল CR80 টেমপ্লেট</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">যেকোনো ডিজাইনে ক্লিক করে তাৎক্ষণিক প্রিভিউ দেখুন</p>
             </div>
             <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-mono text-[10px] font-bold" x-text="cfg.selectedTemplate"></span>
           </div>
@@ -315,9 +315,9 @@
               :class="cfg.selectedTemplate === 'TEMPLATE_1_CURVED' ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'"
               class="text-left p-3.5 rounded-2xl border transition flex gap-3 items-start group"
             >
-              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm relative">
+              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm relative dark:bg-slate-900 dark:border-slate-800">
                 <div class="h-3.5 bg-[#7A2021] rounded-b-xl"></div>
-                <div class="w-5 h-6 mx-auto mt-1.5 rounded border-2 border-[#0B1B4D] bg-slate-100"></div>
+                <div class="w-5 h-6 mx-auto mt-1.5 rounded border-2 border-[#0B1B4D] bg-slate-100 dark:bg-slate-800"></div>
                 <div class="w-7 h-1 mx-auto mt-1 rounded bg-[#7A2021]"></div>
                 <div class="space-y-0.5 px-2 mt-1">
                   <div class="h-0.5 bg-slate-200"></div>
@@ -327,8 +327,8 @@
               </div>
               <div class="min-w-0">
                 <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-800">Template 1</span>
-                <h4 class="text-xs font-bold text-slate-900 mt-1">Classic Curved Crest</h4>
-                <p class="text-[10px] text-slate-500 leading-snug mt-0.5">আর্চড হেডার উইংস, রোটেটেড লেবেল ও কার্ভড নেভি ফুটার।</p>
+                <h4 class="text-xs font-bold text-slate-900 mt-1 dark:text-white">Classic Curved Crest</h4>
+                <p class="text-[10px] text-slate-500 leading-snug mt-0.5 dark:text-slate-400">আর্চড হেডার উইংস, রোটেটেড লেবেল ও কার্ভড নেভি ফুটার।</p>
               </div>
             </button>
 
@@ -339,20 +339,20 @@
               :class="cfg.selectedTemplate === 'TEMPLATE_2_DUAL_WAVE' ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'"
               class="text-left p-3.5 rounded-2xl border transition flex gap-3 items-start group"
             >
-              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm relative">
+              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm relative dark:bg-slate-900 dark:border-slate-800">
                 <div class="flex justify-between">
                   <div class="w-3 h-2 bg-[#2E1A5B] rounded-br-full"></div>
                   <div class="w-3 h-2 bg-[#2E1A5B] rounded-bl-full"></div>
                 </div>
-                <div class="w-6 h-6 mx-auto mt-1 rounded-full border-2 border-[#2E1A5B] bg-slate-100"></div>
+                <div class="w-6 h-6 mx-auto mt-1 rounded-full border-2 border-[#2E1A5B] bg-slate-100 dark:bg-slate-800"></div>
                 <div class="w-8 h-1 mx-auto mt-1.5 rounded bg-[#2E1A5B]"></div>
                 <div class="absolute bottom-2 inset-x-0 h-3 bg-[#D9D9DF] rounded-t-xl"></div>
                 <div class="absolute bottom-0 inset-x-0 h-3.5 bg-[#2E1A5B] rounded-t-xl"></div>
               </div>
               <div class="min-w-0">
                 <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-800">Template 2</span>
-                <h4 class="text-xs font-bold text-slate-900 mt-1">Front & Back Dual Wave</h4>
-                <p class="text-[10px] text-slate-500 leading-snug mt-0.5">সার্কেল ফটো, ডাবল সিলভার-পার্পল ওয়েভ এবং ব্যাক সাইড।</p>
+                <h4 class="text-xs font-bold text-slate-900 mt-1 dark:text-white">Front & Back Dual Wave</h4>
+                <p class="text-[10px] text-slate-500 leading-snug mt-0.5 dark:text-slate-400">সার্কেল ফটো, ডাবল সিলভার-পার্পল ওয়েভ এবং ব্যাক সাইড।</p>
               </div>
             </button>
 
@@ -363,7 +363,7 @@
               :class="cfg.selectedTemplate === 'TEMPLATE_3_STRIPE_BADGE' ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'"
               class="text-left p-3.5 rounded-2xl border transition flex gap-3 items-start group"
             >
-              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm flex">
+              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm flex dark:bg-slate-900 dark:border-slate-800">
                 <div class="w-3 h-full bg-[#102542] border-r border-[#C5A059]"></div>
                 <div class="flex-1 p-1 flex flex-col items-center justify-between">
                   <div class="w-3 h-3 rounded-full bg-[#1D6A73]/30"></div>
@@ -374,8 +374,8 @@
               </div>
               <div class="min-w-0">
                 <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Template 3</span>
-                <h4 class="text-xs font-bold text-slate-900 mt-1">Vertical Stripe & Barcode</h4>
-                <p class="text-[10px] text-slate-500 leading-snug mt-0.5">২০% সাইডবার স্ট্রাইপ, স্ক্রিপ্ট নাম, রিবন ও Code128 বারকোড।</p>
+                <h4 class="text-xs font-bold text-slate-900 mt-1 dark:text-white">Vertical Stripe & Barcode</h4>
+                <p class="text-[10px] text-slate-500 leading-snug mt-0.5 dark:text-slate-400">২০% সাইডবার স্ট্রাইপ, স্ক্রিপ্ট নাম, রিবন ও Code128 বারকোড।</p>
               </div>
             </button>
 
@@ -386,7 +386,7 @@
               :class="cfg.selectedTemplate === 'TEMPLATE_4_BOLD_MINIMAL' ? 'border-indigo-600 ring-2 ring-indigo-500/30 bg-indigo-50/30' : 'border-slate-200 hover:border-slate-300 bg-white'"
               class="text-left p-3.5 rounded-2xl border transition flex gap-3 items-start group"
             >
-              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm relative">
+              <div class="w-12 h-[74px] rounded-lg border border-slate-200 bg-white overflow-hidden shrink-0 shadow-sm relative dark:bg-slate-900 dark:border-slate-800">
                 <div class="h-[48px] bg-[#FFC400] relative">
                   <div class="w-6 h-8 bg-slate-700/70 absolute bottom-0 left-1.5 rounded-t"></div>
                 </div>
@@ -400,16 +400,16 @@
               </div>
               <div class="min-w-0">
                 <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Template 4</span>
-                <h4 class="text-xs font-bold text-slate-900 mt-1">Bold Minimal & QR</h4>
-                <p class="text-[10px] text-slate-500 leading-snug mt-0.5">৬৮% সলিড ব্র্যান্ড ক্যানভাস, ওয়েভ ডিভাইডার ও বটম-রাইট QR।</p>
+                <h4 class="text-xs font-bold text-slate-900 mt-1 dark:text-white">Bold Minimal & QR</h4>
+                <p class="text-[10px] text-slate-500 leading-snug mt-0.5 dark:text-slate-400">৬৮% সলিড ব্র্যান্ড ক্যানভাস, ওয়েভ ডিভাইডার ও বটম-রাইট QR।</p>
               </div>
             </button>
           </div>
         </div>
 
         <!-- Brand Color Pickers & 1-Click Presets -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <h3 class="text-sm font-bold text-slate-900">ব্র্যান্ড কালার প্যালেট ও কাস্টম কালার</h3>
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">ব্র্যান্ড কালার প্যালেট ও কাস্টম কালার</h3>
 
           <!-- 1-Click Presets -->
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -417,50 +417,50 @@
               <button
                 type="button"
                 @click="applyPalette(p)"
-                class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition text-left"
+                class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-slate-50 transition text-left dark:hover:bg-slate-800/60 dark:border-slate-800"
               >
                 <div class="flex -space-x-1 shrink-0">
                   <span class="w-4 h-4 rounded-full border border-white shadow-sm" :style="`background:${p.primaryColor}`"></span>
                   <span class="w-4 h-4 rounded-full border border-white shadow-sm" :style="`background:${p.secondaryColor}`"></span>
                 </div>
-                <span class="text-[10px] font-bold text-slate-700 truncate" x-text="p.name"></span>
+                <span class="text-[10px] font-bold text-slate-700 truncate dark:text-slate-200" x-text="p.name"></span>
               </button>
             </template>
           </div>
 
           <!-- Custom Hex Pickers -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Primary Color (হেডার / ওয়েভ / সাইডবার)</label>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1 dark:text-slate-200">Primary Color (হেডার / ওয়েভ / সাইডবার)</label>
               <div class="flex items-center gap-2">
-                <input type="color" x-model="cfg.primaryColor" @input="onPrimaryColorChange()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer">
-                <input type="text" x-model="cfg.primaryColor" @input="onPrimaryColorChange()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs">
+                <input type="color" x-model="cfg.primaryColor" @input="onPrimaryColorChange()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer dark:border-slate-800">
+                <input type="text" x-model="cfg.primaryColor" @input="onPrimaryColorChange()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs dark:border-slate-800">
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Secondary Color (ফুটার / বর্ডার / ব্যাজ)</label>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1 dark:text-slate-200">Secondary Color (ফুটার / বর্ডার / ব্যাজ)</label>
               <div class="flex items-center gap-2">
-                <input type="color" x-model="cfg.secondaryColor" @input="debouncedPreview()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer">
-                <input type="text" x-model="cfg.secondaryColor" @input="debouncedPreview()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs">
+                <input type="color" x-model="cfg.secondaryColor" @input="debouncedPreview()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer dark:border-slate-800">
+                <input type="text" x-model="cfg.secondaryColor" @input="debouncedPreview()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs dark:border-slate-800">
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Accent Stripe Color (গোল্ড / হাইলাইট)</label>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1 dark:text-slate-200">Accent Stripe Color (গোল্ড / হাইলাইট)</label>
               <div class="flex items-center gap-2">
-                <input type="color" x-model="cfg.accentColor" @input="debouncedPreview()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer">
-                <input type="text" x-model="cfg.accentColor" @input="debouncedPreview()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs">
+                <input type="color" x-model="cfg.accentColor" @input="debouncedPreview()" class="w-10 h-9 rounded-lg border border-slate-200 cursor-pointer dark:border-slate-800">
+                <input type="text" x-model="cfg.accentColor" @input="debouncedPreview()" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 font-mono text-xs dark:border-slate-800">
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Text on Primary (টেক্সট কনট্রাস্ট)</label>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1 dark:text-slate-200">Text on Primary (টেক্সট কনট্রাস্ট)</label>
               <div class="flex gap-2">
                 <button
                   type="button"
                   @click="cfg.textOnPrimary = '#FFFFFF'; refreshPreview()"
-                  :class="cfg.textOnPrimary === '#FFFFFF' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200'"
+                  :class="cfg.textOnPrimary === '#FFFFFF' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-700 border-slate-200' dark:text-slate-200"
                   class="flex-1 py-1.5 rounded-lg border text-xs font-bold"
                 >
                   সাদা (#FFFFFF)
@@ -468,7 +468,7 @@
                 <button
                   type="button"
                   @click="cfg.textOnPrimary = '#111827'; refreshPreview()"
-                  :class="cfg.textOnPrimary === '#111827' ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-white text-slate-700 border-slate-200'"
+                  :class="cfg.textOnPrimary === '#111827' ? 'bg-amber-400 text-slate-950 border-amber-500' : 'bg-white text-slate-700 border-slate-200' dark:text-slate-200"
                   class="flex-1 py-1.5 rounded-lg border text-xs font-bold"
                 >
                   কালো (#111827)
@@ -480,10 +480,10 @@
       </div>
 
       <!-- TAB B: GRANULAR FIELD VISIBILITY & CODE TYPE -->
-      <div x-show="activeControlTab === 'fields'" x-cloak class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-5">
+      <div x-show="activeControlTab === 'fields'" x-cloak class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-5 dark:bg-slate-900 dark:border-slate-800">
         <div>
-          <h3 class="text-sm font-bold text-slate-900">কার্ডে প্রদর্শিত তথ্য ও ফিল্ড টগল</h3>
-          <p class="text-xs text-slate-500">যে কোনো ফিল্ড অন/অফ করলে সাথে সাথে কার্ডের প্রিভিউ আপডেট হবে</p>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">কার্ডে প্রদর্শিত তথ্য ও ফিল্ড টগল</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">যে কোনো ফিল্ড অন/অফ করলে সাথে সাথে কার্ডের প্রিভিউ আপডেট হবে</p>
         </div>
 
         <!-- Photo Master Switch -->
@@ -497,60 +497,60 @@
 
         <!-- Checkboxes Grid -->
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.roll_or_id" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">ID / Roll No</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">ID / Roll No</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.class_or_department" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Class / Dept</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Class / Dept</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.section_or_shift" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Section / Shift</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Section / Shift</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.father_name" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Father's Name</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Father's Name</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.mother_name" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Mother's Name</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Mother's Name</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.dob" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Date of Birth</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Date of Birth</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.blood_group" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Blood Group</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Blood Group</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.guardian_phone" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Contact Phone</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Contact Phone</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.address" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Address</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Address</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.validity_date" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Validity Date</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Validity Date</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer dark:hover:bg-slate-800/60 dark:border-slate-800">
             <input type="checkbox" x-model="cfg.fieldVisibility.issue_date" @change="refreshPreview()" class="accent-indigo-600 rounded">
-            <span class="font-semibold text-slate-700">Issue Date</span>
+            <span class="font-semibold text-slate-700 dark:text-slate-200">Issue Date</span>
           </label>
         </div>
 
         <!-- Scannable Verification Code Type -->
-        <div class="pt-3 border-t border-slate-100 space-y-2">
-          <label class="block text-xs font-bold text-slate-800">স্ক্যানযোগ্য ভেরিফিকেশন কোড (Verification Code)</label>
+        <div class="pt-3 border-t border-slate-100 space-y-2 dark:border-slate-800">
+          <label class="block text-xs font-bold text-slate-800 dark:text-slate-100">স্ক্যানযোগ্য ভেরিফিকেশন কোড (Verification Code)</label>
           <div class="grid grid-cols-3 gap-2.5">
             <button
               type="button"
               @click="cfg.codeType = 'QR_CODE'; cfg.fieldVisibility.code_type = 'QR_CODE'; refreshPreview()"
-              :class="cfg.codeType === 'QR_CODE' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+              :class="cfg.codeType === 'QR_CODE' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' dark:border-slate-800 dark:text-slate-200"
               class="py-2.5 px-3 rounded-xl border text-xs font-bold transition"
             >
               📱 QR Code
@@ -558,7 +558,7 @@
             <button
               type="button"
               @click="cfg.codeType = 'BARCODE'; cfg.fieldVisibility.code_type = 'BARCODE'; refreshPreview()"
-              :class="cfg.codeType === 'BARCODE' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+              :class="cfg.codeType === 'BARCODE' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' dark:border-slate-800 dark:text-slate-200"
               class="py-2.5 px-3 rounded-xl border text-xs font-bold transition"
             >
               ▮ Code128 Barcode
@@ -566,7 +566,7 @@
             <button
               type="button"
               @click="cfg.codeType = 'NONE'; cfg.fieldVisibility.code_type = 'NONE'; refreshPreview()"
-              :class="cfg.codeType === 'NONE' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'"
+              :class="cfg.codeType === 'NONE' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50' dark:border-slate-800 dark:text-slate-200"
               class="py-2.5 px-3 rounded-xl border text-xs font-bold transition"
             >
               🚫 None
@@ -576,15 +576,15 @@
       </div>
 
       <!-- TAB C: BRANDING ASSETS, LANGUAGE & SIGNATURES -->
-      <div x-show="activeControlTab === 'branding'" x-cloak class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-        <h3 class="text-sm font-bold text-slate-900">ভাষা, লোগো, ওয়াটারমার্ক ও স্বাক্ষর</h3>
+      <div x-show="activeControlTab === 'branding'" x-cloak class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">ভাষা, লোগো, ওয়াটারমার্ক ও স্বাক্ষর</h3>
 
         <!-- Card Language -->
         <div class="grid grid-cols-2 gap-3">
           <button
             type="button"
             @click="cfg.cardLanguage = 'BN'; refreshPreview()"
-            :class="cfg.cardLanguage === 'BN' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200'"
+            :class="cfg.cardLanguage === 'BN' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-200' dark:text-slate-200"
             class="py-2.5 px-4 rounded-xl border text-xs font-bold transition"
           >
             🇧🇩 বাংলা (Hind Siliguri Font)
@@ -592,7 +592,7 @@
           <button
             type="button"
             @click="cfg.cardLanguage = 'EN'; refreshPreview()"
-            :class="cfg.cardLanguage === 'EN' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'"
+            :class="cfg.cardLanguage === 'EN' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200' dark:text-slate-200"
             class="py-2.5 px-4 rounded-xl border text-xs font-bold transition"
           >
             🇬🇧 English (Inter / Cinzel Font)
@@ -601,57 +601,57 @@
 
         <!-- Asset Visibility Switches -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer dark:border-slate-800">
             <input type="checkbox" x-model="cfg.showInstituteLogo" @change="refreshPreview()" class="accent-indigo-600">
             <span class="font-semibold">প্রতিষ্ঠানের লোগো</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer dark:border-slate-800">
             <input type="checkbox" x-model="cfg.showWatermarkLogo" @change="refreshPreview()" class="accent-indigo-600">
             <span class="font-semibold">ব্যাকগ্রাউন্ড ওয়াটারমার্ক</span>
           </label>
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer dark:border-slate-800">
             <input type="checkbox" x-model="cfg.showPrincipalSignature" @change="refreshPreview()" class="accent-indigo-600">
             <span class="font-semibold">অধ্যক্ষের স্বাক্ষর</span>
           </label>
         </div>
 
         <!-- Text Inputs -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-slate-100 dark:border-slate-800">
           <div class="sm:col-span-2">
-            <label class="block font-bold text-slate-700 mb-1">Header Tagline / EIIN / Location</label>
-            <input type="text" x-model="cfg.headerTagline" @input="debouncedPreview()" placeholder="e.g. Since 2007 • EIIN: 132450" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Header Tagline / EIIN / Location</label>
+            <input type="text" x-model="cfg.headerTagline" @input="debouncedPreview()" placeholder="e.g. Since 2007 • EIIN: 132450" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Academic Session / Year</label>
-            <input type="text" x-model="cfg.academicSession" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Academic Session / Year</label>
+            <input type="text" x-model="cfg.academicSession" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Validity Date</label>
-            <input type="text" x-model="cfg.validityDate" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Validity Date</label>
+            <input type="text" x-model="cfg.validityDate" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Issue Date</label>
-            <input type="text" x-model="cfg.issueDate" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Issue Date</label>
+            <input type="text" x-model="cfg.issueDate" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Institute Website</label>
-            <input type="text" x-model="cfg.instituteWebsite" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Institute Website</label>
+            <input type="text" x-model="cfg.instituteWebsite" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Signatory Title (EN)</label>
-            <input type="text" x-model="cfg.signatoryTitle" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Signatory Title (EN)</label>
+            <input type="text" x-model="cfg.signatoryTitle" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Signatory Title (BN)</label>
-            <input type="text" x-model="cfg.signatoryTitleBn" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Signatory Title (BN)</label>
+            <input type="text" x-model="cfg.signatoryTitleBn" @input="debouncedPreview()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Logo Image URL (Optional)</label>
-            <input type="url" x-model="cfg.instituteLogoUrl" @input="debouncedPreview()" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Logo Image URL (Optional)</label>
+            <input type="url" x-model="cfg.instituteLogoUrl" @input="debouncedPreview()" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Principal Signature URL (Optional)</label>
-            <input type="url" x-model="cfg.principalSignatureUrl" @input="debouncedPreview()" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200">
+            <label class="block font-bold text-slate-700 mb-1 dark:text-slate-200">Principal Signature URL (Optional)</label>
+            <input type="url" x-model="cfg.principalSignatureUrl" @input="debouncedPreview()" placeholder="https://..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800">
           </div>
         </div>
       </div>
@@ -734,12 +734,12 @@
 
     <!-- ================= RIGHT PANEL: INSTANT LIVE PREVIEW (6 Cols) ================= -->
     <div class="xl:col-span-6 space-y-4">
-      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-900 dark:border-slate-800">
         <!-- Preview Toolbar -->
-        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 dark:border-slate-800">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-100">
               লাইভ রিয়েল-টাইম প্রিভিউ (CR80 85.6×54mm)
             </h3>
             <span x-show="isLoadingPreview" class="text-[10px] font-semibold text-indigo-600">আপডেট হচ্ছে...</span>
@@ -750,7 +750,7 @@
             <select
               x-model="previewEntityType"
               @change="onEntityTypeChange()"
-              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200"
             >
               <option value="STUDENT">Student</option>
               <option value="STAFF">Teacher / Staff</option>
@@ -761,7 +761,7 @@
               x-show="previewEntityType === 'STUDENT'"
               x-model="previewPersonId"
               @change="refreshPreview()"
-              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 max-w-[175px]"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 max-w-[175px] dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200"
             >
               <template x-for="st in students" :key="st.id">
                 <option :value="st.id" x-text="`${st.name} (${st.code})`"></option>
@@ -772,7 +772,7 @@
               x-show="previewEntityType === 'STAFF'"
               x-model="previewPersonId"
               @change="refreshPreview()"
-              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 max-w-[175px]"
+              class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 max-w-[175px] dark:bg-slate-900 dark:border-slate-800 dark:text-slate-200"
             >
               <template x-for="sf in staff" :key="sf.id">
                 <option :value="sf.id" x-text="`${sf.name} (${sf.code})`"></option>
@@ -806,11 +806,11 @@
         </div>
 
         <!-- Bottom Preview Footer Bar -->
-        <div class="px-5 py-3 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="flex items-center gap-2 text-slate-500">
+        <div class="px-5 py-3 bg-white border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs dark:bg-slate-900 dark:border-slate-800">
+          <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
             <span>জুম (Zoom):</span>
             <input type="range" min="0.65" max="1.1" step="0.05" x-model="previewScale" class="w-24 accent-indigo-600">
-            <span class="font-mono font-bold text-slate-700" x-text="Math.round(previewScale * 100) + '%'"></span>
+            <span class="font-mono font-bold text-slate-700 dark:text-slate-200" x-text="Math.round(previewScale * 100) + '%'"></span>
           </div>
 
           <a

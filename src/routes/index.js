@@ -31,12 +31,34 @@ const publicWebsiteRoutes = require('./publicWebsite.routes');
 const portalRoutes = require('./portal.routes');
 const apiRoutes = require('./api.routes');
 const verificationRoutes = require('./verification.routes');
+const notificationRoutes = require('./notification.routes');
+const liveClassController = require('../controllers/liveClass.controller');
+const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const studentController = require('../controllers/student.controller');
 const feeController = require('../controllers/fee.controller');
 const gatePassController = require('../controllers/gatepass.controller');
 
 // 1. REST API Webhooks & Endpoints (Pre-session/Auth friendly for devices & payment gateways)
+router.use('/api/notifications', notificationRoutes);
+router.use('/api/v1/notifications', notificationRoutes);
+router.get(
+  '/api/student/live-classes',
+  authorizeRoles('STUDENT', 'SUPER_ADMIN'),
+  (req, res) => liveClassController.getStudentLiveClasses(req, res)
+);
+router.get(
+  '/api/v1/student/live-classes',
+  authorizeRoles('STUDENT', 'SUPER_ADMIN'),
+  (req, res) => liveClassController.getStudentLiveClasses(req, res)
+);
 router.use('/api/v1', apiRoutes);
+
+// Live Embedded Classroom Endpoint (Accessible to Enrolled Students, Teachers, and Admins within tenant)
+router.get(
+  '/classroom/live/:session_id',
+  authorizeRoles('TEACHER', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'OFFICE_STAFF', 'STUDENT', 'SUPER_ADMIN'),
+  (req, res, next) => liveClassController.joinClassroom(req, res, next)
+);
 
 // 2. Public Credential & Payment Verification (Mobile Phone Scannable & Tamper-Proof)
 router.use('/verify', verificationRoutes);
@@ -59,7 +81,6 @@ router.post('/login', (req, res, next) => {
 router.use('/auth', authRoutes);
 
 // 6. Dedicated Super Admin Portal Router (/super-admin/*)
-const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const superAdminController = require('../controllers/superadmin.controller');
 
 router.all('/super-admin', authorizeRoles('SUPER_ADMIN'));
@@ -101,18 +122,19 @@ router.use('/accounts', accountRoutes);
 router.use('/settings/communication', communicationRoutes);
 router.use('/communication', communicationRoutes);
 
-// 8. Value-Added Premium Features (Step 6 & 17)
+// 8. Value-Added Premium Features (Step 6, 17, 31 Unified Documents)
 router.use('/ai-generator', aiGeneratorRoutes);
 router.use('/lms', lmsRoutes);
 router.use('/gatepass', gatepassRoutes);
 router.use('/settings/cms', cmsAdminRoutes);
+router.use('/admin/documents', documentSettingsRoutes);
 router.use('/settings/document', documentSettingsRoutes);
-router.use('/settings/documents', (req, res) => res.redirect('/settings/document'));
-router.use('/settings/print', (req, res) => res.redirect('/settings/document'));
+router.get('/settings/documents', (req, res) => res.redirect(301, '/admin/documents'));
+router.get('/settings/print', (req, res) => res.redirect(301, '/admin/documents'));
 router.use('/admin/id-cards', idCardRoutes);
 router.use('/id-cards', idCardRoutes);
 router.use('/settings/receipt', receiptSettingsRoutes);
-router.use('/settings/receipts', (req, res) => res.redirect('/settings/receipt'));
+router.get('/settings/receipts', (req, res) => res.redirect(301, '/admin/documents?tab=receipts'));
 router.use('/settings/permissions', permissionRoutes);
 router.use('/settings/permission', (req, res) => res.redirect('/settings/permissions'));
 

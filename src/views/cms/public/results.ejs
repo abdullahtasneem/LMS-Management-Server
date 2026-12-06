@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col dark:bg-slate-800/70 dark:text-slate-100">
 
   <header class="bg-slate-900 text-white py-4 px-6 shadow-md">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
@@ -26,32 +26,32 @@
 
   <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full space-y-6">
     <div class="text-center space-y-2">
-      <h1 class="text-3xl font-bold font-siliguri text-slate-900">অনলাইন পরীক্ষার ফলাফল অনুসন্ধান</h1>
-      <p class="text-xs text-slate-500 max-w-lg mx-auto">শিক্ষার্থীর আইডি কোড বা রোল নম্বর প্রদান করে প্রকাশিত টার্ম/অর্ধবার্ষিক/বার্ষিক পরীক্ষার ফলাফল দেখুন।</p>
+      <h1 class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white">অনলাইন পরীক্ষার ফলাফল অনুসন্ধান</h1>
+      <p class="text-xs text-slate-500 max-w-lg mx-auto dark:text-slate-400">শিক্ষার্থীর আইডি কোড বা রোল নম্বর প্রদান করে প্রকাশিত টার্ম/অর্ধবার্ষিক/বার্ষিক পরীক্ষার ফলাফল দেখুন।</p>
     </div>
 
     <!-- Search Form -->
-    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8">
+    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 dark:bg-slate-900 dark:border-slate-800">
       <form action="/site/results/search" method="POST" class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label for="examType" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">পরীক্ষার নাম *</label>
-            <select id="examType" name="examType" class="w-full text-sm border-slate-300 rounded-lg p-2.5">
+            <label for="examType" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">পরীক্ষার নাম *</label>
+            <select id="examType" name="examType" class="w-full text-sm border-slate-300 rounded-lg p-2.5 dark:border-slate-700">
               <option value="অর্ধবার্ষিক মূল্যায়ন পরীক্ষা">অর্ধবার্ষিক মূল্যায়ন পরীক্ষা</option>
               <option value="বার্ষিক সমাপনী পরীক্ষা">বার্ষিক সমাপনী পরীক্ষা</option>
               <option value="প্রাক-নির্বাচনী পরীক্ষা">প্রাক-নির্বাচনী পরীক্ষা</option>
             </select>
           </div>
           <div>
-            <label for="year" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">শিক্ষাবর্ষ</label>
-            <select id="year" name="year" class="w-full text-sm border-slate-300 rounded-lg p-2.5">
+            <label for="year" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">শিক্ষাবর্ষ</label>
+            <select id="year" name="year" class="w-full text-sm border-slate-300 rounded-lg p-2.5 dark:border-slate-700">
               <option value="২০২৬">২০২৬</option>
               <option value="২০২৫">২০২৫</option>
             </select>
           </div>
           <div>
-            <label for="studentIdCode" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">শিক্ষার্থী আইডি বা রোল *</label>
-            <input type="text" id="studentIdCode" name="studentIdCode" required placeholder="e.g. RMSC-2026-0001" value="<%= (typeof searchQuery !== 'undefined' && searchQuery?.studentIdCode) ? searchQuery.studentIdCode : 'RMSC-2026-0001' %>" class="w-full text-sm border-slate-300 rounded-lg p-2.5">
+            <label for="studentIdCode" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">শিক্ষার্থী আইডি বা রোল *</label>
+            <input type="text" id="studentIdCode" name="studentIdCode" required placeholder="e.g. RMSC-2026-0001" value="<%= (typeof searchQuery !== 'undefined' && searchQuery?.studentIdCode) ? searchQuery.studentIdCode : 'RMSC-2026-0001' %>" class="w-full text-sm border-slate-300 rounded-lg p-2.5 dark:border-slate-700">
           </div>
         </div>
 
@@ -64,23 +64,23 @@
     <!-- Search Result Card -->
     <% if (searched) { %>
       <% if (result) { %>
-        <div class="bg-white rounded-3xl shadow-lg border border-indigo-100 p-8 space-y-6">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div class="bg-white rounded-3xl shadow-lg border border-indigo-100 p-8 space-y-6 dark:bg-slate-900">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4 dark:border-slate-800">
             <div>
               <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ উত্তীর্ণ (PASSED)</span>
-              <h2 class="text-xl font-bold font-siliguri text-slate-900 mt-1"><%= result.studentName %></h2>
-              <p class="text-xs text-slate-500 font-mono">আইডি: <%= result.studentIdCode %> • শ্রেণি: <%= result.className %> (রোল: <%= result.rollNumber %>)</p>
+              <h2 class="text-xl font-bold font-siliguri text-slate-900 mt-1 dark:text-white"><%= result.studentName %></h2>
+              <p class="text-xs text-slate-500 font-mono dark:text-slate-400">আইডি: <%= result.studentIdCode %> • শ্রেণি: <%= result.className %> (রোল: <%= result.rollNumber %>)</p>
             </div>
             <div class="text-right sm:text-right">
               <div class="text-2xl font-bold text-indigo-700 font-mono">GPA <%= result.gpa %></div>
-              <div class="text-xs font-semibold text-slate-600">গ্রেড: <strong class="text-emerald-600"><%= result.grade %></strong></div>
+              <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">গ্রেড: <strong class="text-emerald-600"><%= result.grade %></strong></div>
             </div>
           </div>
 
           <!-- Subject Breakdown -->
-          <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
             <table class="w-full text-xs text-left">
-              <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider">
+              <thead class="bg-slate-100 text-slate-700 font-bold uppercase tracking-wider dark:bg-slate-800 dark:text-slate-200">
                 <tr>
                   <th class="p-3">বিষয়</th>
                   <th class="p-3">প্রাপ্ত নম্বর</th>
@@ -88,11 +88,11 @@
                   <th class="p-3">গ্রেড পয়েন্ট</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                 <% result.subjects.forEach(sub => { %>
                   <tr class="hover:bg-slate-50/50">
-                    <td class="p-3 font-semibold text-slate-900"><%= sub.name %></td>
-                    <td class="p-3 font-mono text-slate-800"><%= sub.marks %></td>
+                    <td class="p-3 font-semibold text-slate-900 dark:text-white"><%= sub.name %></td>
+                    <td class="p-3 font-mono text-slate-800 dark:text-slate-100"><%= sub.marks %></td>
                     <td class="p-3 font-bold text-emerald-700"><%= sub.grade %></td>
                     <td class="p-3 font-mono font-bold text-indigo-700"><%= sub.gpa %></td>
                   </tr>
@@ -102,17 +102,17 @@
           </div>
 
           <div class="flex items-center justify-between pt-2 text-xs">
-            <span class="text-slate-500">মোট প্রাপ্ত নম্বর: <strong class="text-slate-900"><%= result.totalMarks %></strong></span>
+            <span class="text-slate-500 dark:text-slate-400">মোট প্রাপ্ত নম্বর: <strong class="text-slate-900 dark:text-white"><%= result.totalMarks %></strong></span>
             <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">
               মার্কশিট প্রিন্ট করুন
             </button>
           </div>
         </div>
       <% } else { %>
-        <div class="p-8 bg-white rounded-3xl border border-rose-200 text-center space-y-2">
+        <div class="p-8 bg-white rounded-3xl border border-rose-200 text-center space-y-2 dark:bg-slate-900">
           <div class="text-2xl text-rose-500">⚠️</div>
-          <h3 class="text-base font-bold text-slate-900">কোনো ফলাফল পাওয়া যায়নি</h3>
-          <p class="text-xs text-slate-500">প্রদত্ত আইডি কোড বা রোলে ফলাফল সংরক্ষিত নেই। সঠিক আইডি দিয়ে পুনরায় চেষ্টা করুন।</p>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white">কোনো ফলাফল পাওয়া যায়নি</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">প্রদত্ত আইডি কোড বা রোলে ফলাফল সংরক্ষিত নেই। সঠিক আইডি দিয়ে পুনরায় চেষ্টা করুন।</p>
         </div>
       <% } %>
     <% } %>

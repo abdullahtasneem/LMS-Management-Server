@@ -139,6 +139,9 @@ app.use(attachPermissionHelpers);
 // 7. Flash messaging and global helpers in view locals
 const { toBanglaNumber, formatCurrency, formatDate } = require('./src/utils/helpers');
 app.use((req, res, next) => {
+  res.locals.currentPath = req.path || '/';
+  res.locals.currentUrl = req.originalUrl || req.url || '/';
+  res.locals.currentQuery = req.query || {};
   res.locals.toBanglaNumber = toBanglaNumber;
   res.locals.formatCurrency = formatCurrency;
   res.locals.formatDate = formatDate;

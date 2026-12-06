@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col dark:bg-slate-800/70 dark:text-slate-100">
 
   <header class="bg-slate-900 text-white py-4 px-6 shadow-md">
     <div class="max-w-7xl mx-auto flex items-center justify-between">
@@ -26,21 +26,21 @@
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex-1 w-full space-y-6">
     <div class="text-center space-y-2 pb-4">
-      <h1 class="text-3xl font-bold font-siliguri text-slate-900">ক্যাম্পাস ফটো গ্যালারি</h1>
-      <p class="text-xs text-slate-500 max-w-lg mx-auto">শিক্ষা, সংস্কৃতি, বিজ্ঞানাগার ও খেলাধুলার আনন্দঘন মুহূর্তসমূহ</p>
+      <h1 class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white">ক্যাম্পাস ফটো গ্যালারি</h1>
+      <p class="text-xs text-slate-500 max-w-lg mx-auto dark:text-slate-400">শিক্ষা, সংস্কৃতি, বিজ্ঞানাগার ও খেলাধুলার আনন্দঘন মুহূর্তসমূহ</p>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
       <% galleries.forEach(g => { %>
-        <div class="group bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-          <div class="aspect-video overflow-hidden bg-slate-100">
+        <div class="group bg-white rounded-3xl overflow-hidden border border-slate-200 shadow-sm hover:shadow-md transition-shadow dark:bg-slate-900 dark:border-slate-800">
+          <div class="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
             <img src="<%= g.imageUrl %>" alt="<%= g.title %>" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
           </div>
           <div class="p-4 space-y-1">
             <span class="text-[10px] font-bold text-indigo-600 uppercase tracking-wider"><%= g.category %></span>
-            <h3 class="text-sm font-bold text-slate-900 font-siliguri"><%= g.title %></h3>
+            <h3 class="text-sm font-bold text-slate-900 font-siliguri dark:text-white"><%= g.title %></h3>
             <% if (g.caption) { %>
-              <p class="text-xs text-slate-500 line-clamp-2"><%= g.caption %></p>
+              <p class="text-xs text-slate-500 line-clamp-2 dark:text-slate-400"><%= g.caption %></p>
             <% } %>
           </div>
         </div>

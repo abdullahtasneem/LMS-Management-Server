@@ -1,0 +1,136 @@
+<!-- Zero-Flash Theme Initializer, Tailwind Dark Config, Global Surface Tokens & @media print Light Isolation -->
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem('theme') || localStorage.getItem('rizex_theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      var isDark = saved ? (saved === 'dark') : prefersDark;
+      var root = document.documentElement;
+      if (isDark) {
+        root.classList.add('dark');
+        root.style.colorScheme = 'dark';
+      } else {
+        root.classList.remove('dark');
+        root.style.colorScheme = 'light';
+      }
+      window.__rizexIsDark = isDark;
+    } catch (e) {}
+  })();
+
+  window.setRizexTheme = function (mode) {
+    var isDark = mode === 'dark';
+    var root = document.documentElement;
+    if (isDark) {
+      root.classList.add('dark');
+      root.style.colorScheme = 'dark';
+    } else {
+      root.classList.remove('dark');
+      root.style.colorScheme = 'light';
+    }
+    window.__rizexIsDark = isDark;
+    try {
+      localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      localStorage.setItem('rizex_theme', isDark ? 'dark' : 'light');
+    } catch (e) {}
+    window.dispatchEvent(new CustomEvent('rizex-theme-change', { detail: { darkMode: isDark, theme: isDark ? 'dark' : 'light' } }));
+    return isDark;
+  };
+
+  window.toggleRizexTheme = function () {
+    var currentlyDark = document.documentElement.classList.contains('dark');
+    return window.setRizexTheme(currentlyDark ? 'light' : 'dark');
+  };
+</script>
+
+<!-- Tailwind CSS CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: {
+      extend: {
+        colors: {
+          brand: {
+            50: '#f0fdf4',
+            100: '#dcfce7',
+            500: '<%= typeof primaryColor !== "undefined" ? primaryColor : ((typeof tenant !== "undefined" && tenant) ? tenant.primaryColor : "#10b981") %>',
+            600: '<%= typeof primaryColor !== "undefined" ? primaryColor : ((typeof tenant !== "undefined" && tenant) ? tenant.primaryColor : "#059669") %>',
+            700: '#047857',
+          }
+        },
+        fontFamily: {
+          sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
+        }
+      }
+    }
+  };
+</script>
+
+<style>
+  body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  [x-cloak] { display: none !important; }
+
+  /* Semantic Dark Mode Surface Fallbacks (preserves print-ready previews inside #idCardLiveCanvas / .cr80-card / .print-surface) */
+  html.dark body {
+    background-color: #020617;
+    color: #f1f5f9;
+    color-scheme: dark;
+  }
+
+  html.dark main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  html.dark main select,
+  html.dark main textarea {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+
+  html.dark main input::placeholder,
+  html.dark main textarea::placeholder {
+    color: #64748b;
+  }
+
+  /* Fallback contrast guards for legacy non-overridden surfaces inside main shell */
+  html.dark main :where(.bg-white):not(.cr80-card):not(.cr80-card *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas):not(#idCardLiveCanvas *) {
+    background-color: #0f172a;
+  }
+  html.dark main :where(.bg-slate-50, .bg-gray-50):not(.cr80-card):not(.cr80-card *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas *) {
+    background-color: #1e293b;
+  }
+  html.dark main :where(thead.bg-slate-50, thead.bg-slate-100, thead.bg-gray-50) {
+    background-color: rgba(30, 41, 59, 0.9);
+    color: #e2e8f0;
+  }
+  html.dark main :where(.text-slate-900, .text-gray-900):not(.cr80-card *):not(.print-surface *):not(#idCardLiveCanvas *) {
+    color: #f8fafc;
+  }
+  html.dark main :where(.text-slate-800, .text-gray-800):not(.cr80-card *):not(.print-surface *):not(#idCardLiveCanvas *) {
+    color: #e2e8f0;
+  }
+  html.dark main :where(.border-slate-200, .border-gray-200, .border-slate-100):not(.cr80-card):not(.cr80-card *):not(.print-surface):not(.print-surface *) {
+    border-color: #1e293b;
+  }
+
+  /* Strict Print Mode Light Isolation */
+  @media print {
+    html, html.dark, body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      color-scheme: light !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    html.dark *,
+    html.dark main,
+    html.dark .bg-slate-900,
+    html.dark .bg-slate-950,
+    html.dark .bg-slate-800 {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+      border-color: #cbd5e1 !important;
+    }
+    .no-print {
+      display: none !important;
+    }
+  }
+</style>

@@ -241,6 +241,21 @@ class EventDispatcher {
         break;
       }
 
+      // 6. Live Online Class Started (Mode A / Mode B)
+      case 'live_class.started': {
+        if (phone) {
+          await whatsAppService.sendMessage(tenantId, {
+            recipient: phone,
+            text: `লাইভ ক্লাস শুরু হয়েছে: ${payload.subjectName || ''} (${payload.topic || ''}) — শিক্ষক: ${payload.teacherName || ''}। জয়েন করুন: ${payload.joinUrl || ''} - ${instituteName}`,
+            eventType: 'LIVE_CLASS_STARTED',
+            studentName,
+          });
+        }
+
+        await n8nWebhookService.dispatchEvent(tenantId, 'LIVE_CLASS_STARTED', enrichedPayload);
+        break;
+      }
+
       default:
         logger.warn(`Unknown event type in EventDispatcher: ${event}`);
         await n8nWebhookService.dispatchEvent(tenantId, event.toUpperCase().replace(/\./g, '_'), enrichedPayload);

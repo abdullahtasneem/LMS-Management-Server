@@ -1,33 +1,16 @@
 <!DOCTYPE html>
-<html lang="<%= (typeof locale !== 'undefined' && locale) ? locale : 'bn' %>" class="h-full bg-slate-50">
+<html lang="<%= (typeof locale !== 'undefined' && locale) ? locale : 'bn' %>"
+      class="h-full bg-slate-50 dark:bg-slate-950"
+      x-data="{ darkMode: Boolean(window.__rizexIsDark), sidebarOpen: false, toggleTheme() { this.darkMode = window.toggleRizexTheme(); } }"
+      @rizex-theme-change.window="darkMode = $event.detail.darkMode"
+      x-init="darkMode = document.documentElement.classList.contains('dark')">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== 'undefined' ? title : ((typeof tenant !== 'undefined' && tenant) ? tenant.name : 'RizeX EduCloud') %></title>
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              50: '#f0fdf4',
-              100: '#dcfce7',
-              500: '<%= typeof primaryColor !== 'undefined' ? primaryColor : ((typeof tenant !== 'undefined' && tenant) ? tenant.primaryColor : "#10b981") %>',
-              600: '<%= typeof primaryColor !== 'undefined' ? primaryColor : ((typeof tenant !== 'undefined' && tenant) ? tenant.primaryColor : "#059669") %>',
-              700: '#047857',
-            }
-          },
-          fontFamily: {
-            sans: ['Hind Siliguri', 'Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+
+  <!-- Zero-Flash Theme Initializer, Tailwind Dark Config, Global Surface Tokens & Print Isolation -->
+  <%- include('../partials/themeHead') %>
 
   <!-- Google Fonts: Hind Siliguri (Bangla) + Inter + Cinzel + Dancing Script -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,13 +22,8 @@
 
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
-
-  <style>
-    body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
-    [x-cloak] { display: none !important; }
-  </style>
 </head>
-<body class="h-full flex flex-col antialiased text-slate-800" x-data="{ sidebarOpen: false }">
+<body class="h-full flex flex-col antialiased text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-950">
 
   <!-- Toast Notifications (persistent-toast-notifications) -->
   <%- include('../partials/toast') %>
@@ -55,18 +33,22 @@
     <%- include('../partials/sidebar') %>
 
     <!-- Main Content Area -->
-    <div class="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden">
+    <div class="relative flex flex-col flex-1 overflow-y-auto overflow-x-hidden bg-slate-50 dark:bg-slate-950">
       <!-- Header -->
       <%- include('../partials/header') %>
 
       <!-- Flash Notification Banner -->
       <% if (typeof flash !== 'undefined' && flash) { %>
-        <div class="mx-6 mt-4 p-4 rounded-xl shadow-sm border <%= flash.type === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-800' %> flex items-center justify-between">
+        <%
+          const flashOk = flash.type === 'success' || flash.success;
+          const flashMsg = flash.message || flash.success || flash.error || '';
+        %>
+        <div class="mx-6 mt-4 p-4 rounded-xl shadow-sm border <%= flashOk ? 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200' : 'bg-red-50 dark:bg-rose-950/60 border-red-200 dark:border-rose-800 text-red-800 dark:text-rose-200' %> flex items-center justify-between">
           <div class="flex items-center space-x-3">
-            <svg class="w-5 h-5 <%= flash.type === 'success' ? 'text-emerald-500' : 'text-red-500' %>" fill="currentColor" viewBox="0 0 20 20">
+            <svg class="w-5 h-5 <%= flashOk ? 'text-emerald-500' : 'text-red-500' %>" fill="currentColor" viewBox="0 0 20 20">
               <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
             </svg>
-            <span class="font-medium text-sm"><%= flash.message %></span>
+            <span class="font-medium text-sm"><%= flashMsg %></span>
           </div>
         </div>
       <% } %>
@@ -77,9 +59,9 @@
       </main>
 
       <!-- Footer -->
-      <footer class="bg-white border-t border-slate-200 py-3 px-6 text-center text-xs text-slate-500 flex justify-between items-center">
+      <footer class="no-print bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-3 px-6 text-center text-xs text-slate-500 dark:text-slate-400 flex justify-between items-center">
         <span>© <%= new Date().getFullYear() %> <%= (typeof tenant !== 'undefined' && tenant) ? tenant.name : 'RizeX EduCloud' %>. All Rights Reserved.</span>
-        <span class="font-medium text-slate-600">RizeX Multi-Tenant EMS v1.0.0</span>
+        <span class="font-medium text-slate-600 dark:text-slate-300">RizeX Multi-Tenant EMS v1.0.0</span>
       </footer>
     </div>
   </div>

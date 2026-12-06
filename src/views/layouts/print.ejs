@@ -15,7 +15,14 @@
     .font-serif-title { font-family: 'Cinzel', serif; }
 
     @media print {
-      body { background: white !important; padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      html, html.dark, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        color-scheme: light !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
       .print-page { box-shadow: none !important; margin: 0 !important; }
     }

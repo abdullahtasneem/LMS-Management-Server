@@ -10,7 +10,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>body { font-family: 'Hind Siliguri', sans-serif; }</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col dark:bg-slate-800/70 dark:text-slate-100">
 
   <header class="bg-slate-900 text-white py-4 px-6 shadow-md">
     <div class="max-w-4xl mx-auto flex items-center justify-between">
@@ -27,18 +27,18 @@
   <main class="max-w-3xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full space-y-6">
     <div class="text-center space-y-2">
       <div class="inline-block px-3 py-1 bg-cyan-100 text-cyan-800 text-xs font-bold rounded-full">২০২৬ শিক্ষাবর্ষ</div>
-      <h1 class="text-3xl font-bold font-siliguri text-slate-900">অনলাইন ভর্তি আবেদন ফরম</h1>
-      <p class="text-xs text-slate-500 max-w-lg mx-auto">সঠিক তথ্য দিয়ে ফরমটি পূরণ করুন। আবেদন যাচাই শেষে অভিভাবকের মোবাইল নম্বরে পরবর্তী নির্দেশনা পাঠানো হবে।</p>
+      <h1 class="text-3xl font-bold font-siliguri text-slate-900 dark:text-white">অনলাইন ভর্তি আবেদন ফরম</h1>
+      <p class="text-xs text-slate-500 max-w-lg mx-auto dark:text-slate-400">সঠিক তথ্য দিয়ে ফরমটি পূরণ করুন। আবেদন যাচাই শেষে অভিভাবকের মোবাইল নম্বরে পরবর্তী নির্দেশনা পাঠানো হবে।</p>
     </div>
 
     <% if (submitted) { %>
-      <div class="bg-white rounded-3xl shadow-sm border border-emerald-200 p-8 text-center space-y-4">
+      <div class="bg-white rounded-3xl shadow-sm border border-emerald-200 p-8 text-center space-y-4 dark:bg-slate-900">
         <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-2xl font-bold">
           ✓
         </div>
-        <h2 class="text-2xl font-bold text-slate-900">ভর্তি আবেদন সফলভাবে সম্পন্ন হয়েছে!</h2>
-        <p class="text-sm text-slate-600 max-w-md mx-auto">
-          ধন্যবাদ <strong class="text-slate-900"><%= applicantName %></strong>। আপনার আবেদনটি আমাদের ডাটাবেজে সংরক্ষিত হয়েছে। খুব শীঘ্রই ভর্তি কমিটি থেকে এসএমএসের মাধ্যমে যোগাযোগ করা হবে।
+        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">ভর্তি আবেদন সফলভাবে সম্পন্ন হয়েছে!</h2>
+        <p class="text-sm text-slate-600 max-w-md mx-auto dark:text-slate-300">
+          ধন্যবাদ <strong class="text-slate-900 dark:text-white"><%= applicantName %></strong>। আপনার আবেদনটি আমাদের ডাটাবেজে সংরক্ষিত হয়েছে। খুব শীঘ্রই ভর্তি কমিটি থেকে এসএমএসের মাধ্যমে যোগাযোগ করা হবে।
         </p>
         <div class="pt-4">
           <a href="/site" class="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-colors">
@@ -47,20 +47,20 @@
         </div>
       </div>
     <% } else { %>
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8">
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-200 p-8 dark:bg-slate-900 dark:border-slate-800">
         <form action="/site/admission" method="POST" class="space-y-6">
-          <div class="border-b border-slate-100 pb-4">
-            <h3 class="text-sm font-bold text-slate-900 font-siliguri">শিক্ষার্থীর প্রাথমিক তথ্য</h3>
+          <div class="border-b border-slate-100 pb-4 dark:border-slate-800">
+            <h3 class="text-sm font-bold text-slate-900 font-siliguri dark:text-white">শিক্ষার্থীর প্রাথমিক তথ্য</h3>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="fullName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">শিক্ষার্থীর পূর্ণ নাম *</label>
-              <input type="text" id="fullName" name="fullName" required placeholder="e.g. তাহমিদুর রহমান" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500">
+              <label for="fullName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">শিক্ষার্থীর পূর্ণ নাম *</label>
+              <input type="text" id="fullName" name="fullName" required placeholder="e.g. তাহমিদুর রহমান" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
             </div>
             <div>
-              <label for="gender" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">লিঙ্গ *</label>
-              <select id="gender" name="gender" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500">
+              <label for="gender" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">লিঙ্গ *</label>
+              <select id="gender" name="gender" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
                 <option value="MALE">ছাত্র (Male)</option>
                 <option value="FEMALE">ছাত্রী (Female)</option>
               </select>
@@ -69,8 +69,8 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="desiredClass" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">ভর্তিচ্ছু শ্রেণি *</label>
-              <select id="desiredClass" name="desiredClass" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500">
+              <label for="desiredClass" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">ভর্তিচ্ছু শ্রেণি *</label>
+              <select id="desiredClass" name="desiredClass" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
                 <option value="Class 6">৬ষ্ঠ শ্রেণি (Class 6)</option>
                 <option value="Class 7">৭ম শ্রেণি (Class 7)</option>
                 <option value="Class 8">৮ম শ্রেণি (Class 8)</option>
@@ -81,29 +81,29 @@
               </select>
             </div>
             <div>
-              <label for="phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">অভিভাবকের মোবাইল নম্বর *</label>
-              <input type="tel" id="phone" name="phone" required placeholder="017XXXXXXXX" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500">
+              <label for="phone" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">অভিভাবকের মোবাইল নম্বর *</label>
+              <input type="tel" id="phone" name="phone" required placeholder="017XXXXXXXX" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
             </div>
           </div>
 
-          <div class="border-b border-slate-100 pb-4 pt-2">
-            <h3 class="text-sm font-bold text-slate-900 font-siliguri">অভিভাবকের তথ্য ও ঠিকানা</h3>
+          <div class="border-b border-slate-100 pb-4 pt-2 dark:border-slate-800">
+            <h3 class="text-sm font-bold text-slate-900 font-siliguri dark:text-white">অভিভাবকের তথ্য ও ঠিকানা</h3>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="fatherName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">পিতার নাম *</label>
-              <input type="text" id="fatherName" name="fatherName" required placeholder="পিতার পূর্ণ নাম" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500">
+              <label for="fatherName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">পিতার নাম *</label>
+              <input type="text" id="fatherName" name="fatherName" required placeholder="পিতার পূর্ণ নাম" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
             </div>
             <div>
-              <label for="motherName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">মাতার নাম *</label>
-              <input type="text" id="motherName" name="motherName" required placeholder="মাতার পূর্ণ নাম" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500">
+              <label for="motherName" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">মাতার নাম *</label>
+              <input type="text" id="motherName" name="motherName" required placeholder="মাতার পূর্ণ নাম" class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700">
             </div>
           </div>
 
           <div>
-            <label for="presentAddress" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">বর্তমান ঠিকানা *</label>
-            <textarea id="presentAddress" name="presentAddress" rows="2" required placeholder="গ্রাম/মহল্লা, থানা, জেলা..." class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500"></textarea>
+            <label for="presentAddress" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1 dark:text-slate-200">বর্তমান ঠিকানা *</label>
+            <textarea id="presentAddress" name="presentAddress" rows="2" required placeholder="গ্রাম/মহল্লা, থানা, জেলা..." class="w-full text-sm border-slate-300 rounded-lg p-2.5 focus:border-indigo-500 focus:ring-indigo-500 dark:border-slate-700"></textarea>
           </div>
 
           <div class="pt-2">

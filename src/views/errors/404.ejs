@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn" class="h-full bg-slate-50">
+<html lang="bn" class="h-full bg-slate-50 dark:bg-slate-800/70">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,17 +11,17 @@
   <style>body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }</style>
 </head>
 <body class="h-full flex items-center justify-center p-6 text-center">
-  <div class="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-200 space-y-4">
+  <div class="max-w-md w-full bg-white p-8 rounded-3xl shadow-xl border border-slate-200 space-y-4 dark:bg-slate-900 dark:border-slate-800">
     <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-2xl mx-auto flex items-center justify-center font-extrabold text-2xl shadow-inner">
       404
     </div>
-    <h1 class="text-xl font-bold text-slate-900"><%= typeof title !== 'undefined' ? title : 'পেজটি পাওয়া যায়নি' %></h1>
-    <p class="text-xs text-slate-500 leading-relaxed"><%= typeof message !== 'undefined' ? message : 'আপনি যে ঠিকানা খুঁজছেন তা বিদ্যমান নেই অথবা সরানো হয়েছে।' %></p>
+    <h1 class="text-xl font-bold text-slate-900 dark:text-white"><%= typeof title !== 'undefined' ? title : 'পেজটি পাওয়া যায়নি' %></h1>
+    <p class="text-xs text-slate-500 leading-relaxed dark:text-slate-400"><%= typeof message !== 'undefined' ? message : 'আপনি যে ঠিকানা খুঁজছেন তা বিদ্যমান নেই অথবা সরানো হয়েছে।' %></p>
     <div class="pt-4 flex items-center justify-center gap-3">
       <a href="/" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-md shadow-indigo-600/20">
         মূল ড্যাশবোর্ডে ফিরে যান
       </a>
-      <button onclick="window.history.back()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+      <button onclick="window.history.back()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition dark:bg-slate-800 dark:text-slate-200">
         পূর্বের পাতায়
       </button>
     </div>
