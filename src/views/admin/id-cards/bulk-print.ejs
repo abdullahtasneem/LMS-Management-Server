@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="<%= config.cardLanguage === 'EN' ? 'en' : 'bn' %>">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Dancing+Script:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+      box-sizing: border-box;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+    }
+
+    /* Exact A4 Printable Sheet (9 CR80 cards per page in 3x3 grid) */
+    .a4-sheet {
+      width: 194mm;
+      background: #ffffff;
+      margin: 0 auto 12mm auto;
+      padding: 4mm;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      border-radius: 8px;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .a4-sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* 3 Columns x 3 Rows for Single-Sided CR80 (54mm x 85.6mm each) */
+    .cr80-grid-front {
+      display: grid;
+      grid-template-columns: repeat(3, 54mm);
+      gap: 6mm 8mm;
+      justify-content: center;
+    }
+
+    /* Duplex / Front+Back Pairs Grid (4 pairs = 8 cards per A4 page, or 3 pairs cleanly spaced) */
+    .cr80-grid-duplex {
+      display: grid;
+      grid-template-columns: repeat(1, auto);
+      gap: 6mm;
+      justify-content: center;
+    }
+
+    .duplex-pair {
+      display: inline-flex;
+      gap: 3mm;
+      padding: 2mm;
+      border: 1px dashed #cbd5e1;
+      border-radius: 6px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Physical CR80 54mm x 85.6mm Slot Wrapper */
+    .cr80-slot {
+      width: 54mm;
+      height: 85.6mm;
+      position: relative;
+      overflow: hidden;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .cr80-slot.with-crop-marks {
+      outline: 0.25mm dashed #cbd5e1;
+      outline-offset: 0.6mm;
+    }
+
+    /* Scale 324px x 514px CR80 layout cleanly into physical 54mm x 85.6mm */
+    .cr80-slot .cr80-card {
+      width: 324px !important;
+      height: 514px !important;
+      transform: scale(0.6295);
+      transform-origin: top left;
+      box-shadow: none !important;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        padding: 2mm 0 !important;
+        width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-200 min-h-screen py-6 px-4">
+
+  <!-- Interactive Print & Filter Toolbar (Hidden During Print) -->
+  <div class="no-print max-w-5xl mx-auto mb-6 bg-white rounded-2xl p-4 shadow-md border border-slate-200 space-y-3">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-sm font-extrabold text-slate-900">
+          🪪 A4 বাল্ক আইডি কার্ড প্রিন্ট শিট (<%= totalCount %> টি কার্ড)
+        </h1>
+        <p class="text-[11px] text-slate-500">
+          CR80 স্ট্যান্ডার্ড (54mm × 85.6mm) • Template: <span class="font-mono font-bold text-indigo-700"><%= config.selectedTemplate %></span>
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="/admin/id-cards" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          ← স্টুডিওতে ফিরুন
+        </a>
+        <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow transition flex items-center gap-1.5">
+          <span>🖨️ Print / Save as PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Re-filter Bar -->
+    <form method="GET" action="/admin/id-cards/bulk-print" class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+      <select name="entityType" class="px-2.5 py-1.5 rounded-lg border border-slate-200 font-semibold">
+        <option value="STUDENT" <%= entityType === 'STUDENT' ? 'selected' : '' %>>Students</option>
+        <option value="STAFF" <%= entityType === 'STAFF' ? 'selected' : '' %>>Teaching & Staff</option>
+      </select>
+
+      <% if (entityType === 'STUDENT') { %>
+        <select name="classId" class="px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <option value="">All Classes</option>
+          <% classes.forEach(cls => { %>
+            <option value="<%= cls.id %>" <%= filters.classId === cls.id ? 'selected' : '' %>><%= cls.nameBn || cls.name %></option>
+          <% }) %>
+        </select>
+      <% } else { %>
+        <select name="category" class="px-2.5 py-1.5 rounded-lg border border-slate-200">
+          <option value="ALL" <%= filters.category === 'ALL' ? 'selected' : '' %>>All Staff</option>
+          <option value="TEACHING" <%= filters.category === 'TEACHING' ? 'selected' : '' %>>Teaching Only</option>
+          <option value="NON_TEACHING" <%= filters.category === 'NON_TEACHING' ? 'selected' : '' %>>Non-Teaching Only</option>
+        </select>
+      <% } %>
+
+      <select name="template" class="px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]">
+        <option value="">Saved Template (<%= config.selectedTemplate %>)</option>
+        <option value="TEMPLATE_1_CURVED" <%= filters.templateOverride === 'TEMPLATE_1_CURVED' ? 'selected' : '' %>>TEMPLATE_1_CURVED</option>
+        <option value="TEMPLATE_2_DUAL_WAVE" <%= filters.templateOverride === 'TEMPLATE_2_DUAL_WAVE' ? 'selected' : '' %>>TEMPLATE_2_DUAL_WAVE</option>
+        <option value="TEMPLATE_3_STRIPE_BADGE" <%= filters.templateOverride === 'TEMPLATE_3_STRIPE_BADGE' ? 'selected' : '' %>>TEMPLATE_3_STRIPE_BADGE</option>
+        <option value="TEMPLATE_4_BOLD_MINIMAL" <%= filters.templateOverride === 'TEMPLATE_4_BOLD_MINIMAL' ? 'selected' : '' %>>TEMPLATE_4_BOLD_MINIMAL</option>
+      </select>
+
+      <select name="side" class="px-2.5 py-1.5 rounded-lg border border-slate-200">
+        <option value="FRONT" <%= filters.side === 'FRONT' ? 'selected' : '' %>>9 Cards / A4 (Front)</option>
+        <option value="BOTH" <%= filters.side === 'BOTH' ? 'selected' : '' %>>Front + Back Pairs</option>
+      </select>
+
+      <input type="text" name="search" value="<%= filters.search || '' %>" placeholder="নাম বা আইডি..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 w-36">
+
+      <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-bold hover:bg-slate-800 transition">
+        Filter
+      </button>
+    </form>
+  </div>
+
+  <% if (cards.length === 0) { %>
+    <div class="max-w-xl mx-auto bg-white rounded-2xl p-10 text-center border border-slate-200 shadow-sm">
+      <p class="text-slate-700 font-bold text-sm">নির্বাচিত ফিল্টারে কোনো শিক্ষার্থী বা স্টাফ পাওয়া যায়নি।</p>
+      <p class="text-xs text-slate-400 mt-1">অনুগ্রহ করে ফিল্টার পরিবর্তন করে আবার চেষ্টা করুন।</p>
+    </div>
+  <% } else if (filters.side === 'BOTH') { %>
+    <!-- DUPLEX PAIRS MODE: 3 Front+Back Pairs per A4 Page -->
+    <% const pairsPerPage = 3; %>
+    <% for (let i = 0; i < cards.length; i += pairsPerPage) { %>
+      <div class="a4-sheet">
+        <div class="cr80-grid-duplex">
+          <% cards.slice(i, i + pairsPerPage).forEach(card => { %>
+            <div class="duplex-pair">
+              <div class="cr80-slot <%= filters.showCropMarks ? 'with-crop-marks' : '' %>">
+                <%- include('../../partials/id-cards/card-renderer', { card, tenantCtx, config, renderSide: 'FRONT' }) %>
+              </div>
+              <div class="cr80-slot <%= filters.showCropMarks ? 'with-crop-marks' : '' %>">
+                <%- include('../../partials/id-cards/template_2_dual_wave', { card, tenantCtx, config, renderSide: 'BACK' }) %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+  <% } else { %>
+    <!-- STANDARD CR80 A4 GRID: 9 Cards per A4 Page (3 Columns x 3 Rows) -->
+    <% const cardsPerPage = 9; %>
+    <% for (let i = 0; i < cards.length; i += cardsPerPage) { %>
+      <div class="a4-sheet">
+        <div class="cr80-grid-front">
+          <% cards.slice(i, i + cardsPerPage).forEach(card => { %>
+            <div class="cr80-slot <%= filters.showCropMarks ? 'with-crop-marks' : '' %>">
+              <%- include('../../partials/id-cards/card-renderer', { card, tenantCtx, config, renderSide: 'FRONT' }) %>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } %>
+  <% } %>
+
+</body>
+</html>

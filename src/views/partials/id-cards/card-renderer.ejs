@@ -1,0 +1,17 @@
+<%#
+  Dynamic Card Template Dispatcher Partial
+  Expects: card, tenantCtx, config, renderSide (optional: 'FRONT' | 'BACK' | 'BOTH')
+%>
+<%
+  const tplId = (config && config.selectedTemplate) || 'TEMPLATE_1_CURVED';
+  const sideArg = typeof renderSide !== 'undefined' ? renderSide : 'BOTH';
+%>
+<% if (tplId === 'TEMPLATE_2_DUAL_WAVE') { %>
+  <%- include('./template_2_dual_wave', { card, tenantCtx, config, renderSide: sideArg }) %>
+<% } else if (tplId === 'TEMPLATE_3_STRIPE_BADGE') { %>
+  <%- include('./template_3_stripe_badge', { card, tenantCtx, config }) %>
+<% } else if (tplId === 'TEMPLATE_4_BOLD_MINIMAL') { %>
+  <%- include('./template_4_bold_minimal', { card, tenantCtx, config }) %>
+<% } else { %>
+  <%- include('./template_1_curved', { card, tenantCtx, config }) %>
+<% } %>

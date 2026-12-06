@@ -1,0 +1,17 @@
+<%
+  // Shared helper locals expected: card, tenantCtx, config
+  const lang = (config && config.cardLanguage === 'EN') ? 'EN' : 'BN';
+  const fv = (config && config.fieldVisibility) ? config.fieldVisibility : {};
+  const codeType = config.codeType || fv.code_type || 'QR_CODE';
+  const t = (bn, en) => (lang === 'BN' ? (bn || en) : (en || bn));
+  const displayInstituteName = lang === 'BN' ? (tenantCtx.nameBn || tenantCtx.name) : tenantCtx.name;
+  const displayPersonName = lang === 'BN' ? (card.fullNameBn || card.fullName) : card.fullName;
+  const displayClassOrDept = lang === 'BN' ? (card.classOrDeptBn || card.classOrDept) : card.classOrDept;
+  const displaySignatory = lang === 'BN' ? (config.signatoryTitleBn || 'অধ্যক্ষ') : (config.signatoryTitle || 'Principal');
+  const displayRoleSide = card.entityType === 'STAFF'
+    ? (lang === 'BN' ? card.cardHeadingBn : card.cardHeadingEn)
+    : (lang === 'BN' ? card.cardHeadingBn : card.cardHeadingEn);
+  const shortRoleVertical = card.entityType === 'STAFF'
+    ? (lang === 'BN' ? card.roleTagBn : card.roleTagEn)
+    : (lang === 'BN' ? card.roleTagBn : card.roleTagEn);
+%>

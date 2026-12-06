@@ -1,0 +1,14 @@
+<%#
+  Shared Academic Crest / Institute Logo Partial
+%>
+<% if (tenantCtx.logoUrl) { %>
+  <img src="<%= tenantCtx.logoUrl %>" alt="<%= tenantCtx.code %>" class="w-full h-full object-contain p-0.5 rounded-full">
+<% } else { %>
+  <svg viewBox="0 0 48 48" class="w-full h-full" fill="none">
+    <!-- Laurel & Academic Shield Crest -->
+    <path d="M24 5L9 11.5V22.5C9 32.3 15.4 40.9 24 44C32.6 40.9 39 32.3 39 22.5V11.5L24 5Z" fill="var(--brand-primary)" stroke="var(--brand-accent)" stroke-width="2"/>
+    <path d="M24 12L14 16.5L24 21L34 16.5L24 12Z" fill="#FFFFFF" opacity="0.95"/>
+    <path d="M17.5 19.2V25.2C17.5 27.6 20.4 29.5 24 29.5C27.6 29.5 30.5 27.6 30.5 25.2V19.2L24 22.1L17.5 19.2Z" fill="#FFFFFF" opacity="0.82"/>
+    <circle cx="24" cy="34.5" r="2.2" fill="var(--brand-accent)"/>
+  </svg>
+<% } %>

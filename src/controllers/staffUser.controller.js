@@ -50,52 +50,19 @@ const SELECTABLE_ROLES = [
 
 class StaffUserController {
   /**
-   * Render Staff Users Management Directory & Creation Interface
+   * Staff-First Architecture Redirect:
+   * Standalone "Create Admin/Sub-Admin User" form removed; unified under /admin/hr/staff
    */
   async index(req, res, next) {
     try {
+      const isApiRequest = req.xhr || (req.headers.accept && req.headers.accept.includes('application/json') && !req.headers.accept.includes('text/html'));
+      if (!isApiRequest) {
+        return res.redirect('/admin/hr/staff?tab=ADMINS');
+      }
+
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
-      const actorRole = req.user?.role || 'INSTITUTE_ADMIN';
-
-      // Query filters
-      const roleFilter = req.query.role || '';
-      const statusFilter = req.query.status || '';
-      const searchQuery = req.query.search || '';
-
-      const staffList = await userRepository.listStaffByTenant(tenantId, {
-        role: roleFilter || undefined,
-        status: statusFilter || undefined,
-        search: searchQuery || undefined,
-      });
-
-      const modules = permissionRepository.getModules();
-      const allPermissionKeys = permissionRepository.getAllKeys();
-
-      // Get role defaults for dynamic Alpine.js preset selection
-      const roleDefaults = {};
-      SELECTABLE_ROLES.forEach((r) => {
-        roleDefaults[r.key] = permissionRepository.getDefaults(r.key);
-      });
-
-      res.render('admin/staff-users/index', {
-        title: 'স্টাফ ও সাব-অ্যাডমিন ব্যবস্থাপনা - RizeX EduCloud',
-        staffList,
-        selectableRoles: SELECTABLE_ROLES,
-        modules,
-        allPermissionKeys,
-        roleDefaults,
-        actorRole,
-        filters: {
-          role: roleFilter,
-          status: statusFilter,
-          search: searchQuery,
-        },
-        counts: {
-          total: staffList.length,
-          active: staffList.filter((s) => s.status === 'ACTIVE').length,
-          inactive: staffList.filter((s) => s.status === 'INACTIVE').length,
-        },
-      });
+      const staffList = await userRepository.listStaffByTenant(tenantId, req.query);
+      return res.json({ success: true, redirectUrl: '/admin/hr/staff?tab=ADMINS', data: staffList });
     } catch (err) {
       logger.error('[StaffUserController] index error:', err);
       next(err);

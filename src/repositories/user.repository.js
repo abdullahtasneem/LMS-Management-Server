@@ -272,6 +272,33 @@ const SEED_USERS = [
 ];
 
 class UserRepository {
+  getAllUsers() {
+    return SEED_USERS;
+  }
+
+  async revokeUserSessionToken(userId) {
+    const user = await this.findById(userId);
+    if (user) {
+      user.status = 'INACTIVE';
+      user.tokenVersion = (user.tokenVersion || 0) + 1;
+      user.accessRevokedAt = new Date();
+      user.updatedAt = new Date();
+    }
+    if (process.env.DB_DISABLED !== 'true') {
+      try {
+        if (prisma && prisma.user) {
+          await prisma.user.update({
+            where: { id: userId },
+            data: { status: 'INACTIVE', updatedAt: new Date() },
+          });
+        }
+      } catch (err) {
+        logger.debug('Prisma revokeUserSessionToken fallback:', err.message);
+      }
+    }
+    return user;
+  }
+
   async findById(id) {
     if (process.env.DB_DISABLED === 'true') {
       return SEED_USERS.find((u) => u.id === id) || null;
@@ -438,6 +465,7 @@ class UserRepository {
       role: data.role || 'INSTITUTE_ADMIN',
       passwordHash,
       status: data.status || 'ACTIVE',
+      tokenVersion: 0,
       customPermissions: data.customPermissions || null,
       studentIdCode: data.studentIdCode || null,
       avatarUrl: data.avatarUrl || null,
@@ -520,6 +548,14 @@ class UserRepository {
       role: 'INSTITUTE_ADMIN',
       password,
     });
+
+    // Staff-First Guarantee: Simultaneously create Primary Institute Admin StaffMember profile
+    try {
+      const staffSyncService = require('../services/staffSync.service');
+      await staffSyncService.ensureStaffForUser(adminUser, tenant);
+    } catch (syncErr) {
+      logger.debug('Onboarding staff sync warning:', syncErr.message);
+    }
 
     return { tenant, adminUser };
   }
@@ -696,7 +732,7 @@ class UserRepository {
       }
     }
 
-    return await this.createUser({
+    const newUser = await this.createUser({
       tenantId,
       username: data.username || data.email?.split('@')[0] || `staff_${Date.now()}`,
       email: data.email || null,
@@ -710,6 +746,16 @@ class UserRepository {
       status: data.status || 'ACTIVE',
       customPermissions: data.customPermissions || null,
     });
+
+    // Staff-First Architecture Guarantee: Always ensure linked StaffMember exists
+    try {
+      const staffSyncService = require('../services/staffSync.service');
+      await staffSyncService.ensureStaffForUser(newUser);
+    } catch (syncErr) {
+      logger.debug('Staff sync hook warning:', syncErr.message);
+    }
+
+    return newUser;
   }
 
   /**

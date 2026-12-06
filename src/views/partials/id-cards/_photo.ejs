@@ -1,0 +1,37 @@
+<%#
+  Shared Photo / Gender Silhouette Partial
+  Expects: card, config, boxClass, imgClass, fallbackBgClass
+%>
+<% if (config.showPhoto) { %>
+  <% if (card.hasPhoto && card.photoUrl) { %>
+    <img src="<%= card.photoUrl %>" alt="<%= card.fullName %>" class="<%= typeof imgClass !== 'undefined' ? imgClass : 'w-full h-full object-cover' %>">
+  <% } else if (card.gender === 'FEMALE') { %>
+    <div class="w-full h-full flex items-center justify-center bg-gradient-to-b from-rose-50 to-slate-100 text-rose-700" title="Female Silhouette">
+      <svg viewBox="0 0 64 64" class="w-4/5 h-4/5" fill="currentColor">
+        <path d="M32 10c-6.627 0-12 5.373-12 12 0 4.148 2.112 7.803 5.324 9.945C19.78 34.34 16 39.81 16 46.5c0 1.933 1.567 3.5 3.5 3.5h25c1.933 0 3.5-1.567 3.5-3.5 0-6.69-3.78-12.16-9.324-14.555C41.888 29.803 44 26.148 44 22c0-6.627-5.373-12-12-12z" opacity="0.14"/>
+        <circle cx="32" cy="22" r="8" opacity="0.9"/>
+        <path d="M22 22c0-6 4-11 10-11s10 5 10 11c0 5-1.5 10-3 13-1-3-1.5-6-1.5-7 0-3-2-6-5.5-6s-5.5 3-5.5 6c0 1-.5 4-1.5 7-1.5-3-3-8-3-13z" opacity="0.78"/>
+        <path d="M18 52c0-7.18 5.82-13 13-13h2c7.18 0 13 5.82 13 13 0 1.1-.9 2-2 2H20c-1.1 0-2-.9-2-2z" opacity="0.88"/>
+      </svg>
+    </div>
+  <% } else { %>
+    <div class="w-full h-full flex items-center justify-center bg-gradient-to-b from-slate-100 to-slate-200 text-slate-700" title="Male Silhouette">
+      <svg viewBox="0 0 64 64" class="w-4/5 h-4/5" fill="currentColor">
+        <path d="M32 10c-6.627 0-12 5.373-12 12 0 4.148 2.112 7.803 5.324 9.945C19.78 34.34 16 39.81 16 46.5c0 1.933 1.567 3.5 3.5 3.5h25c1.933 0 3.5-1.567 3.5-3.5 0-6.69-3.78-12.16-9.324-14.555C41.888 29.803 44 26.148 44 22c0-6.627-5.373-12-12-12z" opacity="0.14"/>
+        <circle cx="32" cy="22" r="8.5" opacity="0.92"/>
+        <path d="M23.5 21c0-5 3.8-9 8.5-9s8.5 4 8.5 9c0 1.5-.5 3-1.5 4-1-3-3-5-7-5s-6 2-7 5c-1-1-1.5-2.5-1.5-4z" opacity="0.95"/>
+        <path d="M29 29h6v4h-6z" opacity="0.82"/>
+        <path d="M17 52c0-7.732 6.268-14 14-14h2c7.732 0 14 6.268 14 14 0 1.1-.9 2-2 2H19c-1.1 0-2-.9-2-2z" opacity="0.88"/>
+        <path d="M32 38l3 5h-6l3-5z" opacity="0.22"/>
+      </svg>
+    </div>
+  <% } %>
+<% } else { %>
+  <div class="w-full h-full flex flex-col items-center justify-center bg-slate-50 text-slate-400">
+    <svg viewBox="0 0 24 24" class="w-7 h-7 opacity-70" fill="none" stroke="currentColor" stroke-width="1.6">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+    </svg>
+    <span class="text-[7px] font-bold uppercase tracking-wider mt-0.5"><%= config.cardLanguage === 'BN' ? 'ছবি ব্যতীত' : 'ID BADGE' %></span>
+  </div>
+<% } %>

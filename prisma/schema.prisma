@@ -328,6 +328,7 @@ model Tenant {
   cmsGalleries         CmsGallery[]
   documentSettings     DocumentSettings?
   receiptSettings      ReceiptSettings?
+  idCardConfig         IdCardConfig?
   rolePermissions      RolePermission[]
   classFeeStructures   ClassFeeStructure[]
   studentFeeConfigs    StudentFeeConfig[]
@@ -1888,4 +1889,63 @@ model ReceiptSettings {
   updatedAt DateTime @updatedAt
 
   @@map("receipt_settings")
+}
+
+// ============================================================================
+// Step 29: Multi-Template Brand-Customizable CR80 ID Card Engine
+// ============================================================================
+
+enum IdCardTemplateType {
+  TEMPLATE_1_CURVED
+  TEMPLATE_2_DUAL_WAVE
+  TEMPLATE_3_STRIPE_BADGE
+  TEMPLATE_4_BOLD_MINIMAL
+}
+
+enum IdCardCodeType {
+  QR_CODE
+  BARCODE
+  NONE
+}
+
+model IdCardConfig {
+  id       String @id @default(uuid())
+  tenantId String @unique @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  selectedTemplate IdCardTemplateType @default(TEMPLATE_1_CURVED) @map("selected_template")
+
+  // Dynamic Brand Colors (CSS Custom Properties)
+  primaryColor   String @default("#7A2021") @map("primary_color")
+  secondaryColor String @default("#0B1B4D") @map("secondary_color")
+  accentColor    String @default("#C5A059") @map("accent_color")
+  textOnPrimary  String @default("#FFFFFF") @map("text_on_primary")
+
+  // Branding Assets & Typography
+  showInstituteLogo      Boolean @default(true) @map("show_institute_logo")
+  showWatermarkLogo      Boolean @default(true) @map("show_watermark_logo")
+  showPrincipalSignature Boolean @default(true) @map("show_principal_signature")
+  headerTagline          String? @default("EIIN: 132450 • DHAKA, BANGLADESH") @map("header_tagline")
+  cardLanguage           String  @default("BN") @map("card_language") // 'EN' | 'BN'
+
+  instituteLogoUrl      String? @map("institute_logo_url")
+  principalSignatureUrl String? @map("principal_signature_url")
+  signatoryTitle        String  @default("Principal") @map("signatory_title")
+  signatoryTitleBn      String  @default("অধ্যক্ষ / প্রধান শিক্ষক") @map("signatory_title_bn")
+  academicSession       String  @default("2026 - 2027") @map("academic_session")
+  validityDate          String  @default("31 Dec 2026") @map("validity_date")
+  issueDate             String  @default("01 Jan 2026") @map("issue_date")
+  instituteWebsite      String? @default("www.rizexems.com") @map("institute_website")
+
+  // Photo & Avatar Rules
+  showPhoto Boolean @default(true) @map("show_photo")
+
+  // Granular Field Visibility Toggles & Code Type
+  codeType        IdCardCodeType @default(QR_CODE) @map("code_type")
+  fieldVisibility Json           @default("{\"roll_or_id\":true,\"class_or_department\":true,\"section_or_shift\":true,\"father_name\":true,\"mother_name\":false,\"dob\":true,\"blood_group\":true,\"guardian_phone\":true,\"address\":true,\"validity_date\":true,\"issue_date\":true,\"code_type\":\"QR_CODE\"}") @map("field_visibility")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("id_card_configs")
 }

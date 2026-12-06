@@ -3,8 +3,11 @@
  * Orchestrates business logic for tenant lifecycle, subscription rules, and configuration.
  */
 
+const bcrypt = require('bcryptjs');
+const { prisma } = require('../config/database');
 const tenantRepository = require('../repositories/tenant.repository');
 const userRepository = require('../repositories/user.repository');
+const staffSyncService = require('./staffSync.service');
 const { resolveTenantFeatures } = require('../config/featureFlags');
 
 class TenantService {
@@ -92,6 +95,94 @@ class TenantService {
       ? (maxStudentsLimit * perStudentRate)
       : fixedMonthlyRate;
 
+    // Execute Atomic Transaction when PostgreSQL/Prisma is enabled
+    if (process.env.DB_DISABLED !== 'true' && prisma && prisma.$transaction) {
+      try {
+        const txResult = await prisma.$transaction(async (tx) => {
+          const dbTenant = await tx.tenant.create({
+            data: {
+              name,
+              nameBn: nameBn || name,
+              subdomain: cleanSubdomain,
+              code: tenantCode,
+              instituteType,
+              email: email || adminEmail,
+              phone: phone || adminPhone || '',
+              addressLine1: addressLine1 || 'Campus Location',
+              district: district || 'Dhaka',
+              subscriptionStatus,
+              billingCycle,
+              billingModel,
+              maxStudentsLimit,
+              fixedMonthlyRate,
+              perStudentRate,
+              rentAmount: price,
+              subscriptionStartDate: subscriptionStartDate ? new Date(subscriptionStartDate) : new Date(),
+              subscriptionExpiryDate: subscriptionExpiryDate
+                ? new Date(subscriptionExpiryDate)
+                : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000),
+              isTypeLocked: true,
+            },
+          });
+
+          const passwordHash = await bcrypt.hash(adminPassword, 10);
+          const dbAdminUser = await tx.user.create({
+            data: {
+              tenantId: dbTenant.id,
+              username: adminEmail.split('@')[0],
+              email: adminEmail,
+              phone: adminPhone || phone || '',
+              fullName: adminFullName || `${name} Admin`,
+              fullNameBn: adminFullName || `${name} Admin`,
+              designation: 'Principal / Institute Admin',
+              role: 'INSTITUTE_ADMIN',
+              passwordHash,
+              status: 'ACTIVE',
+            },
+          });
+
+          const dbAdminStaff = await tx.staffMember.create({
+            data: {
+              tenantId: dbTenant.id,
+              employeeId: `${tenantCode}-ADM-001`,
+              category: 'NON_TEACHING',
+              fullName: dbAdminUser.fullName,
+              fullNameBn: dbAdminUser.fullNameBn || dbAdminUser.fullName,
+              designation: 'Principal / Institute Admin',
+              designationBn: 'অধ্যক্ষ / প্রতিষ্ঠান প্রধান',
+              department: 'Administration',
+              gender: 'MALE',
+              phone: adminPhone || phone || null,
+              email: adminEmail,
+              joiningDate: new Date(),
+              employmentType: 'PERMANENT',
+              status: 'ACTIVE',
+              hasSystemAccess: true,
+              userId: dbAdminUser.id,
+              deviceCode: `DEV-${tenantCode}-ADM-001`,
+              verifyToken: `VRF-${tenantCode}-ADM-001-${Math.floor(1000 + Math.random() * 9000)}`,
+              basicSalary: 45000,
+              houseRent: 15000,
+              medicalAllowance: 2000,
+              transportAllowance: 2000,
+            },
+          });
+
+          return { tenant: dbTenant, adminUser: dbAdminUser, adminStaff: dbAdminStaff };
+        });
+
+        // Keep memory mirrors in sync cleanly
+        staffSyncService._mirrorIntoMemoryStaff(txResult.adminUser, tenantCode, txResult.adminStaff);
+        return txResult;
+      } catch (txErr) {
+        // Only fall through to memory mode if DB connection is unavailable
+        if (!String(txErr.message).includes('connect') && !String(txErr.message).includes('Can\'t reach')) {
+          throw txErr;
+        }
+      }
+    }
+
+    // Memory-Safe Atomic Creation (Tenant + Primary INSTITUTE_ADMIN User + StaffMember)
     const tenant = await tenantRepository.createTenant({
       name,
       nameBn: nameBn || name,
@@ -120,18 +211,22 @@ class TenantService {
       },
     });
 
-    // Create Initial Primary Institute Admin
+    // Create Initial Primary Institute Admin User
     const adminUser = await userRepository.createUser({
       tenantId: tenant.id,
       username: adminEmail.split('@')[0],
       email: adminEmail,
       phone: adminPhone || phone || '',
       fullName: adminFullName || `${name} Admin`,
+      designation: 'Principal / Institute Admin',
       role: 'INSTITUTE_ADMIN',
       password: adminPassword,
     });
 
-    return { tenant, adminUser };
+    // Simultaneously create linked StaffMember HR profile
+    const adminStaff = await staffSyncService.ensureStaffForUser(adminUser, tenant);
+
+    return { tenant, adminUser, adminStaff };
   }
 
   async updateTenantRentalTerms(tenantId, terms) {

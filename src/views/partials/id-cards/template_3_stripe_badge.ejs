@@ -1,0 +1,170 @@
+<%- include('./_locals') %>
+<%
+  const lang = (config && config.cardLanguage === 'EN') ? 'EN' : 'BN';
+  const fv = (config && config.fieldVisibility) ? config.fieldVisibility : {};
+  const codeType = config.codeType || fv.code_type || 'BARCODE';
+  const t = (bn, en) => (lang === 'BN' ? (bn || en) : (en || bn));
+  const displayInstituteName = lang === 'BN' ? (tenantCtx.nameBn || tenantCtx.name) : tenantCtx.name;
+  const displayPersonName = lang === 'BN' ? (card.fullNameBn || card.fullName) : card.fullName;
+  const displayClassOrDept = lang === 'BN' ? (card.classOrDeptBn || card.classOrDept) : card.classOrDept;
+  const shortRoleVertical = lang === 'BN' ? card.roleTagBn : card.roleTagEn;
+%>
+
+<!-- TEMPLATE 3: CORPORATE VERTICAL STRIPE & BARCODE LAYOUT (CR80 Portrait 324x514) -->
+<div
+  class="cr80-card relative bg-white overflow-hidden select-none flex shadow-lg border border-slate-200"
+  data-template-id="TEMPLATE_3_STRIPE_BADGE"
+  style="
+    width: 324px;
+    height: 514px;
+    border-radius: 14px;
+    font-family: <%= lang === 'BN' ? "'Hind Siliguri', 'Inter', sans-serif" : "'Inter', sans-serif" %>;
+    --brand-primary: <%= config.primaryColor || '#102542' %>;
+    --brand-secondary: <%= config.secondaryColor || '#1D6A73' %>;
+    --brand-accent: <%= config.accentColor || '#C5A059' %>;
+    --brand-text: <%= config.textOnPrimary || '#FFFFFF' %>;
+  "
+>
+  <!-- LEFT 20% SOLID VERTICAL SIDEBAR WITH DIAGONAL BOTTOM CUT & WHITE/GOLD STRIPES -->
+  <div class="relative shrink-0 h-full overflow-hidden" style="width: 64px;">
+    <svg viewBox="0 0 64 514" class="absolute inset-0 w-full h-full" preserveAspectRatio="none">
+      <!-- Primary Sidebar Polygon with Diagonal Bottom Cut -->
+      <polygon points="0,0 64,0 64,468 0,504" fill="var(--brand-primary)"/>
+      <!-- Thin White & Gold Diagonal Accent Stripes -->
+      <polygon points="0,504 64,468 64,473 0,509" fill="#FFFFFF"/>
+      <polygon points="0,509 64,473 64,482 0,514" fill="var(--brand-accent)"/>
+      <polygon points="0,514 64,482 64,514" fill="var(--brand-secondary)"/>
+    </svg>
+
+    <!-- Bold Vertical Rotated Role Text -->
+    <div class="relative z-10 w-full h-full flex items-center justify-center pb-8">
+      <div
+        class="font-black uppercase tracking-[0.28em] text-[22px] whitespace-nowrap"
+        style="writing-mode: vertical-rl; transform: rotate(180deg); color: var(--brand-text);"
+      >
+        <%= shortRoleVertical %>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT 80% WHITE PANEL FRAMED BY THIN ROUNDED TEAL HAIRLINE BORDER -->
+  <div class="flex-1 p-2.5 h-full flex flex-col min-w-0">
+    <div
+      class="flex-1 rounded-xl border px-3.5 py-3 flex flex-col items-center justify-between relative overflow-hidden bg-white"
+      style="border-color: var(--brand-secondary); border-width: 1.5px;"
+    >
+      <!-- Watermark Crest -->
+      <% if (config.showWatermarkLogo) { %>
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none" style="opacity: 0.045;">
+          <div class="w-40 h-40">
+            <%- include('./_crest', { tenantCtx }) %>
+          </div>
+        </div>
+      <% } %>
+
+      <!-- Top Academic Crest + Classic Serif Academy Name + Year Flanked by Gold Lines -->
+      <div class="relative z-10 w-full flex flex-col items-center text-center">
+        <% if (config.showInstituteLogo) { %>
+          <div class="w-11 h-11 mb-1 flex items-center justify-center">
+            <%- include('./_crest', { tenantCtx }) %>
+          </div>
+        <% } %>
+
+        <h2
+          class="font-bold text-slate-900 leading-tight line-clamp-2"
+          style="font-family: <%= lang === 'BN' ? "'Hind Siliguri', sans-serif" : "'Cinzel', Georgia, serif" %>; font-size: 12px; color: var(--brand-primary);"
+        >
+          <%= displayInstituteName %>
+        </h2>
+
+        <!-- Session / Year Flanked by Gold Lines -->
+        <div class="w-full flex items-center justify-center gap-2 mt-1.5">
+          <span class="flex-1 h-[1.5px]" style="background-color: var(--brand-accent);"></span>
+          <span class="text-[9.5px] font-extrabold tracking-widest uppercase" style="color: var(--brand-secondary);">
+            <%= config.academicSession || '2026 - 2027' %>
+          </span>
+          <span class="flex-1 h-[1.5px]" style="background-color: var(--brand-accent);"></span>
+        </div>
+      </div>
+
+      <!-- Centered Rectangular Portrait Photo on Light-Gray Backdrop -->
+      <div class="relative z-10 mt-1.5 flex flex-col items-center">
+        <div
+          class="w-[102px] h-[118px] rounded-md overflow-hidden bg-slate-100 p-1 shadow-sm"
+          style="border: 1.5px solid var(--brand-secondary);"
+        >
+          <div class="w-full h-full overflow-hidden bg-slate-200 rounded-[3px]">
+            <%- include('./_photo', { card, config, imgClass: 'w-full h-full object-cover' }) %>
+          </div>
+        </div>
+
+        <!-- Handwritten-Style Script Name (or Hind Siliguri in BN) -->
+        <h3
+          class="mt-2 text-center leading-tight truncate max-w-[208px]"
+          style="font-family: <%= lang === 'BN' ? "'Hind Siliguri', sans-serif" : "'Dancing Script', 'Cinzel', cursive" %>; font-size: <%= lang === 'BN' ? '15.5px' : '21px' %>; font-weight: 700; color: var(--brand-primary);"
+        >
+          <%= displayPersonName %>
+        </h3>
+
+        <!-- Dark Primary Ribbon Badge with Gold Trim -->
+        <% if (fv.class_or_department !== false) { %>
+          <div
+            class="mt-1 px-4 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-sm shadow-sm"
+            style="
+              background-color: var(--brand-primary);
+              color: var(--brand-text);
+              border-top: 1.5px solid var(--brand-accent);
+              border-bottom: 1.5px solid var(--brand-accent);
+            "
+          >
+            <%= displayClassOrDept %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Bold ID Number & Compact Metadata -->
+      <div class="relative z-10 w-full text-center space-y-0.5 mt-1">
+        <% if (fv.roll_or_id !== false) { %>
+          <div class="font-mono font-extrabold text-[11px] tracking-wider" style="color: var(--brand-secondary);">
+            ID: <%= card.idCode %>
+          </div>
+        <% } %>
+
+        <div class="text-[8.5px] text-slate-600 flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 leading-tight">
+          <% if (fv.blood_group !== false) { %>
+            <span><%= t('রক্ত:', 'Blood:') %> <strong class="text-rose-700"><%= card.bloodGroup %></strong></span>
+          <% } %>
+          <% if (fv.guardian_phone !== false) { %>
+            <span class="font-mono"><%= card.phone %></span>
+          <% } %>
+          <% if (fv.validity_date !== false) { %>
+            <span><%= t('মেয়াদ:', 'Valid:') %> <strong><%= card.validityDate %></strong></span>
+          <% } %>
+        </div>
+        <% if (fv.father_name !== false && card.fatherName && card.fatherName !== 'N/A') { %>
+          <p class="text-[8px] text-slate-500 truncate px-1">
+            <%= t('পিতা:', 'S/O:') %> <%= card.fatherName %>
+          </p>
+        <% } %>
+      </div>
+
+      <!-- Crisp Barcode or QR Code at Bottom -->
+      <div class="relative z-10 w-full flex flex-col items-center justify-end pt-1">
+        <% if (codeType === 'BARCODE') { %>
+          <div class="w-[172px] mx-auto">
+            <%- card.barcodeSvg %>
+          </div>
+        <% } else if (codeType === 'QR_CODE') { %>
+          <div class="flex items-center gap-2">
+            <img src="<%= card.qrCodeDataURI %>" alt="QR Code" class="w-12 h-12 border border-slate-200 rounded p-0.5 bg-white">
+            <span class="text-[8px] font-mono text-slate-500 uppercase tracking-wider">Verified</span>
+          </div>
+        <% } else if (config.showPrincipalSignature) { %>
+          <div class="text-center border-t border-slate-300 pt-0.5 px-4 text-[8px] font-bold text-slate-600 uppercase">
+            <%= lang === 'BN' ? config.signatoryTitleBn : config.signatoryTitle %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

@@ -586,17 +586,57 @@ class HrRepository extends BaseRepository {
       );
     }
 
-    // Enrich with linked user info if system access is active
-    return list.map(s => {
-      let linkedUser = null;
-      if (s.userId) {
-        linkedUser = userRepository.memoryUsers ? userRepository.memoryUsers.find(u => u.id === s.userId) : null;
-      }
+    // Enrich with linked user info if system access is active or previously linked
+    const allMemUsers = userRepository.getAllUsers ? userRepository.getAllUsers() : [];
+    let enriched = list.map(s => {
+      const linkedUser = s.userId ? (allMemUsers.find(u => u.id === s.userId) || null) : null;
+      const effectiveRole = s.role || linkedUser?.role || null;
       return {
         ...s,
-        linkedUser,
+        role: effectiveRole,
+        isPrimaryAdmin: Boolean(s.isPrimaryAdmin || effectiveRole === 'INSTITUTE_ADMIN'),
+        customPermissions: s.customPermissions || linkedUser?.customPermissions || null,
+        linkedUser: linkedUser ? {
+          id: linkedUser.id,
+          username: linkedUser.username,
+          email: linkedUser.email,
+          phone: linkedUser.phone,
+          role: linkedUser.role,
+          status: linkedUser.status,
+        } : null,
       };
-    }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    });
+
+    // 5. Role / RoleGroup / Tab Filter
+    if (filters.role && filters.role !== 'ALL') {
+      enriched = enriched.filter(s => s.role === filters.role);
+    }
+    const roleGroup = filters.roleGroup || filters.tab;
+    if (roleGroup && roleGroup !== 'ALL') {
+      if (roleGroup === 'ADMINS') {
+        enriched = enriched.filter(s => ['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role));
+      } else if (roleGroup === 'TEACHING' || roleGroup === 'TEACHERS') {
+        enriched = enriched.filter(s => s.category === 'TEACHING');
+      } else if (roleGroup === 'SUPPORT') {
+        enriched = enriched.filter(s => s.category === 'NON_TEACHING' && !['INSTITUTE_ADMIN', 'CO_ADMIN'].includes(s.role));
+      } else if (roleGroup === 'WITH_ACCESS') {
+        enriched = enriched.filter(s => s.hasSystemAccess === true);
+      } else if (roleGroup === 'HR_ONLY') {
+        enriched = enriched.filter(s => s.hasSystemAccess === false);
+      }
+    }
+
+    return enriched.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }
+
+  /**
+   * Find staff member by linked User ID (used by Auth Guard & Revocation Check)
+   */
+  async findByUserId(userId) {
+    if (!userId) return null;
+    const mem = this.memoryStaff.find(s => s.userId === userId);
+    if (mem) return mem;
+    return null;
   }
 
   /**
@@ -700,18 +740,30 @@ class HrRepository extends BaseRepository {
       updatedAt: new Date(),
     };
 
-    // If grantAccessNow is requested during creation, immediately activate software login!
-    if (data.grantAccessNow) {
+    // Parse custom permissions if passed as JSON string
+    let parsedPermissions = data.customPermissions || null;
+    if (typeof parsedPermissions === 'string') {
+      try { parsedPermissions = JSON.parse(parsedPermissions); } catch (e) { parsedPermissions = null; }
+    }
+
+    // If grantAccessNow / grantLoginNow is requested during creation, immediately activate software login!
+    if (data.grantAccessNow || data.grantLoginNow) {
+      const assignedRole = data.role || (category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF');
+      if (assignedRole === 'SUPER_ADMIN') {
+        throw new Error('অননুমোদিত রোল: SUPER_ADMIN রোল প্রদান করা যাবে না।');
+      }
       const user = await this._provisionUserForStaff(tenantId, newStaff, {
         email: data.loginEmail || data.email,
         phone: data.loginPhone || data.phone,
         password: data.password || 'admin123',
-        role: data.role || (category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF'),
-        customPermissions: data.customPermissions || null,
+        role: assignedRole,
+        customPermissions: parsedPermissions,
       });
       newStaff.hasSystemAccess = true;
       newStaff.userId = user.id;
-      newStaff.customPermissions = data.customPermissions || null;
+      newStaff.role = assignedRole;
+      newStaff.isPrimaryAdmin = assignedRole === 'INSTITUTE_ADMIN';
+      newStaff.customPermissions = parsedPermissions;
     }
 
     this.memoryStaff.unshift(newStaff);
@@ -762,17 +814,23 @@ class HrRepository extends BaseRepository {
   /**
    * Delete or archive staff member
    */
-  async deleteStaff(tenantId, id) {
+  async deleteStaff(tenantId, id, actorUser = null) {
+    const target = this.memoryStaff.find(s => s.tenantId === tenantId && s.id === id);
+    if (!target) throw new Error('Staff member not found');
+
+    if (actorUser && target.userId && target.userId === actorUser.id) {
+      throw new Error('আপনি নিজের স্টাফ/অ্যাডমিন রেকর্ড মুছে ফেলতে পারবেন না।');
+    }
+    if ((target.isPrimaryAdmin || target.role === 'INSTITUTE_ADMIN') && (!actorUser || actorUser.role !== 'SUPER_ADMIN')) {
+      throw new Error('প্রাথমিক অ্যাডমিনের (Primary Institute Admin) রেকর্ড মুছে ফেলা যাবে না।');
+    }
+
     const idx = this.memoryStaff.findIndex(s => s.tenantId === tenantId && s.id === id);
-    if (idx === -1) throw new Error('Staff member not found');
     const [deleted] = this.memoryStaff.splice(idx, 1);
-    
+
     // Also revoke user access if linked
     if (deleted.userId) {
-      const user = await userRepository.findById(deleted.userId);
-      if (user) {
-        user.status = 'INACTIVE';
-      }
+      await userRepository.revokeUserSessionToken(deleted.userId);
     }
     return deleted;
   }
@@ -781,29 +839,42 @@ class HrRepository extends BaseRepository {
    * ON-DEMAND ACCESS PROVISIONING:
    * Grants system software login access to an existing offline staff member.
    */
-  async grantAccess(tenantId, staffId, { email, phone, password, role, customPermissions }) {
+  async grantAccess(tenantId, staffId, { email, phone, password, role, customPermissions }, actorUser = null) {
     const staff = this.memoryStaff.find(s => s.tenantId === tenantId && s.id === staffId);
     if (!staff) throw new Error('Staff member not found');
 
-    const assignedRole = role || (staff.category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF');
+    const assignedRole = role || staff.role || (staff.category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF');
+    if (assignedRole === 'SUPER_ADMIN') {
+      throw new Error('অননুমোদিত রোল: SUPER_ADMIN রোল প্রদান করা যাবে না।');
+    }
+    if (actorUser?.role === 'CO_ADMIN' && (assignedRole === 'INSTITUTE_ADMIN' || assignedRole === 'CO_ADMIN')) {
+      throw new Error('সাব-অ্যাডমিন অন্য অ্যাডমিন বা সাব-অ্যাডমিন রোল প্রদান করতে পারবে না।');
+    }
+
+    let parsedPermissions = customPermissions !== undefined ? customPermissions : staff.customPermissions;
+    if (typeof parsedPermissions === 'string') {
+      try { parsedPermissions = JSON.parse(parsedPermissions); } catch (e) { parsedPermissions = null; }
+    }
+
     const user = await this._provisionUserForStaff(tenantId, staff, {
       email: email || staff.email,
       phone: phone || staff.phone,
-      password: password || 'admin123',
+      password: password || undefined,
       role: assignedRole,
-      customPermissions,
+      customPermissions: parsedPermissions,
     });
 
     staff.hasSystemAccess = true;
     staff.userId = user.id;
     staff.role = assignedRole;
-    staff.customPermissions = customPermissions || null;
+    staff.isPrimaryAdmin = Boolean(staff.isPrimaryAdmin || assignedRole === 'INSTITUTE_ADMIN');
+    staff.customPermissions = parsedPermissions || null;
     staff.updatedAt = new Date();
 
     logger.info(`[HrRepository] Granted system login access to Staff: ${staff.fullName} (${staff.employeeId}) with Role: ${assignedRole}`);
     return {
       success: true,
-      staff,
+      staff: { ...staff, linkedUser: user },
       user,
     };
   }
@@ -811,19 +882,28 @@ class HrRepository extends BaseRepository {
   /**
    * ON-DEMAND ACCESS REVOCATION:
    * Revokes system login access without deleting HR, attendance, or payroll history!
+   * Strictly prevents primary INSTITUTE_ADMIN from revoking their own access.
    */
-  async revokeAccess(tenantId, staffId) {
+  async revokeAccess(tenantId, staffId, actorUser = null) {
     const staff = this.memoryStaff.find(s => s.tenantId === tenantId && s.id === staffId);
     if (!staff) throw new Error('Staff member not found');
 
+    // Guard 1: Prevent self-revocation
+    if (actorUser && staff.userId && staff.userId === actorUser.id) {
+      throw new Error('আপনি নিজের সফটওয়্যার লগইন এক্সেস বন্ধ করতে পারবেন না।');
+    }
+
+    // Guard 2: Prevent primary INSTITUTE_ADMIN lockout (unless SUPER_ADMIN explicitly overrides another user)
+    if ((staff.isPrimaryAdmin || staff.role === 'INSTITUTE_ADMIN') && (!actorUser || actorUser.role !== 'SUPER_ADMIN')) {
+      throw new Error('প্রতিষ্ঠানের প্রাথমিক অ্যাডমিনের (Primary Institute Admin) সফটওয়্যার লগইন এক্সেস বন্ধ করা যাবে না।');
+    }
+
     if (staff.userId) {
-      const user = await userRepository.findById(staff.userId);
-      if (user) {
-        user.status = 'INACTIVE';
-      }
+      await userRepository.revokeUserSessionToken(staff.userId);
     }
 
     staff.hasSystemAccess = false;
+    staff.accessRevokedAt = new Date();
     staff.updatedAt = new Date();
 
     logger.info(`[HrRepository] Revoked system login access for Staff: ${staff.fullName} (${staff.employeeId}). HR history preserved.`);
@@ -831,6 +911,48 @@ class HrRepository extends BaseRepository {
       success: true,
       staff,
     };
+  }
+
+  /**
+   * UNIFIED ROLE & ACCESS MANAGEMENT:
+   * Handles switching Software Login ON/OFF, assigning/changing Role,
+   * updating granular permissions, and optional password update in one call.
+   */
+  async manageAccess(tenantId, staffId, payload = {}, actorUser = null) {
+    const staff = this.memoryStaff.find(s => s.tenantId === tenantId && s.id === staffId);
+    if (!staff) throw new Error('Staff member not found');
+
+    const enableAccess =
+      payload.hasSystemAccess === true ||
+      payload.hasSystemAccess === 'true' ||
+      payload.hasSystemAccess === 'on';
+
+    if (!enableAccess) {
+      return await this.revokeAccess(tenantId, staffId, actorUser);
+    }
+
+    // Prevent non-SuperAdmin from demoting primary Institute Admin
+    const requestedRole = payload.role || staff.role || (staff.category === 'TEACHING' ? 'TEACHER' : 'OFFICE_STAFF');
+    if (
+      (staff.isPrimaryAdmin || staff.role === 'INSTITUTE_ADMIN') &&
+      requestedRole !== 'INSTITUTE_ADMIN' &&
+      actorUser?.role !== 'SUPER_ADMIN'
+    ) {
+      throw new Error('প্রাথমিক অ্যাডমিনের (Primary Institute Admin) রোল পরিবর্তন করা যাবে না।');
+    }
+
+    return await this.grantAccess(
+      tenantId,
+      staffId,
+      {
+        email: payload.email || staff.email,
+        phone: payload.phone || staff.phone,
+        password: payload.password && String(payload.password).trim() ? String(payload.password).trim() : undefined,
+        role: requestedRole,
+        customPermissions: payload.customPermissions,
+      },
+      actorUser
+    );
   }
 
   /**
@@ -887,7 +1009,9 @@ class HrRepository extends BaseRepository {
         existingUser.status = 'ACTIVE';
         if (email) existingUser.email = email;
         if (phone) existingUser.phone = phone;
-        existingUser.passwordHash = bcrypt.hashSync(password, 10);
+        if (credentials.password && String(credentials.password).trim().length >= 6) {
+          existingUser.passwordHash = bcrypt.hashSync(String(credentials.password).trim(), 10);
+        }
         existingUser.customPermissions = customPermissions;
         existingUser.updatedAt = new Date();
         return existingUser;
