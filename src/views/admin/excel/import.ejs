@@ -1,0 +1,237 @@
+<!-- Smart Bulk Excel Import Wizard (/admin/excel/import) -->
+<script>
+  window.__EXCEL_IMPORT_INIT__ = {
+    classes: <%- JSON.stringify((classes || []).map(c => ({ id: c.id, name: c.nameBn || c.name }))) %>,
+    exams: <%- JSON.stringify((exams || []).map(e => ({ id: e.id, title: e.title }))) %>,
+    activeStudentsCount: <%= Number(activeStudentsCount || 0) %>,
+    maxStudentsLimit: <%= Number(maxStudentsLimit || 0) %>
+  };
+
+  function bulkExcelImporter() {
+    const init = window.__EXCEL_IMPORT_INIT__;
+    return {
+      importType: 'STUDENTS', // 'STUDENTS' | 'MARKS' | 'STAFF'
+      selectedExamId: (init.exams[0] && init.exams[0].id) || '',
+      selectedClassId: (init.classes[0] && init.classes[0].id) || '',
+      selectedFile: null,
+      isParsing: false,
+      isCommitting: false,
+      validation: null,
+      errorMessage: '',
+      successMessage: '',
+
+      onFileChange(e) {
+        this.selectedFile = e.target.files[0] || null;
+        this.validation = null;
+        this.errorMessage = '';
+        this.successMessage = '';
+      },
+
+      async uploadAndValidate() {
+        if (!this.selectedFile) {
+          this.errorMessage = 'অনুগ্রহ করে একটি .xlsx ফাইল নির্বাচন করুন।';
+          return;
+        }
+        this.isParsing = true;
+        this.errorMessage = '';
+        this.successMessage = '';
+        try {
+          const fd = new FormData();
+          fd.append('type', this.importType);
+          fd.append('excelFile', this.selectedFile);
+
+          const res = await fetch('/admin/excel/import/preview', {
+            method: 'POST',
+            body: fd,
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            this.errorMessage = data.message || 'এক্সেল ফাইল পার্স করতে সমস্যা হয়েছে।';
+            return;
+          }
+          this.validation = data;
+        } catch (err) {
+          this.errorMessage = 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।';
+        } finally {
+          this.isParsing = false;
+        }
+      },
+
+      async commitValidRows() {
+        if (!this.validation || !this.validation.rows) return;
+        const validRows = this.validation.rows.filter((r) => r.valid);
+        if (validRows.length === 0) {
+          this.errorMessage = 'ইম্পোর্ট করার জন্য কোনো বৈধ রো পাওয়া যায়নি।';
+          return;
+        }
+        this.isCommitting = true;
+        this.errorMessage = '';
+        this.successMessage = '';
+        try {
+          const res = await fetch('/admin/excel/import/commit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              type: this.importType,
+              examId: this.selectedExamId,
+              classId: this.selectedClassId,
+              rows: validRows,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            this.errorMessage = data.message || 'ডেটা সংরক্ষণ করতে সমস্যা হয়েছে।';
+            return;
+          }
+          this.successMessage = data.message || `${data.importedCount} টি রেকর্ড সফলভাবে যুক্ত হয়েছে!`;
+          this.validation = null;
+          this.selectedFile = null;
+        } catch (err) {
+          this.errorMessage = 'কমিট ব্যর্থ হয়েছে।';
+        } finally {
+          this.isCommitting = false;
+        }
+      }
+    };
+  }
+</script>
+
+<div class="space-y-6" x-data="bulkExcelImporter()">
+  <!-- Header Card -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 mb-2">
+        <span>Smart Bulk Excel Onboarding</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">বাল্ক এক্সেল ইম্পোর্ট উইজার্ড (Bulk Excel Import)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        স্যাম্পল টেমপ্লেট ডাউনলোড করে শিক্ষার্থী ভর্তি, পরীক্ষার নম্বর ও স্টাফ তালিকা এক ক্লিকে ভ্যালিডেশনসহ ইম্পোর্ট করুন।
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <% if (maxStudentsLimit > 0) { %>
+        <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          Student Quota: <span class="font-mono font-bold text-indigo-600 dark:text-indigo-400"><%= activeStudentsCount %> / <%= maxStudentsLimit %></span>
+        </div>
+      <% } %>
+      <a :href="`/admin/excel/import/template?type=${importType}`"
+         class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+        ⬇ Sample Template (.xlsx)
+      </a>
+    </div>
+  </div>
+
+  <!-- Step 1 & 2 Controls -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <label :class="importType === 'STUDENTS' ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700'"
+             class="p-4 rounded-xl border cursor-pointer transition flex items-start gap-3">
+        <input type="radio" value="STUDENTS" x-model="importType" @change="validation = null" class="mt-1 text-indigo-600">
+        <div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">১. শিক্ষার্থী ভর্তি (Bulk Students)</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">শ্রেণি, রোল, অভিভাবকের ফোন ও কোটা চেকসহ নতুন শিক্ষার্থী যোগ করুন।</p>
+        </div>
+      </label>
+
+      <label :class="importType === 'MARKS' ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700'"
+             class="p-4 rounded-xl border cursor-pointer transition flex items-start gap-3">
+        <input type="radio" value="MARKS" x-model="importType" @change="validation = null" class="mt-1 text-indigo-600">
+        <div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">২. পরীক্ষার নম্বর (Bulk Marks)</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">CQ, MCQ, Practical নম্বর এক্সেল শিট থেকে সরাসরি মার্কস রেজিস্টারে আপলোড করুন।</p>
+        </div>
+      </label>
+
+      <label :class="importType === 'STAFF' ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15 ring-1 ring-indigo-600' : 'border-slate-200 dark:border-slate-700'"
+             class="p-4 rounded-xl border cursor-pointer transition flex items-start gap-3">
+        <input type="radio" value="STAFF" x-model="importType" @change="validation = null" class="mt-1 text-indigo-600">
+        <div>
+          <div class="text-sm font-bold text-slate-900 dark:text-white">৩. শিক্ষক ও স্টাফ (Bulk HR Staff)</div>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">বেসিক বেতন ও পদবিসহ HR ডিরেক্টরিতে শিক্ষক ও অফিস স্টাফ যুক্ত করুন।</p>
+        </div>
+      </label>
+    </div>
+
+    <!-- Target Exam & Class for MARKS import -->
+    <div x-show="importType === 'MARKS'" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">টার্গেট পরীক্ষা (Exam Term)</label>
+        <select x-model="selectedExamId" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+          <% (exams || []).forEach(function(ex) { %>
+            <option value="<%= ex.id %>"><%= ex.title %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200 mb-1">টার্গেট শ্রেণি (Class)</label>
+        <select x-model="selectedClassId" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+          <% (classes || []).forEach(function(cls) { %>
+            <option value="<%= cls.id %>"><%= cls.nameBn || cls.name %></option>
+          <% }); %>
+        </select>
+      </div>
+    </div>
+
+    <!-- File Dropzone & Upload Button -->
+    <div class="flex flex-col sm:flex-row items-center gap-4 p-5 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
+      <input type="file" accept=".xlsx,.csv" @change="onFileChange($event)"
+             class="flex-1 text-xs text-slate-600 dark:text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-700 cursor-pointer">
+      <button type="button" @click="uploadAndValidate()" :disabled="isParsing || !selectedFile"
+              class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition">
+        <span x-text="isParsing ? 'যাচাই করা হচ্ছে...' : 'Validate & Preview (.xlsx)'"></span>
+      </button>
+    </div>
+
+    <!-- Error / Success Alerts -->
+    <div x-show="errorMessage" x-cloak class="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs font-semibold" x-text="errorMessage"></div>
+    <div x-show="successMessage" x-cloak class="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-200 text-xs font-semibold" x-text="successMessage"></div>
+  </div>
+
+  <!-- Step 3: Row-by-Row Validation Preview Table -->
+  <div x-show="validation" x-cloak class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3 text-xs">
+        <span class="font-bold text-slate-900 dark:text-white text-sm">ভ্যালিডেশন প্রিভিউ (Preview)</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold" x-text="`Valid: ${validation?.summary?.validCount || 0}`"></span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-bold" x-text="`Errors: ${validation?.summary?.errorCount || 0}`"></span>
+        <span x-show="validation?.summary?.quotaExceeded" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 font-bold">
+          ⚠ Student Quota Exceeded
+        </span>
+      </div>
+
+      <button type="button" @click="commitValidRows()" :disabled="isCommitting || !(validation?.summary?.validCount > 0) || validation?.summary?.quotaExceeded"
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-bold shadow-sm transition">
+        <span x-text="isCommitting ? 'সংরক্ষণ হচ্ছে...' : `Commit ${validation?.summary?.validCount || 0} Valid Rows →`"></span>
+      </button>
+    </div>
+
+    <div class="overflow-x-auto max-h-96">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 uppercase font-semibold sticky top-0">
+          <tr>
+            <th class="py-2.5 px-4">Row #</th>
+            <th class="py-2.5 px-4">Identifier / Code</th>
+            <th class="py-2.5 px-4">Details</th>
+            <th class="py-2.5 px-4">Status</th>
+            <th class="py-2.5 px-4">Validation Message</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <template x-for="r in (validation?.rows || [])" :key="r.rowNumber">
+            <tr :class="r.valid ? 'hover:bg-slate-50 dark:hover:bg-slate-800/60' : 'bg-rose-50/70 dark:bg-rose-950/30'">
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-600 dark:text-slate-300" x-text="r.rowNumber"></td>
+              <td class="py-2.5 px-4 font-mono font-semibold text-slate-900 dark:text-white" x-text="r.data.studentIdCode || r.data.employeeId || '—'"></td>
+              <td class="py-2.5 px-4 text-slate-700 dark:text-slate-200" x-text="r.data.fullName || (`Subject ${r.data.subjectCode} (CQ:${r.data.cqMarks}, MCQ:${r.data.mcqMarks})`)"></td>
+              <td class="py-2.5 px-4">
+                <span x-show="r.valid" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">VALID</span>
+                <span x-show="!r.valid" class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold text-[10px]">ERROR</span>
+              </td>
+              <td class="py-2.5 px-4 text-rose-700 dark:text-rose-300 font-medium" x-text="r.errors.join(', ') || 'Ready to import'"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

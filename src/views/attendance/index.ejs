@@ -42,8 +42,14 @@
       </p>
     </div>
 
-    <!-- Live Status Badges -->
+    <!-- Live Status Badges & Monthly Matrix Export -->
     <div class="flex flex-wrap items-center gap-2">
+      <%- include('../partials/excelExportModal', {
+        exportEndpoint: '/admin/attendance/export-excel',
+        title: 'Monthly Attendance Matrix Export',
+        extraParams: { classId: selectedClassId || '', sectionId: selectedSectionId || '' },
+        columns: []
+      }) %>
       <div class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:border-slate-800 dark:text-slate-200">
         মোট: <span class="font-bold text-slate-900 dark:text-white"><%= sheet.totalStudents %></span>
       </div>

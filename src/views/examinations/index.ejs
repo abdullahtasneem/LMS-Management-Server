@@ -21,7 +21,12 @@
     </div>
 
     <!-- Quick Action Buttons -->
-    <div class="flex items-center gap-2.5">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <%- include('../partials/excelExportModal', {
+        exportEndpoint: '/admin/exams/export-excel',
+        title: 'Tabulation & Pass/Fail Excel Export',
+        columns: []
+      }) %>
       <a 
         href="/examinations/routine"
         class="inline-flex items-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition hover:shadow focus:ring-2 focus:ring-purple-500 dark:bg-slate-900 dark:hover:bg-slate-800/60 dark:border-slate-700 dark:text-slate-200"

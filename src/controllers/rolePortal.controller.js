@@ -17,6 +17,7 @@ const liveClassRepository = require('../repositories/liveClass.repository');
 const dashboardService = require('../services/dashboard.service');
 const liveClassService = require('../services/liveClass.service');
 const academicService = require('../services/academic.service');
+const noticeService = require('../services/notice.service');
 const { INSTITUTE_METADATA } = require('../config/constants');
 const logger = require('../utils/logger');
 
@@ -75,12 +76,13 @@ class RolePortalController {
     try {
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
       const instituteType = req.tenant?.instituteType || 'KINDERGARTEN_HIGH_SCHOOL';
-      const [lmsMaterials, pendingPasses, academicData, exams, liveSessions] = await Promise.all([
+      const [lmsMaterials, pendingPasses, academicData, exams, liveSessions, officialNotices] = await Promise.all([
         lmsRepository.listMaterials(tenantId),
         gatePassRepository.listPasses(tenantId, { status: 'PENDING_OTP' }),
         academicRepository.getDashboardData(tenantId, instituteType),
         examRepository.getExams(tenantId),
         liveClassRepository.listSessions(tenantId, { status: 'LIVE' }),
+        noticeService.listVisibleNotices(tenantId, { role: 'TEACHER' }),
       ]);
 
       // Filter classes/subjects assigned to teacher if applicable
@@ -98,6 +100,7 @@ class RolePortalController {
           assignedSubjects,
           lmsMaterials: lmsMaterials.slice(0, 5),
           pendingPasses: pendingPasses.slice(0, 5),
+          officialNotices: (officialNotices || []).slice(0, 10),
         });
       }
 
@@ -113,6 +116,7 @@ class RolePortalController {
         pendingPasses: pendingPasses.slice(0, 5),
         upcomingExams: exams.slice(0, 3),
         liveSessions: liveSessions || [],
+        officialNotices: (officialNotices || []).slice(0, 10),
       });
     } catch (err) {
       logger.error(`Error in RolePortalController.teacherDashboard: ${err.message}`);
@@ -210,10 +214,15 @@ class RolePortalController {
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
       const student = await liveClassService.resolveLoggedInStudent(tenantId, req.user);
       const studentIdCode = student?.studentIdCode || req.user?.studentIdCode || 'RMSC-2026-0001';
-      const [invoiceData, materials, liveClasses] = await Promise.all([
+      const [invoiceData, materials, liveClasses, officialNotices] = await Promise.all([
         feeRepository.findInvoices(tenantId, { studentIdCode }),
         lmsRepository.listMaterials(tenantId),
         liveClassService.getLiveSessionsForStudent(tenantId, student),
+        noticeService.listVisibleNotices(tenantId, {
+          role: 'STUDENT',
+          classId: student?.classId || null,
+          sectionId: student?.sectionId || null,
+        }),
       ]);
       const invoices = Array.isArray(invoiceData) ? invoiceData : (invoiceData?.invoices || []);
 
@@ -227,6 +236,7 @@ class RolePortalController {
           materials,
           liveClasses: liveClasses || [],
           liveSessions: liveClasses || [],
+          officialNotices: (officialNotices || []).slice(0, 10),
           attendanceRate: 94.6,
         });
       }
@@ -242,6 +252,7 @@ class RolePortalController {
         materials: materials.slice(0, 10),
         liveClasses: liveClasses || [],
         liveSessions: liveClasses || [],
+        officialNotices: (officialNotices || []).slice(0, 10),
         attendanceRate: 94.6,
       });
     } catch (err) {
@@ -398,6 +409,12 @@ class RolePortalController {
         }
       }
 
+      const officialNotices = await noticeService.listVisibleNotices(tenantId, {
+        role: 'GUARDIAN',
+        classId: children[0]?.student?.classId || null,
+        sectionId: children[0]?.student?.sectionId || null,
+      });
+
       const isApiRequest = req.xhr || (req.headers.accept?.includes('application/json') && !req.headers.accept?.includes('text/html'));
       if (isApiRequest) {
         return res.json({
@@ -405,6 +422,7 @@ class RolePortalController {
           portal: 'GUARDIAN',
           user: req.user,
           children,
+          officialNotices: (officialNotices || []).slice(0, 10),
         });
       }
 
@@ -415,6 +433,7 @@ class RolePortalController {
         activeTab: 'overview',
         user: req.user,
         children,
+        officialNotices: (officialNotices || []).slice(0, 10),
       });
     } catch (err) {
       logger.error(`Error in RolePortalController.guardianDashboard: ${err.message}`);

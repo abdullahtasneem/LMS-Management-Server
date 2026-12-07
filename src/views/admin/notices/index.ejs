@@ -1,0 +1,230 @@
+<!-- Smart Official Notice Composer & Directory (/admin/notices) -->
+<script>
+  function noticeComposer() {
+    return {
+      title: '',
+      category: 'GENERAL',
+      memoNumber: <%- JSON.stringify(suggestedMemo || '') %>,
+      publishDate: new Date().toISOString().split('T')[0],
+      audiences: ['PUBLIC', 'ALL_STUDENTS'],
+      classId: '<%= (classes && classes[0]) ? classes[0].id : "" %>',
+      sectionId: '',
+      sendBellNotification: true,
+      sendWebhook: false,
+      bodyHtml: '<p>সংশ্লিষ্ট সকলের অবগতির জন্য জানানো যাচ্ছে যে,</p>',
+      classes: <%- JSON.stringify((classes || []).map(c => ({ id: c.id, name: c.nameBn || c.name }))) %>,
+      sections: <%- JSON.stringify((sections || []).map(s => ({ id: s.id, classId: s.classId, name: s.nameBn || s.name }))) %>,
+
+      get availableSections() {
+        return this.sections.filter((s) => s.classId === this.classId);
+      },
+
+      execFmt(cmd, val = null) {
+        const ed = this.$refs.editor;
+        if (!ed) return;
+        ed.focus();
+        document.execCommand(cmd, false, val);
+        this.syncBody();
+      },
+
+      insertTable() {
+        const ed = this.$refs.editor;
+        if (!ed) return;
+        ed.focus();
+        const tbl = '<table style="width:100%;border-collapse:collapse;margin:10px 0;"><thead><tr><th style="border:1px solid #94a3b8;padding:6px;">ক্রমিক</th><th style="border:1px solid #94a3b8;padding:6px;">বিবরণ</th><th style="border:1px solid #94a3b8;padding:6px;">সময় / মন্তব্য</th></tr></thead><tbody><tr><td style="border:1px solid #94a3b8;padding:6px;">০১</td><td style="border:1px solid #94a3b8;padding:6px;">তথ্য</td><td style="border:1px solid #94a3b8;padding:6px;">নির্ধারিত</td></tr></tbody></table><p></p>';
+        document.execCommand('insertHTML', false, tbl);
+        this.syncBody();
+      },
+
+      syncBody() {
+        if (this.$refs.editor) {
+          this.bodyHtml = this.$refs.editor.innerHTML;
+        }
+      }
+    };
+  }
+</script>
+
+<div class="space-y-6" x-data="noticeComposer()">
+  <!-- Header Card -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 mb-2">
+        <span>Official Letterhead & Notice Engine</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">অফিসিয়াল নোটিশ বোর্ড ও কম্পোজার (/admin/notices)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        শুধুমাত্র নোটিশের শিরোনাম ও মূল বক্তব্য লিখুন—প্রতিষ্ঠানের সংরক্ষিত অফিসিয়াল লেটারহেড, জলছাপ, QR ও স্বাক্ষর ব্লক স্বয়ংক্রিয়ভাবে যুক্ত হবে।
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/admin/notices/letterhead"
+         class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">
+        ⚙️ লেটারহেড সেটিংস (Letterhead)
+      </a>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <!-- Left: Rich-Text Notice Composer (7 Cols) -->
+    <form action="/admin/notices" method="POST" @submit="syncBody()"
+          class="xl:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+      <input type="hidden" name="bodyHtml" :value="bodyHtml">
+
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">নতুন অফিসিয়াল নোটিশ তৈরি করুন</h2>
+        <span class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">Style: <%= letterhead.headerStyle %></span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">নোটিশের শিরোনাম (Notice Title) *</label>
+          <input type="text" name="title" x-model="title" required placeholder="যেমন: অর্ধবার্ষিক পরীক্ষার সময়সূচি ও ফি পরিশোধ সংক্রান্ত বিজ্ঞপ্তি"
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ক্যাটাগরি (Category)</label>
+          <select name="category" x-model="category" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-semibold">
+            <option value="GENERAL">General (সাধারণ)</option>
+            <option value="HOLIDAY">Holiday (ছুটি)</option>
+            <option value="EXAM">Exam (পরীক্ষা)</option>
+            <option value="FEE_ACCOUNTS">Fee / Accounts (ফি ও হিসাব)</option>
+            <option value="URGENT">Urgent (জরুরি)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">স্মারক নং (Memo / Ref No)</label>
+          <input type="text" name="memoNumber" x-model="memoNumber"
+                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">প্রকাশের তারিখ (Publish Date)</label>
+          <input type="date" name="publishDate" x-model="publishDate"
+                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">সংযুক্তি লিংক (Optional PDF/Img)</label>
+          <input type="url" name="attachmentUrl" placeholder="https://.../circular.pdf"
+                 class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+      </div>
+
+      <!-- Rich-Text Toolbar & ContentEditable Body -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">নোটিশের মূল বক্তব্য (Notice Body) *</label>
+        <div class="border border-slate-300 dark:border-slate-700 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 dark:bg-slate-800 px-3 py-2 border-b border-slate-200 dark:border-slate-700 flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" @click="execFmt('bold')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold hover:bg-slate-50">B</button>
+            <button type="button" @click="execFmt('italic')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 italic hover:bg-slate-50">I</button>
+            <button type="button" @click="execFmt('insertUnorderedList')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-50">• List</button>
+            <button type="button" @click="execFmt('insertOrderedList')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-50">1. List</button>
+            <button type="button" @click="insertTable()" class="px-2.5 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 hover:bg-slate-50">⊞ Table</button>
+            <button type="button" @click="execFmt('justifyLeft')" class="px-2 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">Left</button>
+            <button type="button" @click="execFmt('justifyCenter')" class="px-2 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">Center</button>
+            <button type="button" @click="execFmt('justifyRight')" class="px-2 py-1 rounded bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600">Right</button>
+          </div>
+          <div x-ref="editor" contenteditable="true" @input="syncBody()"
+               class="min-h-[180px] p-4 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-100 focus:outline-none prose prose-sm max-w-none">
+            <p>সংশ্লিষ্ট সকলের অবগতির জন্য জানানো যাচ্ছে যে,</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Audience & Multi-Channel Dispatch -->
+      <div class="space-y-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">লক্ষ্য দর্শক (Target Audience)</span>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+          <% [
+            ['PUBLIC', 'Public Website'],
+            ['ALL_STUDENTS', 'All Students'],
+            ['CLASS_SECTION', 'Specific Class/Section'],
+            ['TEACHERS_STAFF', 'Teachers & Staff'],
+            ['GUARDIANS', 'Guardians / Parents']
+          ].forEach(function([val, label]) { %>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-slate-700 dark:text-slate-200">
+              <input type="checkbox" name="audiences" value="<%= val %>" x-model="audiences" class="rounded text-indigo-600">
+              <span><%= label %></span>
+            </label>
+          <% }); %>
+        </div>
+
+        <div x-show="audiences.includes('CLASS_SECTION')" x-cloak class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+          <select name="classId" x-model="classId" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <template x-for="cls in classes" :key="cls.id">
+              <option :value="cls.id" x-text="cls.name"></option>
+            </template>
+          </select>
+          <select name="sectionId" x-model="sectionId" class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <option value="">সকল শাখা (All Sections)</option>
+            <template x-for="sec in availableSections" :key="sec.id">
+              <option :value="sec.id" x-text="sec.name"></option>
+            </template>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap gap-4 pt-1 text-xs">
+          <label class="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" name="sendBellNotification" value="true" x-model="sendBellNotification" class="rounded text-indigo-600">
+            <span>🔔 পোর্টাল বেল নোটিফিকেশন পাঠান</span>
+          </label>
+          <label class="flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+            <input type="checkbox" name="sendWebhook" value="true" x-model="sendWebhook" class="rounded text-indigo-600">
+            <span>📲 WhatsApp / n8n ওয়েবহুক ডিসপ্যাচ</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button type="submit" name="openPrintAfterSave" value="true"
+                class="px-4 py-2.5 rounded-xl border border-indigo-600 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-xs font-bold transition">
+          সেভ ও A4 প্রিন্ট প্রিভিউ ↗
+        </button>
+        <button type="submit"
+                class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+          নোটিশ প্রকাশ করুন (Publish)
+        </button>
+      </div>
+    </form>
+
+    <!-- Right: Published Notices Archive (5 Cols) -->
+    <div class="xl:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900 dark:text-white">প্রকাশিত অফিসিয়াল নোটিশ (<%= notices.length %>)</h2>
+        <span class="text-[11px] text-slate-400">A4 Letterhead Ready</span>
+      </div>
+
+      <div class="divide-y divide-slate-100 dark:divide-slate-800 max-h-[680px] overflow-y-auto">
+        <% if (notices.length === 0) { %>
+          <div class="p-8 text-center text-xs text-slate-400">এখনও কোনো অফিসিয়াল নোটিশ প্রকাশিত হয়নি।</div>
+        <% } else { %>
+          <% notices.forEach(function(ntc) { %>
+            <div class="p-4 space-y-2 hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="px-2 py-0.5 rounded font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300"><%= ntc.category %></span>
+                <span class="font-mono text-slate-500 dark:text-slate-400"><%= ntc.memoNumber %></span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white leading-snug"><%= ntc.title %></h3>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a href="/admin/notices/<%= ntc.id %>/print" target="_blank"
+                   class="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-indigo-600 hover:bg-slate-800 text-white text-[11px] font-bold transition">
+                  🖨️ Print Official Copy (A4)
+                </a>
+                <a href="/verify/notice/<%= ntc.verifyToken %>" target="_blank"
+                   class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                  QR Verify ↗
+                </a>
+                <form action="/admin/notices/<%= ntc.id %>/delete" method="POST" class="ml-auto inline">
+                  <button type="submit" class="text-[11px] text-rose-600 hover:underline font-semibold">মুছুন</button>
+                </form>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

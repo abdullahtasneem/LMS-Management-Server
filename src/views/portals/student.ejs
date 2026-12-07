@@ -150,4 +150,36 @@
       </div>
     </div>
   </div>
+
+  <!-- Official Institutional Notices (Targeted for Student / Class) -->
+  <% const _studentNotices = typeof officialNotices !== 'undefined' && Array.isArray(officialNotices) ? officialNotices : []; %>
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4 dark:bg-slate-900 dark:border-slate-800">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 font-siliguri dark:text-white">📢 অফিসিয়াল নোটিশ ও বিজ্ঞপ্তি (Official Notices)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">প্রতিষ্ঠানের আনুষ্ঠানিক লেটারহেড নোটিশসমূহ</p>
+      </div>
+      <a href="/site/notices" class="text-xs font-bold text-indigo-600 hover:underline">পাবলিক নোটিশ বোর্ড →</a>
+    </div>
+    <% if (_studentNotices.length === 0) { %>
+      <p class="text-xs text-slate-400 py-3">বর্তমানে আপনার শ্রেণি বা পোর্টালের জন্য কোনো নতুন অফিসিয়াল নোটিশ নেই।</p>
+    <% } else { %>
+      <div class="divide-y divide-slate-100 dark:divide-slate-800">
+        <% _studentNotices.forEach(n => { %>
+          <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300"><%= n.category || 'GENERAL' %></span>
+                <span class="font-mono text-[11px] text-slate-500 dark:text-slate-400">স্মারক: <%= n.memoNumber %></span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-1"><%= n.title %></h4>
+            </div>
+            <a href="/notices/<%= n.id %>/print" target="_blank" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition">
+              🖨️ Print Official Copy
+            </a>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
 </div>

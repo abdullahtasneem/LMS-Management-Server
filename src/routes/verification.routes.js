@@ -36,4 +36,7 @@ router.get('/tc/:cert_no', (req, res) => verificationController.verifyCertificat
 // 5. Staff ID Card Verification (Step 28)
 router.get('/staff/:token', (req, res) => verificationController.verifyStaff(req, res));
 
+// 6. Official Institutional Notice Verification (Step 34)
+router.get('/notice/:verify_token', (req, res) => verificationController.verifyNotice(req, res));
+
 module.exports = router;

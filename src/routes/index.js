@@ -32,6 +32,8 @@ const portalRoutes = require('./portal.routes');
 const apiRoutes = require('./api.routes');
 const verificationRoutes = require('./verification.routes');
 const notificationRoutes = require('./notification.routes');
+const excelRoutes = require('./excel.routes');
+const noticeRoutes = require('./notice.routes');
 const liveClassController = require('../controllers/liveClass.controller');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const studentController = require('../controllers/student.controller');
@@ -112,13 +114,19 @@ router.use('/superadmin', superadminRoutes);
 // 7. Tenant Core Feature Routes
 router.use('/admin/students', studentRoutes);
 router.use('/students', studentRoutes);
+router.use('/admin/attendance', attendanceRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/hifz', hifzRoutes);
 router.use('/academic', academicRoutes);
+router.use('/admin/exams', examRoutes);
 router.use('/examinations', examRoutes);
 router.use('/exams', examRoutes);
 router.use('/admin/accounts', accountRoutes);
 router.use('/accounts', accountRoutes);
+router.use('/admin/excel', excelRoutes);
+router.use('/excel', excelRoutes);
+router.use('/admin/notices', noticeRoutes);
+router.use('/notices', noticeRoutes);
 router.use('/settings/communication', communicationRoutes);
 router.use('/communication', communicationRoutes);
 

@@ -10,8 +10,32 @@
       </p>
     </div>
     
-    <div class="flex items-center space-x-3">
-      <a href="/students/admission" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2.5 rounded-xl text-sm shadow-sm transition">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <%- include('../partials/excelExportModal', {
+        exportEndpoint: '/admin/students/export-excel',
+        title: 'Custom Student Directory Export',
+        extraParams: { classId: filters.classId || '', search: filters.search || '' },
+        columns: [
+          { key: 'studentIdCode', label: 'Student ID', checked: true },
+          { key: 'rollNumber', label: 'Roll Number', checked: true },
+          { key: 'fullName', label: 'Name (EN)', checked: true },
+          { key: 'fullNameBn', label: 'Name (BN)', checked: true },
+          { key: 'className', label: 'Class / Marhala', checked: true },
+          { key: 'sectionName', label: 'Section', checked: true },
+          { key: 'fatherName', label: 'Father Name', checked: true },
+          { key: 'motherName', label: 'Mother Name', checked: false },
+          { key: 'guardianPhone', label: 'Guardian Phone', checked: true },
+          { key: 'email', label: 'Email', checked: false },
+          { key: 'bloodGroup', label: 'Blood Group', checked: true },
+          { key: 'dateOfBirth', label: 'Date of Birth', checked: false },
+          { key: 'presentAddress', label: 'Address', checked: false },
+          { key: 'customMonthlyFee', label: 'Monthly Fee (BDT)', checked: true }
+        ]
+      }) %>
+      <a href="/admin/excel/import" class="inline-flex items-center space-x-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold px-3.5 py-2 rounded-xl text-xs shadow-xs transition">
+        <span>⬆ Bulk Import</span>
+      </a>
+      <a href="/students/admission" class="inline-flex items-center space-x-2 bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-xl text-xs shadow-sm transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
         <span><%= __('common.add_new') %> (নতুন ভর্তি)</span>
       </a>

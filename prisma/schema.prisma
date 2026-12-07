@@ -349,6 +349,8 @@ model Tenant {
   liveClassSessions    LiveClassSession[]
   liveAttendanceLogs   LiveAttendanceLog[]
   notifications        Notification[]
+  noticeLetterhead     NoticeLetterheadConfig?
+  officialNotices      Notice[]
 
   @@index([subdomain])
   @@index([customDomain])
@@ -1246,9 +1248,14 @@ model ExpenseCategory {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  name   String // "Utilities (Electricity/Water)", "Campus Rent", "Teacher Refreshments", "Office Supplies", "Qawmi Mess & Kitchen"
-  nameBn String? // "বিদ্যুৎ ও পানি বিল", "ক্যাম্পাস ভাড়া", "নাস্তা ও আপ্যায়ন", "রান্নাঘর ও খোরাকি"
-  code   String // "EXP-UTIL", "EXP-RENT", "EXP-MESS"
+  name               String // "Utilities (Electricity/Water)", "Campus Rent", "Teacher Refreshments", "Office Supplies", "Qawmi Mess & Kitchen"
+  nameBn             String? // "বিদ্যুৎ ও পানি বিল", "ক্যাম্পাস ভাড়া", "নাস্তা ও আপ্যায়ন", "রান্নাঘর ও খোরাকি"
+  code               String // "EXP-UTIL", "EXP-RENT", "EXP-MESS"
+  description        String?
+  monthlyBudgetLimit Decimal? @map("monthly_budget_limit") @db.Decimal(12, 2)
+  isActive           Boolean  @default(true) @map("is_active")
+  isSystemLocked     Boolean  @default(false) @map("is_system_locked")
+  sortOrder          Int      @default(0) @map("sort_order")
 
   vouchers ExpenseVoucher[]
 
@@ -1273,9 +1280,14 @@ model ExpenseVoucher {
   paymentMethod PaymentMethod @default(CASH)
   payeeName     String? // "DESCO", "Mohammadpur Printing Press"
 
-  voucherDate  DateTime @db.Date
-  notes        String?
-  approvedById String?
+  voucherDate   DateTime @db.Date
+  notes         String?
+  referenceNo   String?  @map("reference_no")
+  attachmentUrl String?  @map("attachment_url")
+  preparedBy    String?  @map("prepared_by")
+  approvedById  String?
+  approvedBy    String?  @map("approved_by")
+  verifyToken   String?  @unique @map("verify_token")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2054,4 +2066,78 @@ model Notification {
   @@index([tenantId, userId, isRead])
   @@index([sessionId])
   @@map("notifications")
+}
+
+// ============================================================================
+// Step 34: Customizable Institutional Letterhead & Printable Notice Engine
+// ============================================================================
+
+enum LetterheadHeaderStyle {
+  CENTERED_CLASSIC
+  LEFT_LOGO_SPLIT
+  CUSTOM_BANNER
+}
+
+model NoticeLetterheadConfig {
+  id       String @id @default(uuid())
+  tenantId String @unique @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  headerStyle     LetterheadHeaderStyle @default(CENTERED_CLASSIC) @map("header_style")
+  customBannerUrl String?               @map("custom_banner_url")
+
+  showInstituteLogo  Boolean @default(true) @map("show_institute_logo")
+  showEiinReg        Boolean @default(true) @map("show_eiin_reg")
+  showAddressContact Boolean @default(true) @map("show_address_contact")
+  showSubtitleMotto  Boolean @default(true) @map("show_subtitle_motto")
+  showWatermarkLogo  Boolean @default(true) @map("show_watermark_logo")
+  showQrVerification Boolean @default(true) @map("show_qr_verification")
+
+  subtitleMotto String? @default("স্থাপিত: ২০০৫ | পাঠদানের অনুমতিপ্রাপ্ত") @map("subtitle_motto")
+  primaryColor  String  @default("#1e3a8a") @map("primary_color")
+  fontFamily    String  @default("Hind Siliguri") @map("font_family")
+
+  memoPrefix  String @default("স্মারক নং: EMS/২০২৬/") @map("memo_prefix")
+  nextMemoSeq Int    @default(1) @map("next_memo_seq")
+  dateFormat  String @default("BN") @map("date_format") // 'BN' | 'EN'
+
+  showPrincipalSignature  Boolean @default(true) @map("show_principal_signature")
+  principalSignatureUrl   String? @map("principal_signature_url")
+  principalTitle          String  @default("অধ্যক্ষ / প্রধান শিক্ষক") @map("principal_title")
+  showCoSignatory         Boolean @default(false) @map("show_co_signatory")
+  coSignatoryTitle        String  @default("পরীক্ষা নিয়ন্ত্রক / সভাপতি") @map("co_signatory_title")
+  coSignatorySignatureUrl String? @map("co_signatory_signature_url")
+
+  footerText String? @map("footer_text")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("notice_letterhead_configs")
+}
+
+model Notice {
+  id       String @id @default(uuid())
+  tenantId String @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  title         String
+  category      String   @default("GENERAL") // GENERAL | HOLIDAY | EXAM | FEE_ACCOUNTS | URGENT
+  memoNumber    String   @map("memo_number")
+  publishDate   DateTime @default(now()) @map("publish_date")
+  bodyHtml      String   @db.Text @map("body_html")
+  attachmentUrl String?  @map("attachment_url")
+
+  audiences   Json    @default("[\"PUBLIC\",\"ALL_STUDENTS\"]")
+  classId     String? @map("class_id")
+  sectionId   String? @map("section_id")
+  verifyToken String  @unique @map("verify_token")
+  isPublished Boolean @default(true) @map("is_published")
+  createdById String? @map("created_by_id")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, category, publishDate])
+  @@map("notices")
 }

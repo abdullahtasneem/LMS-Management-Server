@@ -6,6 +6,7 @@
 const express = require('express');
 const router = express.Router();
 const superAdminController = require('../controllers/superadmin.controller');
+const excelController = require('../controllers/excel.controller');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 // Apply strict Super Admin authorization guard to all subroutes
@@ -16,6 +17,7 @@ router.get('/', (req, res, next) => superAdminController.index(req, res, next));
 router.get('/dashboard', (req, res, next) => superAdminController.index(req, res, next));
 
 // 2. Tenant Provisioning & Search (Step 20 & 26)
+router.get('/tenants/export-excel', (req, res, next) => excelController.exportSuperAdminTenants(req, res, next));
 router.get('/tenants', (req, res, next) => superAdminController.getTenantsPaginated(req, res, next));
 router.post('/tenants/provision', (req, res, next) => superAdminController.provisionTenant(req, res, next));
 router.post('/tenants/create', (req, res, next) => superAdminController.provisionTenant(req, res, next));

@@ -6,6 +6,7 @@
 const cmsRepository = require('../repositories/cms.repository');
 const studentRepository = require('../repositories/student.repository');
 const tenantRepository = require('../repositories/tenant.repository');
+const noticeService = require('../services/notice.service');
 const logger = require('../utils/logger');
 
 class CmsController {
@@ -233,13 +234,17 @@ class CmsController {
       const tenantId = tenant.id;
       const { category } = req.query;
       const config = await cmsRepository.getConfig(tenantId, tenant);
-      const notices = await cmsRepository.listNotices(tenantId, { category: category || undefined });
+      const [notices, officialNotices] = await Promise.all([
+        cmsRepository.listNotices(tenantId, { category: category || undefined }),
+        noticeService.listVisibleNotices(tenantId, { role: 'PUBLIC', category: category || undefined }),
+      ]);
 
       res.render('cms/public/notices', {
         layout: false,
         tenant,
         config,
         notices,
+        officialNotices: officialNotices || [],
         currentCategory: category || '',
         activePage: 'notices',
       });

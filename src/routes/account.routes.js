@@ -5,7 +5,11 @@ const feeController = require('../controllers/fee.controller');
 const feeStructureController = require('../controllers/feeStructure.controller');
 const expenseController = require('../controllers/expense.controller');
 const payrollController = require('../controllers/payroll.controller');
+const excelController = require('../controllers/excel.controller');
 const { checkPermission } = require('../middlewares/permission.middleware');
+
+// --- Branded Accounts, Defaulters & Payroll Excel Export ---
+router.get('/export-excel', checkPermission('fees.view'), (req, res, next) => excelController.exportAccounts(req, res, next));
 
 // --- Invoicing & Fee Collection ---
 router.get('/invoices/create', checkPermission('fees.manage'), (req, res, next) => feeController.create(req, res, next));

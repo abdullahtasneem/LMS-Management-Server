@@ -1,0 +1,234 @@
+<!-- Institutional Letterhead Customizer & Live A4 Preview (/admin/notices/letterhead) -->
+<div class="space-y-6"
+     x-data="{
+       cfg: <%- JSON.stringify(letterhead) %>,
+       isSaving: false,
+       toast: ''
+     }">
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 mb-2">
+        <span>Institutional Pad & Letterhead Designer</span>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">অফিসিয়াল লেটারহেড সেটিংস (Notice Letterhead)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">প্রতিষ্ঠানের অফিসিয়াল প্যাড হেডার, জলছাপ, স্মারক নং, স্বাক্ষর ও QR ভেরিফিকেশন একবার কনফিগার করুন।</p>
+    </div>
+    <div class="flex items-center gap-2.5">
+      <a href="/admin/notices" class="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800">
+        ← নোটিশ কম্পোজার
+      </a>
+      <form action="/admin/notices/letterhead/reset" method="POST" class="inline">
+        <button type="submit" class="px-3.5 py-2 rounded-xl border border-rose-300 text-rose-600 text-xs font-semibold hover:bg-rose-50">রিসেট</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+    <!-- Left: Letterhead Configuration Form (6 Cols) -->
+    <form action="/admin/notices/letterhead" method="POST"
+          class="xl:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">১. হেডার লেআউট (Header Style)</label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <label class="p-3 rounded-xl border cursor-pointer" :class="cfg.headerStyle === 'CENTERED_CLASSIC' ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15' : 'border-slate-200 dark:border-slate-700'">
+            <input type="radio" name="headerStyle" value="CENTERED_CLASSIC" x-model="cfg.headerStyle" class="mr-1.5 text-indigo-600">
+            <span class="font-bold text-slate-800 dark:text-slate-100">Centered Classic Crest</span>
+          </label>
+          <label class="p-3 rounded-xl border cursor-pointer" :class="cfg.headerStyle === 'LEFT_LOGO_SPLIT' ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15' : 'border-slate-200 dark:border-slate-700'">
+            <input type="radio" name="headerStyle" value="LEFT_LOGO_SPLIT" x-model="cfg.headerStyle" class="mr-1.5 text-indigo-600">
+            <span class="font-bold text-slate-800 dark:text-slate-100">Left-Logo Split</span>
+          </label>
+          <label class="p-3 rounded-xl border cursor-pointer" :class="cfg.headerStyle === 'CUSTOM_BANNER' ? 'border-indigo-600 bg-indigo-50/70 dark:bg-indigo-500/15' : 'border-slate-200 dark:border-slate-700'">
+            <input type="radio" name="headerStyle" value="CUSTOM_BANNER" x-model="cfg.headerStyle" class="mr-1.5 text-indigo-600">
+            <span class="font-bold text-slate-800 dark:text-slate-100">Custom Banner Image</span>
+          </label>
+        </div>
+      </div>
+
+      <div x-show="cfg.headerStyle === 'CUSTOM_BANNER'" x-cloak>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">কাস্টম ব্যানার ইমেজ URL (Custom Banner Header)</label>
+        <input type="url" name="customBannerUrl" x-model="cfg.customBannerUrl" placeholder="https://.../pad-header.png"
+               class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+      </div>
+
+      <!-- Visibility Toggles -->
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">২. ব্র্যান্ডিং ও দৃশ্যমানতা (Visibility Toggles)</label>
+        <div class="grid grid-cols-2 gap-2.5 text-xs">
+          <% [
+            ['showInstituteLogo', 'Show Institute Logo'],
+            ['showEiinReg', 'Show EIIN / Reg No'],
+            ['showAddressContact', 'Show Address & Contact'],
+            ['showSubtitleMotto', 'Show Subtitle / Motto'],
+            ['showWatermarkLogo', 'Show Center Watermark'],
+            ['showQrVerification', 'Show Bottom QR Verify']
+          ].forEach(function([field, label]) { %>
+            <label class="flex items-center gap-2 p-2.5 rounded-lg border border-slate-200 dark:border-slate-700 cursor-pointer text-slate-700 dark:text-slate-200">
+              <input type="checkbox" name="<%= field %>" value="true" x-model="cfg['<%= field %>']" class="rounded text-indigo-600">
+              <input type="hidden" name="<%= field %>" value="false" x-if="!cfg['<%= field %>']">
+              <span><%= label %></span>
+            </label>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Accent Color</label>
+          <input type="color" name="primaryColor" x-model="cfg.primaryColor"
+                 class="w-full h-9 rounded-lg border border-slate-300 dark:border-slate-700 p-1 bg-white dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Font Family</label>
+          <select name="fontFamily" x-model="cfg.fontFamily" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <option value="Hind Siliguri">Hind Siliguri (Bangla)</option>
+            <option value="Inter">Inter (Modern English)</option>
+            <option value="Times New Roman">Times New Roman (Formal)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Date Format</label>
+          <select name="dateFormat" x-model="cfg.dateFormat" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+            <option value="BN">বাংলা (BN)</option>
+            <option value="EN">English (EN)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">সাবটাইটেল / মূলমন্ত্র (Subtitle/Motto)</label>
+          <input type="text" name="subtitleMotto" x-model="cfg.subtitleMotto"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">অটো স্মারক প্রিফিক্স (Auto-Memo Prefix)</label>
+          <input type="text" name="memoPrefix" x-model="cfg.memoPrefix"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono">
+        </div>
+      </div>
+
+      <!-- Signature Block Configurator -->
+      <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">৩. স্বাক্ষর ব্লক কনফিগারেশন (Signature Block)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <label class="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
+            <input type="checkbox" name="showPrincipalSignature" value="true" x-model="cfg.showPrincipalSignature" class="rounded text-indigo-600">
+            <span>প্রধান স্বাক্ষরকারী (Principal)</span>
+          </label>
+          <label class="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-200">
+            <input type="checkbox" name="showCoSignatory" value="true" x-model="cfg.showCoSignatory" class="rounded text-indigo-600">
+            <span>বাম পাশে সহ-স্বাক্ষরকারী (Co-Signatory)</span>
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" name="principalTitle" x-model="cfg.principalTitle" placeholder="অধ্যক্ষ / প্রধান শিক্ষক"
+                 class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+          <input type="text" name="coSignatoryTitle" x-model="cfg.coSignatoryTitle" placeholder="পরীক্ষা নিয়ন্ত্রক / সভাপতি"
+                 class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="url" name="principalSignatureUrl" x-model="cfg.principalSignatureUrl" placeholder="Principal Signature URL (optional)"
+                 class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+          <input type="url" name="coSignatorySignatureUrl" x-model="cfg.coSignatorySignatureUrl" placeholder="Co-Signatory Signature URL (optional)"
+                 class="px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">ফুটার টেক্সট (Website, Email, Phone, Campus)</label>
+        <input type="text" name="footerText" x-model="cfg.footerText"
+               class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs">
+      </div>
+
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+        লেটারহেড সেটিংস সংরক্ষণ করুন
+      </button>
+    </form>
+
+    <!-- Right: Live Scaled A4 Letterhead Preview (6 Cols) -->
+    <div class="xl:col-span-6 bg-slate-100 dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm">
+      <div class="flex items-center justify-between mb-3 text-xs">
+        <span class="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">লাইভ A4 লেটারহেড প্রিভিউ (Live A4 Pad)</span>
+        <span class="font-mono text-indigo-600 dark:text-indigo-400" x-text="cfg.headerStyle"></span>
+      </div>
+
+      <!-- White Paper A4 Mockup -->
+      <div class="print-surface bg-white text-slate-900 rounded-xl shadow-lg border border-slate-300 p-6 min-h-[540px] flex flex-col justify-between relative overflow-hidden"
+           :style="`font-family: '${cfg.fontFamily}', sans-serif;`">
+
+        <!-- Faint Watermark -->
+        <div x-show="cfg.showWatermarkLogo" class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.06]">
+          <div class="w-44 h-44 rounded-full border-8 flex items-center justify-center text-5xl font-black"
+               :style="`border-color:${cfg.primaryColor}; color:${cfg.primaryColor};`">
+            <%= tenant.code ? tenant.code.substring(0, 2) : 'EM' %>
+          </div>
+        </div>
+
+        <div class="relative z-10 space-y-4">
+          <!-- Header Style Rendering -->
+          <div class="pb-3 border-b-2" :style="`border-color:${cfg.primaryColor};`">
+            <template x-if="cfg.headerStyle === 'CUSTOM_BANNER' && cfg.customBannerUrl">
+              <img :src="cfg.customBannerUrl" alt="Banner Header" class="w-full max-h-24 object-contain mx-auto">
+            </template>
+
+            <template x-if="cfg.headerStyle !== 'CUSTOM_BANNER' || !cfg.customBannerUrl">
+              <div :class="cfg.headerStyle === 'LEFT_LOGO_SPLIT' ? 'flex items-center gap-4 text-left' : 'text-center space-y-1'">
+                <div x-show="cfg.showInstituteLogo"
+                     :class="cfg.headerStyle === 'LEFT_LOGO_SPLIT' ? '' : 'mx-auto'"
+                     class="w-12 h-12 rounded-xl flex items-center justify-center text-white font-extrabold text-base flex-shrink-0"
+                     :style="`background:${cfg.primaryColor};`">
+                  <%= tenant.code ? tenant.code.substring(0, 2) : 'EM' %>
+                </div>
+                <div class="flex-1">
+                  <div class="text-lg font-extrabold" :style="`color:${cfg.primaryColor};`"><%= tenant.nameBn || tenant.name %></div>
+                  <div x-show="cfg.showSubtitleMotto" class="text-[11px] font-medium text-slate-600" x-text="cfg.subtitleMotto"></div>
+                  <div x-show="cfg.showAddressContact" class="text-[10px] text-slate-500">
+                    <%= tenant.addressLine1 || 'Dhaka, Bangladesh' %>
+                    <span x-show="cfg.showEiinReg"> • EIIN: <%= tenant.eiinNumber || '132450' %></span>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Memo & Date Row -->
+          <div class="flex items-center justify-between text-[11px] font-semibold text-slate-700">
+            <span x-text="`${cfg.memoPrefix || 'স্মারক নং: '}০১০২`"></span>
+            <span x-text="cfg.dateFormat === 'EN' ? 'Date: 07 December 2026' : 'তারিখ: ০৭ ডিসেম্বর ২০২৬'"></span>
+          </div>
+
+          <!-- Sample Notice Body -->
+          <div class="pt-2 space-y-2">
+            <div class="text-center font-bold text-sm underline underline-offset-4">জরুরি বিজ্ঞপ্তি / অফিসিয়াল নোটিশ</div>
+            <p class="text-xs leading-relaxed text-slate-700">
+              সংশ্লিষ্ট সকল শিক্ষার্থী, অভিভাবক ও শিক্ষকমণ্ডলীর অবগতির জন্য জানানো যাচ্ছে যে, অত্র প্রতিষ্ঠানের সকল শ্রেণির নিয়মিত পাঠদান কার্যক্রম নির্ধারিত সময়সূচি অনুযায়ী পরিচালিত হবে।
+            </p>
+          </div>
+        </div>
+
+        <!-- Signature & Footer -->
+        <div class="relative z-10 pt-8 space-y-3">
+          <div class="flex items-end justify-between text-center text-[11px]">
+            <div x-show="cfg.showCoSignatory" class="w-36">
+              <div class="border-t border-slate-700 pt-1 font-bold text-slate-800" x-text="cfg.coSignatoryTitle"></div>
+            </div>
+            <div class="ml-auto flex items-end gap-4">
+              <div x-show="cfg.showQrVerification" class="w-11 h-11 border border-slate-300 rounded flex items-center justify-center text-[9px] font-mono text-slate-500">
+                QR
+              </div>
+              <div x-show="cfg.showPrincipalSignature" class="w-40">
+                <div class="border-t border-slate-700 pt-1 font-bold text-slate-800" x-text="cfg.principalTitle"></div>
+                <div class="text-[10px] text-slate-500"><%= tenant.nameBn || tenant.name %></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t text-center text-[10px] text-slate-500" :style="`border-color:${cfg.primaryColor};`" x-text="cfg.footerText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

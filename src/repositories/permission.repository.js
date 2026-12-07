@@ -72,6 +72,9 @@ const PERMISSION_MODULES = [
     permissions: [
       { key: 'accounts.view', labelBn: 'দৈনিক আয়-ব্যয় খতিয়ান ও হিসাব দেখা', labelEn: 'View Expenses & Financial Reports' },
       { key: 'accounts.manage', labelBn: 'ভাউচার এন্ট্রি, খরচ অনুমোদন ও ব্যালেন্স শিট', labelEn: 'Add Expense Vouchers & Balance Sheet' },
+      { key: 'accounts.manage_categories', labelBn: 'কাস্টম খরচের খাত তৈরি/সম্পাদনা/মুছা', labelEn: 'Manage Custom Expense Heads' },
+      { key: 'expenses.create', labelBn: 'নতুন খরচ ও পেমেন্ট ভাউচার এন্ট্রি', labelEn: 'Create Expense Vouchers' },
+      { key: 'expenses.delete', labelBn: 'খরচের ভাউচার বাতিল / মুছে ফেলা', labelEn: 'Delete Expense Vouchers' },
     ],
   },
   {
@@ -283,6 +286,9 @@ const DEFAULT_ROLE_PERMISSIONS = {
 
     'accounts.view': true,
     'accounts.manage': true,
+    'accounts.manage_categories': true,
+    'expenses.create': true,
+    'expenses.delete': true,
 
     'payroll.view': true,
     'payroll.manage': true,

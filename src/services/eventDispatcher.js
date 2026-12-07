@@ -256,6 +256,18 @@ class EventDispatcher {
         break;
       }
 
+      // 7. Official Notice Published on Letterhead
+      case 'notice.published': {
+        await n8nWebhookService.dispatchEvent(tenantId, 'NOTICE_PUBLISHED', {
+          ...enrichedPayload,
+          title: payload.title,
+          memoNumber: payload.memoNumber,
+          verifyUrl: payload.verifyUrl,
+          printUrl: payload.printUrl,
+        });
+        break;
+      }
+
       default:
         logger.warn(`Unknown event type in EventDispatcher: ${event}`);
         await n8nWebhookService.dispatchEvent(tenantId, event.toUpperCase().replace(/\./g, '_'), enrichedPayload);

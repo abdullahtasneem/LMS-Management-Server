@@ -7,6 +7,8 @@
 const express = require('express');
 const router = express.Router();
 const examController = require('../controllers/exam.controller');
+const excelController = require('../controllers/excel.controller');
+const { checkPermission } = require('../middlewares/permission.middleware');
 
 // --- Examination Dashboard & Terms ---
 router.get('/', (req, res, next) => examController.index(req, res, next));
@@ -31,6 +33,8 @@ router.get('/marks-entry', (req, res, next) => examController.marksEntry(req, re
 router.post('/marks-entry', (req, res, next) => examController.saveMarks(req, res, next));
 
 // --- Tabulation Broadsheet, Marksheet & Merit Lists ---
+router.get('/export-excel', checkPermission('exams.view'), (req, res, next) => excelController.exportExamTabulation(req, res, next));
+router.get('/:examId/export-excel', checkPermission('exams.view'), (req, res, next) => excelController.exportExamTabulation(req, res, next));
 router.get('/tabulation', (req, res, next) => examController.tabulation(req, res, next));
 router.get('/marksheet/:studentId', (req, res, next) => examController.marksheet(req, res, next));
 router.get('/merit-list', (req, res, next) => examController.meritList(req, res, next));

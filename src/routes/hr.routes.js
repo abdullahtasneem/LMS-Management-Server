@@ -7,12 +7,14 @@ const express = require('express');
 const router = express.Router();
 const hrController = require('../controllers/hr.controller');
 const payrollController = require('../controllers/payroll.controller');
+const excelController = require('../controllers/excel.controller');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 
 // 1. Staff Directory & CRUD
 router.get('/', checkPermission('hr.view'), (req, res, next) => hrController.index(req, res, next));
 router.get('/staff', checkPermission('hr.view'), (req, res, next) => hrController.index(req, res, next));
+router.get('/staff/export-excel', checkPermission('hr.view'), (req, res, next) => excelController.exportHrStaff(req, res, next));
 router.post('/staff', checkPermission('hr.manage'), (req, res, next) => hrController.store(req, res, next));
 router.get('/staff/:id', checkPermission('hr.view'), (req, res, next) => hrController.profile(req, res, next));
 router.put('/staff/:id', checkPermission('hr.manage'), (req, res, next) => hrController.update(req, res, next));

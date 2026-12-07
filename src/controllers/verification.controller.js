@@ -12,6 +12,8 @@ const studentRepository = require('../repositories/student.repository');
 const feeRepository = require('../repositories/fee.repository');
 const examRepository = require('../repositories/exam.repository');
 const tenantRepository = require('../repositories/tenant.repository');
+const noticeRepository = require('../repositories/notice.repository');
+const noticeService = require('../services/notice.service');
 const { toBanglaNumber, formatCurrency, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
@@ -255,6 +257,59 @@ class VerificationController {
   }
 
   /**
+   * 6. Verify Official Institutional Notice (Step 34)
+   * Route: GET /verify/notice/:verify_token
+   */
+  async verifyNotice(req, res) {
+    try {
+      const token = req.params.verify_token || req.params.token;
+      const notice = await noticeRepository.findByVerifyToken(token);
+      if (!notice) {
+        return this.renderInvalid(req, res, {
+          type: 'notice',
+          identifier: token,
+          title: 'অফিসিয়াল নোটিশ পাওয়া যায়নি',
+          message: 'প্রদত্ত স্মারক বা QR টোকেনটি প্রতিষ্ঠানের অনুমোদিত নোটিশ রেজিস্টারে পাওয়া যায়নি।',
+        });
+      }
+
+      let tenant = req.tenant;
+      if (!tenant || tenant.id !== notice.tenantId) {
+        tenant = (await tenantRepository.findById(notice.tenantId)) || notice.tenant || tenant;
+      }
+
+      const letterhead = await noticeRepository.getLetterheadConfig(tenant);
+      const formattedDate = noticeService.formatPublishDate(notice.publishDate, letterhead.dateFormat);
+
+      if (wantsJson(req)) {
+        return res.json({
+          verified: true,
+          notice,
+          tenant: tenant ? { id: tenant.id, name: tenant.name, nameBn: tenant.nameBn, code: tenant.code } : null,
+          formattedDate,
+        });
+      }
+
+      return res.render('verify/notice', {
+        layout: false,
+        title: `যাচাইকৃত নোটিশ — ${notice.title}`,
+        tenant,
+        notice,
+        letterhead,
+        formattedDate,
+      });
+    } catch (err) {
+      logger.error('Error in verifyNotice:', err);
+      return this.renderInvalid(req, res, {
+        type: 'notice',
+        identifier: req.params.verify_token,
+        title: 'যাচাইকরণ ত্রুটি',
+        message: 'নোটিশ যাচাই করতে সমস্যা হয়েছে।',
+      });
+    }
+  }
+
+  /**
    * 3. Verify Money Receipt
    * Route: GET /verify/receipt/:receipt_no
    */
@@ -470,6 +525,8 @@ class VerificationController {
 
       const hrRepository = require('../repositories/hr.repository');
       const tenantRepository = require('../repositories/tenant.repository');
+const noticeRepository = require('../repositories/notice.repository');
+const noticeService = require('../services/notice.service');
 
       let staff = await hrRepository.findByVerifyToken(token);
       if (!staff) {

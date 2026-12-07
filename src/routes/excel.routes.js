@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+const excelController = require('../controllers/excel.controller');
+const { uploadExcelFile } = require('../middlewares/upload.middleware');
+const { checkPermission } = require('../middlewares/permission.middleware');
+
+// Bulk Excel Import Wizard & Template Downloads
+router.get('/import', checkPermission('settings.manage'), (req, res, next) => excelController.importWizardPage(req, res, next));
+router.get('/import/template', checkPermission('settings.manage'), (req, res, next) => excelController.downloadImportTemplate(req, res, next));
+router.post('/import/preview', checkPermission('settings.manage'), uploadExcelFile, (req, res) => excelController.previewImport(req, res));
+router.post('/import/commit', checkPermission('settings.manage'), (req, res) => excelController.commitImport(req, res));
+
+module.exports = router;

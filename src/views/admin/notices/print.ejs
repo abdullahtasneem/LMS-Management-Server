@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= notice.title %> — <%= tenant.nameBn || tenant.name %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 15mm;
+    }
+    body {
+      font-family: '<%= letterhead.fontFamily || "Hind Siliguri" %>', 'Hind Siliguri', 'Inter', sans-serif;
+      background: #e2e8f0;
+      margin: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #0f172a;
+      margin: 16px auto;
+      padding: 15mm;
+      box-sizing: border-box;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.15);
+    }
+    .notice-body p { margin-bottom: 0.75em; }
+    .notice-body ul { list-style: disc; padding-left: 1.5rem; margin-bottom: 0.75em; }
+    .notice-body ol { list-style: decimal; padding-left: 1.5rem; margin-bottom: 0.75em; }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      .a4-sheet {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        min-height: 267mm !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen-Only Adjustment & Print Toolbar (Hidden on Print) -->
+  <div class="no-print sticky top-0 z-30 bg-slate-900 text-white px-6 py-3 shadow-md flex flex-wrap items-center justify-between gap-4">
+    <div class="flex items-center gap-3 text-xs">
+      <span class="font-bold text-indigo-300">Official A4 Notice Preview</span>
+      <label class="flex items-center gap-1.5">
+        <span>Font Size:</span>
+        <input id="fontRange" type="range" min="12" max="18" value="14" class="w-24 accent-indigo-400"
+               oninput="document.getElementById('noticeBody').style.fontSize = this.value + 'px'; document.getElementById('fontVal').textContent = this.value + 'px';">
+        <span id="fontVal" class="font-mono font-bold">14px</span>
+      </label>
+      <label class="flex items-center gap-1.5">
+        <span>Line Spacing:</span>
+        <select class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs"
+                onchange="document.getElementById('noticeBody').style.lineHeight = this.value;">
+          <option value="1.5">Compact (1.5)</option>
+          <option value="1.75" selected>Standard (1.75)</option>
+          <option value="2.0">Relaxed (2.0)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="flex items-center gap-2.5 text-xs">
+      <button type="button" onclick="window.print()"
+              class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition">
+        🖨️ প্রিন্ট / Save as PDF
+      </button>
+      <button type="button" onclick="window.history.back()"
+              class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold">
+        ← ফিরে যান
+      </button>
+    </div>
+  </div>
+
+  <!-- Print-Ready A4 Institutional Pad -->
+  <div class="a4-sheet">
+    <% if (letterhead.showWatermarkLogo) { %>
+      <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-[0.05]">
+        <div class="w-72 h-72 rounded-full border-[12px] flex items-center justify-center text-7xl font-black"
+             style="border-color:<%= letterhead.primaryColor %>; color:<%= letterhead.primaryColor %>;">
+          <%= tenant.code ? tenant.code.substring(0, 2) : 'EM' %>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="relative z-10">
+      <!-- Official Letterhead Header -->
+      <div class="pb-4 border-b-2" style="border-color:<%= letterhead.primaryColor %>;">
+        <% if (letterhead.headerStyle === 'CUSTOM_BANNER' && letterhead.customBannerUrl) { %>
+          <img src="<%= letterhead.customBannerUrl %>" alt="Institutional Header" class="w-full max-h-32 object-contain mx-auto">
+        <% } else if (letterhead.headerStyle === 'LEFT_LOGO_SPLIT') { %>
+          <div class="flex items-center gap-5">
+            <% if (letterhead.showInstituteLogo) { %>
+              <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-black text-2xl flex-shrink-0"
+                   style="background:<%= letterhead.primaryColor %>;">
+                <%= tenant.code ? tenant.code.substring(0, 2) : 'EM' %>
+              </div>
+            <% } %>
+            <div class="flex-1">
+              <h1 class="text-2xl font-extrabold" style="color:<%= letterhead.primaryColor %>;"><%= tenant.nameBn || tenant.name %></h1>
+              <% if (tenant.nameBn && tenant.name && tenant.nameBn !== tenant.name) { %>
+                <div class="text-sm font-semibold text-slate-700"><%= tenant.name %></div>
+              <% } %>
+              <% if (letterhead.showSubtitleMotto && letterhead.subtitleMotto) { %>
+                <div class="text-xs font-medium text-slate-600 mt-0.5"><%= letterhead.subtitleMotto %></div>
+              <% } %>
+              <% if (letterhead.showAddressContact) { %>
+                <div class="text-xs text-slate-500 mt-0.5">
+                  <%= tenant.addressLine1 || 'Dhaka, Bangladesh' %>
+                  <% if (letterhead.showEiinReg && tenant.eiinNumber) { %> • EIIN: <%= tenant.eiinNumber %><% } %>
+                  <% if (tenant.phone) { %> • ফোন: <%= tenant.phone %><% } %>
+                </div>
+              <% } %>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="text-center space-y-1">
+            <% if (letterhead.showInstituteLogo) { %>
+              <div class="w-16 h-16 mx-auto rounded-2xl flex items-center justify-center text-white font-black text-2xl mb-2"
+                   style="background:<%= letterhead.primaryColor %>;">
+                <%= tenant.code ? tenant.code.substring(0, 2) : 'EM' %>
+              </div>
+            <% } %>
+            <h1 class="text-2xl font-extrabold" style="color:<%= letterhead.primaryColor %>;"><%= tenant.nameBn || tenant.name %></h1>
+            <% if (tenant.nameBn && tenant.name && tenant.nameBn !== tenant.name) { %>
+              <div class="text-sm font-semibold text-slate-700"><%= tenant.name %></div>
+            <% } %>
+            <% if (letterhead.showSubtitleMotto && letterhead.subtitleMotto) { %>
+              <div class="text-xs font-medium text-slate-600"><%= letterhead.subtitleMotto %></div>
+            <% } %>
+            <% if (letterhead.showAddressContact) { %>
+              <div class="text-xs text-slate-500">
+                <%= tenant.addressLine1 || 'Dhaka, Bangladesh' %>
+                <% if (letterhead.showEiinReg && tenant.eiinNumber) { %> • EIIN: <%= tenant.eiinNumber %><% } %>
+                <% if (tenant.phone) { %> • ফোন: <%= tenant.phone %><% } %>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Memo Number & Publish Date Bar -->
+      <div class="flex items-center justify-between py-3 text-xs font-semibold text-slate-700 border-b border-slate-200">
+        <span><%= notice.memoNumber %></span>
+        <span><%= letterhead.dateFormat === 'EN' ? 'Date:' : 'তারিখ:' %> <%= formattedDate %></span>
+      </div>
+
+      <!-- Notice Title & Rich Body -->
+      <div class="pt-6 space-y-5">
+        <div class="text-center">
+          <div class="inline-block px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2"
+               style="background:<%= letterhead.primaryColor %>18; color:<%= letterhead.primaryColor %>;">
+            অফিসিয়াল বিজ্ঞপ্তি / <%= notice.category %>
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 underline underline-offset-8 decoration-slate-400">
+            <%= notice.title %>
+          </h2>
+        </div>
+
+        <div id="noticeBody" class="notice-body text-slate-800" style="font-size: 14px; line-height: 1.75;">
+          <%- notice.bodyHtml %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Signature Block, QR Verification & Footer -->
+    <div class="relative z-10 pt-10 space-y-4">
+      <div class="flex items-end justify-between text-center text-xs">
+        <% if (letterhead.showCoSignatory) { %>
+          <div class="w-48">
+            <% if (letterhead.coSignatorySignatureUrl) { %>
+              <img src="<%= letterhead.coSignatorySignatureUrl %>" alt="Co-Signatory" class="h-12 mx-auto object-contain mb-1">
+            <% } else { %>
+              <div class="h-12"></div>
+            <% } %>
+            <div class="border-t border-slate-800 pt-1.5 font-bold text-slate-900"><%= letterhead.coSignatoryTitle %></div>
+            <div class="text-[11px] text-slate-600"><%= tenant.nameBn || tenant.name %></div>
+          </div>
+        <% } %>
+
+        <div class="ml-auto flex items-end gap-5">
+          <% if (letterhead.showQrVerification && qrCodeDataURI) { %>
+            <div class="text-center">
+              <img src="<%= qrCodeDataURI %>" alt="Notice Verification QR" class="w-16 h-16 border border-slate-300 rounded p-0.5 bg-white">
+              <div class="text-[9px] font-mono text-slate-500 mt-0.5"><%= notice.verifyToken %></div>
+            </div>
+          <% } %>
+
+          <% if (letterhead.showPrincipalSignature) { %>
+            <div class="w-52">
+              <% if (letterhead.principalSignatureUrl) { %>
+                <img src="<%= letterhead.principalSignatureUrl %>" alt="Principal Signature" class="h-12 mx-auto object-contain mb-1">
+              <% } else { %>
+                <div class="h-12"></div>
+              <% } %>
+              <div class="border-t border-slate-800 pt-1.5 font-bold text-slate-900"><%= letterhead.principalTitle %></div>
+              <div class="text-[11px] text-slate-600"><%= tenant.nameBn || tenant.name %></div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (letterhead.footerText) { %>
+        <div class="pt-3 border-t text-center text-[11px] text-slate-600" style="border-color:<%= letterhead.primaryColor %>;">
+          <%= letterhead.footerText %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+</body>
+</html>

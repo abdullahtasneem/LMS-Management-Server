@@ -186,8 +186,34 @@ function createUploadMiddleware(fieldName = 'photo', category = 'students') {
   };
 }
 
+const uploadExcel = multer({
+  storage: memoryStorage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+  },
+  fileFilter: (req, file, cb) => {
+    const name = String(file.originalname || '').toLowerCase();
+    const mime = String(file.mimetype || '').toLowerCase();
+    if (
+      name.endsWith('.xlsx') ||
+      name.endsWith('.csv') ||
+      mime.includes('spreadsheetml') ||
+      mime.includes('excel') ||
+      mime.includes('csv') ||
+      mime === 'application/octet-stream'
+    ) {
+      cb(null, true);
+    } else {
+      const err = new Error('শুধুমাত্র .xlsx বা .csv ফরম্যাটের এক্সেল ফাইল আপলোড করা যাবে।');
+      err.status = 400;
+      cb(err, false);
+    }
+  },
+}).single('excelFile');
+
 module.exports = {
   upload,
+  uploadExcelFile: uploadExcel,
   storageService,
   uploadStudentPhoto: createUploadMiddleware('photo', 'students'),
   uploadTeacherPhoto: createUploadMiddleware('photo', 'teachers'),

@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 const studentController = require('../controllers/student.controller');
+const excelController = require('../controllers/excel.controller');
 const { uploadStudentPhoto } = require('../middlewares/upload.middleware');
 const { checkStudentQuota } = require('../middlewares/studentQuota.middleware');
+const { checkPermission } = require('../middlewares/permission.middleware');
 
 // 1. Student admission & creation (enforcing student capacity quota limits)
 router.get('/admission', (req, res, next) => studentController.admissionForm(req, res, next));
@@ -27,6 +29,9 @@ router.get('/:id/id-card', (req, res, next) => studentController.idCard(req, res
 router.get('/:id/admit-card', (req, res, next) => studentController.admitCard(req, res, next));
 router.get('/:id/marksheet', (req, res, next) => studentController.marksheet(req, res, next));
 router.get('/:id/testimonial', (req, res, next) => studentController.testimonial(req, res, next));
+
+// 0. Branded Excel / CSV Export
+router.get('/export-excel', checkPermission('students.view'), (req, res, next) => excelController.exportStudents(req, res, next));
 
 // 4. Student profile & list
 router.get('/:id', (req, res, next) => studentController.profile(req, res, next));
