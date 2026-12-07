@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Voucher — <%= voucher.voucherNumber %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page {
+      size: <%= printFormat === 'THERMAL_80MM' ? '80mm auto' : 'A5 landscape' %>;
+      margin: <%= printFormat === 'THERMAL_80MM' ? '4mm' : '10mm' %>;
+    }
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background: #e2e8f0;
+      margin: 0;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .voucher-sheet {
+      width: <%= printFormat === 'THERMAL_80MM' ? '76mm' : '210mm' %>;
+      background: #ffffff;
+      color: #0f172a;
+      margin: 18px auto;
+      padding: <%= printFormat === 'THERMAL_80MM' ? '4mm' : '10mm' %>;
+      box-sizing: border-box;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.14);
+      border: 1px solid #cbd5e1;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print { display: none !important; }
+      .voucher-sheet {
+        margin: 0 !important;
+        width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Screen-Only Print Toolbar -->
+  <div class="no-print sticky top-0 z-20 bg-slate-900 text-white px-6 py-3 flex items-center justify-between text-xs shadow">
+    <div class="flex items-center gap-3">
+      <span class="font-bold text-emerald-300">অফিসিয়াল পেমেন্ট ভাউচার (<%= voucher.voucherNumber %>)</span>
+      <a href="/admin/accounts/expenses/<%= voucher.id %>/voucher" class="px-3 py-1 rounded <%= printFormat !== 'THERMAL_80MM' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300' %>">Half-A4 / A5</a>
+      <a href="/admin/accounts/expenses/<%= voucher.id %>/voucher?format=thermal" class="px-3 py-1 rounded <%= printFormat === 'THERMAL_80MM' ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300' %>">Thermal 80mm</a>
+    </div>
+    <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold">
+      🖨️ প্রিন্ট করুন
+    </button>
+  </div>
+
+  <% if (printFormat === 'THERMAL_80MM') { %>
+    <!-- Thermal 80mm Layout -->
+    <div class="voucher-sheet text-[11px] space-y-2.5">
+      <div class="text-center border-b border-dashed border-slate-400 pb-2">
+        <div class="font-bold text-sm"><%= tenant.nameBn || tenant.name %></div>
+        <% if (tenant.address) { %><div class="text-[10px] text-slate-600"><%= tenant.address %></div><% } %>
+        <div class="mt-1 inline-block px-2 py-0.5 bg-slate-900 text-white font-bold text-[10px] rounded">DEBIT / PAYMENT VOUCHER</div>
+      </div>
+
+      <div class="space-y-1">
+        <div class="flex justify-between"><span>ভাউচার নং:</span><strong class="font-mono"><%= voucher.voucherNumber %></strong></div>
+        <div class="flex justify-between"><span>তারিখ:</span><span><%= new Date(voucher.voucherDate).toLocaleDateString('en-GB') %></span></div>
+        <div class="flex justify-between"><span>খাত:</span><strong><%= voucher.categoryNameBn || voucher.categoryName %></strong></div>
+        <div class="flex justify-between"><span>প্রাপক:</span><span><%= voucher.payeeName || '-' %></span></div>
+        <div class="flex justify-between"><span>মাধ্যম:</span><span><%= voucher.paymentMethod %></span></div>
+      </div>
+
+      <div class="border-y border-dashed border-slate-400 py-2">
+        <div class="font-bold"><%= voucher.titleBn || voucher.title %></div>
+        <% if (voucher.notes) { %><div class="text-[10px] text-slate-600"><%= voucher.notes %></div><% } %>
+        <div class="flex justify-between items-center mt-1.5 text-sm font-extrabold">
+          <span>মোট পরিমাণ:</span>
+          <span class="font-mono">৳<%= Number(voucher.amount || 0).toLocaleString('en-BD') %></span>
+        </div>
+      </div>
+
+      <% if (qrCodeDataURI) { %>
+        <div class="flex justify-center pt-1">
+          <img src="<%= qrCodeDataURI %>" alt="Voucher QR" class="w-16 h-16">
+        </div>
+      <% } %>
+      <div class="text-center text-[9px] text-slate-500 pt-1">
+        Prepared: <%= voucher.preparedBy || 'Accountant' %> • Approved: <%= voucher.approvedBy || 'Principal' %>
+      </div>
+    </div>
+  <% } else { %>
+    <!-- Half-A4 / A5 Official Payment Voucher -->
+    <div class="voucher-sheet space-y-5">
+      <!-- Letterhead Header -->
+      <div class="flex items-center justify-between border-b-2 pb-3" style="border-color: <%= letterhead?.primaryColor || '#0f172a' %>;">
+        <div class="flex items-center gap-3">
+          <% if (tenant.logoUrl) { %>
+            <img src="<%= tenant.logoUrl %>" alt="Logo" class="w-14 h-14 object-contain">
+          <% } %>
+          <div>
+            <h1 class="text-lg font-extrabold" style="color: <%= letterhead?.primaryColor || '#0f172a' %>;"><%= tenant.nameBn || tenant.name %></h1>
+            <p class="text-[11px] text-slate-600"><%= tenant.address || '' %> <%= tenant.eiinNumber ? '• EIIN: ' + tenant.eiinNumber : '' %></p>
+            <% if (tenant.phone || tenant.email) { %>
+              <p class="text-[10px] text-slate-500"><%= tenant.phone || '' %> <%= tenant.email ? '• ' + tenant.email : '' %></p>
+            <% } %>
+          </div>
+        </div>
+        <div class="text-right">
+          <div class="px-3 py-1 rounded bg-slate-900 text-white text-xs font-bold tracking-wider uppercase">DEBIT / PAYMENT VOUCHER</div>
+          <div class="font-mono text-xs font-bold mt-1.5 text-slate-800">No: <%= voucher.voucherNumber %></div>
+          <div class="text-[11px] text-slate-600">Date: <%= new Date(voucher.voucherDate).toLocaleDateString('en-GB') %></div>
+        </div>
+      </div>
+
+      <!-- Voucher Details Table -->
+      <div class="grid grid-cols-2 gap-4 text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+        <div><span class="text-slate-500">খরচের খাত (Expense Head):</span> <strong class="text-slate-900"><%= voucher.categoryNameBn || voucher.categoryName %></strong></div>
+        <div><span class="text-slate-500">পেমেন্ট মাধ্যম (Method):</span> <strong class="font-mono text-slate-900"><%= voucher.paymentMethod %></strong></div>
+        <div><span class="text-slate-500">প্রাপকের নাম (Paid To):</span> <strong class="text-slate-900"><%= voucher.payeeName || '-' %></strong></div>
+        <div><span class="text-slate-500">রেফারেন্স / বিল নং:</span> <strong class="font-mono text-slate-900"><%= voucher.referenceNo || '-' %></strong></div>
+      </div>
+
+      <table class="w-full text-xs border-collapse border border-slate-300">
+        <thead>
+          <tr class="bg-slate-100 text-slate-800">
+            <th class="border border-slate-300 py-2 px-3 text-left">খরচের বিবরণ (Particulars)</th>
+            <th class="border border-slate-300 py-2 px-3 text-right w-40">টাকার পরিমাণ (BDT)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="border border-slate-300 py-3 px-3">
+              <div class="font-bold text-slate-900"><%= voucher.titleBn || voucher.title %></div>
+              <% if (voucher.notes) { %>
+                <div class="text-[11px] text-slate-600 mt-0.5"><%= voucher.notes %></div>
+              <% } %>
+            </td>
+            <td class="border border-slate-300 py-3 px-3 text-right font-mono font-extrabold text-base text-slate-900">
+              ৳<%= Number(voucher.amount || 0).toLocaleString('en-BD') %>
+            </td>
+          </tr>
+          <tr class="bg-slate-50 font-bold">
+            <td class="border border-slate-300 py-2 px-3 text-right">সর্বমোট (Total Paid):</td>
+            <td class="border border-slate-300 py-2 px-3 text-right font-mono text-sm">৳<%= Number(voucher.amount || 0).toLocaleString('en-BD') %></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Signature & QR Verification Block -->
+      <div class="flex items-end justify-between pt-6">
+        <div class="grid grid-cols-3 gap-8 flex-1 pr-6 text-center text-[11px]">
+          <div class="pt-6 border-t border-slate-400">
+            <div class="font-bold text-slate-800">Prepared By</div>
+            <div class="text-[10px] text-slate-500"><%= voucher.preparedBy || 'Accountant' %></div>
+          </div>
+          <div class="pt-6 border-t border-slate-400">
+            <div class="font-bold text-slate-800">Approved By</div>
+            <div class="text-[10px] text-slate-500"><%= voucher.approvedBy || 'Principal / Admin' %></div>
+          </div>
+          <div class="pt-6 border-t border-slate-400">
+            <div class="font-bold text-slate-800">Receiver Signature</div>
+            <div class="text-[10px] text-slate-500"><%= voucher.payeeName || 'Payee' %></div>
+          </div>
+        </div>
+
+        <% if (qrCodeDataURI) { %>
+          <div class="text-center shrink-0">
+            <img src="<%= qrCodeDataURI %>" alt="Verify Voucher QR" class="w-16 h-16 border border-slate-200 p-0.5 rounded bg-white">
+            <div class="text-[8px] font-mono text-slate-500 mt-0.5">Verify Voucher</div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  <% } %>
+</body>
+</html>

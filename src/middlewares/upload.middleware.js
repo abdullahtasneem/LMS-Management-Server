@@ -211,9 +211,60 @@ const uploadExcel = multer({
   },
 }).single('excelFile');
 
+const uploadVoucher = multer({
+  storage: memoryStorage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+  },
+  fileFilter: (req, file, cb) => {
+    const mime = String(file.mimetype || '').toLowerCase();
+    const name = String(file.originalname || '').toLowerCase();
+    if (
+      mime.startsWith('image/') ||
+      mime === 'application/pdf' ||
+      name.endsWith('.pdf') ||
+      name.endsWith('.png') ||
+      name.endsWith('.jpg') ||
+      name.endsWith('.jpeg') ||
+      name.endsWith('.webp')
+    ) {
+      cb(null, true);
+    } else {
+      const err = new Error('শুধুমাত্র ছবি (JPG/PNG/WebP) বা PDF ভাউচার ফাইল আপলোড করা যাবে।');
+      err.status = 400;
+      cb(err, false);
+    }
+  },
+}).single('attachment');
+
+function uploadVoucherAttachment(req, res, next) {
+  uploadVoucher(req, res, async (err) => {
+    if (err) {
+      return next(err);
+    }
+    if (req.file && req.file.buffer) {
+      try {
+        const fs = require('fs');
+        const path = require('path');
+        const tenantSub = req.tenant?.subdomain || 'default';
+        const uploadDir = path.join(__dirname, '..', '..', 'public', 'uploads', tenantSub, 'vouchers');
+        fs.mkdirSync(uploadDir, { recursive: true });
+        const ext = path.extname(req.file.originalname || '.bin').toLowerCase() || '.bin';
+        const filename = `vch-${Date.now()}-${Math.round(Math.random() * 1e6)}${ext}`;
+        await fs.promises.writeFile(path.join(uploadDir, filename), req.file.buffer);
+        req.uploadedVoucherUrl = `/uploads/${tenantSub}/vouchers/${filename}`;
+      } catch (writeErr) {
+        logger.warn(`Voucher file write warning: ${writeErr.message}`);
+      }
+    }
+    next();
+  });
+}
+
 module.exports = {
   upload,
   uploadExcelFile: uploadExcel,
+  uploadVoucherAttachment,
   storageService,
   uploadStudentPhoto: createUploadMiddleware('photo', 'students'),
   uploadTeacherPhoto: createUploadMiddleware('photo', 'teachers'),

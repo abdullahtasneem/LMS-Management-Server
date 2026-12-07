@@ -1110,6 +1110,86 @@ class ExcelService {
       rows: parsedRows,
     };
   }
+
+  /**
+   * 8. Expense Heads & Category-Wise Profit & Loss Report (.xlsx)
+   */
+  async buildExpensePnlWorkbook(tenant, balanceSheet = {}) {
+    const wb = new ExcelJS.Workbook();
+    wb.creator = 'RizeX EduCloud';
+    wb.created = new Date();
+
+    const {
+      totalIncome = 0,
+      totalCustomExpenses = 0,
+      totalPayrollExpenses = 0,
+      netSurplus = 0,
+      categoryBreakdown = [],
+      vouchers = [],
+    } = balanceSheet;
+
+    this.addStyledWorksheet(wb, {
+      sheetName: 'Expense_PnL_Summary',
+      tenant,
+      reportTitle: 'Category-Wise Expense & Profit/Loss Statement',
+      filterSummary: `Period: ${balanceSheet.period || new Date().getFullYear()} | Income: ${totalIncome} | Custom Expense: ${totalCustomExpenses} | Payroll: ${totalPayrollExpenses} | Net: ${netSurplus}`,
+      orientation: 'portrait',
+      columns: [
+        { header: 'SL', key: 'sl', width: 8, align: 'center' },
+        { header: 'Account Code', key: 'code', width: 16, align: 'center' },
+        { header: 'Expense Head (EN / BN)', key: 'head', width: 38, align: 'left' },
+        { header: 'Vouchers', key: 'count', width: 12, align: 'center' },
+        { header: 'Total Spent (BDT)', key: 'amount', width: 20, align: 'right', numFmt: '#,##0.00' },
+        { header: 'Share (%)', key: 'share', width: 14, align: 'right', numFmt: '0.0' },
+      ],
+      rows: categoryBreakdown.map((cat, idx) => ({
+        sl: idx + 1,
+        code: cat.accountCode || '-',
+        head: `${cat.nameEn}${cat.nameBn ? ' / ' + cat.nameBn : ''}`,
+        count: Number(cat.voucherCount || 0),
+        amount: Number(cat.amount || 0),
+        share: Number(cat.percentage || 0),
+      })),
+      summaryRow: {
+        labelColIndex: 2,
+        label: 'TOTAL CUSTOM EXPENSES',
+        formulas: { count: 'SUM', amount: 'SUM' },
+      },
+    });
+
+    this.addStyledWorksheet(wb, {
+      sheetName: 'Expense_Vouchers',
+      tenant,
+      reportTitle: 'Detailed Expense Vouchers Register',
+      filterSummary: `Total Vouchers: ${vouchers.length} | Combined Expense: ${Number(totalCustomExpenses) + Number(totalPayrollExpenses)}`,
+      orientation: 'landscape',
+      columns: [
+        { header: 'Voucher No', key: 'voucherNumber', width: 22, align: 'center' },
+        { header: 'Date', key: 'date', width: 14, align: 'center' },
+        { header: 'Expense Head', key: 'category', width: 26, align: 'left' },
+        { header: 'Particulars', key: 'title', width: 34, align: 'left' },
+        { header: 'Payee', key: 'payee', width: 22, align: 'left' },
+        { header: 'Method', key: 'method', width: 14, align: 'center' },
+        { header: 'Amount (BDT)', key: 'amount', width: 18, align: 'right', numFmt: '#,##0.00' },
+      ],
+      rows: vouchers.map((v) => ({
+        voucherNumber: v.voucherNumber,
+        date: new Date(v.voucherDate).toLocaleDateString('en-GB'),
+        category: v.categoryNameBn || v.categoryName,
+        title: v.titleBn || v.title,
+        payee: v.payeeName || '-',
+        method: v.paymentMethod,
+        amount: Number(v.amount || 0),
+      })),
+      summaryRow: {
+        labelColIndex: 5,
+        label: 'TOTAL',
+        formulas: { amount: 'SUM' },
+      },
+    });
+
+    return wb;
+  }
 }
 
 module.exports = new ExcelService();

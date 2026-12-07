@@ -328,10 +328,22 @@
 
         <% if (hasPerm('accounts.view')) { %>
           <%- include('./sidebarLink', {
+            href: '/admin/accounts/expense-categories',
+            label: _isBn ? 'খরচের খাত (Expense Heads)' : 'Expense Heads',
+            matchPrefixes: ['/admin/accounts/expense-categories', '/accounts/expense-categories'],
+            iconPath: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z'
+          }) %>
+          <%- include('./sidebarLink', {
             href: '/accounts/expenses',
             label: _isBn ? 'দৈনিক খরচ ও ভাউচার' : 'Daily Expenses',
             matchPrefixes: ['/accounts/expenses', '/admin/accounts/expenses'],
             iconPath: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'
+          }) %>
+          <%- include('./sidebarLink', {
+            href: '/admin/accounts/ledger',
+            label: _isBn ? 'খাতভিত্তিক P&L লেজার' : 'Expense & P&L Ledger',
+            matchPrefixes: ['/admin/accounts/ledger', '/accounts/ledger'],
+            iconPath: 'M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z'
           }) %>
           <%- include('./sidebarLink', {
             href: '/accounts/balance-sheet',

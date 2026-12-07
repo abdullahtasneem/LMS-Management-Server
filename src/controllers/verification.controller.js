@@ -14,6 +14,7 @@ const examRepository = require('../repositories/exam.repository');
 const tenantRepository = require('../repositories/tenant.repository');
 const noticeRepository = require('../repositories/notice.repository');
 const noticeService = require('../services/notice.service');
+const expenseRepository = require('../repositories/expense.repository');
 const { toBanglaNumber, formatCurrency, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
@@ -310,6 +311,55 @@ class VerificationController {
   }
 
   /**
+   * 7. Verify Official Expense / Payment Voucher (Step 35)
+   * Route: GET /verify/voucher/:verify_token
+   */
+  async verifyVoucher(req, res) {
+    try {
+      const token = req.params.verify_token || req.params.token;
+      const voucher = await expenseRepository.findVoucherByVerifyToken(token);
+      if (!voucher) {
+        return this.renderInvalid(req, res, {
+          type: 'voucher',
+          identifier: token,
+          title: 'পেমেন্ট ভাউচার পাওয়া যায়নি',
+          message: 'প্রদত্ত ভাউচার নম্বর বা QR টোকেনটি প্রতিষ্ঠানের খরচের খতিয়ানে পাওয়া যায়নি।',
+        });
+      }
+
+      let tenant = req.tenant;
+      if (!tenant || tenant.id !== voucher.tenantId) {
+        tenant = (await tenantRepository.findById(voucher.tenantId)) || voucher.tenant || tenant;
+      }
+
+      if (wantsJson(req)) {
+        return res.json({
+          verified: true,
+          voucher,
+          tenant: tenant ? { id: tenant.id, name: tenant.name, nameBn: tenant.nameBn, code: tenant.code } : null,
+        });
+      }
+
+      return res.render('verify/voucher', {
+        layout: false,
+        title: `যাচাইকৃত ভাউচার — ${voucher.voucherNumber}`,
+        tenant,
+        voucher,
+        formatCurrency,
+        formatDate,
+      });
+    } catch (err) {
+      logger.error('Error in verifyVoucher:', err);
+      return this.renderInvalid(req, res, {
+        type: 'voucher',
+        identifier: req.params.verify_token,
+        title: 'যাচাইকরণ ত্রুটি',
+        message: 'ভাউচার যাচাই করতে সমস্যা হয়েছে।',
+      });
+    }
+  }
+
+  /**
    * 3. Verify Money Receipt
    * Route: GET /verify/receipt/:receipt_no
    */
@@ -527,6 +577,7 @@ class VerificationController {
       const tenantRepository = require('../repositories/tenant.repository');
 const noticeRepository = require('../repositories/notice.repository');
 const noticeService = require('../services/notice.service');
+const expenseRepository = require('../repositories/expense.repository');
 
       let staff = await hrRepository.findByVerifyToken(token);
       if (!staff) {

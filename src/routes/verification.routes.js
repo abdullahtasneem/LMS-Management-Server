@@ -39,4 +39,7 @@ router.get('/staff/:token', (req, res) => verificationController.verifyStaff(req
 // 6. Official Institutional Notice Verification (Step 34)
 router.get('/notice/:verify_token', (req, res) => verificationController.verifyNotice(req, res));
 
+// 7. Official Payment Voucher Verification (Step 35)
+router.get('/voucher/:verify_token', (req, res) => verificationController.verifyVoucher(req, res));
+
 module.exports = router;

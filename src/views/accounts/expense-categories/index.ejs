@@ -1,0 +1,276 @@
+<!-- 100% Customizable Expense Heads (Categories) Management -->
+<div class="space-y-6" x-data="expenseCategoryManager()">
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">কাস্টমাইজেবল খরচের খাত (Expense Heads)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        <%= tenant.nameBn || tenant.name %> • প্রতিষ্ঠানের ধরন (<%= tenant.instituteType %>) অনুযায়ী যেকোনো খরচের খাত তৈরি, বাজেট নির্ধারণ ও পরিচালনা করুন
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/admin/accounts/expenses" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+        ← দৈনিক খরচ ভাউচার
+      </a>
+      <form action="/admin/accounts/expense-categories/presets" method="POST" class="inline">
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+          ✨ প্রস্তাবিত খাত লোড করুন (Load Recommended Presets)
+        </button>
+      </form>
+      <button type="button" @click="openCreate()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">
+        + নতুন খরচের খাত যুক্ত করুন
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div x-show="toastMsg" x-cloak
+       :class="toastType === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'"
+       class="px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between">
+    <span x-text="toastMsg"></span>
+    <button type="button" @click="toastMsg = ''" class="opacity-70 hover:opacity-100">✕</button>
+  </div>
+
+  <!-- Categories Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <span class="font-bold text-sm text-slate-900 dark:text-white">খরচের খাত তালিকা (<span x-text="categories.length"></span> টি)</span>
+      <span class="text-[11px] text-slate-500 dark:text-slate-400">হিসাবের স্বচ্ছতার জন্য ভাউচার-যুক্ত খাত ডিলিটের বদলে নিষ্ক্রিয় (Deactivate) করা হয়</span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 uppercase font-semibold">
+          <tr>
+            <th class="py-3 px-4">ক্রম</th>
+            <th class="py-3 px-4">কোড</th>
+            <th class="py-3 px-4">খাতের নাম (বাংলা ও ইংরেজি)</th>
+            <th class="py-3 px-4">মাসিক বাজেট ও বর্তমান ব্যয়</th>
+            <th class="py-3 px-4 text-center">ভাউচার</th>
+            <th class="py-3 px-4 text-center">অবস্থা</th>
+            <th class="py-3 px-4 text-right">অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+          <template x-for="(cat, idx) in categories" :key="cat.id">
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-1">
+                  <button type="button" @click="moveUp(idx)" :disabled="idx === 0" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30">▲</button>
+                  <button type="button" @click="moveDown(idx)" :disabled="idx === categories.length - 1" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30">▼</button>
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400" x-text="cat.accountCode || cat.code"></td>
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold text-slate-900 dark:text-white" x-text="cat.nameBn || cat.nameEn"></span>
+                  <template x-if="cat.isSystemLocked">
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300">🔒 System Locked</span>
+                  </template>
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="cat.nameEn"></div>
+              </td>
+              <td class="py-3 px-4 min-w-[200px]">
+                <template x-if="cat.monthlyBudgetLimit">
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-[11px] font-mono">
+                      <span x-text="'৳' + Number(cat.currentMonthSpent || 0).toLocaleString()"></span>
+                      <span class="text-slate-400" x-text="'বাজেট: ৳' + Number(cat.monthlyBudgetLimit).toLocaleString()"></span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                      <div class="h-full rounded-full transition-all"
+                           :class="(cat.currentMonthSpent > cat.monthlyBudgetLimit) ? 'bg-rose-600' : 'bg-emerald-500'"
+                           :style="'width: ' + Math.min(100, Math.round(((cat.currentMonthSpent || 0) / cat.monthlyBudgetLimit) * 100)) + '%'"></div>
+                    </div>
+                  </div>
+                </template>
+                <template x-if="!cat.monthlyBudgetLimit">
+                  <span class="text-[11px] text-slate-400">সীমা নির্ধারিত নেই</span>
+                </template>
+              </td>
+              <td class="py-3 px-4 text-center font-mono font-bold" x-text="cat.voucherCount || 0"></td>
+              <td class="py-3 px-4 text-center">
+                <button type="button" @click="toggleActive(cat)" :disabled="cat.isSystemLocked"
+                        :class="cat.isActive ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'"
+                        class="px-2.5 py-1 rounded-full text-[10px] font-bold transition disabled:opacity-60">
+                  <span x-text="cat.isActive ? 'সক্রিয় (Active)' : 'নিষ্ক্রিয় (Hidden)'"></span>
+                </button>
+              </td>
+              <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                <button type="button" @click="openEdit(cat)" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 text-slate-700 dark:text-slate-200 font-semibold transition">
+                  সম্পাদনা
+                </button>
+                <template x-if="!cat.isSystemLocked">
+                  <button type="button" @click="safeDelete(cat)"
+                          class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 font-semibold transition">
+                    <span x-text="(cat.voucherCount || 0) > 0 ? 'নিষ্ক্রিয় / যাচাই' : 'মুছুন'"></span>
+                  </button>
+                </template>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create / Edit Expense Head Modal -->
+  <div x-show="modalOpen" x-cloak class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div @click.away="modalOpen = false" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="editingId ? 'খরচের খাত সম্পাদনা করুন' : 'নতুন খরচের খাত তৈরি করুন'"></h3>
+        <button type="button" @click="modalOpen = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">✕</button>
+      </div>
+
+      <form @submit.prevent="submitForm()" class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">খাতের নাম (English) *</label>
+            <input type="text" x-model="form.nameEn" required placeholder="e.g., House Rent"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">খাতের নাম (বাংলা)</label>
+            <input type="text" x-model="form.nameBn" placeholder="যেমন: ভবন ভাড়া"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">অ্যাকাউন্ট কোড (Account Code)</label>
+            <input type="text" x-model="form.accountCode" placeholder="EXP-101"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">মাসিক বাজেট সীমা (BDT, ঐচ্ছিক)</label>
+            <input type="number" step="0.01" min="0" x-model="form.monthlyBudgetLimit" placeholder="25000"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-mono">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">বিবরণ (Description)</label>
+          <textarea rows="2" x-model="form.description" placeholder="এই খাতের সংক্ষিপ্ত বিবরণ..."
+                    class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" @click="modalOpen = false" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold shadow-sm">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function expenseCategoryManager() {
+    return {
+      categories: <%- JSON.stringify(categories || []) %>,
+      modalOpen: false,
+      editingId: null,
+      toastMsg: '',
+      toastType: 'success',
+      form: { nameEn: '', nameBn: '', accountCode: '', monthlyBudgetLimit: '', description: '' },
+
+      openCreate() {
+        this.editingId = null;
+        this.form = { nameEn: '', nameBn: '', accountCode: '', monthlyBudgetLimit: '', description: '' };
+        this.modalOpen = true;
+      },
+      openEdit(cat) {
+        this.editingId = cat.id;
+        this.form = {
+          nameEn: cat.nameEn || '',
+          nameBn: cat.nameBn || '',
+          accountCode: cat.accountCode || cat.code || '',
+          monthlyBudgetLimit: cat.monthlyBudgetLimit || '',
+          description: cat.description || '',
+        };
+        this.modalOpen = true;
+      },
+      async submitForm() {
+        const url = this.editingId
+          ? `/admin/accounts/expense-categories/${this.editingId}/update`
+          : '/admin/accounts/expense-categories';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(this.form),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          this.toastType = 'error';
+          this.toastMsg = data.message || 'সংরক্ষণ ব্যর্থ হয়েছে।';
+          return;
+        }
+        if (this.editingId) {
+          this.categories = this.categories.map((c) => (c.id === this.editingId ? data.category : c));
+        } else {
+          this.categories.push(data.category);
+        }
+        this.modalOpen = false;
+        this.toastType = 'success';
+        this.toastMsg = 'খরচের খাত সফলভাবে সংরক্ষিত হয়েছে।';
+      },
+      async toggleActive(cat) {
+        const res = await fetch(`/admin/accounts/expense-categories/${cat.id}/toggle`, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+        if (!data.success) {
+          this.toastType = 'error';
+          this.toastMsg = data.message;
+          return;
+        }
+        this.categories = this.categories.map((c) => (c.id === cat.id ? data.category : c));
+      },
+      async safeDelete(cat) {
+        const res = await fetch(`/admin/accounts/expense-categories/${cat.id}`, {
+          method: 'DELETE',
+          headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.categories = this.categories.filter((c) => c.id !== cat.id);
+          this.toastType = 'success';
+          this.toastMsg = 'খাতটি স্থায়ীভাবে মুছে ফেলা হয়েছে।';
+          return;
+        }
+        if (data.canDeactivate) {
+          if (confirm(data.message + '\n\nআপনি কি খাতটি নিষ্ক্রিয় (Hide from New Entries) করতে চান?')) {
+            await this.toggleActive(cat);
+          }
+        } else {
+          this.toastType = 'error';
+          this.toastMsg = data.message;
+        }
+      },
+      async moveUp(idx) {
+        if (idx <= 0) return;
+        const arr = [...this.categories];
+        [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+        this.categories = arr;
+        await this.persistOrder();
+      },
+      async moveDown(idx) {
+        if (idx >= this.categories.length - 1) return;
+        const arr = [...this.categories];
+        [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+        this.categories = arr;
+        await this.persistOrder();
+      },
+      async persistOrder() {
+        await fetch('/admin/accounts/expense-categories/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ orderedIds: this.categories.map((c) => c.id) }),
+        });
+      },
+    };
+  }
+</script>

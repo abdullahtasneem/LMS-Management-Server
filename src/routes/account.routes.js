@@ -7,6 +7,7 @@ const expenseController = require('../controllers/expense.controller');
 const payrollController = require('../controllers/payroll.controller');
 const excelController = require('../controllers/excel.controller');
 const { checkPermission } = require('../middlewares/permission.middleware');
+const { uploadVoucherAttachment } = require('../middlewares/upload.middleware');
 
 // --- Branded Accounts, Defaulters & Payroll Excel Export ---
 router.get('/export-excel', checkPermission('fees.view'), (req, res, next) => excelController.exportAccounts(req, res, next));
@@ -38,9 +39,26 @@ router.get('/fees/waivers', checkPermission('fees.manage'), (req, res, next) => 
 router.post('/fees/waivers', checkPermission('fees.manage'), (req, res, next) => feeController.assignWaiver(req, res, next));
 router.get('/fees', checkPermission('fees.view'), (req, res, next) => feeController.index(req, res, next));
 
-// --- Daily Expense Ledger & Balance Sheet ---
+// --- Customizable Expense Heads (Categories), Daily Vouchers, P&L Ledger & Excel ---
+router.get('/expense-categories', checkPermission('accounts.view'), (req, res, next) => expenseController.categoriesPage(req, res, next));
+router.post('/expense-categories/presets', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.loadPresets(req, res, next));
+router.post('/expense-categories/reorder', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.reorderCategories(req, res, next));
+router.post('/expense-categories', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.createCategory(req, res, next));
+router.put('/expense-categories/:id', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.updateCategory(req, res, next));
+router.post('/expense-categories/:id/update', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.updateCategory(req, res, next));
+router.post('/expense-categories/:id/toggle', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.toggleCategory(req, res, next));
+router.delete('/expense-categories/:id', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.deleteCategory(req, res, next));
+router.post('/expense-categories/:id/delete', checkPermission('accounts.manage_categories'), (req, res, next) => expenseController.deleteCategory(req, res, next));
+
+router.get('/expenses/export-excel', checkPermission('accounts.view'), (req, res, next) => expenseController.exportExcel(req, res, next));
+router.get('/expenses/:id/voucher', checkPermission('accounts.view'), (req, res, next) => expenseController.voucherPrint(req, res, next));
 router.get('/expenses', checkPermission('accounts.view'), (req, res, next) => expenseController.index(req, res, next));
-router.post('/expenses', checkPermission('accounts.manage'), (req, res, next) => expenseController.store(req, res, next));
+router.post('/expenses', checkPermission('expenses.create'), uploadVoucherAttachment, (req, res, next) => expenseController.store(req, res, next));
+router.delete('/expenses/:id', checkPermission('expenses.delete'), (req, res, next) => expenseController.destroy(req, res, next));
+router.post('/expenses/:id/delete', checkPermission('expenses.delete'), (req, res, next) => expenseController.destroy(req, res, next));
+
+router.get('/ledger/export-excel', checkPermission('accounts.view'), (req, res, next) => expenseController.exportExcel(req, res, next));
+router.get('/ledger', checkPermission('accounts.view'), (req, res, next) => expenseController.ledgerDashboard(req, res, next));
 router.get('/balance-sheet', checkPermission('accounts.view'), (req, res, next) => expenseController.balanceSheet(req, res, next));
 
 // --- Staff Payroll Management (Strictly Guarded) ---
