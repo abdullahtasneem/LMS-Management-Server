@@ -351,6 +351,11 @@ model Tenant {
   notifications        Notification[]
   noticeLetterhead     NoticeLetterheadConfig?
   officialNotices      Notice[]
+  academicSessions     AcademicSession[]
+  examTerms            ExamTerm[]
+  studentFeeLedgers    StudentFeeLedger[]
+  examConfig           TenantExamConfig?
+  tenantConfig         TenantConfig?
 
   @@index([subdomain])
   @@index([customDomain])
@@ -768,10 +773,22 @@ model Subject {
 
   fullMarks      Int      @default(100)
   passMarks      Int      @default(33)
-  theoryMarks    Int?     @default(70)
-  mcqMarks       Int?     @default(30)
-  practicalMarks Int?     @default(0)
-  credits        Decimal? @default(3.0) @db.Decimal(4, 2)
+  theoryMarks        Int?     @default(70)
+  mcqMarks           Int?     @default(30)
+  practicalMarks     Int?     @default(0)
+  hasCq              Boolean  @default(true) @map("has_cq")
+  cqFullMarks        Int      @default(70) @map("cq_full_marks")
+  cqPassMarks        Int      @default(23) @map("cq_pass_marks")
+  hasMcq             Boolean  @default(true) @map("has_mcq")
+  mcqFullMarks       Int      @default(30) @map("mcq_full_marks")
+  mcqPassMarks       Int      @default(10) @map("mcq_pass_marks")
+  hasPractical       Boolean  @default(false) @map("has_practical")
+  practicalFullMarks Int      @default(0) @map("practical_full_marks")
+  practicalPassMarks Int      @default(0) @map("practical_pass_marks")
+  hasOralOrCt        Boolean  @default(false) @map("has_oral_or_ct")
+  oralFullMarks      Int      @default(0) @map("oral_full_marks")
+  oralPassMarks      Int      @default(0) @map("oral_pass_marks")
+  credits            Decimal? @default(3.0) @db.Decimal(4, 2)
 
   classSubjects ClassSubject[]
   liveClasses   LiveClassSession[]
@@ -1028,14 +1045,18 @@ model FeeHead {
   name        String // "Admission Fee", "Monthly Tuition", "Exam Fee", "Hostel Fee", "Qawmi Mess/Lillah"
   nameBn      String? // "ভর্তি ফি", "মাসিক বেতন", "পরীক্ষা ফি", "ছাত্রাবাস ফি"
   code        String // "FEE-ADM", "FEE-TUI", "FEE-EXM"
-  periodicity FeePeriodicity @default(MONTHLY)
-  isMandatory Boolean        @default(true)
-  description String?
+  periodicity      FeePeriodicity   @default(MONTHLY)
+  billingFrequency BillingFrequency @default(MONTHLY) @map("billing_frequency")
+  lateFineAmount   Decimal?         @default(0.00) @map("late_fine_amount") @db.Decimal(8, 2)
+  lateFineAfterDay Int?             @default(10) @map("late_fine_after_day")
+  isMandatory      Boolean          @default(true)
+  description      String?
 
   structures         FeeStructure[]
   classFeeStructures ClassFeeStructure[]
   studentFeeConfigs  StudentFeeConfig[]
   invoiceItems       InvoiceItem[]
+  studentFeeLedgers  StudentFeeLedger[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2140,4 +2161,179 @@ model Notice {
 
   @@index([tenantId, category, publishDate])
   @@map("notices")
+}
+
+// ============================================================================
+// 12. ACADEMIC YEAR & EXAM TERM / SESSION MANAGER (STEP 36)
+// ============================================================================
+
+model AcademicSession {
+  id        String   @id @default(cuid())
+  tenantId  String   @map("tenant_id")
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nameEn    String   @map("name_en")
+  nameBn    String   @map("name_bn")
+  startDate DateTime? @map("start_date") @db.Date
+  endDate   DateTime? @map("end_date") @db.Date
+  isCurrent Boolean  @default(false) @map("is_current")
+
+  examTerms ExamTerm[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([tenantId, nameEn])
+  @@index([tenantId, isCurrent])
+  @@map("academic_sessions")
+}
+
+model ExamTerm {
+  id                 String          @id @default(cuid())
+  tenantId           String          @map("tenant_id")
+  tenant             Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  academicSessionId  String          @map("academic_session_id")
+  academicSession    AcademicSession @relation(fields: [academicSessionId], references: [id], onDelete: Cascade)
+  nameEn             String          @map("name_en")
+  nameBn             String          @map("name_bn")
+  shortCode          String          @map("short_code")
+  examType           String          @default("TERMINAL") @map("exam_type") // TERMINAL | HALF_YEARLY | ANNUAL | PRE_TEST | TEST | CLASS_TEST | CUSTOM
+  weightagePercentage Decimal        @default(100) @map("weightage_percentage") @db.Decimal(5, 2)
+  applicableClassIds Json?           @map("applicable_class_ids")
+  startDate          DateTime?       @map("start_date") @db.Date
+  endDate            DateTime?       @map("end_date") @db.Date
+  sortOrder          Int             @default(0) @map("sort_order")
+  status             String          @default("UPCOMING") // UPCOMING | ONGOING | COMPLETED | PUBLISHED
+  isResultPublished  Boolean         @default(false) @map("is_result_published")
+  isArchived         Boolean         @default(false) @map("is_archived")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, academicSessionId, sortOrder])
+  @@map("exam_terms")
+}
+
+// ============================================================================
+// 13. MONTH-WISE AUTO-DUE BILLING & SMART POS FEE LEDGER (STEP 37)
+// ============================================================================
+
+enum BillingFrequency {
+  MONTHLY
+  ONE_TIME
+  PER_EXAM
+  ON_DEMAND
+}
+
+enum LedgerItemStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  WAIVED
+}
+
+model StudentFeeLedger {
+  id                String           @id @default(cuid())
+  tenantId          String           @map("tenant_id")
+  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  studentId         String           @map("student_id")
+  academicSessionId String?          @map("academic_session_id")
+  feeHeadId         String           @map("fee_head_id")
+  feeHead           FeeHead          @relation(fields: [feeHeadId], references: [id], onDelete: Cascade)
+  examTermId        String?          @map("exam_term_id")
+  billingFrequency  BillingFrequency @default(MONTHLY) @map("billing_frequency")
+  monthIndex        Int?             @map("month_index") // 1..12 for MONTHLY
+  monthName         String?          @map("month_name")
+  year              Int              @default(2026)
+
+  baseAmount        Decimal          @db.Decimal(10, 2) @map("base_amount")
+  discountAmount    Decimal          @default(0.00) @db.Decimal(10, 2) @map("discount_amount")
+  lateFine          Decimal          @default(0.00) @db.Decimal(10, 2) @map("late_fine")
+  netAmount         Decimal          @db.Decimal(10, 2) @map("net_amount")
+  paidAmount        Decimal          @default(0.00) @db.Decimal(10, 2) @map("paid_amount")
+  dueAmount         Decimal          @db.Decimal(10, 2) @map("due_amount")
+
+  status            LedgerItemStatus @default(UNPAID)
+  receiptNumber     String?          @map("receipt_number")
+  voidedAt          DateTime?        @map("voided_at")
+  voidReason        String?          @map("void_reason")
+
+  createdAt         DateTime         @default(now()) @map("created_at")
+  updatedAt         DateTime         @updatedAt @map("updated_at")
+
+  @@index([tenantId, studentId, year, monthIndex])
+  @@index([tenantId, status])
+  @@map("student_fee_ledgers")
+}
+
+// ============================================================================
+// 14. DYNAMIC EXAM MARKING COMPONENTS & GRADING CONFIG (STEP 39)
+// ============================================================================
+
+enum MarkingMode {
+  SINGLE_TOTAL
+  COMPONENT_BASED
+}
+
+model TenantExamConfig {
+  id                     String      @id @default(cuid())
+  tenantId               String      @unique @map("tenant_id")
+  tenant                 Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  markingMode            MarkingMode @default(COMPONENT_BASED) @map("marking_mode")
+  enableCq               Boolean     @default(true) @map("enable_cq")
+  enableMcq              Boolean     @default(true) @map("enable_mcq")
+  enablePractical        Boolean     @default(false) @map("enable_practical")
+  enableAssignmentOrOral Boolean     @default(false) @map("enable_assignment_or_oral")
+  showAbsentCheckbox     Boolean     @default(true) @map("show_absent_checkbox")
+
+  cqLabelEn              String      @default("CQ / Written") @map("cq_label_en")
+  cqLabelBn              String      @default("রচনামূলক (CQ)") @map("cq_label_bn")
+  mcqLabelEn             String      @default("MCQ") @map("mcq_label_en")
+  mcqLabelBn             String      @default("নৈর্ব্যক্তিক (MCQ)") @map("mcq_label_bn")
+  practicalLabelEn       String      @default("Practical") @map("practical_label_en")
+  practicalLabelBn       String      @default("ব্যবহারিক (Practical)") @map("practical_label_bn")
+  oralLabelEn            String      @default("Oral / CT") @map("oral_label_en")
+  oralLabelBn            String      @default("মৌখিক / সি.টি") @map("oral_label_bn")
+
+  createdAt              DateTime    @default(now()) @map("created_at")
+  updatedAt              DateTime    @updatedAt @map("updated_at")
+
+  @@map("tenant_exam_configs")
+}
+
+// ============================================================================
+// 15. UNIFIED TENANT CONFIGURATION & CONTROL CENTER (STEP 40)
+// ============================================================================
+
+model TenantConfig {
+  id                        String  @id @default(cuid())
+  tenantId                  String  @unique @map("tenant_id")
+  tenant                    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // Identity, Branding & Terminology
+  defaultLanguage           String  @default("BN") @map("default_language") // EN | BN | BILINGUAL
+  defaultTheme              String  @default("LIGHT") @map("default_theme") // LIGHT | DARK
+  primaryColor              String  @default("#4f46e5") @map("primary_color")
+  secondaryColor            String  @default("#0f172a") @map("secondary_color")
+  logoUrl                   String? @map("logo_url")
+  sealUrl                   String? @map("seal_url")
+  principalSignatureUrl     String? @map("principal_signature_url")
+  terminologyJson           Json?   @map("terminology_json")
+
+  // Master Module & Feature Toggle Switches
+  enableAttendanceBiometric Boolean @default(true) @map("enable_attendance_biometric")
+  enableHifzTracker         Boolean @default(false) @map("enable_hifz_tracker")
+  enableOnlinePayments      Boolean @default(true) @map("enable_online_payments")
+  enableWhatsappN8n         Boolean @default(true) @map("enable_whatsapp_n8n")
+  enableSmsGateway          Boolean @default(true) @map("enable_sms_gateway")
+  enableMiniLms             Boolean @default(true) @map("enable_mini_lms")
+  enableAiQuestionGen       Boolean @default(true) @map("enable_ai_question_gen")
+  enableOtpGatePass         Boolean @default(true) @map("enable_otp_gate_pass")
+  enablePublicWebsite       Boolean @default(true) @map("enable_public_website")
+
+  extraSettingsJson         Json?   @map("extra_settings_json")
+
+  createdAt                 DateTime @default(now()) @map("created_at")
+  updatedAt                 DateTime @updatedAt @map("updated_at")
+
+  @@map("tenant_configs")
 }

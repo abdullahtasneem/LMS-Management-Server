@@ -25,6 +25,8 @@ const documentSettingsRoutes = require('./documentSettings.routes');
 const receiptSettingsRoutes = require('./receiptSettings.routes');
 const idCardRoutes = require('./idCard.routes');
 const permissionRoutes = require('./permission.routes');
+const controlCenterRoutes = require('./controlCenter.routes');
+const { requireModuleToggle } = require('../middlewares/attachTenantConfig');
 const staffUserRoutes = require('./staffUser.routes');
 const hrRoutes = require('./hr.routes');
 const publicWebsiteRoutes = require('./publicWebsite.routes');
@@ -113,14 +115,21 @@ router.use('/superadmin', superadminRoutes);
 
 // 7. Tenant Core Feature Routes
 router.use('/admin/students', studentRoutes);
+router.get('/students', (req, res) => {
+  const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+  return res.redirect('/admin/students' + qs);
+});
 router.use('/students', studentRoutes);
 router.use('/admin/attendance', attendanceRoutes);
 router.use('/attendance', attendanceRoutes);
-router.use('/hifz', hifzRoutes);
+router.use('/hifz', requireModuleToggle('enableHifzTracker', 'Hifz Tracker'), hifzRoutes);
 router.use('/academic', academicRoutes);
 router.use('/admin/exams', examRoutes);
 router.use('/examinations', examRoutes);
 router.use('/exams', examRoutes);
+router.get('/admin/fees/collect', (req, res) => res.redirect('/admin/accounts/collect-fee'));
+router.get('/fees/collect', (req, res) => res.redirect('/admin/accounts/collect-fee'));
+router.use('/api/admin/accounts', accountRoutes);
 router.use('/admin/accounts', accountRoutes);
 router.use('/accounts', accountRoutes);
 router.use('/admin/excel', excelRoutes);
@@ -131,9 +140,9 @@ router.use('/settings/communication', communicationRoutes);
 router.use('/communication', communicationRoutes);
 
 // 8. Value-Added Premium Features (Step 6, 17, 31 Unified Documents)
-router.use('/ai-generator', aiGeneratorRoutes);
-router.use('/lms', lmsRoutes);
-router.use('/gatepass', gatepassRoutes);
+router.use('/ai-generator', requireModuleToggle('enableAiQuestionGen', 'AI Question Generator'), aiGeneratorRoutes);
+router.use('/lms', requireModuleToggle('enableMiniLms', 'Mini LMS'), lmsRoutes);
+router.use('/gatepass', requireModuleToggle('enableOtpGatePass', 'OTP Gate Pass'), gatepassRoutes);
 router.use('/settings/cms', cmsAdminRoutes);
 router.use('/admin/documents', documentSettingsRoutes);
 router.use('/settings/document', documentSettingsRoutes);
@@ -143,6 +152,7 @@ router.use('/admin/id-cards', idCardRoutes);
 router.use('/id-cards', idCardRoutes);
 router.use('/settings/receipt', receiptSettingsRoutes);
 router.get('/settings/receipts', (req, res) => res.redirect(301, '/admin/documents?tab=receipts'));
+router.use('/admin/settings', controlCenterRoutes);
 router.use('/settings/permissions', permissionRoutes);
 router.use('/settings/permission', (req, res) => res.redirect('/settings/permissions'));
 

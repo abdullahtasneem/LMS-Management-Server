@@ -4,12 +4,43 @@
  * Tabulation Broadsheet, and Seat Planning.
  */
 
+const crypto = require('crypto');
 const { prisma } = require('../config/database');
+const gradingService = require('../services/gradingService');
 const { toBanglaNumber } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
+const EXAM_PRESETS_BY_TYPE = {
+  KINDERGARTEN_HIGH_SCHOOL: [
+    { nameBn: '১ম সাময়িক পরীক্ষা', nameEn: '1st Terminal Examination', shortCode: 'TERM-1', examType: 'TERMINAL', weightagePercentage: 25, sortOrder: 1 },
+    { nameBn: '২য় সাময়িক পরীক্ষা', nameEn: '2nd Terminal Examination', shortCode: 'TERM-2', examType: 'TERMINAL', weightagePercentage: 25, sortOrder: 2 },
+    { nameBn: 'বার্ষিক পরীক্ষা', nameEn: 'Annual Examination', shortCode: 'ANNUAL', examType: 'ANNUAL', weightagePercentage: 50, sortOrder: 3 },
+  ],
+  COLLEGE: [
+    { nameBn: 'অর্ধবার্ষিক পরীক্ষা', nameEn: 'Half-Yearly Examination', shortCode: 'HALF-YRLY', examType: 'HALF_YEARLY', weightagePercentage: 30, sortOrder: 1 },
+    { nameBn: 'প্রাক-নির্বাচনী পরীক্ষা', nameEn: 'Pre-Test Examination', shortCode: 'PRE-TEST', examType: 'PRE_TEST', weightagePercentage: 20, sortOrder: 2 },
+    { nameBn: 'নির্বাচনী পরীক্ষা', nameEn: 'Test Examination', shortCode: 'TEST', examType: 'TEST', weightagePercentage: 20, sortOrder: 3 },
+    { nameBn: 'বার্ষিক / চূড়ান্ত পরীক্ষা', nameEn: 'Annual Examination', shortCode: 'ANNUAL', examType: 'ANNUAL', weightagePercentage: 30, sortOrder: 4 },
+  ],
+  UNIVERSITY: [
+    { nameBn: 'মিড-টার্ম পরীক্ষা', nameEn: 'Mid-Term Examination', shortCode: 'MID-TERM', examType: 'HALF_YEARLY', weightagePercentage: 40, sortOrder: 1 },
+    { nameBn: 'সেমিস্টার ফাইনাল পরীক্ষা', nameEn: 'Semester Final Examination', shortCode: 'FINAL', examType: 'ANNUAL', weightagePercentage: 60, sortOrder: 2 },
+  ],
+  ALIA_MADRASA: [
+    { nameBn: 'প্রথম সাময়িক / সেমিস্টার', nameEn: '1st Term / Semester Examination', shortCode: 'TERM-1', examType: 'TERMINAL', weightagePercentage: 25, sortOrder: 1 },
+    { nameBn: 'দ্বিতীয় সাময়িক / অর্ধবার্ষিক', nameEn: '2nd Term / Half-Yearly Examination', shortCode: 'TERM-2', examType: 'HALF_YEARLY', weightagePercentage: 25, sortOrder: 2 },
+    { nameBn: 'বার্ষিক / সমাপনী পরীক্ষা', nameEn: 'Annual / Final Examination', shortCode: 'ANNUAL', examType: 'ANNUAL', weightagePercentage: 50, sortOrder: 3 },
+  ],
+  QAWMI_MADRASA: [
+    { nameBn: 'প্রথম সাময়িক (ইমতিহানে আউয়াল)', nameEn: '1st Term Examination', shortCode: 'TERM-1', examType: 'TERMINAL', weightagePercentage: 25, sortOrder: 1 },
+    { nameBn: 'দ্বিতীয় সাময়িক (ইমতিহানে ছানী)', nameEn: '2nd Term / Half-Yearly Examination', shortCode: 'TERM-2', examType: 'HALF_YEARLY', weightagePercentage: 25, sortOrder: 2 },
+    { nameBn: 'বার্ষিক / সমাপনী ইমতিহান', nameEn: 'Annual / Final Examination', shortCode: 'ANNUAL', examType: 'ANNUAL', weightagePercentage: 50, sortOrder: 3 },
+  ],
+};
+
 class ExamRepository {
   constructor() {
+    this.memoryAcademicSessions = [];
     this.memoryExams = [];
     this.memoryExamRoutines = [];
     this.memoryExamMarks = [];
@@ -24,6 +55,19 @@ class ExamRepository {
     this._initializedTenants.add(tenantId);
 
     const year = new Date().getFullYear();
+    const defaultSessionId = `ses-${tenantId.slice(0, 8)}-${year}`;
+    if (!this.memoryAcademicSessions.some((s) => s.tenantId === tenantId)) {
+      this.memoryAcademicSessions.push({
+        id: defaultSessionId,
+        tenantId,
+        nameEn: String(year),
+        nameBn: `শিক্ষাবর্ষ ${toBanglaNumber(year)}`,
+        startDate: `${year}-01-01`,
+        endDate: `${year}-12-31`,
+        isCurrent: true,
+        createdAt: new Date(),
+      });
+    }
 
     // 1. School Seed Exams
     if (tenantId === 'ten-school-001') {
@@ -160,51 +204,153 @@ class ExamRepository {
     }
   }
 
+  // --- AcademicSession & ExamTerm (Session Manager - Step 36) ---
+
+  async getAcademicSessions(tenantId) {
+    await this.ensureTenantSeed(tenantId);
+    return this.memoryAcademicSessions
+      .filter((s) => s.tenantId === tenantId)
+      .sort((a, b) => (b.isCurrent ? 1 : 0) - (a.isCurrent ? 1 : 0) || String(b.nameEn).localeCompare(String(a.nameEn)));
+  }
+
+  async createAcademicSession(tenantId, data = {}) {
+    await this.ensureTenantSeed(tenantId);
+    const nameEn = String(data.nameEn || '').trim();
+    if (!nameEn) throw new Error('শিক্ষাবর্ষের ইংরেজি নাম (যেমন: 2026) আবশ্যক।');
+    const existing = this.memoryAcademicSessions.find(
+      (s) => s.tenantId === tenantId && s.nameEn.toLowerCase() === nameEn.toLowerCase()
+    );
+    if (existing) throw new Error(`"${nameEn}" শিক্ষাবর্ষ ইতিমধ্যে বিদ্যমান।`);
+
+    const isCurrent = Boolean(data.isCurrent && data.isCurrent !== 'false');
+    if (isCurrent) {
+      this.memoryAcademicSessions.forEach((s) => {
+        if (s.tenantId === tenantId) s.isCurrent = false;
+      });
+    }
+
+    const record = {
+      id: `ses-${crypto.randomUUID().slice(0, 8)}`,
+      tenantId,
+      nameEn,
+      nameBn: String(data.nameBn || '').trim() || `শিক্ষাবর্ষ ${toBanglaNumber(nameEn)}`,
+      startDate: data.startDate || `${nameEn.slice(0, 4)}-01-01`,
+      endDate: data.endDate || `${nameEn.slice(0, 4)}-12-31`,
+      isCurrent,
+      createdAt: new Date(),
+    };
+    this.memoryAcademicSessions.push(record);
+    return record;
+  }
+
+  async setCurrentAcademicSession(tenantId, sessionId) {
+    await this.ensureTenantSeed(tenantId);
+    const target = this.memoryAcademicSessions.find((s) => s.tenantId === tenantId && s.id === sessionId);
+    if (!target) throw new Error('শিক্ষাবর্ষটি খুঁজে পাওয়া যায়নি।');
+    this.memoryAcademicSessions.forEach((s) => {
+      if (s.tenantId === tenantId) s.isCurrent = s.id === sessionId;
+    });
+    return target;
+  }
+
+  _enrichExam(tenantId, exam) {
+    const sessions = this.memoryAcademicSessions.filter((s) => s.tenantId === tenantId);
+    const defaultSes = sessions.find((s) => s.isCurrent) || sessions[0];
+    const ses = sessions.find((s) => s.id === exam.academicSessionId) || defaultSes;
+    const routineCount = this.memoryExamRoutines.filter((r) => r.tenantId === tenantId && r.examId === exam.id).length;
+    const marksCount = this.memoryExamMarks.filter((m) => m.tenantId === tenantId && m.examId === exam.id).length;
+    return {
+      ...exam,
+      academicSessionId: exam.academicSessionId || ses?.id || null,
+      academicSessionName: ses ? `${ses.nameBn} (${ses.nameEn})` : String(exam.academicYear || new Date().getFullYear()),
+      nameBn: exam.nameBn || exam.title,
+      nameEn: exam.nameEn || exam.titleEn || exam.title,
+      shortCode: exam.shortCode || (exam.type === 'ANNUAL' ? 'ANNUAL' : (exam.type === 'HALF_YEARLY' ? 'HALF-YRLY' : 'TERM')),
+      examType: exam.examType || exam.type || 'TERMINAL',
+      weightagePercentage: Number(exam.weightagePercentage ?? 100),
+      applicableClassIds: Array.isArray(exam.applicableClassIds) ? exam.applicableClassIds : [],
+      sortOrder: Number(exam.sortOrder ?? 0),
+      isArchived: Boolean(exam.isArchived),
+      isResultPublished: Boolean(exam.isResultPublished ?? exam.isPublished),
+      routineCount,
+      routineCountBn: toBanglaNumber(routineCount),
+      marksCount,
+    };
+  }
+
   // --- Exam Terms CRUD ---
 
   async getExams(tenantId, filters = {}) {
     await this.ensureTenantSeed(tenantId);
-    let list = this.memoryExams.filter(e => e.tenantId === tenantId && e.status !== 'DELETED');
+    let list = this.memoryExams.filter((e) => e.tenantId === tenantId && e.status !== 'DELETED');
 
+    if (!filters.includeArchived) {
+      list = list.filter((e) => !e.isArchived);
+    }
+    if (filters.academicSessionId) {
+      list = list.filter((e) => {
+        const enriched = this._enrichExam(tenantId, e);
+        return enriched.academicSessionId === filters.academicSessionId;
+      });
+    }
     if (filters.status) {
-      list = list.filter(e => e.status === filters.status);
+      list = list.filter((e) => e.status === filters.status);
     }
     if (filters.year) {
-      list = list.filter(e => String(e.academicYear) === String(filters.year));
+      list = list.filter((e) => String(e.academicYear) === String(filters.year));
     }
 
-    // Enrich with routine count and live candidates count
-    return list.map(exam => {
-      const routineCount = this.memoryExamRoutines.filter(r => r.tenantId === tenantId && r.examId === exam.id).length;
-      return {
-        ...exam,
-        routineCount,
-        routineCountBn: toBanglaNumber(routineCount),
-      };
-    });
+    return list
+      .map((exam) => this._enrichExam(tenantId, exam))
+      .sort((a, b) => (a.sortOrder - b.sortOrder) || new Date(a.startDate || 0) - new Date(b.startDate || 0));
   }
 
   async findExamById(tenantId, examId) {
     await this.ensureTenantSeed(tenantId);
-    return this.memoryExams.find(e => e.tenantId === tenantId && e.id === examId && e.status !== 'DELETED') || null;
+    const exam = this.memoryExams.find((e) => e.tenantId === tenantId && e.id === examId && e.status !== 'DELETED');
+    return exam ? this._enrichExam(tenantId, exam) : null;
   }
 
   async createExam(tenantId, data) {
     await this.ensureTenantSeed(tenantId);
     const id = data.id || `exam-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-    const academicYear = parseInt(data.academicYear, 10) || new Date().getFullYear();
+    const sessions = await this.getAcademicSessions(tenantId);
+    const targetSession = sessions.find((s) => s.id === data.academicSessionId) || sessions.find((s) => s.isCurrent) || sessions[0];
+    const academicYear = parseInt(data.academicYear || targetSession?.nameEn, 10) || new Date().getFullYear();
+
+    const nameBn = String(data.nameBn || data.title || '').trim() || 'নতুন পরীক্ষা';
+    const nameEn = String(data.nameEn || data.titleEn || nameBn).trim();
+    const examType = data.examType || data.type || 'TERMINAL';
+    const shortCode = String(data.shortCode || '').trim().toUpperCase() || `TERM-${this.memoryExams.filter((e) => e.tenantId === tenantId).length + 1}`;
+    const weightagePercentage = data.weightagePercentage !== undefined && data.weightagePercentage !== ''
+      ? Number(data.weightagePercentage)
+      : 100;
+    let applicableClassIds = data.applicableClassIds || [];
+    if (typeof applicableClassIds === 'string') {
+      applicableClassIds = applicableClassIds.split(',').map((s) => s.trim()).filter(Boolean);
+    }
 
     const newExam = {
       id,
       tenantId,
-      title: data.title?.trim() || 'নতুন পরীক্ষা',
-      titleEn: data.titleEn?.trim() || data.title?.trim() || 'New Exam',
-      type: data.type || 'TERMINAL', // TERMINAL, HALF_YEARLY, ANNUAL, TEST, PRE_TEST
+      academicSessionId: targetSession?.id || null,
+      title: nameBn,
+      titleEn: nameEn,
+      nameBn,
+      nameEn,
+      shortCode,
+      type: examType,
+      examType,
+      weightagePercentage,
+      applicableClassIds: Array.isArray(applicableClassIds) ? applicableClassIds : [],
+      sortOrder: data.sortOrder !== undefined ? parseInt(data.sortOrder, 10) : (this.memoryExams.filter((e) => e.tenantId === tenantId).length + 1),
       academicYear,
       startDate: data.startDate || new Date().toISOString().split('T')[0],
       endDate: data.endDate || new Date().toISOString().split('T')[0],
-      status: data.status || 'ACTIVE',
-      isPublished: false,
+      status: data.status || 'UPCOMING',
+      isPublished: Boolean(data.isResultPublished || data.status === 'PUBLISHED'),
+      isResultPublished: Boolean(data.isResultPublished || data.status === 'PUBLISHED'),
+      isArchived: false,
       publishedAt: null,
       description: data.description?.trim() || '',
       createdAt: new Date(),
@@ -213,25 +359,115 @@ class ExamRepository {
 
     this.memoryExams.push(newExam);
     logger.info(`Exam created: ${newExam.title} (${newExam.id}) for tenant ${tenantId}`);
-    return newExam;
+    return this._enrichExam(tenantId, newExam);
   }
 
   async updateExam(tenantId, examId, data) {
-    const exam = await this.findExamById(tenantId, examId);
+    await this.ensureTenantSeed(tenantId);
+    const exam = this.memoryExams.find((e) => e.tenantId === tenantId && e.id === examId && e.status !== 'DELETED');
     if (!exam) throw new Error('পরীক্ষার তথ্য খুঁজে পাওয়া যায়নি');
 
-    if (data.title) exam.title = data.title.trim();
-    if (data.titleEn) exam.titleEn = data.titleEn.trim();
-    if (data.type) exam.type = data.type;
+    if (data.nameBn || data.title) {
+      const val = String(data.nameBn || data.title).trim();
+      exam.title = val;
+      exam.nameBn = val;
+    }
+    if (data.nameEn || data.titleEn) {
+      const val = String(data.nameEn || data.titleEn).trim();
+      exam.titleEn = val;
+      exam.nameEn = val;
+    }
+    if (data.shortCode) exam.shortCode = String(data.shortCode).trim().toUpperCase();
+    if (data.examType || data.type) {
+      const t = data.examType || data.type;
+      exam.type = t;
+      exam.examType = t;
+    }
+    if (data.academicSessionId) exam.academicSessionId = data.academicSessionId;
+    if (data.weightagePercentage !== undefined && data.weightagePercentage !== '') {
+      exam.weightagePercentage = Number(data.weightagePercentage);
+    }
+    if (data.applicableClassIds !== undefined) {
+      exam.applicableClassIds = Array.isArray(data.applicableClassIds) ? data.applicableClassIds : [];
+    }
+    if (data.sortOrder !== undefined) exam.sortOrder = parseInt(data.sortOrder, 10) || 0;
     if (data.academicYear !== undefined) exam.academicYear = parseInt(data.academicYear, 10) || exam.academicYear;
     if (data.startDate) exam.startDate = data.startDate;
     if (data.endDate) exam.endDate = data.endDate;
-    if (data.status) exam.status = data.status;
-    if (data.description !== undefined) exam.description = data.description.trim();
+    if (data.status) {
+      exam.status = data.status;
+      if (data.status === 'PUBLISHED') {
+        exam.isPublished = true;
+        exam.isResultPublished = true;
+      }
+    }
+    if (data.isArchived !== undefined) exam.isArchived = Boolean(data.isArchived);
+    if (data.description !== undefined) exam.description = String(data.description || '').trim();
 
     exam.updatedAt = new Date();
     logger.info(`Exam updated: ${exam.title} (${exam.id})`);
-    return exam;
+    return this._enrichExam(tenantId, exam);
+  }
+
+  async reorderExamTerms(tenantId, orderedIds = []) {
+    await this.ensureTenantSeed(tenantId);
+    for (let i = 0; i < orderedIds.length; i++) {
+      const exam = this.memoryExams.find((e) => e.tenantId === tenantId && e.id === orderedIds[i]);
+      if (exam) exam.sortOrder = i + 1;
+    }
+    return this.getExams(tenantId);
+  }
+
+  async archiveExamTerm(tenantId, examId) {
+    await this.ensureTenantSeed(tenantId);
+    const exam = this.memoryExams.find((e) => e.tenantId === tenantId && e.id === examId && e.status !== 'DELETED');
+    if (!exam) throw new Error('পরীক্ষার তথ্য খুঁজে পাওয়া যায়নি');
+    exam.isArchived = !exam.isArchived;
+    exam.updatedAt = new Date();
+    return this._enrichExam(tenantId, exam);
+  }
+
+  async safeDeleteExamTerm(tenantId, examId) {
+    const exam = await this.findExamById(tenantId, examId);
+    if (!exam) throw new Error('পরীক্ষার তথ্য খুঁজে পাওয়া যায়নি');
+
+    if (exam.marksCount > 0) {
+      const err = new Error(
+        `এই পরীক্ষায় (${exam.marksCount} টি) নম্বর এন্ট্রি করা রয়েছে। স্থায়ীভাবে মুছলে ফলাফল নষ্ট হতে পারে—এর পরিবর্তে এটি আর্কাইভ (Archive) করুন।`
+      );
+      err.code = 'HAS_MARKS';
+      err.statusCode = 409;
+      throw err;
+    }
+
+    const raw = this.memoryExams.find((e) => e.tenantId === tenantId && e.id === examId);
+    if (raw) raw.status = 'DELETED';
+    this.memoryExamRoutines = this.memoryExamRoutines.filter((r) => !(r.tenantId === tenantId && r.examId === examId));
+    return { success: true, deleted: true, message: `'${exam.title}' পরীক্ষাটি স্থায়ীভাবে মুছে ফেলা হয়েছে।` };
+  }
+
+  async loadStandardPresets(tenantId, instituteType = 'KINDERGARTEN_HIGH_SCHOOL', academicSessionId = null) {
+    await this.ensureTenantSeed(tenantId, instituteType);
+    const presets = EXAM_PRESETS_BY_TYPE[instituteType] || EXAM_PRESETS_BY_TYPE.KINDERGARTEN_HIGH_SCHOOL;
+    const sessions = await this.getAcademicSessions(tenantId);
+    const targetSession = sessions.find((s) => s.id === academicSessionId) || sessions.find((s) => s.isCurrent) || sessions[0];
+    const existing = await this.getExams(tenantId, { academicSessionId: targetSession?.id, includeArchived: true });
+
+    const created = [];
+    for (const p of presets) {
+      const dup = existing.some(
+        (e) => e.shortCode === p.shortCode || e.nameBn === p.nameBn || e.nameEn.toLowerCase() === p.nameEn.toLowerCase()
+      );
+      if (!dup) {
+        const item = await this.createExam(tenantId, {
+          ...p,
+          academicSessionId: targetSession?.id,
+          academicYear: targetSession?.nameEn,
+        });
+        created.push(item);
+      }
+    }
+    return created;
   }
 
   async deleteExam(tenantId, examId) {
@@ -369,30 +605,19 @@ class ExamRepository {
     return marks;
   }
 
-  async saveBatchMarks(tenantId, { examId, classId, subjectId, subject = null, marksList = [] }) {
+  async saveBatchMarks(tenantId, { examId, classId, subjectId, subject = null, tenantConfig = null, marksList = [] }) {
     await this.ensureTenantSeed(tenantId);
-
-    const fullMarks = subject ? Number(subject.fullMarks) || 100 : 100;
-    const maxCq = subject ? Number(subject.cqMarks) || 100 : 100;
-    const maxMcq = subject ? Number(subject.mcqMarks) || 100 : 100;
-    const maxPractical = subject ? Number(subject.practicalMarks) || 100 : 100;
 
     const saved = [];
 
     for (const item of marksList) {
       const studentId = item.studentId;
-      const isAbsent = Boolean(item.isAbsent);
+      const evalRes = gradingService.evaluateStudentSubjectMark({
+        tenantConfig,
+        subject: subject || {},
+        markInput: item,
+      });
 
-      let cq = isAbsent ? 0 : Math.min(maxCq, Math.max(0, parseFloat(item.cqMarks) || 0));
-      let mcq = isAbsent ? 0 : Math.min(maxMcq, Math.max(0, parseFloat(item.mcqMarks) || 0));
-      let practical = isAbsent ? 0 : Math.min(maxPractical, Math.max(0, parseFloat(item.practicalMarks) || 0));
-
-      const totalMarks = isAbsent ? 0 : (cq + mcq + practical);
-      const gradeResult = isAbsent
-        ? { grade: 'ABS', gpa: 0.0, gradeBn: 'অনুপস্থিত' }
-        : this.calculateSubjectGrade(totalMarks, fullMarks);
-
-      // Existing check
       const existingIdx = this.memoryExamMarks.findIndex(
         m => m.tenantId === tenantId && m.examId === examId && m.classId === classId && m.subjectId === subjectId && m.studentId === studentId
       );
@@ -404,14 +629,16 @@ class ExamRepository {
         classId,
         subjectId,
         studentId,
-        cqMarks: cq,
-        mcqMarks: mcq,
-        practicalMarks: practical,
-        totalMarks,
-        isAbsent,
-        grade: gradeResult.grade,
-        gpa: gradeResult.gpa,
-        gradeBn: gradeResult.gradeBn,
+        cqMarks: evalRes.cqMarks,
+        mcqMarks: evalRes.mcqMarks,
+        practicalMarks: evalRes.practicalMarks,
+        oralMarks: evalRes.oralMarks || 0,
+        totalMarks: evalRes.totalMarks,
+        isAbsent: evalRes.isAbsent,
+        isPassed: evalRes.isPassed,
+        grade: evalRes.grade,
+        gpa: evalRes.gpa,
+        gradeBn: evalRes.gradeBn,
         updatedAt: new Date(),
       };
 

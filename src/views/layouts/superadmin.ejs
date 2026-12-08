@@ -5,6 +5,7 @@
       @rizex-theme-change.window="darkMode = $event.detail.darkMode"
       x-init="darkMode = document.documentElement.classList.contains('dark')">
 <head>
+  <style>[x-cloak] { display: none !important; }</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= typeof title !== 'undefined' ? title : 'RizeX Multi-Tenant Platform Console' %></title>
@@ -114,5 +115,7 @@
     </div>
   </div>
 
+  <!-- Global Isolated Custom Excel Export Modal -->
+  <%- include('../partials/excelExportModalGlobal') %>
 </body>
 </html>

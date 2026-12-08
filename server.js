@@ -128,6 +128,10 @@ app.use(authMiddleware);
 const { typeContextMiddleware } = require('./src/middlewares/typeContext.middleware');
 app.use(typeContextMiddleware);
 
+// 6.2B Centralized Tenant Configuration Engine (Step 40)
+const { attachTenantConfig } = require('./src/middlewares/attachTenantConfig');
+app.use(attachTenantConfig);
+
 // 6.3 SaaS Subscription Expiry Guard (Step 20)
 const { subscriptionGuard } = require('./src/middlewares/subscriptionGuard.middleware');
 app.use(subscriptionGuard);

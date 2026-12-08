@@ -41,8 +41,9 @@
   </div>
 
   <!-- High-Visibility Pulsing Live Class in Progress Card (SSR + 15s Real-Time Alpine Auto-Poller) -->
+  <script type="application/json" id="student-live-classes-json"><%- JSON.stringify((typeof liveClasses !== 'undefined' && Array.isArray(liveClasses)) ? liveClasses : ((typeof liveSessions !== 'undefined' && Array.isArray(liveSessions)) ? liveSessions : [])).replace(/</g, '\\u003c') %></script>
   <div x-data="{
-         liveClasses: <%- JSON.stringify((typeof liveClasses !== 'undefined' && Array.isArray(liveClasses)) ? liveClasses : ((typeof liveSessions !== 'undefined' && Array.isArray(liveSessions)) ? liveSessions : [])) %>,
+         liveClasses: JSON.parse(document.getElementById('student-live-classes-json').textContent || '[]'),
          async pollLiveClasses() {
            try {
              const res = await fetch('/api/student/live-classes', { headers: { 'Accept': 'application/json' } });

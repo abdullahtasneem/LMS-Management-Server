@@ -1,0 +1,557 @@
+<!-- Smart Cashier POS & Month-Wise Auto-Due Fee Collection (/admin/accounts/collect-fee) -->
+<script type="application/json" id="smart-pos-init-json"><%- JSON.stringify({
+  students: (students || []).slice(0, 50).map(s => {
+    const enr = (s.enrollments && s.enrollments[0]) || {};
+    const g = (s.guardians && s.guardians[0]) || {};
+    return {
+      id: s.id,
+      studentIdCode: s.studentIdCode,
+      fullName: (s.user && s.user.fullName) || s.fullName || '',
+      fullNameBn: (s.user && s.user.fullNameBn) || s.fullNameBn || '',
+      className: (enr.academicClass && enr.academicClass.nameBn) || enr.classNameBn || enr.className || '',
+      rollNumber: enr.rollNumber || '',
+      phone: g.fatherPhone || g.phone || s.emergencyPhone || ''
+    };
+  }),
+  recentTransactions: recentTransactions || [],
+  initialProfile: initialProfile || null,
+  userRole: userRole || 'CASHIER'
+}).replace(/</g, '\\u003c') %></script>
+
+<div class="space-y-6" x-data="feePos" @keydown.escape.window="receiptModal = false">
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">স্মার্ট ফি কালেকশন POS (Auto-Due Ledger)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        <%= tenant.nameBn || tenant.name %> • শিক্ষার্থী নির্বাচন করলেই মাসিক বকেয়া, ছাড় ও জরিমানা স্বয়ংক্রিয়ভাবে হিসাব হবে
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/admin/accounts/fee-structure" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold">
+        ⚙️ ফি কাঠামো ও ফ্রিকোয়েন্সি
+      </a>
+      <button type="button" @click="syncAllDues()" :disabled="syncingDues"
+              class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 transition disabled:opacity-60">
+        <span x-text="syncingDues ? 'সমন্বয় হচ্ছে...' : '🔄 Generate Missing Monthly Dues'"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div x-show="toastMsg" x-cloak style="display: none;"
+       :class="toastType === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'"
+       class="px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between">
+    <span x-text="toastMsg"></span>
+    <button type="button" @click="toastMsg = ''">✕</button>
+  </div>
+
+  <!-- Two-Column Smart POS Workspace -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LEFT COLUMN: Student Lookup + Category Filter + 12-Month Visual Grid + Exam/One-Time Fees -->
+    <div class="lg:col-span-7 space-y-5">
+
+      <!-- 1. Fast Student Lookup & Category Filter -->
+      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs">
+          <div class="sm:col-span-7 relative">
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">শিক্ষার্থী খুঁজুন (ID / নাম / রোল / ফোন)</label>
+            <input type="text" x-model="searchQuery" @input.debounce.250ms="searchStudents()" @focus="showSuggestions = true"
+                   placeholder="যেমন: RMSC-2026-0001 বা নাম লিখুন..."
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+            <div x-show="showSuggestions && searchResults.length > 0" x-cloak style="display: none;" @click.away="showSuggestions = false"
+                 class="absolute left-0 right-0 top-full mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-30 max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+              <template x-for="st in searchResults" :key="st.id">
+                <button type="button" @click="selectStudent(st.id)"
+                        class="w-full text-left px-3.5 py-2.5 hover:bg-indigo-50 dark:hover:bg-slate-800 flex items-center justify-between transition">
+                  <div>
+                    <div class="font-bold text-slate-900 dark:text-white" x-text="(st.fullNameBn || st.fullName) + ' (' + st.studentIdCode + ')'"></div>
+                    <div class="text-[11px] text-slate-500" x-text="st.className + ' • Roll: ' + st.rollNumber"></div>
+                  </div>
+                  <span class="text-[11px] font-mono text-indigo-600 dark:text-indigo-400" x-text="st.phone"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <div class="sm:col-span-5">
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">ফি ক্যাটাগরি ফিল্টার</label>
+            <select x-model="categoryFilter" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white">
+              <option value="ALL">All Pending Dues (সকল বকেয়া)</option>
+              <option value="MONTHLY">Monthly Tuition &amp; Recurring (মাসিক)</option>
+              <option value="PER_EXAM">Exam Fees (পরীক্ষার ফি)</option>
+              <option value="ONE_TIME">Admission / Session (এককালীন)</option>
+              <option value="ON_DEMAND">Other / Custom Charge (অন্যান্য)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Selected Student Summary Strip -->
+        <template x-if="profile && profile.student">
+          <div class="p-3.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white text-sm" x-text="(profile.student.fullNameBn || profile.student.fullName) + ' • ' + profile.student.studentIdCode"></div>
+              <div class="text-slate-600 dark:text-slate-300" x-text="profile.student.className + ' (' + profile.student.sectionName + ') • রোল: ' + profile.student.rollNumber"></div>
+            </div>
+            <div class="text-right">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">মোট বকেয়া (Total Due)</div>
+              <div class="font-mono text-base font-extrabold text-rose-600 dark:text-rose-400" x-text="'৳' + Number(profile.summary?.totalDue || 0).toLocaleString()"></div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- 2. Visual 12-Month Grid (Jan - Dec) -->
+      <template x-if="profile && (categoryFilter === 'ALL' || categoryFilter === 'MONTHLY')">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white">মাসভিত্তিক বেতন কার্ড (Jan – Dec <span x-text="profile.year"></span>)</h2>
+            <div class="flex items-center gap-2 text-[10px] font-bold">
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">PAID</span>
+              <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700">DUE</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">PARTIAL</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">UPCOMING (অগ্রিম)</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs">
+            <template x-for="m in profile.monthlyGrid" :key="m.monthIndex">
+              <div class="p-3 rounded-xl border transition relative"
+                   :title="m.receiptNumber ? 'Receipt: ' + m.receiptNumber : ''"
+                   :class="{
+                     'bg-emerald-100 border-emerald-500 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-600 dark:text-emerald-200 opacity-90': m.cardStatus === 'PAID',
+                     'bg-rose-50 border-rose-400 text-rose-800 dark:bg-rose-950/30 dark:border-rose-700 dark:text-rose-200': m.cardStatus === 'DUE',
+                     'bg-amber-50 border-amber-400 text-amber-800 dark:bg-amber-950/30 dark:border-amber-700 dark:text-amber-200': m.cardStatus === 'PARTIAL',
+                     'bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200': m.cardStatus === 'UPCOMING'
+                   }">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-bold" x-text="m.monthBn"></span>
+                  <template x-if="m.cardStatus !== 'PAID' && m.items.length > 0">
+                    <input type="checkbox" :checked="isMonthSelected(m)" @change="toggleMonth(m, $event.target.checked)"
+                           class="rounded text-indigo-600 w-4 h-4 cursor-pointer">
+                  </template>
+                  <template x-if="m.cardStatus === 'PAID'">
+                    <input type="checkbox" checked disabled class="rounded text-emerald-600 w-4 h-4 opacity-60 cursor-not-allowed">
+                  </template>
+                </div>
+                <div class="font-mono font-bold text-sm" :class="m.cardStatus === 'PAID' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'"
+                     x-text="m.cardStatus === 'PAID' ? '৳' + m.paidAmount : '৳' + m.dueAmount"></div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5"
+                     x-text="m.discountAmount > 0 ? ('ছাড়: ৳' + m.discountAmount) : (m.lateFine > 0 ? ('জরিমানা: ৳' + m.lateFine) : m.cardStatus)"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- 3. Pending Exam Fees & One-Time Session Fees -->
+      <template x-if="profile && (categoryFilter === 'ALL' || categoryFilter === 'PER_EXAM' || categoryFilter === 'ONE_TIME')">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 text-xs">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">পরীক্ষা ও এককালীন সেশন ফি</h2>
+          <div class="divide-y divide-slate-100 dark:divide-slate-800">
+            <template x-for="it in [...(categoryFilter === 'ONE_TIME' ? [] : profile.examItems), ...(categoryFilter === 'PER_EXAM' ? [] : profile.oneTimeItems)]" :key="it.id">
+              <label class="py-2.5 flex items-center justify-between gap-3 cursor-pointer">
+                <div class="flex items-center gap-2.5">
+                  <input type="checkbox" :disabled="it.status === 'PAID'" :checked="isLedgerInCart(it.id)"
+                         @change="toggleLedgerItem(it, $event.target.checked)" class="rounded text-indigo-600 w-4 h-4">
+                  <div>
+                    <div class="font-bold text-slate-900 dark:text-white" x-text="it.feeHeadNameBn"></div>
+                    <div class="text-[11px] text-slate-500" x-text="it.monthName + ' • ' + it.status"></div>
+                  </div>
+                </div>
+                <div class="font-mono font-bold text-slate-900 dark:text-white" x-text="'৳' + it.dueAmount"></div>
+              </label>
+            </template>
+          </div>
+        </div>
+      </template>
+
+      <!-- 4. Other / On-Demand Custom Charge -->
+      <template x-if="profile && (categoryFilter === 'ALL' || categoryFilter === 'ON_DEMAND')">
+        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 text-xs">
+          <h2 class="text-sm font-bold text-slate-900 dark:text-white">অন্যান্য / বিবিধ ফি যোগ করুন (On-Demand)</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" x-model="customItem.title" placeholder="যেমন: প্রশংসাপত্র / পিকনিক ফি"
+                   class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            <input type="number" min="1" x-model="customItem.amount" placeholder="পরিমাণ (BDT)"
+                   class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono">
+            <button type="button" @click="addCustomCharge()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">
+              + কার্টে যোগ করুন
+            </button>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <!-- RIGHT COLUMN: Live Receipt Cart & Checkout -->
+    <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 sticky top-20 text-xs">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">রসিদ কার্ট ও পেমেন্ট (Receipt Cart)</h2>
+        <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-bold" x-text="cart.length + ' আইটেম'"></span>
+      </div>
+
+      <template x-if="cart.length === 0">
+        <div class="py-10 text-center text-slate-400">
+          বাম পাশ থেকে বকেয়া মাস বা ফি নির্বাচন করুন
+        </div>
+      </template>
+
+      <div class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+        <template x-for="(item, idx) in cart" :key="item.key">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-900 dark:text-white" x-text="item.title"></div>
+                <div class="text-[11px] text-slate-500">
+                  Base: ৳<span x-text="item.baseAmount"></span>
+                  <template x-if="item.discountAmount > 0">
+                    <span class="text-emerald-600 font-semibold"> • ছাড়: -৳<span x-text="item.discountAmount"></span></span>
+                  </template>
+                  <template x-if="item.lateFine > 0">
+                    <span class="text-rose-600 font-semibold"> • জরিমানা: +৳<span x-text="item.lateFine"></span></span>
+                  </template>
+                </div>
+              </div>
+              <button type="button" @click="removeFromCart(idx)" class="text-rose-500 hover:text-rose-700 font-bold">✕</button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <template x-if="item.lateFine > 0">
+                <label class="flex items-center gap-1.5 text-[11px] text-amber-700 dark:text-amber-300 font-semibold cursor-pointer">
+                  <input type="checkbox" x-model="item.waiveLateFine" @change="recalcCartItem(item)" class="rounded text-amber-600">
+                  <span>জরিমানা মওকুফ (Waive Fine)</span>
+                </label>
+              </template>
+              <div class="ml-auto flex items-center gap-1.5">
+                <span class="text-[11px] text-slate-500">Paying Now:</span>
+                <input type="number" min="0" step="1" x-model.number="item.payingAmount"
+                       class="w-24 px-2 py-1 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-mono font-bold text-right">
+              </div>
+            </div>
+          </div>
+        </template>
+      </div>
+
+      <!-- Total & Checkout Controls -->
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <div class="space-y-1 text-xs text-slate-600 dark:text-slate-300">
+          <div class="flex justify-between">
+            <span>Subtotal (Base):</span>
+            <span class="font-mono" x-text="'৳' + cartSubtotal.toLocaleString()"></span>
+          </div>
+          <div class="flex justify-between text-emerald-600 dark:text-emerald-400" x-show="cartDiscount > 0">
+            <span>Discount / Waiver:</span>
+            <span class="font-mono" x-text="'-৳' + cartDiscount.toLocaleString()"></span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-sm font-extrabold text-slate-900 dark:text-white">
+          <span>Total Payable:</span>
+          <span class="font-mono text-lg text-emerald-600 dark:text-emerald-400" x-text="'৳' + cartTotal.toLocaleString()"></span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">পেমেন্ট মাধ্যম</label>
+            <select x-model="paymentMethod" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+              <option value="CASH">Cash (নগদ)</option>
+              <option value="BKASH">bKash</option>
+              <option value="NAGAD">Nagad</option>
+              <option value="BANK_TRANSFER">Bank</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">মন্তব্য (ঐচ্ছিক)</label>
+            <input type="text" x-model="remarks" placeholder="Note..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 font-semibold text-slate-700 dark:text-slate-300">
+          <input type="checkbox" x-model="sendSmsWhatsapp" class="rounded text-emerald-600">
+          <span>Send WhatsApp/SMS Receipt (অভিভাবককে রসিদ পাঠান)</span>
+        </label>
+
+        <button type="button" @click="confirmAndPrint()" :disabled="submitting || cart.length === 0 || cartTotal <= 0"
+                class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition disabled:opacity-50">
+          <span x-text="submitting ? 'প্রসেস হচ্ছে...' : '✓ Confirm & Print Receipt (৳' + cartTotal.toLocaleString() + ')'"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Transactions & Receipt Reprint Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">
+      সাম্প্রতিক ফি কালেকশন ও রসিদ পুনর্মুদ্রণ (Recent Transactions)
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 uppercase font-semibold">
+          <tr>
+            <th class="py-3 px-5">রসিদ নং</th>
+            <th class="py-3 px-5">শিক্ষার্থী</th>
+            <th class="py-3 px-5">মাধ্যম</th>
+            <th class="py-3 px-5 text-right">পরিমাণ (BDT)</th>
+            <th class="py-3 px-5 text-center">অবস্থা</th>
+            <th class="py-3 px-5 text-right">অ্যাকশন</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+          <template x-for="tx in recentTransactions" :key="tx.id">
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40" :class="tx.status === 'VOIDED' ? 'opacity-50' : ''">
+              <td class="py-3 px-5 font-mono font-bold text-indigo-700 dark:text-indigo-400" x-text="tx.receiptNumber"></td>
+              <td class="py-3 px-5 font-semibold" x-text="tx.studentName + ' (' + tx.studentIdCode + ')'"></td>
+              <td class="py-3 px-5 font-mono" x-text="tx.paymentMethod"></td>
+              <td class="py-3 px-5 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400" x-text="'৳' + Number(tx.amount).toLocaleString()"></td>
+              <td class="py-3 px-5 text-center">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                      :class="tx.status === 'VOIDED' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'"
+                      x-text="tx.status"></span>
+              </td>
+              <td class="py-3 px-5 text-right space-x-1.5 whitespace-nowrap">
+                <a :href="'/accounts/invoices/' + tx.invoiceId + '/receipt-thermal'" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">Thermal 80mm</a>
+                <a :href="'/accounts/invoices/' + tx.invoiceId + '/receipt-a4'" target="_blank" class="px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold">Half-A4</a>
+                <template x-if="tx.status !== 'VOIDED' && (userRole === 'INSTITUTE_ADMIN' || userRole === 'SUPER_ADMIN')">
+                  <button type="button" @click="voidTx(tx)" class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 font-semibold">Void</button>
+                </template>
+              </td>
+            </tr>
+          </template>
+          <template x-if="recentTransactions.length === 0">
+            <tr><td colspan="6" class="py-8 text-center text-slate-400">আজকে এখনো কোনো রসিদ কাটা হয়নি।</td></tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Receipt Print Modal -->
+  <div x-show="receiptModal" x-cloak style="display: none;" :style="receiptModal ? 'display: flex;' : 'display: none;'" @click.self="receiptModal = false"
+       class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto text-xl font-bold">✓</div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">পেমেন্ট সফলভাবে সম্পন্ন হয়েছে!</h3>
+      <p class="text-xs text-slate-500 font-mono" x-text="lastReceipt ? ('Receipt: ' + lastReceipt.receiptNumber + ' • ৳' + lastReceipt.amount) : ''"></p>
+      <div class="flex items-center justify-center gap-3 pt-2" x-show="lastReceipt">
+        <a :href="'/accounts/invoices/' + (lastReceipt?.invoiceId || '') + '/receipt-thermal'" target="_blank"
+           class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">🖨️ Thermal 80mm</a>
+        <a :href="'/accounts/invoices/' + (lastReceipt?.invoiceId || '') + '/receipt-a4'" target="_blank"
+           class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">🖨️ Half-A4 Receipt</a>
+      </div>
+      <button type="button" @click="receiptModal = false" class="text-xs text-slate-400 hover:underline pt-2">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function registerFeePos() {
+      if (!window.Alpine || typeof window.Alpine.data !== 'function') return;
+      const init = JSON.parse(document.getElementById('smart-pos-init-json').textContent || '{}');
+      window.Alpine.data('feePos', () => ({
+        searchQuery: '',
+        searchResults: init.students || [],
+        showSuggestions: false,
+        categoryFilter: 'ALL',
+        profile: init.initialProfile || null,
+        cart: [],
+        paymentMethod: 'CASH',
+        remarks: '',
+        sendSmsWhatsapp: true,
+        submitting: false,
+        syncingDues: false,
+        recentTransactions: init.recentTransactions || [],
+        userRole: init.userRole || 'CASHIER',
+        toastMsg: '',
+        toastType: 'success',
+        receiptModal: false,
+        lastReceipt: null,
+        customItem: { title: '', amount: '' },
+
+        get cartSubtotal() {
+          return this.cart.reduce((sum, i) => sum + Number(i.baseAmount || 0), 0);
+        },
+
+        get cartDiscount() {
+          return this.cart.reduce((sum, i) => sum + Number(i.discountAmount || 0), 0);
+        },
+
+        get cartTotal() {
+          return this.cart.reduce((sum, i) => sum + Number(i.payingAmount || 0), 0);
+        },
+
+        async searchStudents() {
+          const res = await fetch('/api/admin/accounts/collect-fee/students?q=' + encodeURIComponent(this.searchQuery), {
+            headers: { 'Accept': 'application/json' },
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.searchResults = data.students;
+            this.showSuggestions = true;
+          }
+        },
+
+        async selectStudent(studentId) {
+          this.showSuggestions = false;
+          this.cart = [];
+          const res = await fetch('/api/admin/accounts/student-pos/' + encodeURIComponent(studentId), {
+            headers: { 'Accept': 'application/json' },
+          });
+          const data = await res.json();
+          if (data.success) {
+            this.profile = data;
+          }
+        },
+
+      isLedgerInCart(ledgerId) {
+        return this.cart.some((c) => c.ledgerId === ledgerId);
+      },
+
+      isMonthSelected(m) {
+        return (m.items || []).some((it) => it.status !== 'PAID' && this.isLedgerInCart(it.id));
+      },
+
+      toggleMonth(m, checked) {
+        for (const it of m.items || []) {
+          if (it.status === 'PAID') continue;
+          this.toggleLedgerItem(it, checked);
+        }
+      },
+
+      toggleLedgerItem(it, checked) {
+        if (checked) {
+          if (!this.isLedgerInCart(it.id)) {
+            this.cart.push({
+              key: 'led-' + it.id,
+              ledgerId: it.id,
+              title: `${it.feeHeadNameBn} (${it.monthName || it.year})`,
+              baseAmount: Number(it.baseAmount || 0),
+              discountAmount: Number(it.discountAmount || 0),
+              lateFine: Number(it.lateFine || 0),
+              netAmount: Number(it.netAmount || 0),
+              paidBefore: Number(it.paidAmount || 0),
+              waiveLateFine: false,
+              payingAmount: Number(it.dueAmount || 0),
+            });
+          }
+        } else {
+          this.cart = this.cart.filter((c) => c.ledgerId !== it.id);
+        }
+      },
+
+      recalcCartItem(item) {
+        const fine = item.waiveLateFine ? 0 : Number(item.lateFine || 0);
+        item.payingAmount = Math.max(0, Number(item.netAmount) + fine - Number(item.paidBefore || 0));
+      },
+
+      addCustomCharge() {
+        const amt = Number(this.customItem.amount || 0);
+        if (!this.customItem.title.trim() || amt <= 0) return;
+        this.cart.push({
+          key: 'cust-' + Date.now(),
+          ledgerId: null,
+          customTitle: this.customItem.title.trim(),
+          customAmount: amt,
+          title: this.customItem.title.trim(),
+          baseAmount: amt,
+          discountAmount: 0,
+          lateFine: 0,
+          waiveLateFine: false,
+          payingAmount: amt,
+        });
+        this.customItem = { title: '', amount: '' };
+      },
+
+      removeFromCart(idx) {
+        this.cart.splice(idx, 1);
+      },
+
+      async confirmAndPrint() {
+        if (!this.profile || !this.profile.student || this.cart.length === 0) return;
+        this.submitting = true;
+        try {
+          const res = await fetch('/api/admin/accounts/collect-pos', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({
+              studentId: this.profile.student.id,
+              paymentMethod: this.paymentMethod,
+              remarks: this.remarks,
+              sendSmsWhatsapp: this.sendSmsWhatsapp,
+              items: this.cart.map((c) => ({
+                ledgerId: c.ledgerId,
+                payingAmount: c.payingAmount,
+                waiveLateFine: c.waiveLateFine,
+                customTitle: c.customTitle,
+                customAmount: c.ledgerId ? undefined : c.payingAmount,
+              })),
+            }),
+          });
+          const data = await res.json();
+          if (!data.success) {
+            this.toastType = 'error';
+            this.toastMsg = data.message;
+            return;
+          }
+          this.lastReceipt = data.transaction;
+          this.recentTransactions.unshift(data.transaction);
+          this.receiptModal = true;
+          this.toastType = 'success';
+          this.toastMsg = data.message;
+          await this.selectStudent(this.profile.student.id);
+        } finally {
+          this.submitting = false;
+        }
+      },
+
+      async syncAllDues() {
+        this.syncingDues = true;
+        try {
+          const res = await fetch('/admin/accounts/ledger/sync-dues', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({}),
+          });
+          const data = await res.json();
+          this.toastType = data.success ? 'success' : 'error';
+          this.toastMsg = data.message;
+          if (this.profile?.student?.id) {
+            await this.selectStudent(this.profile.student.id);
+          }
+        } finally {
+          this.syncingDues = false;
+        }
+      },
+
+      async voidTx(tx) {
+        const reason = prompt(`রসিদ (${tx.receiptNumber}) বাতিলের কারণ লিখুন:`, 'Duplicate / Wrong Entry');
+        if (!reason) return;
+        const res = await fetch(`/admin/accounts/collect-fee/transactions/${tx.id}/void`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ reason }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.recentTransactions = this.recentTransactions.map((t) => (t.id === tx.id ? data.transaction : t));
+          this.toastType = 'success';
+          this.toastMsg = data.message;
+          if (this.profile?.student?.id) {
+            await this.selectStudent(this.profile.student.id);
+          }
+        } else {
+          this.toastType = 'error';
+          this.toastMsg = data.message;
+        }
+      },
+      }));
+    }
+    if (window.Alpine && typeof window.Alpine.data === 'function') {
+      registerFeePos();
+    } else {
+      document.addEventListener('alpine:init', registerFeePos);
+    }
+  })();
+</script>

@@ -93,13 +93,13 @@
       </div>
 
       <div class="flex items-center gap-3 font-mono font-bold text-purple-900">
-        <span>পূর্ণমান: <span x-text="targetSubject.fullMarks || 100"></span></span>
-        <span>•</span>
-        <span>CQ সীমা: <span class="text-indigo-700" x-text="targetSubject.cqMarks !== undefined ? targetSubject.cqMarks : 100"></span></span>
-        <span>•</span>
-        <span>MCQ সীমা: <span class="text-indigo-700" x-text="targetSubject.mcqMarks !== undefined ? targetSubject.mcqMarks : 0"></span></span>
-        <span>•</span>
-        <span>ব্যবহারিক: <span class="text-emerald-700" x-text="targetSubject.practicalMarks !== undefined ? targetSubject.practicalMarks : 0"></span></span>
+        <span>পূর্ণমান: <span x-text="effectiveComponents.fullMarks || 100"></span></span>
+        <template x-if="effectiveComponents.isSingleTotal">
+          <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">একক মোট নম্বর মোড (Single Total)</span>
+        </template>
+        <template x-for="comp in (effectiveComponents.components || [])" :key="comp.key">
+          <span class="text-indigo-700" x-text="comp.labelBn + ': ' + comp.fullMarks"></span>
+        </template>
       </div>
     </div>
   </template>
@@ -112,10 +112,12 @@
           <tr>
             <th class="py-3 px-4">রোল</th>
             <th class="py-3 px-4">শিক্ষার্থী</th>
-            <th class="py-3 px-4 text-center">অনুপস্থিত? (Absent)</th>
-            <th class="py-3 px-4 text-center">রচনামূলক (CQ)</th>
-            <th class="py-3 px-4 text-center">নৈর্ব্যক্তিক (MCQ)</th>
-            <th class="py-3 px-4 text-center">ব্যবহারিক (Practical)</th>
+            <th x-show="effectiveComponents.showAbsentCheckbox" class="py-3 px-4 text-center">অনুপস্থিত? (Absent)</th>
+            <th x-show="effectiveComponents.isSingleTotal" class="py-3 px-4 text-center" x-text="'প্রাপ্ত নম্বর (Max: ' + (effectiveComponents.fullMarks || 100) + ')'"></th>
+            <th x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasCq" class="py-3 px-4 text-center" x-text="(tenantConfig.cqLabelBn || 'CQ')"></th>
+            <th x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasMcq" class="py-3 px-4 text-center" x-text="(tenantConfig.mcqLabelBn || 'MCQ')"></th>
+            <th x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasPractical" class="py-3 px-4 text-center" x-text="(tenantConfig.practicalLabelBn || 'Practical')"></th>
+            <th x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasOralOrCt" class="py-3 px-4 text-center" x-text="(tenantConfig.oralLabelBn || 'Oral / CT')"></th>
             <th class="py-3 px-4 text-center">প্রাপ্ত মোট নম্বর</th>
             <th class="py-3 px-4 text-center">লেটার গ্রেড</th>
             <th class="py-3 px-4 text-center">গ্রেড পয়েন্ট (GP)</th>
@@ -139,7 +141,7 @@
               </td>
 
               <!-- Absent Checkbox -->
-              <td class="py-3.5 px-4 text-center">
+              <td x-show="effectiveComponents.showAbsentCheckbox" class="py-3.5 px-4 text-center">
                 <label class="inline-flex items-center gap-1.5 cursor-pointer">
                   <input 
                     type="checkbox" 
@@ -151,41 +153,67 @@
                 </label>
               </td>
 
+              <!-- Single Total Input -->
+              <td x-show="effectiveComponents.isSingleTotal" class="py-3.5 px-3 text-center">
+                <input
+                  type="number"
+                  x-model="st.totalMarks"
+                  :disabled="st.isAbsent"
+                  @input="st.cqMarks = st.totalMarks; recalculateStudent(st)"
+                  min="0"
+                  :max="effectiveComponents.fullMarks || 100"
+                  class="w-24 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400 dark:bg-slate-900 dark:border-slate-700"
+                >
+              </td>
+
               <!-- CQ Input -->
-              <td class="py-3.5 px-3 text-center">
+              <td x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasCq" class="py-3.5 px-3 text-center">
                 <input 
                   type="number" 
                   x-model="st.cqMarks" 
                   :disabled="st.isAbsent" 
                   @input="recalculateStudent(st)"
                   min="0" 
-                  :max="targetSubject ? (targetSubject.cqMarks || 100) : 100" 
+                  :max="targetSubject ? (targetSubject.cqFullMarks || targetSubject.cqMarks || 100) : 100" 
                   class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400 dark:bg-slate-900 dark:border-slate-700"
                 >
               </td>
 
               <!-- MCQ Input -->
-              <td class="py-3.5 px-3 text-center">
+              <td x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasMcq" class="py-3.5 px-3 text-center">
                 <input 
                   type="number" 
                   x-model="st.mcqMarks" 
                   :disabled="st.isAbsent" 
                   @input="recalculateStudent(st)"
                   min="0" 
-                  :max="targetSubject ? (targetSubject.mcqMarks || 100) : 100" 
+                  :max="targetSubject ? (targetSubject.mcqFullMarks || targetSubject.mcqMarks || 100) : 100" 
                   class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400 dark:bg-slate-900 dark:border-slate-700"
                 >
               </td>
 
               <!-- Practical Input -->
-              <td class="py-3.5 px-3 text-center">
+              <td x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasPractical" class="py-3.5 px-3 text-center">
                 <input 
                   type="number" 
                   x-model="st.practicalMarks" 
                   :disabled="st.isAbsent" 
                   @input="recalculateStudent(st)"
                   min="0" 
-                  :max="targetSubject ? (targetSubject.practicalMarks || 100) : 100" 
+                  :max="targetSubject ? (targetSubject.practicalFullMarks || targetSubject.practicalMarks || 100) : 100" 
+                  class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400 dark:bg-slate-900 dark:border-slate-700"
+                >
+              </td>
+
+              <!-- Oral / CT Input -->
+              <td x-show="!effectiveComponents.isSingleTotal && effectiveComponents.hasOralOrCt" class="py-3.5 px-3 text-center">
+                <input
+                  type="number"
+                  x-model="st.oralMarks"
+                  :disabled="st.isAbsent"
+                  @input="recalculateStudent(st)"
+                  min="0"
+                  :max="targetSubject ? (targetSubject.oralFullMarks || 100) : 100"
                   class="w-20 px-2 py-1.5 text-center text-xs font-mono font-bold bg-white border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 disabled:bg-slate-100 disabled:text-slate-400 dark:bg-slate-900 dark:border-slate-700"
                 >
               </td>
@@ -230,6 +258,8 @@
       classes: <%- JSON.stringify(classes || []).replace(/</g, '\\u003c') %>,
       subjects: <%- JSON.stringify(subjects || []).replace(/</g, '\\u003c') %>,
       targetSubject: <%- JSON.stringify(targetSubject || null).replace(/</g, '\\u003c') %>,
+      tenantConfig: <%- JSON.stringify(typeof tenantConfig !== 'undefined' ? tenantConfig : {}).replace(/</g, '\\u003c') %>,
+      effectiveComponents: <%- JSON.stringify(typeof effectiveComponents !== 'undefined' ? effectiveComponents : { isSingleTotal: false, showAbsentCheckbox: true, hasCq: true, hasMcq: true, hasPractical: false, hasOralOrCt: false, fullMarks: 100 }).replace(/</g, '\\u003c') %>,
       students: <%- JSON.stringify(students || []).replace(/</g, '\\u003c') %>,
 
       isSubmitting: false,
@@ -245,19 +275,26 @@
           st.cqMarks = 0;
           st.mcqMarks = 0;
           st.practicalMarks = 0;
+          st.oralMarks = 0;
           st.totalMarks = 0;
           st.grade = 'ABS';
           st.gpa = 0.0;
           return;
         }
 
-        const cq = parseFloat(st.cqMarks) || 0;
-        const mcq = parseFloat(st.mcqMarks) || 0;
-        const prac = parseFloat(st.practicalMarks) || 0;
-        const total = cq + mcq + prac;
+        let total = 0;
+        if (this.effectiveComponents.isSingleTotal) {
+          total = parseFloat(st.totalMarks) || 0;
+        } else {
+          const cq = this.effectiveComponents.hasCq ? (parseFloat(st.cqMarks) || 0) : 0;
+          const mcq = this.effectiveComponents.hasMcq ? (parseFloat(st.mcqMarks) || 0) : 0;
+          const prac = this.effectiveComponents.hasPractical ? (parseFloat(st.practicalMarks) || 0) : 0;
+          const oral = this.effectiveComponents.hasOralOrCt ? (parseFloat(st.oralMarks) || 0) : 0;
+          total = cq + mcq + prac + oral;
+        }
         st.totalMarks = total;
 
-        const fullMarks = this.targetSubject ? (Number(this.targetSubject.fullMarks) || 100) : 100;
+        const fullMarks = Number(this.effectiveComponents.fullMarks || (this.targetSubject ? this.targetSubject.fullMarks : 100) || 100);
         const pct = (total / fullMarks) * 100;
 
         if (pct >= 80) { st.grade = 'A+'; st.gpa = 5.0; }
@@ -281,6 +318,8 @@
               cqMarks: st.cqMarks,
               mcqMarks: st.mcqMarks,
               practicalMarks: st.practicalMarks,
+              oralMarks: st.oralMarks || 0,
+              totalMarks: st.totalMarks,
               isAbsent: st.isAbsent,
             })),
           };

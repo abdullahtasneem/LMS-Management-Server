@@ -1,6 +1,30 @@
 <!-- Class Tabulation Broadsheet (সম্পূর্ণ শ্রেণির ফলাফল ব্রডশিট) -->
 <div class="print-page w-[1120px] min-h-[800px] bg-white p-8 shadow-2xl rounded-2xl border-2 border-slate-300 mx-auto my-6 relative flex flex-col justify-between overflow-x-auto">
   <div>
+    <!-- Screen-Only Exam Session Selector & Cumulative Mode Toggle -->
+    <form method="GET" action="/examinations/tabulation" class="no-print mb-5 p-3 rounded-xl bg-slate-100 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <select name="examId" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+          <% (exams || []).forEach(ex => { %>
+            <option value="<%= ex.id %>" <%= ex.id === activeExamId ? 'selected' : '' %>><%= ex.nameBn || ex.title %></option>
+          <% }) %>
+        </select>
+        <select name="classId" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white">
+          <% (classes || []).forEach(c => { %>
+            <option value="<%= c.id %>" <%= c.id === activeClassId ? 'selected' : '' %>><%= c.nameBn || c.name %></option>
+          <% }) %>
+        </select>
+        <button type="submit" class="px-4 py-1.5 rounded-lg bg-purple-600 text-white font-bold">ফলাফল দেখুন</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/admin/exams/tabulation/cumulative?classId=<%= activeClassId || '' %>"
+           class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+          📊 Combined Annual Progress Report →
+        </a>
+        <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-lg bg-slate-800 text-white font-bold">🖨️ প্রিন্ট</button>
+      </div>
+    </form>
+
     <!-- Institution Header Ribbon -->
     <div class="text-center pb-4 border-b-2 border-slate-800">
       <div class="flex items-center justify-center space-x-3 mb-1">

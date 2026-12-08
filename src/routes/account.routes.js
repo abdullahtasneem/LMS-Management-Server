@@ -19,12 +19,28 @@ router.post('/invoices/bulk-generate', checkPermission('fees.manage'), (req, res
 router.post('/invoices', checkPermission('fees.manage'), (req, res, next) => feeController.store(req, res, next));
 router.get('/invoices/:id/receipt-thermal', checkPermission('fees.collect'), (req, res, next) => feeController.receiptThermal(req, res, next));
 router.get('/invoices/:id/receipt-a4', checkPermission('fees.collect'), (req, res, next) => feeController.receiptA4(req, res, next));
+router.get('/receipts/:id/print', checkPermission('fees.collect'), (req, res, next) => {
+  return req.query.format === 'a4'
+    ? feeController.receiptA4(req, res, next)
+    : feeController.receiptThermal(req, res, next);
+});
 router.get('/invoices/:id/collect-cash', (req, res) => res.redirect('/accounts/invoices/' + req.params.id));
 router.post('/invoices/:id/collect-cash', checkPermission('fees.collect'), (req, res, next) => feeController.collectCash(req, res, next));
 router.get('/invoices/:id', checkPermission('fees.view'), (req, res, next) => feeController.show(req, res, next));
 router.get('/invoices', checkPermission('fees.view'), (req, res, next) => feeController.index(req, res, next));
 
+// --- Smart POS Collection & Auto-Due Ledger (Step 37 & 38) ---
+router.get('/student-pos/:studentId', checkPermission('fees.collect'), (req, res, next) => feeController.studentLedgerJson(req, res, next));
+router.post('/collect-pos', checkPermission('fees.collect'), (req, res, next) => feeController.collectPosPayment(req, res, next));
+router.get('/collect-fee/students', checkPermission('fees.collect'), (req, res, next) => feeController.searchStudentsJson(req, res, next));
+router.get('/collect-fee/ledger/:studentId', checkPermission('fees.collect'), (req, res, next) => feeController.studentLedgerJson(req, res, next));
+router.post('/collect-fee/transactions/:id/void', checkPermission('fees.manage'), (req, res, next) => feeController.voidPosTransaction(req, res, next));
+router.get('/collect-fee', checkPermission('fees.collect'), (req, res, next) => feeController.collectFeePage(req, res, next));
+router.post('/collect-fee', checkPermission('fees.collect'), (req, res, next) => feeController.collectPosPayment(req, res, next));
+router.post('/ledger/sync-dues', checkPermission('fees.manage'), (req, res, next) => feeController.syncMissingMonthlyDues(req, res, next));
+
 // --- Class Fee Structures & Smart Propagation Sync (Step 23) ---
+router.post('/fee-structure/heads/:headId/billing', checkPermission('fees.manage'), (req, res, next) => feeStructureController.updateFeeHeadBilling(req, res, next));
 router.get('/fee-structure', checkPermission('fees.manage'), (req, res, next) => feeStructureController.index(req, res, next));
 router.get('/fee-structure/json', checkPermission('fees.manage'), (req, res, next) => feeStructureController.getJson(req, res, next));
 router.post('/fee-structure', checkPermission('fees.manage'), (req, res, next) => feeStructureController.store(req, res, next));

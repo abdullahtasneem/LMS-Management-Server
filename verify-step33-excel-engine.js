@@ -265,7 +265,7 @@ async function runTests() {
   console.log('\n--- 3. UI Integration Check Across All 6 Modules ---');
 
   await itAsync('All module UI pages render Export Excel (.xlsx) button & Bulk Import page renders', async () => {
-    const pages = ['/students', '/attendance', '/examinations', '/accounts/invoices', '/admin/hr', '/admin/excel/import'];
+    const pages = ['/admin/students', '/attendance', '/examinations', '/accounts/invoices', '/admin/hr', '/admin/excel/import'];
     for (const p of pages) {
       const res = await makeRequest('GET', p, null, { Cookie: adminCookie });
       assert.strictEqual(res.status, 200, `${p} returned ${res.status}`);

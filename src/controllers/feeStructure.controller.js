@@ -199,6 +199,16 @@ class FeeStructureController {
       next(error);
     }
   }
+
+  async updateFeeHeadBilling(req, res) {
+    try {
+      const feeRepository = require('../repositories/fee.repository');
+      const updated = await feeRepository.updateFeeHeadBilling(req.params.headId, req.body);
+      return res.json({ success: true, feeHead: updated, message: 'ফি খাতের বিলিং ফ্রিকোয়েন্সি ও জরিমানা আপডেট হয়েছে।' });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
 }
 
 module.exports = new FeeStructureController();

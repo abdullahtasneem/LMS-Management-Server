@@ -1,0 +1,205 @@
+<!-- Dynamic Exam Marking & Subject Component Settings (/admin/exams/settings) -->
+<script type="application/json" id="exam-settings-init-json"><%- JSON.stringify({
+  config: config || {},
+  subjects: subjects || []
+}).replace(/</g, '\\u003c') %></script>
+
+<div class="space-y-6" x-data="examSettingsApp()">
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">পরীক্ষার নম্বর ও গ্রেডিং কনফিগারেশন</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        <%= tenant.nameBn || tenant.name %> • প্রতিষ্ঠানের ধরন অনুযায়ী Single Total অথবা CQ/MCQ/Practical বিভাজন সেটআপ করুন
+      </p>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a href="/examinations" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold">
+        ← পরীক্ষা ড্যাশবোর্ড
+      </a>
+      <a href="/examinations/marks-entry" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm">
+        নম্বর এন্ট্রি কনসোল →
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div x-show="toastMsg" x-cloak style="display: none;"
+       :class="toastType === 'error' ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-emerald-50 border-emerald-200 text-emerald-800'"
+       class="px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between">
+    <span x-text="toastMsg"></span>
+    <button type="button" @click="toastMsg = ''">✕</button>
+  </div>
+
+  <!-- 1. Institution-Level Exam Defaults -->
+  <form @submit.prevent="saveConfig()" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">১. প্রাতিষ্ঠানিক ডিফল্ট নম্বর পদ্ধতি (Institution Defaults)</h2>
+      <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">সেটিংস সংরক্ষণ করুন</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <label class="p-4 rounded-xl border cursor-pointer flex items-start gap-3"
+             :class="config.markingMode === 'SINGLE_TOTAL' ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/30' : 'border-slate-200 dark:border-slate-700'">
+        <input type="radio" x-model="config.markingMode" value="SINGLE_TOTAL" class="mt-0.5 text-purple-600">
+        <div>
+          <div class="font-bold text-slate-900 dark:text-white">Single Total Mark (একক মোট নম্বর)</div>
+          <div class="text-slate-500 dark:text-slate-400">কিন্ডারগার্টেন, প্রাথমিক ও কওমি মাদ্রাসার জন্য — CQ/MCQ/Practical ছাড়া শুধুমাত্র ১টি নম্বর ঘর।</div>
+        </div>
+      </label>
+
+      <label class="p-4 rounded-xl border cursor-pointer flex items-start gap-3"
+             :class="config.markingMode === 'COMPONENT_BASED' ? 'border-purple-500 bg-purple-50/50 dark:bg-purple-950/30' : 'border-slate-200 dark:border-slate-700'">
+        <input type="radio" x-model="config.markingMode" value="COMPONENT_BASED" class="mt-0.5 text-purple-600">
+        <div>
+          <div class="font-bold text-slate-900 dark:text-white">Component-Based Split (অংশভিত্তিক নম্বর)</div>
+          <div class="text-slate-500 dark:text-slate-400">হাই স্কুল ও কলেজের জন্য — সক্রিয় CQ, MCQ, ব্যবহারিক ও মৌখিক কলাম।</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2">
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold">
+        <input type="checkbox" x-model="config.enableCq" class="rounded text-purple-600">
+        <span>Enable CQ</span>
+      </label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold">
+        <input type="checkbox" x-model="config.enableMcq" class="rounded text-purple-600">
+        <span>Enable MCQ</span>
+      </label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold">
+        <input type="checkbox" x-model="config.enablePractical" class="rounded text-purple-600">
+        <span>Enable Practical</span>
+      </label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold">
+        <input type="checkbox" x-model="config.enableAssignmentOrOral" class="rounded text-purple-600">
+        <span>Enable Oral / CT</span>
+      </label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 font-semibold text-rose-700 dark:text-rose-300">
+        <input type="checkbox" x-model="config.showAbsentCheckbox" class="rounded text-rose-600">
+        <span>Absent Checkbox</span>
+      </label>
+    </div>
+
+    <!-- Custom Component Labels -->
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 pt-2">
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">CQ Label (BN)</label>
+        <input type="text" x-model="config.cqLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">MCQ Label (BN)</label>
+        <input type="text" x-model="config.mcqLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Practical Label (BN)</label>
+        <input type="text" x-model="config.practicalLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Oral/CT Label (BN)</label>
+        <input type="text" x-model="config.oralLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+    </div>
+  </form>
+
+  <!-- 2. Subject-Level Granular Override -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">
+      ২. বিষয়ভিত্তিক নম্বর বিভাজন (Subject-Level Component Override)
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 uppercase font-semibold">
+          <tr>
+            <th class="py-3 px-4">বিষয়</th>
+            <th class="py-3 px-4 text-center">পূর্ণমান / পাস</th>
+            <th class="py-3 px-4 text-center">CQ</th>
+            <th class="py-3 px-4 text-center">MCQ</th>
+            <th class="py-3 px-4 text-center">Practical</th>
+            <th class="py-3 px-4 text-center">Oral/CT</th>
+            <th class="py-3 px-4 text-right">সংরক্ষণ</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+          <template x-for="sub in subjects" :key="sub.id">
+            <tr>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900 dark:text-white" x-text="sub.nameBn || sub.name"></div>
+                <div class="font-mono text-[10px] text-slate-400" x-text="sub.code"></div>
+              </td>
+              <td class="py-3 px-4 text-center font-mono">
+                <span x-text="(sub.fullMarks || 100) + ' / ' + (sub.passMarks || 33)"></span>
+              </td>
+              <td class="py-3 px-4 text-center">
+                <input type="checkbox" x-model="sub.hasCq" class="rounded text-purple-600 mr-1">
+                <input type="number" x-model.number="sub.cqFullMarks" class="w-14 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-mono">
+              </td>
+              <td class="py-3 px-4 text-center">
+                <input type="checkbox" x-model="sub.hasMcq" class="rounded text-purple-600 mr-1">
+                <input type="number" x-model.number="sub.mcqFullMarks" class="w-14 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-mono">
+              </td>
+              <td class="py-3 px-4 text-center">
+                <input type="checkbox" x-model="sub.hasPractical" class="rounded text-purple-600 mr-1">
+                <input type="number" x-model.number="sub.practicalFullMarks" class="w-14 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-mono">
+              </td>
+              <td class="py-3 px-4 text-center">
+                <input type="checkbox" x-model="sub.hasOralOrCt" class="rounded text-purple-600 mr-1">
+                <input type="number" x-model.number="sub.oralFullMarks" class="w-14 px-1.5 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-center font-mono">
+              </td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" @click="saveSubject(sub)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+                  আপডেট
+                </button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function examSettingsApp() {
+    const init = JSON.parse(document.getElementById('exam-settings-init-json').textContent || '{}');
+    const normSubs = (init.subjects || []).map((s) => ({
+      ...s,
+      hasCq: s.hasCq !== undefined ? s.hasCq : Number(s.cqMarks ?? s.theoryMarks ?? 70) > 0,
+      cqFullMarks: s.cqFullMarks ?? s.cqMarks ?? s.theoryMarks ?? 70,
+      hasMcq: s.hasMcq !== undefined ? s.hasMcq : Number(s.mcqMarks ?? 0) > 0,
+      mcqFullMarks: s.mcqFullMarks ?? s.mcqMarks ?? 30,
+      hasPractical: s.hasPractical !== undefined ? s.hasPractical : Number(s.practicalMarks ?? 0) > 0,
+      practicalFullMarks: s.practicalFullMarks ?? s.practicalMarks ?? 0,
+      hasOralOrCt: s.hasOralOrCt !== undefined ? s.hasOralOrCt : false,
+      oralFullMarks: s.oralFullMarks ?? 0,
+    }));
+    return {
+      config: init.config || {},
+      subjects: normSubs,
+      toastMsg: '',
+      toastType: 'success',
+      async saveConfig() {
+        const res = await fetch('/admin/exams/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(this.config),
+        });
+        const data = await res.json();
+        this.toastType = data.success ? 'success' : 'error';
+        this.toastMsg = data.message || 'Saved';
+      },
+      async saveSubject(sub) {
+        const res = await fetch(`/admin/exams/subjects/${sub.id}/components`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(sub),
+        });
+        const data = await res.json();
+        this.toastType = data.success ? 'success' : 'error';
+        this.toastMsg = data.message || 'Updated';
+      },
+    };
+  }
+</script>

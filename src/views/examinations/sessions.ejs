@@ -1,0 +1,356 @@
+<!-- Academic Year & Exam Term / Session Manager (/admin/exams/sessions) -->
+<script type="application/json" id="exam-sessions-init-json"><%- JSON.stringify({
+  academicSessions: academicSessions || [],
+  activeSessionId: activeSessionId || '',
+  examTerms: examTerms || [],
+  classes: classes || []
+}).replace(/</g, '\\u003c') %></script>
+
+<div class="space-y-6" x-data="examSessionsApp()" @keydown.escape.window="termModal = false; yearModal = false">
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">শিক্ষাবর্ষ ও পরীক্ষার সেশন ম্যানেজার (Exam Sessions)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        <%= tenant.nameBn || tenant.name %> • ১ম সাময়িক, ২য় সাময়িক, অর্ধবার্ষিক, নির্বাচনী ও বার্ষিক পরীক্ষার সেশন পরিচালনা
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/examinations" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+        ← পরীক্ষা ড্যাশবোর্ড
+      </a>
+      <button type="button" @click="yearModal = true" class="px-3.5 py-2 rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold transition">
+        + নতুন শিক্ষাবর্ষ
+      </button>
+      <form action="/admin/exams/sessions/presets" method="POST" class="inline">
+        <input type="hidden" name="academicSessionId" :value="activeSessionId">
+        <button type="submit" class="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/50 transition">
+          ✨ Load Standard Exam Sessions
+        </button>
+      </form>
+      <button type="button" @click="openCreateTerm()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-sm transition">
+        + নতুন পরীক্ষার সেশন
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div x-show="toastMsg" x-cloak style="display: none;"
+       :class="toastType === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'"
+       class="px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between">
+    <span x-text="toastMsg"></span>
+    <button type="button" @click="toastMsg = ''">✕</button>
+  </div>
+
+  <!-- Academic Session Selector Ribbon -->
+  <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-slate-600 dark:text-slate-300">সক্রিয় শিক্ষাবর্ষ:</span>
+      <template x-for="ses in academicSessions" :key="ses.id">
+        <a :href="'/admin/exams/sessions?academicSessionId=' + ses.id"
+           :class="ses.id === activeSessionId ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+           class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+          <span x-text="ses.nameBn + ' (' + ses.nameEn + ')'"></span>
+          <template x-if="ses.isCurrent">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9px]">Current</span>
+          </template>
+        </a>
+      </template>
+    </div>
+    <a :href="'/admin/exams/tabulation/cumulative?academicSessionId=' + activeSessionId"
+       class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+      📊 সমন্বিত বার্ষিক ফলাফল (Combined Progress Report) →
+    </a>
+  </div>
+
+  <!-- Exam Terms Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs border-collapse">
+        <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 uppercase font-semibold">
+          <tr>
+            <th class="py-3 px-4">ক্রম</th>
+            <th class="py-3 px-4">কোড</th>
+            <th class="py-3 px-4">পরীক্ষার নাম (বাংলা ও ইংরেজি)</th>
+            <th class="py-3 px-4">ধরন ও ওয়েটেজ</th>
+            <th class="py-3 px-4">সময়সীমা</th>
+            <th class="py-3 px-4 text-center">অবস্থা (Status)</th>
+            <th class="py-3 px-4 text-right">কার্যক্রম</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-200">
+          <template x-for="(t, idx) in examTerms" :key="t.id">
+            <tr class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition" :class="t.isArchived ? 'opacity-50' : ''">
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-1">
+                  <button type="button" @click="moveUp(idx)" :disabled="idx === 0" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30">▲</button>
+                  <button type="button" @click="moveDown(idx)" :disabled="idx === examTerms.length - 1" class="p-1 rounded hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-30">▼</button>
+                </div>
+              </td>
+              <td class="py-3 px-4 font-mono font-bold text-purple-600 dark:text-purple-400" x-text="t.shortCode"></td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-slate-900 dark:text-white" x-text="t.nameBn || t.title"></div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="t.nameEn || t.titleEn"></div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-semibold" x-text="t.examType"></span>
+                <span class="ml-1 font-mono text-indigo-600 dark:text-indigo-400 font-bold" x-text="t.weightagePercentage + '%'"></span>
+              </td>
+              <td class="py-3 px-4 font-mono text-[11px]" x-text="(t.startDate || '-') + ' → ' + (t.endDate || '-')"></td>
+              <td class="py-3 px-4 text-center">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold"
+                      :class="t.status === 'PUBLISHED' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : (t.status === 'ONGOING' ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300')"
+                      x-text="t.status"></span>
+              </td>
+              <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+                <a :href="'/examinations/routine?examId=' + t.id" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 font-semibold">রুটিন</a>
+                <a :href="'/examinations/marks-entry?examId=' + t.id" class="px-2 py-1 rounded bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-semibold">নম্বর এন্ট্রি</a>
+                <button type="button" @click="openEditTerm(t)" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 font-semibold">সম্পাদনা</button>
+                <button type="button" @click="safeDeleteTerm(t)" class="px-2 py-1 rounded bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300 font-semibold">
+                  <span x-text="(t.marksCount || 0) > 0 ? 'আর্কাইভ' : 'মুছুন'"></span>
+                </button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Create/Edit Exam Term Modal -->
+  <div x-show="termModal" x-cloak style="display: none;" :style="termModal ? 'display: flex;' : 'display: none;'" @click.self="termModal = false"
+       class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-xs max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="editingId ? 'পরীক্ষার সেশন সম্পাদনা' : 'নতুন পরীক্ষার সেশন তৈরি করুন'"></h3>
+        <button type="button" @click="termModal = false" class="text-slate-400">✕</button>
+      </div>
+
+      <form @submit.prevent="submitTerm()" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">পরীক্ষার নাম (বাংলা) *</label>
+            <input type="text" x-model="form.nameBn" required placeholder="যেমন: প্রথম সাময়িক পরীক্ষা"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">পরীক্ষার নাম (English) *</label>
+            <input type="text" x-model="form.nameEn" required placeholder="e.g., 1st Terminal Exam"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Short Code</label>
+            <input type="text" x-model="form.shortCode" placeholder="TERM-1"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Exam Type</label>
+            <select x-model="form.examType" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <option value="TERMINAL">Terminal</option>
+              <option value="HALF_YEARLY">Half-Yearly</option>
+              <option value="ANNUAL">Annual</option>
+              <option value="PRE_TEST">Pre-Test</option>
+              <option value="TEST">Test Exam</option>
+              <option value="CLASS_TEST">Class Test</option>
+              <option value="CUSTOM">Custom</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Weightage (%)</label>
+            <input type="number" min="0" max="100" x-model="form.weightagePercentage"
+                   class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Start Date</label>
+            <input type="date" x-model="form.startDate" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">End Date</label>
+            <input type="date" x-model="form.endDate" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
+            <select x-model="form.status" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <option value="UPCOMING">UPCOMING</option>
+              <option value="ONGOING">ONGOING</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="PUBLISHED">PUBLISHED</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="termModal = false" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700">বাতিল</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Academic Session Modal -->
+  <div x-show="yearModal" x-cloak style="display: none;" :style="yearModal ? 'display: flex;' : 'display: none;'" @click.self="yearModal = false"
+       class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">+ নতুন শিক্ষাবর্ষ (Academic Session)</h3>
+        <button type="button" @click="yearModal = false" class="text-slate-400">✕</button>
+      </div>
+      <form action="/admin/exams/sessions/academic-year" method="POST" class="space-y-3">
+        <div>
+          <label class="block font-semibold mb-1">শিক্ষাবর্ষ (English, e.g., 2026-2027) *</label>
+          <input type="text" name="nameEn" required placeholder="2027" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">শিক্ষাবর্ষ (বাংলা) *</label>
+          <input type="text" name="nameBn" required placeholder="শিক্ষাবর্ষ ২০২৭" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        </div>
+        <label class="flex items-center gap-2 font-semibold">
+          <input type="checkbox" name="isCurrent" value="true" checked class="rounded text-purple-600">
+          <span>বর্তমান ডিফল্ট শিক্ষাবর্ষ হিসেবে সেট করুন</span>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="yearModal = false" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700">বাতিল</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">তৈরি করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  function examSessionsApp() {
+    const init = JSON.parse(document.getElementById('exam-sessions-init-json').textContent || '{}');
+    return {
+      academicSessions: init.academicSessions || [],
+      activeSessionId: init.activeSessionId || '',
+      examTerms: init.examTerms || [],
+      classes: init.classes || [],
+      termModal: false,
+      yearModal: false,
+      editingId: null,
+      toastMsg: '',
+      toastType: 'success',
+      form: {
+        academicSessionId: init.activeSessionId || '',
+        nameBn: '',
+        nameEn: '',
+        shortCode: '',
+        examType: 'TERMINAL',
+        weightagePercentage: 100,
+        startDate: '',
+        endDate: '',
+        status: 'UPCOMING',
+      },
+      openCreateTerm() {
+        this.editingId = null;
+        this.form = {
+          academicSessionId: this.activeSessionId,
+          nameBn: '',
+          nameEn: '',
+          shortCode: '',
+          examType: 'TERMINAL',
+          weightagePercentage: 100,
+          startDate: '',
+          endDate: '',
+          status: 'UPCOMING',
+        };
+        this.termModal = true;
+      },
+      openEditTerm(t) {
+        this.editingId = t.id;
+        this.form = {
+          academicSessionId: t.academicSessionId || this.activeSessionId,
+          nameBn: t.nameBn || t.title,
+          nameEn: t.nameEn || t.titleEn,
+          shortCode: t.shortCode || '',
+          examType: t.examType || t.type || 'TERMINAL',
+          weightagePercentage: t.weightagePercentage ?? 100,
+          startDate: t.startDate || '',
+          endDate: t.endDate || '',
+          status: t.status || 'UPCOMING',
+        };
+        this.termModal = true;
+      },
+      async submitTerm() {
+        const url = this.editingId ? `/admin/exams/terms/${this.editingId}/update` : '/admin/exams/terms';
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(this.form),
+        });
+        const data = await res.json();
+        if (!data.success) {
+          this.toastType = 'error';
+          this.toastMsg = data.message || 'সংরক্ষণ ব্যর্থ হয়েছে।';
+          return;
+        }
+        if (this.editingId) {
+          this.examTerms = this.examTerms.map((e) => (e.id === this.editingId ? data.exam : e));
+        } else {
+          this.examTerms.push(data.exam);
+        }
+        this.termModal = false;
+        this.toastType = 'success';
+        this.toastMsg = data.message || 'পরীক্ষার সেশন সফলভাবে সংরক্ষিত হয়েছে।';
+      },
+      async safeDeleteTerm(t) {
+        const res = await fetch(`/admin/exams/sessions/terms/${t.id}`, {
+          method: 'DELETE',
+          headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+        if (data.success) {
+          this.examTerms = this.examTerms.filter((e) => e.id !== t.id);
+          this.toastType = 'success';
+          this.toastMsg = data.message;
+          return;
+        }
+        if (data.canArchive && confirm(data.message + '\n\nআপনি কি সেশনটি আর্কাইভ করতে চান?')) {
+          const arc = await fetch(`/admin/exams/sessions/terms/${t.id}/archive`, {
+            method: 'POST',
+            headers: { 'Accept': 'application/json' },
+          });
+          const arcData = await arc.json();
+          if (arcData.success) {
+            this.examTerms = this.examTerms.filter((e) => e.id !== t.id);
+            this.toastType = 'success';
+            this.toastMsg = 'পরীক্ষার সেশনটি আর্কাইভ করা হয়েছে।';
+          }
+        } else {
+          this.toastType = 'error';
+          this.toastMsg = data.message;
+        }
+      },
+      async moveUp(idx) {
+        if (idx <= 0) return;
+        const arr = [...this.examTerms];
+        [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+        this.examTerms = arr;
+        await fetch('/admin/exams/sessions/terms/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ orderedIds: this.examTerms.map((e) => e.id) }),
+        });
+      },
+      async moveDown(idx) {
+        if (idx >= this.examTerms.length - 1) return;
+        const arr = [...this.examTerms];
+        [arr[idx], arr[idx + 1]] = [arr[idx + 1], arr[idx]];
+        this.examTerms = arr;
+        await fetch('/admin/exams/sessions/terms/reorder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({ orderedIds: this.examTerms.map((e) => e.id) }),
+        });
+      },
+    };
+  }
+</script>

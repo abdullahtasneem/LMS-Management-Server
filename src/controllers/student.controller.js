@@ -8,6 +8,7 @@ const studentService = require('../services/student.service');
 const studentRepository = require('../repositories/student.repository');
 const academicService = require('../services/academic.service');
 const feeService = require('../services/fee.service');
+const feeLedgerService = require('../services/feeLedger.service');
 const { INSTITUTE_TYPES, INSTITUTE_METADATA } = require('../config/constants');
 const logger = require('../utils/logger');
 
@@ -17,41 +18,76 @@ class StudentController {
    */
   async index(req, res, next) {
     try {
-      const { search, classId, sectionId, status, page = 1, limit = 20 } = req.query;
+      const { search = '', classId = '', sectionId = '', status = '', page = 1, limit = 20 } = req.query;
       const tenant = req.tenant;
+      if (!tenant || !tenant.id) {
+        logger.error('StudentController.index: Missing req.tenant context');
+        return res.status(400).render('errors/404', {
+          layout: 'layouts/main',
+          title: 'প্রতিষ্ঠান পাওয়া যায়নি',
+          message: 'টেন্যান্ট কনটেক্সট পাওয়া যায়নি। অনুগ্রহ করে পুনরায় লগইন করুন।',
+        });
+      }
 
-      const [result, academicData] = await Promise.all([
-        studentService.listStudents(tenant.id, {
-          search,
-          classId,
-          sectionId,
-          status,
-          page: parseInt(page, 10),
-          limit: parseInt(limit, 10),
-        }),
-        academicService.getDashboardData(tenant.id, tenant.instituteType),
-      ]);
+      let result = { students: [], total: 0, page: 1, totalPages: 1 };
+      let academicData = { classes: [], sections: [], branches: [] };
+      let activeCount = 0;
 
-      if (req.xhr || req.headers.accept?.includes('application/json')) {
-        return res.json({ success: true, ...result });
+      try {
+        const [stuRes, acadRes, countRes] = await Promise.all([
+          studentService.listStudents(tenant.id, {
+            search,
+            classId,
+            sectionId,
+            status,
+            page: parseInt(page, 10) || 1,
+            limit: parseInt(limit, 10) || 20,
+          }),
+          academicService.getDashboardData(tenant.id, tenant.instituteType),
+          studentRepository.countActiveStudents(tenant.id).catch(() => 0),
+        ]);
+        if (stuRes) result = stuRes;
+        if (acadRes) academicData = acadRes;
+        activeCount = Number(countRes || 0);
+      } catch (queryErr) {
+        console.error('[StudentController.index] Database/Service Query Error:', queryErr.stack || queryErr);
+        logger.error(`StudentController.index query failed for tenant=${tenant.id}:`, queryErr);
+      }
+
+      const students = Array.isArray(result.students) ? result.students : [];
+      const classes = Array.isArray(academicData.classes) ? academicData.classes : [];
+      const sections = Array.isArray(academicData.sections) ? academicData.sections : [];
+      const limitNum = Number(tenant.maxStudentsLimit ?? tenant.max_students_limit ?? 0);
+      const quotaInfo = {
+        current: activeCount,
+        limit: limitNum,
+        remaining: limitNum > 0 ? Math.max(0, limitNum - activeCount) : null,
+      };
+
+      if (req.xhr || (req.headers.accept?.includes('application/json') && !req.headers.accept?.includes('text/html'))) {
+        return res.json({ success: true, ...result, students, quotaInfo });
       }
 
       const pagination = {
-        total: result.total !== undefined ? result.total : (result.students ? result.students.length : 0),
+        total: result.total !== undefined ? result.total : students.length,
         page: result.page || 1,
         totalPages: result.totalPages || 1,
       };
 
       res.render('students/index', {
         layout: 'layouts/main',
-        title: `${res.locals.__('nav.students')} - ${tenant.name}`,
-        students: result.students,
+        title: `${res.locals.__('nav.students')} - ${tenant.name || ''}`,
+        tenant,
+        students,
         pagination,
-        classes: academicData.classes || [],
+        classes,
+        sections,
         branches: academicData.branches || [],
         filters: { search, classId, sectionId, status },
+        quotaInfo,
       });
     } catch (error) {
+      console.error('[StudentController.index] Unhandled Error:', error.stack || error);
       logger.error('Error listing students:', error);
       next(error);
     }
@@ -106,6 +142,10 @@ class StudentController {
       const admissionData = req.body;
 
       const newStudent = await studentService.admitStudent(tenant, admissionData, req.file);
+      feeLedgerService.generateStudentLedger(tenant, newStudent, {
+        startMonth: new Date().getMonth() + 1,
+        year: new Date().getFullYear(),
+      }).catch((e) => logger.warn(`Auto-ledger on admission skipped: ${e.message}`));
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.status(201).json({

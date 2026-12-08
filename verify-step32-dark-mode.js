@@ -151,7 +151,7 @@ async function runTests() {
   console.log('\n--- 2. Systematic Module Views & Print Light Isolation ---');
 
   const routesToCheck = [
-    '/students',
+    '/admin/students',
     '/accounts/invoices',
     '/admin/hr',
     '/admin/documents',

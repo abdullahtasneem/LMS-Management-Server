@@ -10,10 +10,25 @@ const examController = require('../controllers/exam.controller');
 const excelController = require('../controllers/excel.controller');
 const { checkPermission } = require('../middlewares/permission.middleware');
 
+// --- Dynamic Exam Marking & Subject Component Settings (Step 39) ---
+router.get('/settings', checkPermission('exams.manage'), (req, res, next) => examController.examSettingsPage(req, res, next));
+router.post('/settings', checkPermission('exams.manage'), (req, res, next) => examController.saveExamSettings(req, res, next));
+router.post('/subjects/:subjectId/components', checkPermission('exams.manage'), (req, res, next) => examController.updateSubjectComponents(req, res, next));
+
+// --- Academic Year & Exam Term / Session Manager (Step 36) ---
+router.get('/sessions', (req, res, next) => examController.sessionsPage(req, res, next));
+router.post('/sessions/academic-year', checkPermission('exams.manage'), (req, res, next) => examController.createAcademicSession(req, res, next));
+router.post('/sessions/academic-year/:id/set-current', checkPermission('exams.manage'), (req, res, next) => examController.setCurrentAcademicSession(req, res, next));
+router.post('/sessions/presets', checkPermission('exams.manage'), (req, res, next) => examController.loadStandardPresets(req, res, next));
+router.post('/sessions/terms/reorder', checkPermission('exams.manage'), (req, res, next) => examController.reorderExamTerms(req, res, next));
+router.post('/sessions/terms/:id/archive', checkPermission('exams.manage'), (req, res, next) => examController.archiveExamTerm(req, res, next));
+router.delete('/sessions/terms/:id', checkPermission('exams.manage'), (req, res, next) => examController.safeDeleteExamTerm(req, res, next));
+
 // --- Examination Dashboard & Terms ---
 router.get('/', (req, res, next) => examController.index(req, res, next));
 router.post('/terms', (req, res, next) => examController.createExam(req, res, next));
 router.put('/terms/:id', (req, res, next) => examController.updateExam(req, res, next));
+router.post('/terms/:id/update', (req, res, next) => examController.updateExam(req, res, next));
 router.delete('/terms/:id', (req, res, next) => examController.deleteExam(req, res, next));
 router.post('/terms/:id/publish', (req, res, next) => examController.togglePublish(req, res, next));
 
@@ -35,6 +50,7 @@ router.post('/marks-entry', (req, res, next) => examController.saveMarks(req, re
 // --- Tabulation Broadsheet, Marksheet & Merit Lists ---
 router.get('/export-excel', checkPermission('exams.view'), (req, res, next) => excelController.exportExamTabulation(req, res, next));
 router.get('/:examId/export-excel', checkPermission('exams.view'), (req, res, next) => excelController.exportExamTabulation(req, res, next));
+router.get('/tabulation/cumulative', (req, res, next) => examController.cumulativeTabulation(req, res, next));
 router.get('/tabulation', (req, res, next) => examController.tabulation(req, res, next));
 router.get('/marksheet/:studentId', (req, res, next) => examController.marksheet(req, res, next));
 router.get('/merit-list', (req, res, next) => examController.meritList(req, res, next));

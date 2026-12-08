@@ -9,11 +9,24 @@ const academicRepository = require('../repositories/academic.repository');
 const studentRepository = require('../repositories/student.repository');
 const payrollRepository = require('../repositories/payroll.repository');
 const eventDispatcher = require('./eventDispatcher');
+const gradingService = require('./gradingService');
 const { qrService, generateQRCodeDataURI } = require('./qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
 class ExamService {
+  async getAcademicSessions(tenant) {
+    return examRepository.getAcademicSessions(tenant.id);
+  }
+
+  async createAcademicSession(tenant, data) {
+    return examRepository.createAcademicSession(tenant.id, data);
+  }
+
+  async setCurrentAcademicSession(tenant, sessionId) {
+    return examRepository.setCurrentAcademicSession(tenant.id, sessionId);
+  }
+
   async getExams(tenant, filters = {}) {
     return examRepository.getExams(tenant.id, filters);
   }
@@ -30,8 +43,138 @@ class ExamService {
     return examRepository.updateExam(tenant.id, examId, data);
   }
 
+  async reorderExamTerms(tenant, orderedIds) {
+    return examRepository.reorderExamTerms(tenant.id, orderedIds);
+  }
+
+  async archiveExamTerm(tenant, examId) {
+    return examRepository.archiveExamTerm(tenant.id, examId);
+  }
+
+  async safeDeleteExamTerm(tenant, examId) {
+    return examRepository.safeDeleteExamTerm(tenant.id, examId);
+  }
+
+  async loadStandardPresets(tenant, academicSessionId = null) {
+    return examRepository.loadStandardPresets(tenant.id, tenant.instituteType, academicSessionId);
+  }
+
   async deleteExam(tenant, examId) {
     return examRepository.deleteExam(tenant.id, examId);
+  }
+
+  /**
+   * Combined Annual / Cumulative Tabulation & Progress Report Calculator
+   * Merges marks/percentages across selected ExamTerms in an AcademicSession
+   */
+  async calculateCumulativeResults(tenant, { academicSessionId = null, termIds = [], classId } = {}) {
+    const allExams = await examRepository.getExams(tenant.id, { academicSessionId });
+    const terms = Array.isArray(termIds) && termIds.length > 0
+      ? allExams.filter((e) => termIds.includes(e.id))
+      : allExams;
+
+    if (terms.length === 0) {
+      return { terms: [], broadsheet: [], subjects: [], stats: {} };
+    }
+
+    const perTermResults = await Promise.all(
+      terms.map((t) =>
+        examRepository.calculateClassResults(tenant.id, {
+          examId: t.id,
+          classId,
+          instituteType: tenant.instituteType,
+        })
+      )
+    );
+
+    const totalWeight = terms.reduce((s, t) => s + (Number(t.weightagePercentage) || 100), 0) || 100;
+    const subjects = perTermResults[0]?.subjects || [];
+    const studentMap = new Map();
+
+    perTermResults.forEach((res, idx) => {
+      const term = terms[idx];
+      const weightRatio = (Number(term.weightagePercentage) || 100) / totalWeight;
+      (res.broadsheet || []).forEach((row) => {
+        if (!studentMap.has(row.studentId)) {
+          studentMap.set(row.studentId, {
+            studentId: row.studentId,
+            studentIdCode: row.studentIdCode,
+            fullName: row.fullName,
+            fullNameBn: row.fullNameBn,
+            rollNumber: row.rollNumber,
+            rollNumberBn: row.rollNumberBn,
+            sectionName: row.sectionName,
+            termBreakdown: [],
+            cumulativeTotalMarks: 0,
+            cumulativeWeightedScore: 0,
+            subjectMap: new Map(),
+          });
+        }
+        const entry = studentMap.get(row.studentId);
+        entry.termBreakdown.push({
+          examId: term.id,
+          shortCode: term.shortCode,
+          nameBn: term.nameBn,
+          nameEn: term.nameEn,
+          weightagePercentage: Number(term.weightagePercentage) || 100,
+          totalMarks: row.totalMarks,
+          percentage: row.percentage,
+          gpa: row.gpa,
+          grade: row.grade,
+        });
+        entry.cumulativeTotalMarks += Number(row.totalMarks || 0);
+        entry.cumulativeWeightedScore += Number(row.percentage || 0) * weightRatio;
+
+        (row.subjects || []).forEach((sub) => {
+          if (!entry.subjectMap.has(sub.subjectId)) {
+            entry.subjectMap.set(sub.subjectId, {
+              subjectId: sub.subjectId,
+              subjectName: sub.subjectName,
+              subjectNameBn: sub.subjectNameBn,
+              termScores: [],
+              weightedMarks: 0,
+            });
+          }
+          const sm = entry.subjectMap.get(sub.subjectId);
+          sm.termScores.push({
+            examId: term.id,
+            shortCode: term.shortCode,
+            totalMarks: Number(sub.totalMarks || 0),
+          });
+          sm.weightedMarks += Number(sub.totalMarks || 0) * weightRatio;
+        });
+      });
+    });
+
+    const broadsheet = Array.from(studentMap.values()).map((st) => {
+      const avgPct = Number(st.cumulativeWeightedScore.toFixed(2));
+      const { grade, gpa } = examRepository.calculateSubjectGrade(avgPct, 100);
+      return {
+        ...st,
+        subjects: Array.from(st.subjectMap.values()).map((s) => ({
+          ...s,
+          weightedMarks: Number(s.weightedMarks.toFixed(1)),
+        })),
+        percentage: avgPct,
+        gpa: Number(gpa).toFixed(2),
+        gpaBn: toBanglaNumber(Number(gpa).toFixed(2)),
+        grade,
+        resultStatus: grade === 'F' ? 'FAILED' : 'PASSED',
+      };
+    });
+
+    broadsheet.sort((a, b) => parseFloat(b.gpa) - parseFloat(a.gpa) || b.percentage - a.percentage);
+    broadsheet.forEach((item, i) => {
+      item.meritPosition = i + 1;
+      item.meritPositionBn = toBanglaNumber(i + 1);
+    });
+
+    return {
+      terms,
+      classId,
+      subjects,
+      broadsheet,
+    };
   }
 
   async togglePublishExam(tenant, examId, publishStatus = null) {
@@ -116,15 +259,17 @@ class ExamService {
   // --- Marks Entry & Tabulation ---
 
   async getMarksEntryData(tenant, { examId, classId, subjectId }) {
-    const [exam, classes, subjects, teachers] = await Promise.all([
+    const [exam, classes, subjects, teachers, tenantConfig] = await Promise.all([
       examRepository.findExamById(tenant.id, examId),
       academicRepository.getClasses(tenant.id, tenant.instituteType),
       academicRepository.getSubjects(tenant.id, { classId }),
       payrollRepository.getStaffProfiles(tenant.id),
+      gradingService.getTenantExamConfig(tenant),
     ]);
 
     const targetClass = classes.find(c => c.id === classId) || classes[0];
     const targetSubject = subjects.find(s => s.id === subjectId) || subjects[0];
+    const effectiveComponents = gradingService.resolveEffectiveComponents(tenantConfig, targetSubject || {});
 
     // Get students in this class
     const students = (studentRepository.memoryStudents || []).filter(s => {
@@ -162,6 +307,7 @@ class ExamService {
         cqMarks: mark ? mark.cqMarks : 0,
         mcqMarks: mark ? mark.mcqMarks : 0,
         practicalMarks: mark ? mark.practicalMarks : 0,
+        oralMarks: mark ? (mark.oralMarks || 0) : 0,
         totalMarks: mark ? mark.totalMarks : 0,
         isAbsent: mark ? Boolean(mark.isAbsent) : false,
         grade: mark ? mark.grade : '—',
@@ -176,21 +322,30 @@ class ExamService {
       subjects,
       targetSubject,
       teachers,
+      tenantConfig,
+      effectiveComponents,
       students: studentsWithMarks,
     };
   }
 
   async saveBatchMarks(tenant, { examId, classId, subjectId, marksList }) {
-    const subject = await academicRepository.findSubjectById(tenant.id, subjectId);
-    return examRepository.saveBatchMarks(tenant.id, { examId, classId, subjectId, subject, marksList });
+    const [subject, tenantConfig] = await Promise.all([
+      academicRepository.findSubjectById(tenant.id, subjectId),
+      gradingService.getTenantExamConfig(tenant),
+    ]);
+    return examRepository.saveBatchMarks(tenant.id, { examId, classId, subjectId, subject, tenantConfig, marksList });
   }
 
   async getTabulationData(tenant, { examId, classId }) {
-    return examRepository.calculateClassResults(tenant.id, {
-      examId,
-      classId,
-      instituteType: tenant.instituteType,
-    });
+    const [res, tenantConfig] = await Promise.all([
+      examRepository.calculateClassResults(tenant.id, {
+        examId,
+        classId,
+        instituteType: tenant.instituteType,
+      }),
+      gradingService.getTenantExamConfig(tenant),
+    ]);
+    return { ...res, tenantConfig };
   }
 
   async getStudentMarksheet(tenant, { examId, studentId }) {
@@ -218,6 +373,7 @@ class ExamService {
     return {
       tenant,
       exam: classResults.exam,
+      tenantConfig: await gradingService.getTenantExamConfig(tenant),
       student: {
         id: student.id,
         studentIdCode: student.studentIdCode,

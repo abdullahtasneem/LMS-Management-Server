@@ -70,6 +70,7 @@
     </div>
 
     <!-- Subject Wise Marks Table -->
+    <% const _isSingleTotal = typeof tenantConfig !== 'undefined' && tenantConfig && tenantConfig.markingMode === 'SINGLE_TOTAL'; %>
     <div class="mt-6 border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
       <table class="w-full text-xs text-left">
         <thead class="bg-purple-900 text-white font-bold uppercase tracking-wider text-[11px]">
@@ -77,9 +78,13 @@
             <th class="py-3 px-4">কোড</th>
             <th class="py-3 px-4">বিষয়ের নাম (Subject Name)</th>
             <th class="py-3 px-4 text-center">পূর্ণমান</th>
-            <th class="py-3 px-4 text-center">CQ</th>
-            <th class="py-3 px-4 text-center">MCQ</th>
-            <th class="py-3 px-4 text-center">ব্যবহারিক</th>
+            <% if (_isSingleTotal) { %>
+              <th class="py-3 px-4 text-center">পাস নম্বর</th>
+            <% } else { %>
+              <th class="py-3 px-4 text-center">CQ</th>
+              <th class="py-3 px-4 text-center">MCQ</th>
+              <th class="py-3 px-4 text-center">ব্যবহারিক</th>
+            <% } %>
             <th class="py-3 px-4 text-center">প্রাপ্ত নম্বর</th>
             <th class="py-3 px-4 text-center">লেটার গ্রেড</th>
             <th class="py-3 px-4 text-center">গ্রেড পয়েন্ট (GP)</th>
@@ -96,9 +101,13 @@
                 <% } %>
               </td>
               <td class="py-2.5 px-4 text-center font-mono text-slate-500"><%= sub.fullMarks %></td>
-              <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.cqMarks %></td>
-              <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.mcqMarks %></td>
-              <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.practicalMarks %></td>
+              <% if (_isSingleTotal) { %>
+                <td class="py-2.5 px-4 text-center font-mono text-slate-500"><%= sub.passMarks || 33 %></td>
+              <% } else { %>
+                <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.cqMarks %></td>
+                <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.mcqMarks %></td>
+                <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.practicalMarks %></td>
+              <% } %>
               <td class="py-2.5 px-4 text-center font-mono font-bold text-slate-900"><%= sub.totalMarks %></td>
               <td class="py-2.5 px-4 text-center font-bold <%= sub.grade === 'F' ? 'text-rose-600' : 'text-emerald-600' %>"><%= sub.grade %></td>
               <td class="py-2.5 px-4 text-center font-mono font-bold text-indigo-700"><%= Number(sub.gpa).toFixed(2) %></td>
@@ -109,7 +118,7 @@
           <tr>
             <td colspan="2" class="py-3 px-4 text-purple-950 font-bold uppercase">সর্বমোট অর্জিত ফলাফল (Summary)</td>
             <td class="py-3 px-4 text-center font-mono"><%= results.totalFullMarks %></td>
-            <td colspan="3"></td>
+            <td colspan="<%= _isSingleTotal ? 1 : 3 %>"></td>
             <td class="py-3 px-4 text-center font-mono font-bold text-indigo-900"><%= results.totalMarks %></td>
             <td class="py-3 px-4 text-center text-emerald-700 font-bold text-sm"><%= results.grade %></td>
             <td class="py-3 px-4 text-center font-mono font-extrabold text-sm text-purple-900"><%= results.gpa %></td>

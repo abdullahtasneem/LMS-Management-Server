@@ -22,6 +22,18 @@
 
     <!-- Quick Action Buttons -->
     <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/admin/exams/settings"
+         class="inline-flex items-center gap-1.5 bg-indigo-50 dark:bg-indigo-900/30 hover:bg-indigo-100 text-indigo-800 dark:text-indigo-200 border border-indigo-200 dark:border-indigo-800 font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-sm transition">
+        <span>🎛️ নম্বর ও গ্রেডিং সেটিংস</span>
+      </a>
+      <a href="/admin/exams/sessions"
+         class="inline-flex items-center gap-1.5 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-sm transition">
+        <span>⚙️ শিক্ষাবর্ষ ও পরীক্ষার সেশন</span>
+      </a>
+      <a href="/admin/exams/tabulation/cumulative"
+         class="inline-flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-900/30 hover:bg-emerald-100 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 font-bold px-3.5 py-2.5 rounded-xl text-xs shadow-sm transition">
+        <span>📊 সমন্বিত বার্ষিক ফলাফল</span>
+      </a>
       <%- include('../partials/excelExportModal', {
         exportEndpoint: '/admin/exams/export-excel',
         title: 'Tabulation & Pass/Fail Excel Export',

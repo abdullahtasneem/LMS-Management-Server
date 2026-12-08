@@ -1,0 +1,267 @@
+<!-- Unified Institution Control Center & Customization Settings (/admin/settings) -->
+<script type="application/json" id="control-center-init-json"><%- JSON.stringify({
+  config: config || {},
+  receiptSettings: receiptSettings || {}
+}).replace(/</g, '\\u003c') %></script>
+
+<div class="space-y-6" x-data="tenantControlCenter">
+
+  <!-- Header -->
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200 dark:border-slate-800">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900 dark:text-white">প্রতিষ্ঠান কন্ট্রোল সেন্টার (Control Center)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400">
+        <%= tenant.nameBn || tenant.name %> • ধরন: <span class="font-mono font-bold"><%= tenant.instituteType %></span> • এক জায়গা থেকে সম্পূর্ণ প্ল্যাটফর্ম কাস্টমাইজ করুন
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <a href="/admin/documents" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        🪪 Documents &amp; ID Hub
+      </a>
+      <a href="/settings/permissions" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200">
+        🔐 Role Permissions
+      </a>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div x-show="toastMsg" x-cloak style="display: none;"
+       :class="toastType === 'error' ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200' : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'"
+       class="px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between">
+    <span x-text="toastMsg"></span>
+    <button type="button" @click="toastMsg = ''">✕</button>
+  </div>
+
+  <!-- 6-Tab Navigation -->
+  <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-wrap gap-2 text-xs font-semibold">
+    <button type="button" @click="activeTab = 'general'" :class="activeTab === 'general' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">১. সাধারণ ও পরিভাষা</button>
+    <button type="button" @click="activeTab = 'modules'" :class="activeTab === 'modules' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">২. সক্রিয় মডিউল সুইচ</button>
+    <button type="button" @click="activeTab = 'exam'" :class="activeTab === 'exam' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৩. পরীক্ষা ও নম্বর পদ্ধতি</button>
+    <button type="button" @click="activeTab = 'print'" :class="activeTab === 'print' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৪. প্রিন্ট ও ডকুমেন্ট স্টুডিও</button>
+    <button type="button" @click="activeTab = 'messaging'" :class="activeTab === 'messaging' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৫. মেসেজিং ও অটোমেশন</button>
+    <button type="button" @click="activeTab = 'rbac'" :class="activeTab === 'rbac' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৬. স্টাফ ও রোল পারমিশন</button>
+  </div>
+
+  <!-- TAB 1: General Profile, Branding, Language & Dynamic Terminology -->
+  <div x-show="activeTab === 'general'" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">সাধারণ প্রোফাইল, ব্র্যান্ডিং ও ডায়নামিক পরিভাষা (Terminology)</h2>
+      <button type="button" @click="saveGeneral()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">সংরক্ষণ করুন</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div>
+        <label class="block font-semibold mb-1">ডিফল্ট ভাষা</label>
+        <select x-model="config.defaultLanguage" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          <option value="BN">বাংলা (Bangla)</option>
+          <option value="EN">English</option>
+          <option value="BILINGUAL">Bilingual (EN + BN)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">ডিফল্ট থিম</label>
+        <select x-model="config.defaultTheme" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+          <option value="LIGHT">Light Mode</option>
+          <option value="DARK">Dark Mode</option>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Primary Brand Color</label>
+        <input type="color" x-model="config.primaryColor" class="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700">
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Secondary Color</label>
+        <input type="color" x-model="config.secondaryColor" class="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700">
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 pt-2">
+      <div>
+        <label class="block font-semibold mb-1">Class / Marhala (BN)</label>
+        <input type="text" x-model="config.terminology.classLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Class / Marhala (EN)</label>
+        <input type="text" x-model="config.terminology.classLabelEn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Section / Batch (BN)</label>
+        <input type="text" x-model="config.terminology.sectionLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+      <div>
+        <label class="block font-semibold mb-1">Roll / Reg Label (BN)</label>
+        <input type="text" x-model="config.terminology.rollLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Master Module & Feature Toggle Switches -->
+  <div x-show="activeTab === 'modules'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <div>
+        <h2 class="text-base font-bold text-slate-900 dark:text-white">মডিউল ও ফিচার মাস্টার সুইচ (ON/OFF)</h2>
+        <p class="text-[11px] text-slate-500">কোনো মডিউল বন্ধ করলে তা সাইডবার মেনু থেকে লুকানো হবে এবং অ্যাক্সেস ব্লক থাকবে</p>
+      </div>
+      <button type="button" @click="saveModules()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">সুইচ সংরক্ষণ করুন</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <template x-for="mod in moduleDefinitions" :key="mod.key">
+        <label class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex items-start justify-between gap-3 cursor-pointer">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white" x-text="mod.labelBn"></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="mod.desc"></div>
+          </div>
+          <input type="checkbox" x-model="config.modules[mod.key]" class="w-5 h-5 rounded text-indigo-600 mt-0.5">
+        </label>
+      </template>
+    </div>
+  </div>
+
+  <!-- TAB 3: Exam & Marking Structure -->
+  <div x-show="activeTab === 'exam'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">পরীক্ষা ও নম্বর বিভাজন সেটিংস (CQ / MCQ / Practical / Single Total)</h2>
+      <div class="flex gap-2">
+        <a href="/admin/exams/settings" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-semibold">Subject Overrides →</a>
+        <button type="button" @click="saveExamConfig()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">সংরক্ষণ করুন</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <label class="p-4 rounded-xl border cursor-pointer flex items-center gap-3"
+             :class="config.examConfig.markingMode === 'SINGLE_TOTAL' ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700'">
+        <input type="radio" x-model="config.examConfig.markingMode" value="SINGLE_TOTAL" class="text-indigo-600">
+        <div>
+          <div class="font-bold text-slate-900 dark:text-white">Single Total Mark (একক মোট নম্বর)</div>
+          <div class="text-slate-500">কিন্ডারগার্টেন, প্রাথমিক ও কওমি মাদ্রাসার জন্য</div>
+        </div>
+      </label>
+      <label class="p-4 rounded-xl border cursor-pointer flex items-center gap-3"
+             :class="config.examConfig.markingMode === 'COMPONENT_BASED' ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700'">
+        <input type="radio" x-model="config.examConfig.markingMode" value="COMPONENT_BASED" class="text-indigo-600">
+        <div>
+          <div class="font-bold text-slate-900 dark:text-white">Component-Based Split (CQ / MCQ / Practical)</div>
+          <div class="text-slate-500">হাই স্কুল ও কলেজের জন্য</div>
+        </div>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold"><input type="checkbox" x-model="config.examConfig.enableCq" class="rounded"> Enable CQ</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold"><input type="checkbox" x-model="config.examConfig.enableMcq" class="rounded"> Enable MCQ</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold"><input type="checkbox" x-model="config.examConfig.enablePractical" class="rounded"> Enable Practical</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 font-semibold"><input type="checkbox" x-model="config.examConfig.enableAssignmentOrOral" class="rounded"> Enable Oral/CT</label>
+      <label class="flex items-center gap-2 p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/30 font-semibold text-rose-700 dark:text-rose-300"><input type="checkbox" x-model="config.examConfig.showAbsentCheckbox" class="rounded"> Absent Checkbox</label>
+    </div>
+  </div>
+
+  <!-- TAB 4: Print & Document Studio -->
+  <div x-show="activeTab === 'print'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5 text-xs">
+    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+      <h2 class="text-base font-bold text-slate-900 dark:text-white">প্রিন্ট ও ডকুমেন্ট স্টুডিও (ID Card, Receipt, Letterhead)</h2>
+      <button type="button" @click="saveDocuments()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">রিসিট সেটিংস সংরক্ষণ</button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <a href="/admin/documents?tab=id-cards" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition space-y-1">
+        <div class="font-bold text-slate-900 dark:text-white">🪪 ID Card Studio (4 Templates)</div>
+        <div class="text-slate-500">Curved Crest, Dual-Sided Wave, Corporate Stripe, Bold QR</div>
+      </a>
+      <a href="/admin/documents?tab=receipts" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition space-y-1">
+        <div class="font-bold text-slate-900 dark:text-white">🧾 Money Receipt Settings</div>
+        <div class="text-slate-500">Thermal 80mm / 58mm / Half-A4 + QR Verification</div>
+      </a>
+      <a href="/admin/notices/letterhead" class="p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-indigo-500 transition space-y-1">
+        <div class="font-bold text-slate-900 dark:text-white">📜 Official Notice Letterhead</div>
+        <div class="text-slate-500">Header Style, Watermark, Memo Sequence &amp; Footer</div>
+      </a>
+    </div>
+  </div>
+
+  <!-- TAB 5: Messaging & Automation -->
+  <div x-show="activeTab === 'messaging'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-xs">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">মেসেজিং ও ওয়েবহুক অটোমেশন (WhatsApp, n8n, SMS)</h2>
+    <p class="text-slate-500">WhatsApp Cloud API, n8n Webhook URL এবং Bulk SMS কনফিগার ও লাইভ টেস্ট করুন।</p>
+    <a href="/settings/communication" class="inline-flex px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+      Communication &amp; Webhook Tester খুলুন →
+    </a>
+  </div>
+
+  <!-- TAB 6: Role & Staff Permissions Matrix -->
+  <div x-show="activeTab === 'rbac'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-xs">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">স্টাফ-ফার্স্ট অ্যাক্সেস কন্ট্রোল ও রোল পারমিশন ম্যাট্রিক্স</h2>
+    <p class="text-slate-500">প্রতিটি ইন্টারনাল সফটওয়্যার ইউজার HR Staff Directory থেকে পরিচালিত হয় এবং রোলভিত্তিক পারমিশন কাস্টমাইজ করা যায়।</p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/admin/hr/staff" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+        👥 HR Staff Directory &amp; Login Access →
+      </a>
+      <a href="/settings/permissions" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">
+        🔐 Role Permission Matrix →
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    function registerControlCenter() {
+      if (!window.Alpine || typeof window.Alpine.data !== 'function') return;
+      const init = JSON.parse(document.getElementById('control-center-init-json').textContent || '{}');
+      window.Alpine.data('tenantControlCenter', () => ({
+        activeTab: 'general',
+        config: init.config || { terminology: {}, modules: {}, examConfig: {} },
+        receiptSettings: init.receiptSettings || {},
+        toastMsg: '',
+        toastType: 'success',
+        moduleDefinitions: [
+          { key: 'enableAttendanceBiometric', labelBn: 'Biometric / RFID Attendance', desc: 'ডিভাইস ওয়েবহুক ও স্মার্ট হাজিরা' },
+          { key: 'enableHifzTracker', labelBn: 'Hifz Sabaq/Sabqi/Manzil', desc: 'হিফজ ও কুরআন ট্র্যাকার' },
+          { key: 'enableOnlinePayments', labelBn: 'Online Payments (bKash/Nagad)', desc: 'অনলাইন ফি চেকআউট গেটওয়ে' },
+          { key: 'enableWhatsappN8n', labelBn: 'WhatsApp & n8n Automation', desc: 'স্বয়ংক্রিয় হোয়াটসঅ্যাপ ও ওয়েবহুক' },
+          { key: 'enableSmsGateway', labelBn: 'Bangladeshi Bulk SMS', desc: 'এসএমএস গেটওয়ে ব্রডকাস্ট' },
+          { key: 'enableMiniLms', labelBn: 'Mini LMS & Live Classes', desc: 'লাইভ ক্লাস ও লেকচার নোট' },
+          { key: 'enableAiQuestionGen', labelBn: 'AI Question Generator', desc: 'AI সৃজনশীল প্রশ্ন ও লেসন প্ল্যান' },
+          { key: 'enableOtpGatePass', labelBn: 'Digital OTP Gate Pass', desc: 'অভিভাবক ভেরিফায়েড গেট পাস' },
+          { key: 'enablePublicWebsite', labelBn: 'Public Institute Website', desc: 'সাবডোমেইন ওয়েবসাইট ও অনলাইন ভর্তি' },
+        ],
+        async _post(url, body) {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(body),
+          });
+          const data = await res.json();
+          this.toastType = data.success ? 'success' : 'error';
+          this.toastMsg = data.message || (data.success ? 'Saved' : 'Error');
+          if (data.config) this.config = data.config;
+        },
+        saveGeneral() {
+          return this._post('/admin/settings/general', {
+            defaultLanguage: this.config.defaultLanguage,
+            defaultTheme: this.config.defaultTheme,
+            primaryColor: this.config.primaryColor,
+            secondaryColor: this.config.secondaryColor,
+            terminology: this.config.terminology,
+          });
+        },
+        saveModules() {
+          return this._post('/admin/settings/modules', this.config.modules);
+        },
+        saveExamConfig() {
+          return this._post('/admin/settings/exam', this.config.examConfig);
+        },
+        saveDocuments() {
+          return this._post('/admin/settings/documents', this.receiptSettings);
+        },
+      }));
+    }
+
+    if (window.Alpine && typeof window.Alpine.data === 'function') {
+      registerControlCenter();
+    } else {
+      document.addEventListener('alpine:init', registerControlCenter);
+    }
+  })();
+</script>

@@ -6,11 +6,253 @@
 
 const examService = require('../services/exam.service');
 const academicService = require('../services/academic.service');
+const academicRepository = require('../repositories/academic.repository');
+const gradingService = require('../services/gradingService');
 const documentSettingsRepository = require('../repositories/documentSettings.repository');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
+function wantsJson(req) {
+  if (req.query.format === 'json' || req.xhr) return true;
+  const accept = req.headers.accept || '';
+  return accept.includes('application/json') && !accept.includes('text/html');
+}
+
 class ExamController {
+  // =========================================================================
+  // 0. ACADEMIC YEAR & EXAM SESSION / TERM MANAGER (STEP 36)
+  // =========================================================================
+
+  async sessionsPage(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const includeArchived = req.query.includeArchived === 'true';
+      const [academicSessions, classes] = await Promise.all([
+        examService.getAcademicSessions(tenant),
+        academicService.getClasses(tenant.id, tenant.instituteType),
+      ]);
+      const activeSessionId = req.query.academicSessionId || academicSessions.find((s) => s.isCurrent)?.id || academicSessions[0]?.id;
+      const examTerms = await examService.getExams(tenant, {
+        academicSessionId: activeSessionId,
+        includeArchived,
+      });
+
+      if (wantsJson(req)) {
+        return res.json({ success: true, academicSessions, activeSessionId, examTerms, classes });
+      }
+
+      return res.render('examinations/sessions', {
+        layout: 'layouts/main',
+        title: `শিক্ষাবর্ষ ও পরীক্ষার সেশন ম্যানেজার - ${tenant.nameBn || tenant.name}`,
+        activeMenu: 'exam-sessions',
+        tenant,
+        academicSessions,
+        activeSessionId,
+        examTerms,
+        classes,
+        includeArchived,
+        toBanglaNumber,
+        formatDate,
+      });
+    } catch (error) {
+      logger.error('Error loading exam sessions:', error);
+      next(error);
+    }
+  }
+
+  async createAcademicSession(req, res, next) {
+    try {
+      const session = await examService.createAcademicSession(req.tenant, req.body);
+      if (wantsJson(req)) return res.status(201).json({ success: true, session });
+      return res.redirect('/admin/exams/sessions');
+    } catch (error) {
+      if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
+      next(error);
+    }
+  }
+
+  async setCurrentAcademicSession(req, res, next) {
+    try {
+      const session = await examService.setCurrentAcademicSession(req.tenant, req.params.id);
+      if (wantsJson(req)) return res.json({ success: true, session });
+      return res.redirect('/admin/exams/sessions');
+    } catch (error) {
+      if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
+      next(error);
+    }
+  }
+
+  async loadStandardPresets(req, res, next) {
+    try {
+      const created = await examService.loadStandardPresets(req.tenant, req.body?.academicSessionId || null);
+      if (wantsJson(req)) return res.json({ success: true, createdCount: created.length, created });
+      if (req.session) {
+        req.session.flash = {
+          type: 'success',
+          message: `${created.length} টি স্ট্যান্ডার্ড পরীক্ষার সেশন যুক্ত করা হয়েছে।`,
+        };
+      }
+      return res.redirect('/admin/exams/sessions');
+    } catch (error) {
+      if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
+      next(error);
+    }
+  }
+
+  async reorderExamTerms(req, res, next) {
+    try {
+      const orderedIds = Array.isArray(req.body?.orderedIds) ? req.body.orderedIds : [];
+      const terms = await examService.reorderExamTerms(req.tenant, orderedIds);
+      return res.json({ success: true, examTerms: terms });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async archiveExamTerm(req, res, next) {
+    try {
+      const exam = await examService.archiveExamTerm(req.tenant, req.params.id);
+      if (wantsJson(req)) return res.json({ success: true, exam });
+      return res.redirect('/admin/exams/sessions');
+    } catch (error) {
+      if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
+      next(error);
+    }
+  }
+
+  async safeDeleteExamTerm(req, res, next) {
+    try {
+      const result = await examService.safeDeleteExamTerm(req.tenant, req.params.id);
+      return res.json(result);
+    } catch (error) {
+      return res.status(error.statusCode || 400).json({
+        success: false,
+        code: error.code || 'DELETE_FAILED',
+        canArchive: error.code === 'HAS_MARKS',
+        message: error.message,
+      });
+    }
+  }
+
+  async cumulativeTabulation(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const { academicSessionId, classId, termIds } = req.query;
+      const [academicSessions, classes] = await Promise.all([
+        examService.getAcademicSessions(tenant),
+        academicService.getClasses(tenant.id, tenant.instituteType),
+      ]);
+      const activeSessionId = academicSessionId || academicSessions.find((s) => s.isCurrent)?.id || academicSessions[0]?.id;
+      const activeClassId = classId || classes[0]?.id;
+      const targetClass = classes.find((c) => c.id === activeClassId);
+      const parsedTermIds = termIds ? String(termIds).split(',').map((s) => s.trim()).filter(Boolean) : [];
+
+      const cumulative = await examService.calculateCumulativeResults(tenant, {
+        academicSessionId: activeSessionId,
+        termIds: parsedTermIds,
+        classId: activeClassId,
+      });
+
+      if (wantsJson(req)) {
+        return res.json({ success: true, academicSessions, activeSessionId, classes, targetClass, ...cumulative });
+      }
+
+      return res.render('examinations/cumulative-tabulation', {
+        layout: 'layouts/print',
+        title: `সমন্বিত বার্ষিক অগ্রগতি প্রতিবেদন (Cumulative Progress Report) - ${tenant.nameBn || tenant.name}`,
+        tenant,
+        academicSessions,
+        activeSessionId,
+        classes,
+        targetClass,
+        ...cumulative,
+        toBanglaNumber,
+      });
+    } catch (error) {
+      logger.error('Error generating cumulative tabulation:', error);
+      next(error);
+    }
+  }
+
+  async examSettingsPage(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const [config, subjects] = await Promise.all([
+        gradingService.getTenantExamConfig(tenant),
+        academicService.getSubjects(tenant.id, {}),
+      ]);
+
+      if (wantsJson(req)) {
+        return res.json({ success: true, config, subjects });
+      }
+
+      return res.render('examinations/settings', {
+        layout: 'layouts/main',
+        title: `পরীক্ষার নম্বর ও গ্রেডিং কনফিগারেশন - ${tenant.nameBn || tenant.name}`,
+        activeMenu: 'exam-settings',
+        tenant,
+        config,
+        subjects,
+      });
+    } catch (error) {
+      logger.error('Error loading exam settings:', error);
+      next(error);
+    }
+  }
+
+  async saveExamSettings(req, res, next) {
+    try {
+      const config = await gradingService.saveTenantExamConfig(req.tenant, req.body);
+      if (wantsJson(req)) {
+        return res.json({ success: true, config, message: 'পরীক্ষার নম্বর কনফিগারেশন সংরক্ষিত হয়েছে।' });
+      }
+      if (req.session) {
+        req.session.flash = { type: 'success', message: 'পরীক্ষার নম্বর কনফিগারেশন সফলভাবে সংরক্ষিত হয়েছে।' };
+      }
+      return res.redirect('/admin/exams/settings');
+    } catch (error) {
+      if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
+      next(error);
+    }
+  }
+
+  async updateSubjectComponents(req, res) {
+    try {
+      const tenantId = req.tenant.id;
+      const subject = await academicRepository.findSubjectById(tenantId, req.params.subjectId);
+      if (!subject) {
+        return res.status(404).json({ success: false, message: 'বিষয়টি খুঁজে পাওয়া যায়নি।' });
+      }
+      const b = req.body || {};
+      const toBool = (v, fb) => (v === undefined ? fb : (v === true || v === 'true' || v === 'on' || v === '1'));
+      subject.hasCq = toBool(b.hasCq, subject.hasCq);
+      subject.cqFullMarks = b.cqFullMarks !== undefined ? Number(b.cqFullMarks) : (subject.cqFullMarks ?? subject.cqMarks ?? 70);
+      subject.cqPassMarks = b.cqPassMarks !== undefined ? Number(b.cqPassMarks) : (subject.cqPassMarks ?? 23);
+      subject.cqMarks = subject.hasCq ? subject.cqFullMarks : 0;
+
+      subject.hasMcq = toBool(b.hasMcq, subject.hasMcq);
+      subject.mcqFullMarks = b.mcqFullMarks !== undefined ? Number(b.mcqFullMarks) : (subject.mcqFullMarks ?? subject.mcqMarks ?? 30);
+      subject.mcqPassMarks = b.mcqPassMarks !== undefined ? Number(b.mcqPassMarks) : (subject.mcqPassMarks ?? 10);
+      subject.mcqMarks = subject.hasMcq ? subject.mcqFullMarks : 0;
+
+      subject.hasPractical = toBool(b.hasPractical, subject.hasPractical);
+      subject.practicalFullMarks = b.practicalFullMarks !== undefined ? Number(b.practicalFullMarks) : (subject.practicalFullMarks ?? subject.practicalMarks ?? 0);
+      subject.practicalPassMarks = b.practicalPassMarks !== undefined ? Number(b.practicalPassMarks) : (subject.practicalPassMarks ?? 0);
+      subject.practicalMarks = subject.hasPractical ? subject.practicalFullMarks : 0;
+
+      subject.hasOralOrCt = toBool(b.hasOralOrCt, subject.hasOralOrCt);
+      subject.oralFullMarks = b.oralFullMarks !== undefined ? Number(b.oralFullMarks) : (subject.oralFullMarks ?? 0);
+      subject.oralPassMarks = b.oralPassMarks !== undefined ? Number(b.oralPassMarks) : (subject.oralPassMarks ?? 0);
+
+      if (b.fullMarks !== undefined) subject.fullMarks = Number(b.fullMarks);
+      if (b.passMarks !== undefined) subject.passMarks = Number(b.passMarks);
+
+      return res.json({ success: true, subject, message: 'বিষয়ের নম্বর বিভাজন সফলভাবে আপডেট হয়েছে।' });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
   /**
    * Main Examination Dashboard & Terms Manager
    */
@@ -356,6 +598,7 @@ class ExamController {
       return res.json({
         success: true,
         count: result.count,
+        marks: result.marks,
         message: `${result.count} জন শিক্ষার্থীর নম্বর সফলভাবে সংরক্ষণ করা হয়েছে।`,
       });
     } catch (error) {
@@ -366,6 +609,9 @@ class ExamController {
 
   async tabulation(req, res, next) {
     try {
+      if (req.query.mode === 'cumulative') {
+        return this.cumulativeTabulation(req, res, next);
+      }
       const tenant = req.tenant;
       const { examId, classId } = req.query;
 
@@ -382,7 +628,7 @@ class ExamController {
         classId: activeClassId,
       });
 
-      if (req.xhr || req.headers.accept?.includes('application/json')) {
+      if (wantsJson(req)) {
         return res.json({ success: true, exams, classes, ...tabulationData });
       }
 

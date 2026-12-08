@@ -14,14 +14,14 @@ const logger = require('../utils/logger');
 
 // Seed fee heads
 const SEED_FEE_HEADS = [
-  { id: 'fh-01', code: 'FEE-ADM', name: 'Admission & Registration Fee', nameBn: 'ভর্তি ও রেজিস্ট্রেশন ফি', periodicity: 'ONE_TIME', isMandatory: true },
-  { id: 'fh-02', code: 'FEE-TUI', name: 'Monthly Tuition Fee', nameBn: 'মাসিক বেতন', periodicity: 'MONTHLY', isMandatory: true },
-  { id: 'fh-03', code: 'FEE-SES', name: 'Session Fee & Annual Charges', nameBn: 'সেশন ফি ও বার্ষিক চার্জ', periodicity: 'YEARLY', isMandatory: true },
-  { id: 'fh-04', code: 'FEE-EXM', name: 'Terminal Examination Fee', nameBn: 'সাময়িক পরীক্ষা ফি', periodicity: 'TERM_WISE', isMandatory: true },
-  { id: 'fh-05', code: 'FEE-HST', name: 'Residential Hostel Fee', nameBn: 'ছাত্রাবাস ও লজিং ফি', periodicity: 'MONTHLY', isMandatory: false },
-  { id: 'fh-06', code: 'FEE-TRN', name: 'Student Bus Transport Fee', nameBn: 'স্কুল পরিবহন ফি', periodicity: 'MONTHLY', isMandatory: false },
-  { id: 'fh-07', code: 'FEE-OTH', name: 'Other Fees & Miscellaneous', nameBn: 'অন্যান্য ফি ও বিবিধ', periodicity: 'ONE_TIME', isMandatory: false },
-  { id: 'fh-08', code: 'FEE-MSS', name: 'Qawmi Lillah Mess & Groceries', nameBn: 'লিল্লাহ ও মেস খোরাকি', periodicity: 'MONTHLY', isMandatory: false },
+  { id: 'fh-01', code: 'FEE-ADM', name: 'Admission & Registration Fee', nameBn: 'ভর্তি ও রেজিস্ট্রেশন ফি', periodicity: 'ONE_TIME', billingFrequency: 'ONE_TIME', lateFineAmount: 0, lateFineAfterDay: 10, isMandatory: true },
+  { id: 'fh-02', code: 'FEE-TUI', name: 'Monthly Tuition Fee', nameBn: 'মাসিক বেতন', periodicity: 'MONTHLY', billingFrequency: 'MONTHLY', lateFineAmount: 50, lateFineAfterDay: 10, isMandatory: true },
+  { id: 'fh-03', code: 'FEE-SES', name: 'Session Fee & Annual Charges', nameBn: 'সেশন ফি ও বার্ষিক চার্জ', periodicity: 'YEARLY', billingFrequency: 'ONE_TIME', lateFineAmount: 0, lateFineAfterDay: 10, isMandatory: true },
+  { id: 'fh-04', code: 'FEE-EXM', name: 'Terminal Examination Fee', nameBn: 'সাময়িক পরীক্ষা ফি', periodicity: 'TERM_WISE', billingFrequency: 'PER_EXAM', lateFineAmount: 0, lateFineAfterDay: 10, isMandatory: true },
+  { id: 'fh-05', code: 'FEE-HST', name: 'Residential Hostel Fee', nameBn: 'ছাত্রাবাস ও লজিং ফি', periodicity: 'MONTHLY', billingFrequency: 'MONTHLY', lateFineAmount: 50, lateFineAfterDay: 10, isMandatory: false },
+  { id: 'fh-06', code: 'FEE-TRN', name: 'Student Bus Transport Fee', nameBn: 'স্কুল পরিবহন ফি', periodicity: 'MONTHLY', billingFrequency: 'MONTHLY', lateFineAmount: 30, lateFineAfterDay: 10, isMandatory: false },
+  { id: 'fh-07', code: 'FEE-OTH', name: 'Other Fees & Miscellaneous', nameBn: 'অন্যান্য ফি ও বিবিধ', periodicity: 'ONE_TIME', billingFrequency: 'ON_DEMAND', lateFineAmount: 0, lateFineAfterDay: 10, isMandatory: false },
+  { id: 'fh-08', code: 'FEE-MSS', name: 'Qawmi Lillah Mess & Groceries', nameBn: 'লিল্লাহ ও মেস খোরাকি', periodicity: 'MONTHLY', billingFrequency: 'MONTHLY', lateFineAmount: 0, lateFineAfterDay: 10, isMandatory: false },
 ];
 
 // Seed class fee structures (Step 23: Default fees per Class/Marhala)
@@ -589,6 +589,15 @@ class FeeRepository extends BaseRepository {
 
   async getFeeHeads(tenantId) {
     return this.memoryHeads;
+  }
+
+  async updateFeeHeadBilling(headId, data = {}) {
+    const head = this.memoryHeads.find((h) => h.id === headId);
+    if (!head) throw new Error('ফি খাতটি খুঁজে পাওয়া যায়নি।');
+    if (data.billingFrequency) head.billingFrequency = data.billingFrequency;
+    if (data.lateFineAmount !== undefined) head.lateFineAmount = Number(data.lateFineAmount) || 0;
+    if (data.lateFineAfterDay !== undefined) head.lateFineAfterDay = parseInt(data.lateFineAfterDay, 10) || 10;
+    return head;
   }
 
   /**

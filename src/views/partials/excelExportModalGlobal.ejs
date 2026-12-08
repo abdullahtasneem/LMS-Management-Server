@@ -1,0 +1,178 @@
+<!-- Global Isolated Custom Excel Export Modal (Controlled strictly by Alpine.store('excelExport')) -->
+<script>
+  (function () {
+    function initExcelExportStore() {
+      if (!window.Alpine || typeof window.Alpine.store !== 'function') return;
+      if (window.Alpine.store('excelExport')) return;
+
+      window.Alpine.store('excelExport', {
+        open: false,
+        isDownloading: false,
+        endpoint: '/admin/students/export-excel',
+        title: 'Custom Excel Export',
+        orientation: 'auto',
+        lang: 'en',
+        format: 'xlsx',
+        selectedCols: [],
+        allCols: [],
+        extraParams: {},
+
+        _readConfig(scriptId) {
+          if (!scriptId) return {};
+          try {
+            const el = document.getElementById(scriptId);
+            return el ? JSON.parse(el.textContent || '{}') : {};
+          } catch (e) {
+            return {};
+          }
+        },
+
+        launch(cfg = {}) {
+          this.endpoint = cfg.endpoint || '/admin/students/export-excel';
+          this.title = cfg.title || 'Custom Excel Export';
+          this.allCols = Array.isArray(cfg.columns) ? cfg.columns : [];
+          this.selectedCols = this.allCols.filter((c) => c.checked !== false).map((c) => c.key);
+          this.extraParams = (cfg.extraParams && typeof cfg.extraParams === 'object') ? cfg.extraParams : {};
+          this.orientation = 'auto';
+          this.lang = 'en';
+          this.format = 'xlsx';
+          this.isDownloading = false;
+
+          if (this.allCols.length > 0) {
+            this.open = true;
+          } else {
+            this.startDownload('xlsx');
+          }
+        },
+
+        launchFromScript(scriptId) {
+          this.launch(this._readConfig(scriptId));
+        },
+
+        quickDownloadFromScript(scriptId, fmt) {
+          const cfg = this._readConfig(scriptId);
+          this.endpoint = cfg.endpoint || '/admin/students/export-excel';
+          this.title = cfg.title || 'Custom Excel Export';
+          this.allCols = Array.isArray(cfg.columns) ? cfg.columns : [];
+          this.selectedCols = this.allCols.filter((c) => c.checked !== false).map((c) => c.key);
+          this.extraParams = (cfg.extraParams && typeof cfg.extraParams === 'object') ? cfg.extraParams : {};
+          this.startDownload(fmt || 'xlsx');
+        },
+
+        buildUrl(fmt) {
+          const params = new URLSearchParams();
+          params.set('format', fmt || this.format || 'xlsx');
+          params.set('orientation', this.orientation || 'auto');
+          params.set('lang', this.lang || 'en');
+          if (this.selectedCols.length > 0 && this.allCols.length > 0) {
+            params.set('columns', this.selectedCols.join(','));
+          }
+          Object.entries(this.extraParams || {}).forEach(([k, v]) => {
+            if (v !== undefined && v !== null && String(v) !== '') {
+              params.set(k, String(v));
+            }
+          });
+          return this.endpoint + '?' + params.toString();
+        },
+
+        startDownload(fmt) {
+          this.isDownloading = true;
+          try {
+            window.location.href = this.buildUrl(fmt);
+          } finally {
+            setTimeout(() => {
+              this.isDownloading = false;
+              this.open = false;
+            }, 900);
+          }
+        },
+      });
+    }
+
+    if (window.Alpine && typeof window.Alpine.store === 'function') {
+      initExcelExportStore();
+    } else {
+      document.addEventListener('alpine:init', initExcelExportStore);
+    }
+  })();
+</script>
+
+<div id="global-excel-export-modal"
+     x-data
+     x-show="$store.excelExport && $store.excelExport.open"
+     x-cloak
+     style="display: none;"
+     :style="($store.excelExport && $store.excelExport.open) ? 'display: flex;' : 'display: none;'"
+     @click.self="$store.excelExport.open = false"
+     @keydown.escape.window="if ($store.excelExport) $store.excelExport.open = false"
+     class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 text-left">
+    <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="$store.excelExport.title"></h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">কলাম নির্বাচন ও প্রিন্ট পেজ সেটআপ কাস্টমাইজ করুন</p>
+      </div>
+      <button type="button" @click="$store.excelExport.open = false"
+              class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold transition">
+        ✕
+      </button>
+    </div>
+
+    <template x-if="$store.excelExport.allCols && $store.excelExport.allCols.length > 0">
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">কলামসমূহ (Columns)</span>
+          <div class="flex gap-2 text-[11px] font-semibold">
+            <button type="button" @click="$store.excelExport.selectedCols = $store.excelExport.allCols.map(c => c.key)" class="text-indigo-600 dark:text-indigo-400 hover:underline">সব নির্বাচন</button>
+            <button type="button" @click="$store.excelExport.selectedCols = []" class="text-slate-500 hover:underline">মুছুন</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
+          <template x-for="col in $store.excelExport.allCols" :key="col.key">
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
+              <input type="checkbox" :value="col.key" x-model="$store.excelExport.selectedCols" class="rounded text-indigo-600">
+              <span x-text="col.label"></span>
+            </label>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <div class="grid grid-cols-3 gap-3">
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Orientation</label>
+        <select x-model="$store.excelExport.orientation" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
+          <option value="auto">Auto (Smart)</option>
+          <option value="landscape">Landscape</option>
+          <option value="portrait">Portrait</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Language</label>
+        <select x-model="$store.excelExport.lang" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
+          <option value="en">English</option>
+          <option value="bn">বাংলা (Bangla)</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Format</label>
+        <select x-model="$store.excelExport.format" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
+          <option value="xlsx">Excel (.xlsx)</option>
+          <option value="csv">CSV (.csv)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+      <button type="button" @click="$store.excelExport.open = false"
+              class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
+        বাতিল
+      </button>
+      <button type="button" @click="$store.excelExport.startDownload()"
+              :disabled="$store.excelExport.isDownloading"
+              class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-60">
+        <span x-text="$store.excelExport.isDownloading ? 'ডাউনলোড হচ্ছে...' : 'ডাউনলোড করুন'"></span>
+      </button>
+    </div>
+  </div>
+</div>

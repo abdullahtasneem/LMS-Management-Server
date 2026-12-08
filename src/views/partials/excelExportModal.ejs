@@ -1,6 +1,6 @@
 <%
 /**
- * Reusable Custom Excel Export Modal Component (Alpine.js)
+ * Reusable Excel Export Trigger Button (Delegates to Global Alpine.store('excelExport'))
  * Props:
  *   exportEndpoint: string (e.g. '/admin/students/export-excel')
  *   title: string
@@ -11,51 +11,24 @@ const _endpoint = typeof exportEndpoint !== 'undefined' ? exportEndpoint : '/adm
 const _title = typeof title !== 'undefined' ? title : 'Custom Excel Export';
 const _cols = Array.isArray(typeof columns !== 'undefined' ? columns : null) ? columns : [];
 const _extra = (typeof extraParams !== 'undefined' && extraParams && typeof extraParams === 'object') ? extraParams : {};
-const _modalId = typeof modalId !== 'undefined' ? modalId : 'customExcelExport';
+const _cfgId = 'excel_cfg_' + Math.random().toString(36).slice(2, 10);
 %>
 
-<div x-data="{
-       open: false,
-       dropdownOpen: false,
-       isDownloading: false,
-       orientation: 'auto',
-       lang: 'en',
-       format: 'xlsx',
-       selectedCols: <%- JSON.stringify(_cols.filter(c => c.checked !== false).map(c => c.key)) %>,
-       allCols: <%- JSON.stringify(_cols) %>,
-       extraParams: <%- JSON.stringify(_extra) %>,
-       buildUrl(fmt) {
-         const params = new URLSearchParams();
-         params.set('format', fmt || this.format || 'xlsx');
-         params.set('orientation', this.orientation);
-         params.set('lang', this.lang);
-         if (this.selectedCols.length > 0 && this.allCols.length > 0) {
-           params.set('columns', this.selectedCols.join(','));
-         }
-         Object.entries(this.extraParams || {}).forEach(([k, v]) => {
-           if (v !== undefined && v !== null && String(v) !== '') params.set(k, String(v));
-         });
-         return '<%= _endpoint %>?' + params.toString();
-       },
-       async startDownload(fmt) {
-         this.isDownloading = true;
-         try {
-           const url = this.buildUrl(fmt);
-           window.location.href = url;
-         } finally {
-           setTimeout(() => {
-             this.isDownloading = false;
-             this.open = false;
-             this.dropdownOpen = false;
-           }, 900);
-         }
-       }
-     }"
+<script type="application/json" id="<%= _cfgId %>"><%- JSON.stringify({
+  endpoint: _endpoint,
+  title: _title,
+  columns: _cols,
+  extraParams: _extra
+}).replace(/</g, '\\u003c') %></script>
+
+<div x-data="{ dropdownOpen: false }"
+     @keydown.escape.window="dropdownOpen = false"
      class="relative inline-flex items-center gap-1.5">
 
   <!-- Split Export Dropdown Button -->
   <div class="relative inline-flex rounded-xl shadow-xs">
-    <button type="button" @click="allCols.length > 0 ? (open = true) : startDownload('xlsx')"
+    <button type="button"
+            @click="$store.excelExport.launchFromScript('<%= _cfgId %>')"
             class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-l-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -67,95 +40,24 @@ const _modalId = typeof modalId !== 'undefined' ? modalId : 'customExcelExport';
       ▾
     </button>
 
-    <div x-show="dropdownOpen" x-cloak @click.away="dropdownOpen = false"
+    <div x-show="dropdownOpen" x-cloak style="display: none;" @click.away="dropdownOpen = false"
          class="absolute right-0 top-full mt-1.5 w-52 bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 z-40 py-1 text-xs">
-      <button type="button" @click="startDownload('xlsx')"
+      <button type="button" @click="dropdownOpen = false; $store.excelExport.quickDownloadFromScript('<%= _cfgId %>', 'xlsx')"
               class="w-full text-left px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between">
         <span>Quick Download (.xlsx)</span>
         <span class="font-mono text-[10px] text-emerald-600 font-bold">XLSX</span>
       </button>
-      <button type="button" @click="startDownload('csv')"
+      <button type="button" @click="dropdownOpen = false; $store.excelExport.quickDownloadFromScript('<%= _cfgId %>', 'csv')"
               class="w-full text-left px-3.5 py-2 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between">
         <span>Export CSV (UTF-8)</span>
         <span class="font-mono text-[10px] text-indigo-600 font-bold">CSV</span>
       </button>
       <% if (_cols.length > 0) { %>
-        <button type="button" @click="dropdownOpen = false; open = true"
+        <button type="button" @click="dropdownOpen = false; $store.excelExport.launchFromScript('<%= _cfgId %>')"
                 class="w-full text-left px-3.5 py-2 text-indigo-600 dark:text-indigo-400 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold border-t border-slate-100 dark:border-slate-800">
-          Custom Columns & Page Setup...
+          Custom Columns &amp; Page Setup...
         </button>
       <% } %>
     </div>
   </div>
-
-  <!-- Custom Excel Export Modal -->
-  <div x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
-    <div @click.away="open = false"
-         class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 text-left">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <div>
-          <h3 class="text-base font-bold text-slate-900 dark:text-white"><%= _title %></h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">কলাম নির্বাচন ও প্রিন্ট পেজ সেটআপ কাস্টমাইজ করুন</p>
-        </div>
-        <button type="button" @click="open = false" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-sm font-bold">✕</button>
-      </div>
-
-      <% if (_cols.length > 0) { %>
-        <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">কলামসমূহ (Columns)</span>
-            <div class="flex gap-2 text-[11px] font-semibold">
-              <button type="button" @click="selectedCols = allCols.map(c => c.key)" class="text-indigo-600 dark:text-indigo-400 hover:underline">সব নির্বাচন</button>
-              <button type="button" @click="selectedCols = []" class="text-slate-500 hover:underline">মুছুন</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
-            <template x-for="col in allCols" :key="col.key">
-              <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-700 dark:text-slate-200 cursor-pointer">
-                <input type="checkbox" :value="col.key" x-model="selectedCols" class="rounded text-indigo-600">
-                <span x-text="col.label"></span>
-              </label>
-            </template>
-          </div>
-        </div>
-      <% } %>
-
-      <div class="grid grid-cols-3 gap-3">
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Orientation</label>
-          <select x-model="orientation" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
-            <option value="auto">Auto (Smart)</option>
-            <option value="landscape">Landscape</option>
-            <option value="portrait">Portrait</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Language</label>
-          <select x-model="lang" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
-            <option value="en">English</option>
-            <option value="bn">বাংলা (Bangla)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Format</label>
-          <select x-model="format" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
-            <option value="xlsx">Excel (.xlsx)</option>
-            <option value="csv">CSV (.csv)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
-        <button type="button" @click="open = false"
-                class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
-          বাতিল
-        </button>
-        <button type="button" @click="startDownload(format)" :disabled="isDownloading"
-                class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-xs font-bold shadow-sm transition">
-          <span x-text="isDownloading ? 'ডাউনলোড হচ্ছে...' : 'Download Print-Ready Excel (.xlsx)'"></span>
-        </button>
-      </div>
-    </div>
-  </div>
-
 </div>

@@ -5,11 +5,153 @@
  */
 
 const feeService = require('../services/fee.service');
+const feeLedgerService = require('../services/feeLedger.service');
+const studentRepository = require('../repositories/student.repository');
 const academicService = require('../services/academic.service');
 const { formatCurrency, formatDate, toBanglaNumber } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
 class FeeController {
+  // =========================================================================
+  // SMART POS COLLECTION & MONTH-WISE AUTO-DUE LEDGER (STEP 37)
+  // =========================================================================
+
+  async collectFeePage(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const [{ students }, recentTransactions] = await Promise.all([
+        studentRepository.findStudents(tenant.id, { limit: 100, page: 1 }),
+        feeLedgerService.listRecentTransactions(tenant.id),
+      ]);
+
+      const initialStudentId = req.query.studentId || '';
+      const initialProfile = initialStudentId
+        ? await feeLedgerService.getStudentPosProfile(tenant, initialStudentId)
+        : null;
+
+      return res.render('accounts/fees/collect-pos', {
+        layout: 'layouts/main',
+        title: `স্মার্ট ফি কালেকশন POS - ${tenant.nameBn || tenant.name}`,
+        activeMenu: 'accounts-collect-fee',
+        tenant,
+        students: students || [],
+        recentTransactions,
+        initialProfile,
+        userRole: req.user?.role || 'CASHIER',
+      });
+    } catch (error) {
+      logger.error('Error loading Smart POS page:', error);
+      next(error);
+    }
+  }
+
+  async searchStudentsJson(req, res) {
+    try {
+      const tenant = req.tenant;
+      const q = String(req.query.q || '').trim().toLowerCase();
+      const { students } = await studentRepository.findStudents(tenant.id, { limit: 500, page: 1 });
+      const filtered = (students || [])
+        .filter((s) => {
+          if (!q) return true;
+          const enr = s.enrollments?.[0] || {};
+          const g = s.guardians?.[0] || {};
+          const hay = [
+            s.studentIdCode,
+            s.user?.fullName,
+            s.user?.fullNameBn,
+            enr.className,
+            enr.classNameBn,
+            String(enr.rollNumber || ''),
+            g.fatherPhone,
+            g.phone,
+            s.emergencyPhone,
+          ]
+            .filter(Boolean)
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(q);
+        })
+        .slice(0, 20)
+        .map((s) => {
+          const enr = s.enrollments?.[0] || {};
+          const g = s.guardians?.[0] || {};
+          return {
+            id: s.id,
+            studentIdCode: s.studentIdCode,
+            fullName: s.user?.fullName || s.fullName,
+            fullNameBn: s.user?.fullNameBn || s.fullNameBn,
+            className: enr.academicClass?.nameBn || enr.classNameBn || enr.className || '',
+            rollNumber: enr.rollNumber || '',
+            phone: g.fatherPhone || g.phone || s.emergencyPhone || '',
+          };
+        });
+      return res.json({ success: true, students: filtered });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async studentLedgerJson(req, res) {
+    try {
+      const tenant = req.tenant;
+      const year = parseInt(req.query.year, 10) || new Date().getFullYear();
+      const profile = await feeLedgerService.getStudentPosProfile(tenant, req.params.studentId, { year });
+      if (!profile) {
+        return res.status(404).json({ success: false, message: 'শিক্ষার্থী পাওয়া যায়নি।' });
+      }
+      return res.json({ success: true, ...profile });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async collectPosPayment(req, res) {
+    try {
+      const result = await feeLedgerService.collectPosPayment(req.tenant, req.user, req.body);
+      return res.status(201).json({
+        success: true,
+        message: `ফি সফলভাবে আদায় হয়েছে! রসিদ নং: ${result.transaction.receiptNumber}`,
+        ...result,
+      });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async syncMissingMonthlyDues(req, res) {
+    try {
+      const year = parseInt(req.body?.year, 10) || new Date().getFullYear();
+      const result = await feeLedgerService.syncAllMissingMonthlyDues(req.tenant, { year });
+      return res.json({
+        success: true,
+        message: `${result.studentsProcessed} জন শিক্ষার্থীর জন্য ${result.createdCount} টি বকেয়া লেজার এন্ট্রি সমন্বয় করা হয়েছে।`,
+        ...result,
+      });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
+  async voidPosTransaction(req, res) {
+    try {
+      if (!['INSTITUTE_ADMIN', 'SUPER_ADMIN'].includes(req.user?.role)) {
+        return res.status(403).json({
+          success: false,
+          message: 'শুধুমাত্র Institute Admin রসিদ বাতিল (Void) করতে পারবেন।',
+        });
+      }
+      const tx = await feeLedgerService.voidTransaction(
+        req.tenant.id,
+        req.params.id,
+        req.user,
+        req.body?.reason || 'Voided by Institute Admin'
+      );
+      return res.json({ success: true, transaction: tx, message: `রসিদ (${tx.receiptNumber}) বাতিল করা হয়েছে।` });
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+  }
+
   async index(req, res, next) {
     try {
       const tenant = req.tenant;
@@ -38,17 +180,35 @@ class FeeController {
   async create(req, res, next) {
     try {
       const tenant = req.tenant;
-      const [academicData, feeHeads] = await Promise.all([
+      const [academicData, feeHeads, classFees, studentResult] = await Promise.all([
         academicService.getDashboardData(tenant.id, tenant.instituteType),
         feeService.getFeeHeads(tenant.id),
+        feeService.getClassFeeStructures(tenant.id),
+        studentRepository.findStudents(tenant.id, { limit: 500, page: 1 }),
       ]);
 
       const studentIdCode = req.query.studentIdCode || '';
+      const students = (studentResult?.students || []).map((s) => {
+        const enr = s.enrollments?.[0] || {};
+        return {
+          id: s.id,
+          studentIdCode: s.studentIdCode,
+          fullName: s.user?.fullName || s.fullName || '',
+          fullNameBn: s.user?.fullNameBn || s.fullNameBn || s.user?.fullName || '',
+          classId: enr.classId || s.classId || '',
+          className: enr.academicClass?.nameBn || enr.classNameBn || enr.className || '',
+          rollNumber: enr.rollNumber || '',
+        };
+      });
+
       res.render('accounts/invoices/create', {
         layout: 'layouts/main',
-        title: `নতুন ফি ইনভয়েস তৈরি - ${tenant.name}`,
+        title: `নতুন ফি ইনভয়েস ও রিসিট তৈরি - ${tenant.name}`,
+        tenant,
         classes: academicData.classes || [],
-        feeHeads,
+        feeHeads: feeHeads || [],
+        classFees: classFees || [],
+        students,
         studentIdCode,
       });
     } catch (error) {
@@ -60,21 +220,48 @@ class FeeController {
   async store(req, res, next) {
     try {
       const tenant = req.tenant;
-      const invoiceData = req.body;
+      const invoiceData = { ...req.body };
+      const payAndPrint = invoiceData.actionType === 'PAY_AND_PRINT' || invoiceData.receivePaymentNow === 'true';
+
+      if (payAndPrint) {
+        const itemsArr = Array.isArray(invoiceData.items) ? invoiceData.items : [];
+        const subtotal = itemsArr.reduce((s, it) => s + (Number(it.amount) || 0), 0);
+        const waiver = Number(invoiceData.waiverAmount || 0);
+        const netTotal = Math.max(0, subtotal - waiver);
+        invoiceData.status = 'PAID';
+        invoiceData.paidAmount = netTotal;
+        invoiceData.totalAmount = netTotal;
+        invoiceData.paidAt = new Date();
+      }
 
       const invoice = await feeService.createInvoice(tenant, invoiceData);
+      if (payAndPrint) {
+        invoice.status = 'PAID';
+        invoice.paidAmount = invoice.totalAmount;
+        invoice.paidAt = new Date();
+        invoice.paymentMethod = invoiceData.paymentMethod || 'CASH';
+      }
 
-      if (req.xhr || req.headers.accept?.includes('application/json')) {
-        return res.status(201).json({ success: true, invoice });
+      if (req.xhr || (req.headers.accept?.includes('application/json') && !req.headers.accept?.includes('text/html'))) {
+        return res.status(201).json({
+          success: true,
+          invoice,
+          printUrl: payAndPrint ? `/admin/accounts/receipts/${invoice.id}/print` : null,
+        });
       }
 
       req.session = req.session || {};
       req.session.flash = {
         type: 'success',
-        message: `ইনভয়েস সফলভাবে তৈরি হয়েছে! নম্বর: ${invoice.invoiceNumber}`,
+        message: payAndPrint
+          ? `পেমেন্ট গৃহীত হয়েছে ও রিসিট প্রস্তুত! নম্বর: ${invoice.invoiceNumber}`
+          : `ইনভয়েস সফলভাবে তৈরি হয়েছে! নম্বর: ${invoice.invoiceNumber}`,
       };
 
-      res.redirect(`/accounts/invoices/${invoice.id}`);
+      if (payAndPrint) {
+        return res.redirect(`/admin/accounts/receipts/${invoice.id}/print`);
+      }
+      return res.redirect(`/accounts/invoices/${invoice.id}`);
     } catch (error) {
       logger.error('Error creating invoice:', error);
       if (req.xhr || req.headers.accept?.includes('application/json')) {
