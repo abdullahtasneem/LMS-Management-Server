@@ -69,12 +69,7 @@ class SuperAdminController {
         currentUser: req.user || null,
       };
 
-      res.render('superadmin/index', viewData, (err, html) => {
-        if (err) {
-          return res.render('super-admin/index', viewData);
-        }
-        res.send(html);
-      });
+      res.render('superadmin/index', viewData);
     } catch (err) {
       logger.error('Error in SuperAdminController.index:', err);
       next(err);
@@ -416,13 +411,7 @@ class SuperAdminController {
         currentUser: req.user || null,
       };
 
-      // Support both superadmin/revenue and super-admin/revenue view templates
-      res.render('superadmin/revenue', viewData, (err, html) => {
-        if (err) {
-          return res.render('super-admin/revenue', viewData);
-        }
-        res.send(html);
-      });
+      res.render('superadmin/revenue', viewData);
     } catch (err) {
       logger.error('Error getting revenue stats:', err);
       next(err);
@@ -552,12 +541,7 @@ class SuperAdminController {
         currentUser: req.user || null,
       };
 
-      res.render('superadmin/index', viewData, (err, html) => {
-        if (err) {
-          return res.render('super-admin/index', viewData);
-        }
-        res.send(html);
-      });
+      res.render('superadmin/index', viewData);
     } catch (err) {
       logger.error('Error in SuperAdminController.getTenantsPaginated:', err);
       next(err);

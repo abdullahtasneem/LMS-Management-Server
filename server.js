@@ -20,7 +20,7 @@ const { renderAvatar, hasCustomPhoto } = require('./src/utils/avatarHelper');
 const logger = require('./src/utils/logger');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 5000;
 
 // 1. Core Parsers & Security
 const allowedOrigins = process.env.CORS_ORIGIN

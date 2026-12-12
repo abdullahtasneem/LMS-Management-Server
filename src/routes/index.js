@@ -136,11 +136,14 @@ router.use('/admin/excel', excelRoutes);
 router.use('/excel', excelRoutes);
 router.use('/admin/notices', noticeRoutes);
 router.use('/notices', noticeRoutes);
-router.use('/settings/communication', communicationRoutes);
-router.use('/communication', communicationRoutes);
-
 // 8. Value-Added Premium Features (Step 6, 17, 31 Unified Documents)
-router.use('/ai-generator', requireModuleToggle('enableAiQuestionGen', 'AI Question Generator'), aiGeneratorRoutes);
+const featureOnHold = (name) => (req, res) => res.status(503).json({
+  success: false,
+  message: `${name} is currently on hold.`,
+});
+router.use('/settings/communication', featureOnHold('SMS & Communication System'));
+router.use('/communication', featureOnHold('SMS & Communication System'));
+router.use('/ai-generator', featureOnHold('AI Lesson / Question Generator'));
 router.use('/lms', requireModuleToggle('enableMiniLms', 'Mini LMS'), lmsRoutes);
 router.use('/gatepass', requireModuleToggle('enableOtpGatePass', 'OTP Gate Pass'), gatepassRoutes);
 router.use('/settings/cms', cmsAdminRoutes);

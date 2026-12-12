@@ -5,7 +5,7 @@
  */
 
 const payrollRepository = require('../repositories/payroll.repository');
-const { generateQRCodeDataURI } = require('../utils/qrGenerator');
+const { generateQRCodeDataURI } = require('./qrService');
 const logger = require('../utils/logger');
 
 class PayrollService {

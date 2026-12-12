@@ -292,6 +292,55 @@ class GradingService {
       ...g,
     };
   }
+  getGradeScale(instituteType = 'SCHOOL', customScale = null) {
+    if (Array.isArray(customScale) && customScale.length > 0) {
+      return customScale;
+    }
+    if (instituteType === 'QAWMI_MADRASA' || instituteType === 'ALIA_MADRASA') {
+      return [
+        { min: 80, grade: 'Mumtaz', gradeBn: 'মুমতাজ', gpa: 5.0 },
+        { min: 65, grade: 'Jayyid Jiddan', gradeBn: 'জায়্যিদ জিদ্দান', gpa: 4.0 },
+        { min: 50, grade: 'Jayyid', gradeBn: 'জায়্যিদ', gpa: 3.0 },
+        { min: 33, grade: 'Maqbul', gradeBn: 'মাকবুল', gpa: 2.0 },
+        { min: 0, grade: 'Rasib', gradeBn: 'রাসিব', gpa: 0.0 },
+      ];
+    }
+    if (instituteType === 'UNIVERSITY') {
+      return [
+        { min: 80, grade: 'A+', gradeBn: 'এ+', gpa: 4.0 },
+        { min: 75, grade: 'A', gradeBn: 'এ', gpa: 3.75 },
+        { min: 70, grade: 'A-', gradeBn: 'এ-', gpa: 3.5 },
+        { min: 65, grade: 'B+', gradeBn: 'বি+', gpa: 3.25 },
+        { min: 60, grade: 'B', gradeBn: 'বি', gpa: 3.0 },
+        { min: 55, grade: 'B-', gradeBn: 'বি-', gpa: 2.75 },
+        { min: 50, grade: 'C+', gradeBn: 'সি+', gpa: 2.5 },
+        { min: 45, grade: 'C', gradeBn: 'সি', gpa: 2.25 },
+        { min: 40, grade: 'D', gradeBn: 'ডি', gpa: 2.0 },
+        { min: 0, grade: 'F', gradeBn: 'এফ', gpa: 0.0 },
+      ];
+    }
+    // Default: SCHOOL, KINDERGARTEN_HIGH_SCHOOL, COLLEGE
+    return [
+      { min: 80, grade: 'A+', gradeBn: 'এ+', gpa: 5.0 },
+      { min: 70, grade: 'A', gradeBn: 'এ', gpa: 4.0 },
+      { min: 60, grade: 'A-', gradeBn: 'এ-', gpa: 3.5 },
+      { min: 50, grade: 'B', gradeBn: 'বি', gpa: 3.0 },
+      { min: 40, grade: 'C', gradeBn: 'সি', gpa: 2.0 },
+      { min: 33, grade: 'D', gradeBn: 'ডি', gpa: 1.0 },
+      { min: 0, grade: 'F', gradeBn: 'এফ', gpa: 0.0 },
+    ];
+  }
+
+  calculateGradeFromPercentage(pct, instituteType = 'SCHOOL', customScale = null) {
+    const scale = this.getGradeScale(instituteType, customScale);
+    for (const band of scale) {
+      if (pct >= band.min) {
+        return { grade: band.grade, gpa: band.gpa, gradeBn: band.gradeBn };
+      }
+    }
+    const last = scale[scale.length - 1] || { grade: 'F', gpa: 0.0, gradeBn: 'এফ' };
+    return { grade: last.grade, gpa: last.gpa, gradeBn: last.gradeBn };
+  }
 }
 
 module.exports = new GradingService();

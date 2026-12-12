@@ -16,7 +16,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
     "seed": "node prisma/seed.js",
-    "test": "node verify-step28-hr.js"
+    "test": "node tests/verify/verify-step28-hr.js"
   },
   "keywords": [
     "saas",

@@ -6,6 +6,7 @@ const gatePassService = require('../services/gatepass.service');
 const gatePassRepository = require('../repositories/gatepass.repository');
 const studentRepository = require('../repositories/student.repository');
 const { extractRecipientDetails } = require('../utils/phoneFormatter');
+const QRCode = require('qrcode');
 const logger = require('../utils/logger');
 
 class GatePassController {
@@ -169,10 +170,18 @@ class GatePassController {
         return res.redirect('/gatepass');
       }
 
+      const verifyUrl = `${req.protocol}://${req.get('host')}/verify/gatepass/${pass.id}`;
+      const qrCodeDataURI = await QRCode.toDataURL(verifyUrl, {
+        width: 160,
+        margin: 1,
+        errorCorrectionLevel: 'M',
+      });
+
       res.render('gatepass/slip', {
         layout: false,
         pass,
         tenant: req.tenant,
+        qrCodeDataURI,
       });
     } catch (err) {
       logger.error(`Error in GatePassController.slip: ${err.message}`);
