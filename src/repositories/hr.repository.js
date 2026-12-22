@@ -1079,6 +1079,14 @@ class HrRepository extends BaseRepository {
     const endDate = new Date(leaveData.endDate || leaveData.startDate);
     const timeDiff = Math.abs(endDate.getTime() - startDate.getTime());
     const totalDays = Math.max(1, Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1);
+    const requestedHours = leaveData.hours ? Number(leaveData.hours) : totalDays * 8;
+    const maxDirectGrantHours = leaveData.maxDirectGrantHours !== undefined
+      ? Number(leaveData.maxDirectGrantHours)
+      : 6;
+    const maxDirectGrantDays = Number(leaveData.maxDirectGrantDays ?? 1);
+    const withinDirectLimit = requestedHours <= maxDirectGrantHours && totalDays <= maxDirectGrantDays;
+    const canAutoApprove = Boolean(leaveData.autoApprove) && (withinDirectLimit || Boolean(leaveData.isSeniorApprover));
+    const approvalTier = withinDirectLimit ? 'TIER_1_DIRECT' : 'TIER_2_APPROVER';
 
     const newLeave = {
       id: `lv-${Date.now().toString().slice(-6)}`,
@@ -1088,12 +1096,18 @@ class HrRepository extends BaseRepository {
       startDate,
       endDate,
       totalDays,
+      requestedHours,
+      maxDirectGrantHours,
+      maxDirectGrantDays,
+      approvalTier,
+      approverUserId: withinDirectLimit ? null : (leaveData.approverUserId || null),
+      designatedApproverRole: withinDirectLimit ? null : (leaveData.designatedApproverRole || 'INSTITUTE_ADMIN'),
       reason: leaveData.reason || 'জরুরি ব্যক্তিগত ছুটি',
-      status: leaveData.autoApprove ? 'APPROVED' : 'PENDING',
+      status: canAutoApprove ? 'APPROVED' : (withinDirectLimit ? 'PENDING' : 'PENDING_APPROVAL'),
       appliedAt: new Date(),
-      approvedBy: leaveData.autoApprove ? (leaveData.approvedBy || 'Admin') : null,
-      approvedAt: leaveData.autoApprove ? new Date() : null,
-      adminRemarks: leaveData.adminRemarks || null,
+      approvedBy: canAutoApprove ? (leaveData.approvedBy || 'Direct Teacher/Staff Grant') : null,
+      approvedAt: canAutoApprove ? new Date() : null,
+      adminRemarks: leaveData.adminRemarks || (!withinDirectLimit ? `অতিরিক্ত ছুটি (${requestedHours} ঘন্টা > ${maxDirectGrantHours} ঘন্টা) — অনুমোদকের নিকট প্রেরিত` : null),
     };
 
     this.memoryLeaves.unshift(newLeave);

@@ -2,11 +2,40 @@ const express = require('express');
 const router = express.Router();
 const attendanceController = require('../controllers/attendance.controller');
 const excelController = require('../controllers/excel.controller');
+const shiftAdminController = require('../controllers/shiftAdmin.controller');
 const { checkPermission } = require('../middlewares/permission.middleware');
 
-router.get('/export-excel', checkPermission('attendance.view'), (req, res, next) => excelController.exportAttendance(req, res, next));
+const canView = checkPermission('attendance.view');
+const canManage = checkPermission('attendance.mark');
+
+router.get('/export-excel', canView, (req, res, next) => excelController.exportAttendance(req, res, next));
 router.get('/', (req, res, next) => attendanceController.index(req, res, next));
 router.post('/', (req, res, next) => attendanceController.save(req, res, next));
 router.get('/overview', (req, res, next) => attendanceController.overview(req, res, next));
+
+// ── Dynamic Shift Engine (/admin/attendance/shifts) ──────────────────────────
+router.get('/shifts', canView, (req, res, next) => shiftAdminController.shiftsPage(req, res, next));
+router.post('/shifts', canManage, (req, res, next) => shiftAdminController.createShift(req, res, next));
+router.post('/shifts/:id/update', canManage, (req, res, next) => shiftAdminController.updateShift(req, res, next));
+router.put('/shifts/:id', canManage, (req, res, next) => shiftAdminController.updateShift(req, res, next));
+router.post('/shifts/:id/delete', canManage, (req, res, next) => shiftAdminController.deleteShift(req, res, next));
+router.delete('/shifts/:id', canManage, (req, res, next) => shiftAdminController.deleteShift(req, res, next));
+
+// ── Shift Assignments ────────────────────────────────────────────────────────
+router.post('/shift-assignments', canManage, (req, res, next) => shiftAdminController.createAssignment(req, res, next));
+router.post('/shift-assignments/:id/delete', canManage, (req, res, next) => shiftAdminController.deleteAssignment(req, res, next));
+router.delete('/shift-assignments/:id', canManage, (req, res, next) => shiftAdminController.deleteAssignment(req, res, next));
+
+// ── Biometric Device Registry (/admin/attendance/devices) ───────────────────
+router.get('/devices', canView, (req, res, next) => shiftAdminController.devicesPage(req, res, next));
+router.post('/devices', canManage, (req, res, next) => shiftAdminController.createDevice(req, res, next));
+router.post('/devices/:id/update', canManage, (req, res, next) => shiftAdminController.updateDevice(req, res, next));
+router.put('/devices/:id', canManage, (req, res, next) => shiftAdminController.updateDevice(req, res, next));
+router.post('/devices/:id/delete', canManage, (req, res, next) => shiftAdminController.deleteDevice(req, res, next));
+router.delete('/devices/:id', canManage, (req, res, next) => shiftAdminController.deleteDevice(req, res, next));
+router.post('/devices/:id/toggle', canManage, (req, res, next) => shiftAdminController.toggleDevice(req, res, next));
+router.post('/devices/:id/regenerate-secret', canManage, (req, res, next) => shiftAdminController.regenerateSecret(req, res, next));
+router.post('/devices/simulate-punch', canManage, (req, res, next) => shiftAdminController.simulatePunch(req, res, next));
+router.get('/devices/recent-logs', canView, (req, res, next) => shiftAdminController.recentLogs(req, res, next));
 
 module.exports = router;

@@ -102,6 +102,104 @@
         <input type="text" x-model="config.oralLabelBn" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
       </div>
     </div>
+
+    <!-- Dual Grading System (GPA_LETTER vs MADRASA_DIVISION) -->
+    <div class="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 dark:text-white">গ্রেডিং পদ্ধতি (Dual Grading System)</h3>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">স্ট্যান্ডার্ড GPA / লেটার গ্রেড অথবা মাদরাসা তাকদীর (মুমতাজ, জায়্যিদ জিদ্দান, জায়্যিদ, মাকবুল, রাসিব) নির্বাচন করুন।</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" @click="loadGradingPreset('GPA_LETTER')" class="px-3 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-100">
+            GPA প্রিসেট লোড
+          </button>
+          <button type="button" @click="loadGradingPreset('MADRASA_DIVISION')" class="px-3 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold hover:bg-emerald-100">
+            মাদরাসা তাকদীর প্রিসেট লোড
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all"
+          :class="config.gradingMode === 'GPA_LETTER' ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700'">
+          <input type="radio" x-model="config.gradingMode" value="GPA_LETTER" class="mt-0.5 text-indigo-600">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">GPA / Letter Grade (A+, A, A-, B, C, D, F)</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">স্কুল, কলেজ ও সাধারণ প্রতিষ্ঠানের জন্য স্ট্যান্ডার্ড ৫.০০ / ৪.০০ স্কেল।</div>
+          </div>
+        </label>
+        <label class="flex items-start gap-3 p-4 rounded-xl border cursor-pointer transition-all"
+          :class="config.gradingMode === 'MADRASA_DIVISION' ? 'border-emerald-500 bg-emerald-50/60 dark:bg-emerald-950/30' : 'border-slate-200 dark:border-slate-700'">
+          <input type="radio" x-model="config.gradingMode" value="MADRASA_DIVISION" class="mt-0.5 text-emerald-600">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">মাদরাসা বিভাগ / তাকদীর (Madrasa Division)</div>
+            <div class="text-slate-500 dark:text-slate-400 mt-0.5">মুমতাজ (Mumtaz), জায়্যিদ জিদ্দান, জায়্যিদ, মাকবুল ও রাসিব পদ্ধতি।</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Editable GPA Scale Table -->
+      <div x-show="config.gradingMode === 'GPA_LETTER'" x-cloak class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-semibold">
+            <tr>
+              <th class="py-2 px-3">ন্যূনতম % (Min %)</th>
+              <th class="py-2 px-3">গ্রেড (EN)</th>
+              <th class="py-2 px-3">গ্রেড (BN)</th>
+              <th class="py-2 px-3">GPA পয়েন্ট</th>
+              <th class="py-2 px-3">মন্তব্য</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+            <template x-for="(row, idx) in config.gradingScaleJson" :key="idx">
+              <tr>
+                <td class="py-1.5 px-3"><input type="number" x-model.number="row.min" class="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"></td>
+                <td class="py-1.5 px-3"><input type="text" x-model="row.grade" class="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold"></td>
+                <td class="py-1.5 px-3"><input type="text" x-model="row.gradeBn" class="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></td>
+                <td class="py-1.5 px-3"><input type="number" step="0.01" x-model.number="row.gpa" class="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"></td>
+                <td class="py-1.5 px-3"><input type="text" x-model="row.remarks" class="w-full px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Editable Madrasa Division / Taqdeer Table -->
+      <div x-show="config.gradingMode === 'MADRASA_DIVISION'" x-cloak class="space-y-2">
+        <div class="overflow-x-auto border border-slate-200 dark:border-slate-700 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 font-semibold">
+              <tr>
+                <th class="py-2 px-3">ন্যূনতম %</th>
+                <th class="py-2 px-3">তাকদীর (EN)</th>
+                <th class="py-2 px-3">তাকদীর (BN)</th>
+                <th class="py-2 px-3">আরবি (AR)</th>
+                <th class="py-2 px-3">সমতুল্য পয়েন্ট</th>
+                <th class="py-2 px-3 text-right">মুছুন</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+              <template x-for="(tier, idx) in config.madrasaTiersJson" :key="idx">
+                <tr>
+                  <td class="py-1.5 px-3"><input type="number" x-model.number="tier.min" class="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"></td>
+                  <td class="py-1.5 px-3"><input type="text" x-model="tier.division" @input="tier.grade = tier.division" class="w-32 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-bold"></td>
+                  <td class="py-1.5 px-3"><input type="text" x-model="tier.divisionBn" @input="tier.gradeBn = tier.divisionBn" class="w-36 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></td>
+                  <td class="py-1.5 px-3"><input type="text" x-model="tier.divisionAr" class="w-24 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" dir="rtl"></td>
+                  <td class="py-1.5 px-3"><input type="number" step="0.01" x-model.number="tier.gpa" class="w-20 px-2 py-1 rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono"></td>
+                  <td class="py-1.5 px-3 text-right">
+                    <button type="button" @click="config.madrasaTiersJson.splice(idx, 1)" class="text-rose-500 hover:text-rose-700 font-bold px-2">✕</button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" @click="config.madrasaTiersJson.push({ min: 45, division: 'Custom Tier', divisionBn: 'কাস্টম স্তর', divisionAr: '', grade: 'Custom Tier', gradeBn: 'কাস্টম স্তর', gpa: 2.5, remarks: '' })" class="px-3 py-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold">
+          + নতুন তাকদীর স্তর যোগ করুন
+        </button>
+      </div>
+    </div>
   </form>
 
   <!-- 2. Subject-Level Granular Override -->
@@ -175,11 +273,55 @@
       hasOralOrCt: s.hasOralOrCt !== undefined ? s.hasOralOrCt : false,
       oralFullMarks: s.oralFullMarks ?? 0,
     }));
+    const cfg = init.config || {};
+    if (!cfg.gradingMode) cfg.gradingMode = 'GPA_LETTER';
+    if (!Array.isArray(cfg.gradingScaleJson) || cfg.gradingScaleJson.length === 0) {
+      cfg.gradingScaleJson = [
+        { min: 80, grade: 'A+', gradeBn: 'এ+', gpa: 5.0, remarks: 'Outstanding' },
+        { min: 70, grade: 'A', gradeBn: 'এ', gpa: 4.0, remarks: 'Excellent' },
+        { min: 60, grade: 'A-', gradeBn: 'এ-', gpa: 3.5, remarks: 'Very Good' },
+        { min: 50, grade: 'B', gradeBn: 'বি', gpa: 3.0, remarks: 'Good' },
+        { min: 40, grade: 'C', gradeBn: 'সি', gpa: 2.0, remarks: 'Satisfactory' },
+        { min: 33, grade: 'D', gradeBn: 'ডি', gpa: 1.0, remarks: 'Pass' },
+        { min: 0, grade: 'F', gradeBn: 'এফ', gpa: 0.0, remarks: 'Fail' },
+      ];
+    }
+    if (!Array.isArray(cfg.madrasaTiersJson) || cfg.madrasaTiersJson.length === 0) {
+      cfg.madrasaTiersJson = [
+        { min: 80, division: 'Mumtaz', divisionBn: 'মুমতাজ', divisionAr: 'ممتاز', grade: 'Mumtaz', gradeBn: 'মুমতাজ', gpa: 5.0 },
+        { min: 65, division: 'Jayyid Jiddan', divisionBn: 'জায়্যিদ জিদ্দান', divisionAr: 'جيد جدا', grade: 'Jayyid Jiddan', gradeBn: 'জায়্যিদ জিদ্দান', gpa: 4.0 },
+        { min: 50, division: 'Jayyid', divisionBn: 'জায়্যিদ', divisionAr: 'جيد', grade: 'Jayyid', gradeBn: 'জায়্যিদ', gpa: 3.0 },
+        { min: 33, division: 'Maqbool', divisionBn: 'মাকবুল', divisionAr: 'مقبول', grade: 'Maqbool', gradeBn: 'মাকবুল', gpa: 1.0 },
+        { min: 0, division: 'Rasib', divisionBn: 'রাসিব', divisionAr: 'راسب', grade: 'Rasib', gradeBn: 'রাসিব', gpa: 0.0 },
+      ];
+    }
     return {
-      config: init.config || {},
+      config: cfg,
       subjects: normSubs,
       toastMsg: '',
       toastType: 'success',
+      loadGradingPreset(mode) {
+        this.config.gradingMode = mode;
+        if (mode === 'MADRASA_DIVISION') {
+          this.config.madrasaTiersJson = [
+            { min: 80, division: 'Mumtaz', divisionBn: 'মুমতাজ', divisionAr: 'ممتاز', grade: 'Mumtaz', gradeBn: 'মুমতাজ', gpa: 5.0 },
+            { min: 65, division: 'Jayyid Jiddan', divisionBn: 'জায়্যিদ জিদ্দান', divisionAr: 'جيد جدا', grade: 'Jayyid Jiddan', gradeBn: 'জায়্যিদ জিদ্দান', gpa: 4.0 },
+            { min: 50, division: 'Jayyid', divisionBn: 'জায়্যিদ', divisionAr: 'جيد', grade: 'Jayyid', gradeBn: 'জায়্যিদ', gpa: 3.0 },
+            { min: 33, division: 'Maqbool', divisionBn: 'মাকবুল', divisionAr: 'مقبول', grade: 'Maqbool', gradeBn: 'মাকবুল', gpa: 1.0 },
+            { min: 0, division: 'Rasib', divisionBn: 'রাসিব', divisionAr: 'راسب', grade: 'Rasib', gradeBn: 'রাসিব', gpa: 0.0 },
+          ];
+        } else {
+          this.config.gradingScaleJson = [
+            { min: 80, grade: 'A+', gradeBn: 'এ+', gpa: 5.0, remarks: 'Outstanding' },
+            { min: 70, grade: 'A', gradeBn: 'এ', gpa: 4.0, remarks: 'Excellent' },
+            { min: 60, grade: 'A-', gradeBn: 'এ-', gpa: 3.5, remarks: 'Very Good' },
+            { min: 50, grade: 'B', gradeBn: 'বি', gpa: 3.0, remarks: 'Good' },
+            { min: 40, grade: 'C', gradeBn: 'সি', gpa: 2.0, remarks: 'Satisfactory' },
+            { min: 33, grade: 'D', gradeBn: 'ডি', gpa: 1.0, remarks: 'Pass' },
+            { min: 0, grade: 'F', gradeBn: 'এফ', gpa: 0.0, remarks: 'Fail' },
+          ];
+        }
+      },
       async saveConfig() {
         const res = await fetch('/admin/exams/settings', {
           method: 'POST',

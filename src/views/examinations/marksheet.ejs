@@ -109,7 +109,9 @@
                 <td class="py-2.5 px-4 text-center font-mono text-slate-600"><%= sub.practicalMarks %></td>
               <% } %>
               <td class="py-2.5 px-4 text-center font-mono font-bold text-slate-900"><%= sub.totalMarks %></td>
-              <td class="py-2.5 px-4 text-center font-bold <%= sub.grade === 'F' ? 'text-rose-600' : 'text-emerald-600' %>"><%= sub.grade %></td>
+              <td class="py-2.5 px-4 text-center font-bold <%= (sub.grade === 'F' || sub.grade === 'Rasib') ? 'text-rose-600' : 'text-emerald-600' %>">
+                <%= results.gradingMode === 'MADRASA_DIVISION' ? (sub.divisionBn || sub.gradeBn || sub.grade) : sub.grade %>
+              </td>
               <td class="py-2.5 px-4 text-center font-mono font-bold text-indigo-700"><%= Number(sub.gpa).toFixed(2) %></td>
             </tr>
           <% }) %>
@@ -120,7 +122,9 @@
             <td class="py-3 px-4 text-center font-mono"><%= results.totalFullMarks %></td>
             <td colspan="<%= _isSingleTotal ? 1 : 3 %>"></td>
             <td class="py-3 px-4 text-center font-mono font-bold text-indigo-900"><%= results.totalMarks %></td>
-            <td class="py-3 px-4 text-center text-emerald-700 font-bold text-sm"><%= results.grade %></td>
+            <td class="py-3 px-4 text-center text-emerald-700 font-bold text-sm">
+              <%= results.gradingMode === 'MADRASA_DIVISION' ? (results.gradeBn || results.grade) : results.grade %>
+            </td>
             <td class="py-3 px-4 text-center font-mono font-extrabold text-sm text-purple-900"><%= results.gpa %></td>
           </tr>
         </tfoot>

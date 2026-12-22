@@ -27,6 +27,8 @@ const idCardRoutes = require('./idCard.routes');
 const permissionRoutes = require('./permission.routes');
 const controlCenterRoutes = require('./controlCenter.routes');
 const { requireModuleToggle } = require('../middlewares/attachTenantConfig');
+const attendanceController = require('../controllers/attendance.controller');
+// NOTE: featureOnHold stub removed — all modules now gated via featureFlags + TenantConfig toggles
 const staffUserRoutes = require('./staffUser.routes');
 const hrRoutes = require('./hr.routes');
 const publicWebsiteRoutes = require('./publicWebsite.routes');
@@ -57,6 +59,18 @@ router.get(
 );
 router.use('/api/v1', apiRoutes);
 
+const { createRateLimiter } = require('../middlewares/rateLimit.middleware');
+const verifyRateLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 60, keyPrefix: 'verify' });
+const webhookRateLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, keyPrefix: 'webhook' });
+
+router.use('/api/biometric', webhookRateLimiter);
+router.use('/api/v1/attendance/device-punch', webhookRateLimiter);
+
+// ZKTeco ADMS / iClock Root-Level Endpoints (native sync, no auth middleware)
+// Devices POST to /iclock/cdata?SN=<serial> with ATTLOG lines
+router.all('/iclock/cdata', webhookRateLimiter, (req, res, next) => attendanceController.iclockCdata(req, res, next));
+router.all('/iclock/getrequest', webhookRateLimiter, attendanceController.iclockGetRequest);
+
 // Live Embedded Classroom Endpoint (Accessible to Enrolled Students, Teachers, and Admins within tenant)
 router.get(
   '/classroom/live/:session_id',
@@ -65,8 +79,8 @@ router.get(
 );
 
 // 2. Public Credential & Payment Verification (Mobile Phone Scannable & Tamper-Proof)
-router.use('/verify', verificationRoutes);
-router.get('/verify/gatepass/:id', (req, res, next) => {
+router.use('/verify', verifyRateLimiter, verificationRoutes);
+router.get('/verify/gatepass/:id', verifyRateLimiter, (req, res, next) => {
   return gatePassController.verifyPublic(req, res, next);
 });
 
@@ -76,6 +90,9 @@ router.use('/payment', paymentRoutes);
 // 4. Public Institute Website (CMS)
 router.use('/site', publicWebsiteRoutes);
 
+// 5. AI Lesson / Question Generator (unhold)
+router.use('/ai-generator', aiGeneratorRoutes);
+
 // 5. Authentication Routes
 router.get('/login', (req, res) => res.redirect('/auth/login' + (req.url.includes('?') ? '?' + req.url.split('?')[1] : '')));
 router.post('/login', (req, res, next) => {
@@ -83,6 +100,27 @@ router.post('/login', (req, res, next) => {
   return authController.login(req, res, next);
 });
 router.use('/auth', authRoutes);
+
+// Top-Right User Profile Hub (All Authenticated Portals)
+const profileAuthGuard = authorizeRoles('SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'OFFICE_STAFF', 'ACCOUNTANT', 'LIBRARIAN', 'STAFF', 'TEACHER', 'STUDENT', 'PARENT', 'GUARDIAN');
+const { createUploadMiddleware } = require('../middlewares/upload.middleware');
+const uploadAvatarMiddleware = createUploadMiddleware('avatar', 'avatars');
+router.get('/profile', profileAuthGuard, (req, res, next) => {
+  const authController = require('../controllers/auth.controller');
+  return authController.renderProfile(req, res, next);
+});
+router.post('/profile/update', profileAuthGuard, (req, res, next) => {
+  const authController = require('../controllers/auth.controller');
+  return authController.updateProfile(req, res, next);
+});
+router.post('/profile/password', profileAuthGuard, (req, res, next) => {
+  const authController = require('../controllers/auth.controller');
+  return authController.updatePassword(req, res, next);
+});
+router.post('/profile/avatar', profileAuthGuard, uploadAvatarMiddleware, (req, res, next) => {
+  const authController = require('../controllers/auth.controller');
+  return authController.uploadAvatar(req, res, next);
+});
 
 // 6. Dedicated Super Admin Portal Router (/super-admin/*)
 const superAdminController = require('../controllers/superadmin.controller');
@@ -141,9 +179,8 @@ const featureOnHold = (name) => (req, res) => res.status(503).json({
   success: false,
   message: `${name} is currently on hold.`,
 });
-router.use('/settings/communication', featureOnHold('SMS & Communication System'));
-router.use('/communication', featureOnHold('SMS & Communication System'));
-router.use('/ai-generator', featureOnHold('AI Lesson / Question Generator'));
+router.use('/settings/communication', communicationRoutes);
+router.use('/communication', communicationRoutes);
 router.use('/lms', requireModuleToggle('enableMiniLms', 'Mini LMS'), lmsRoutes);
 router.use('/gatepass', requireModuleToggle('enableOtpGatePass', 'OTP Gate Pass'), gatepassRoutes);
 router.use('/settings/cms', cmsAdminRoutes);
@@ -162,6 +199,14 @@ router.use('/settings/permission', (req, res) => res.redirect('/settings/permiss
 // Step 28: HR, Teaching & Non-Teaching Staff Management Module
 router.use('/admin/hr', hrRoutes);
 router.use('/hr', hrRoutes);
+
+// Tiered Student Leave Approval & Escalation Workflow
+const studentLeaveRoutes = require('./studentLeave.routes');
+router.use('/student-leaves', studentLeaveRoutes);
+router.use('/admin/student-leaves', studentLeaveRoutes);
+router.use('/teacher/student-leaves', studentLeaveRoutes);
+router.get('/student/leaves', (req, res) => res.redirect('/student-leaves'));
+router.get('/guardian/leaves', (req, res) => res.redirect('/student-leaves'));
 
 // Step 21: Institute Staff & Sub-Admin User Management
 router.use('/admin/staff-users', staffUserRoutes);

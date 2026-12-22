@@ -1,6 +1,6 @@
 /**
  * Unified Documents & ID Card Center Controller
- * Consolidates ID Card Studio (CR80), Bulk Print, Admit Cards & Seat Plans,
+ * Consolidates ID Card Studio (Standard ID Card), Bulk Print, Admit Cards & Seat Plans,
  * Testimonials/TC/Certificates, and Money Receipt Settings in one tabbed module.
  */
 
@@ -52,7 +52,7 @@ class DocumentSettingsController {
         sampleStudent: previewData.sampleStudent,
         qrCodeDataURI: previewData.qrCodeDataURI,
         verifyUrl: previewData.verifyUrl,
-        // CR80 ID Card Studio (Step 29)
+        // Standard ID Card ID Card Studio (Step 29)
         idCardConfig: studioData.config,
         idCardTemplates: studioData.templates,
         palettes: studioData.palettes,

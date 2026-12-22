@@ -114,14 +114,16 @@
               <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700">DUE</span>
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">PARTIAL</span>
               <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">UPCOMING (অগ্রিম)</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-400">N/A (ভর্তি-পূর্ব)</span>
             </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 text-xs">
             <template x-for="m in profile.monthlyGrid" :key="m.monthIndex">
               <div class="p-3 rounded-xl border transition relative"
-                   :title="m.receiptNumber ? 'Receipt: ' + m.receiptNumber : ''"
+                   :title="m.cardStatus === 'NOT_APPLICABLE' ? 'ভর্তি-পূর্ব মাস (প্রযোজ্য নয়)' : (m.receiptNumber ? 'Receipt: ' + m.receiptNumber : '')"
                    :class="{
+                     'bg-slate-50 border-slate-200 text-slate-400 dark:bg-slate-900/50 dark:border-slate-800 dark:text-slate-500 opacity-60 cursor-not-allowed': m.cardStatus === 'NOT_APPLICABLE',
                      'bg-emerald-100 border-emerald-500 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-600 dark:text-emerald-200 opacity-90': m.cardStatus === 'PAID',
                      'bg-rose-50 border-rose-400 text-rose-800 dark:bg-rose-950/30 dark:border-rose-700 dark:text-rose-200': m.cardStatus === 'DUE',
                      'bg-amber-50 border-amber-400 text-amber-800 dark:bg-amber-950/30 dark:border-amber-700 dark:text-amber-200': m.cardStatus === 'PARTIAL',
@@ -129,18 +131,21 @@
                    }">
                 <div class="flex items-center justify-between mb-1.5">
                   <span class="font-bold" x-text="m.monthBn"></span>
-                  <template x-if="m.cardStatus !== 'PAID' && m.items.length > 0">
+                  <template x-if="m.cardStatus !== 'PAID' && m.cardStatus !== 'NOT_APPLICABLE' && m.items.length > 0">
                     <input type="checkbox" :checked="isMonthSelected(m)" @change="toggleMonth(m, $event.target.checked)"
                            class="rounded text-indigo-600 w-4 h-4 cursor-pointer">
                   </template>
                   <template x-if="m.cardStatus === 'PAID'">
                     <input type="checkbox" checked disabled class="rounded text-emerald-600 w-4 h-4 opacity-60 cursor-not-allowed">
                   </template>
+                  <template x-if="m.cardStatus === 'NOT_APPLICABLE'">
+                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-500">N/A</span>
+                  </template>
                 </div>
-                <div class="font-mono font-bold text-sm" :class="m.cardStatus === 'PAID' ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-900 dark:text-white'"
-                     x-text="m.cardStatus === 'PAID' ? '৳' + m.paidAmount : '৳' + m.dueAmount"></div>
+                <div class="font-mono font-bold text-sm" :class="m.cardStatus === 'PAID' ? 'text-emerald-700 dark:text-emerald-300' : (m.cardStatus === 'NOT_APPLICABLE' ? 'text-slate-400' : 'text-slate-900 dark:text-white')"
+                     x-text="m.cardStatus === 'NOT_APPLICABLE' ? 'N/A' : (m.cardStatus === 'PAID' ? '৳' + m.paidAmount : '৳' + m.dueAmount)"></div>
                 <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5"
-                     x-text="m.discountAmount > 0 ? ('ছাড়: ৳' + m.discountAmount) : (m.lateFine > 0 ? ('জরিমানা: ৳' + m.lateFine) : m.cardStatus)"></div>
+                     x-text="m.cardStatus === 'NOT_APPLICABLE' ? 'ভর্তি-পূর্ব (N/A)' : (m.discountAmount > 0 ? ('ছাড়: ৳' + m.discountAmount) : (m.lateFine > 0 ? ('জরিমানা: ৳' + m.lateFine) : m.cardStatus))"></div>
               </div>
             </template>
           </div>

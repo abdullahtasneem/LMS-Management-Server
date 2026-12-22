@@ -67,10 +67,14 @@
 </script>
 
 <style>
+  :root {
+    --brand-primary: <%= (typeof config !== 'undefined' && config?.primaryColor) ? config.primaryColor : ((typeof tenant !== 'undefined' && tenant?.primaryColor) ? tenant.primaryColor : '#4f46e5') %>;
+    --brand-secondary: <%= (typeof config !== 'undefined' && config?.secondaryColor) ? config.secondaryColor : '#0f172a' %>;
+  }
   body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
   [x-cloak] { display: none !important; }
 
-  /* Semantic Dark Mode Surface Fallbacks (preserves print-ready previews inside #idCardLiveCanvas / .cr80-card / .print-surface) */
+  /* Semantic Dark Mode Surface Fallbacks (preserves print-ready previews inside #idCardLiveCanvas / .id-card / .print-surface) */
   html.dark body {
     background-color: #020617;
     color: #f1f5f9;
@@ -91,24 +95,59 @@
   }
 
   /* Fallback contrast guards for legacy non-overridden surfaces inside main shell */
-  html.dark main :where(.bg-white):not(.cr80-card):not(.cr80-card *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas):not(#idCardLiveCanvas *) {
+  html.dark main :where(.bg-white):not(.id-card):not(.id-card *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas):not(#idCardLiveCanvas *) {
     background-color: #0f172a;
   }
-  html.dark main :where(.bg-slate-50, .bg-gray-50):not(.cr80-card):not(.cr80-card *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas *) {
+  html.dark main :where(.bg-slate-50, .bg-gray-50):not(.id-card):not(.id-card *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas *) {
     background-color: #1e293b;
   }
   html.dark main :where(thead.bg-slate-50, thead.bg-slate-100, thead.bg-gray-50) {
     background-color: rgba(30, 41, 59, 0.9);
     color: #e2e8f0;
   }
-  html.dark main :where(.text-slate-900, .text-gray-900):not(.cr80-card *):not(.print-surface *):not(#idCardLiveCanvas *) {
+  html.dark main :where(.text-slate-900, .text-gray-900):not(.id-card *):not(.print-surface *):not(#idCardLiveCanvas *) {
     color: #f8fafc;
   }
-  html.dark main :where(.text-slate-800, .text-gray-800):not(.cr80-card *):not(.print-surface *):not(#idCardLiveCanvas *) {
+  html.dark main :where(.text-slate-800, .text-gray-800):not(.id-card *):not(.print-surface *):not(#idCardLiveCanvas *) {
     color: #e2e8f0;
   }
-  html.dark main :where(.border-slate-200, .border-gray-200, .border-slate-100):not(.cr80-card):not(.cr80-card *):not(.print-surface):not(.print-surface *) {
+  html.dark main :where(.border-slate-200, .border-gray-200, .border-slate-100):not(.id-card):not(.id-card *):not(.print-surface):not(.print-surface *) {
     border-color: #1e293b;
+  }
+
+  /* Extended fallback guards — cover surfaces rendered outside <main> (header, sidebar, modals) */
+  html.dark :where(.bg-white):not(.id-card):not(.id-card *):not(.print-page):not(.print-page *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas):not(#idCardLiveCanvas *) {
+    background-color: #0f172a;
+  }
+  html.dark :where(.bg-slate-50, .bg-gray-50, .bg-slate-100, .bg-gray-100):not(.id-card):not(.id-card *):not(.print-page):not(.print-page *):not(.print-surface):not(.print-surface *):not(#idCardLiveCanvas):not(#idCardLiveCanvas *) {
+    background-color: #1e293b;
+  }
+  html.dark :where(.bg-slate-50\/60, .bg-slate-50\/70, .bg-slate-50\/80, .bg-slate-50\/50):not(.print-page *) {
+    background-color: rgba(30, 41, 59, 0.6);
+  }
+  html.dark :where(.text-slate-900, .text-gray-900):not(.id-card *):not(.print-page *):not(.print-surface *):not(#idCardLiveCanvas *) {
+    color: #f8fafc;
+  }
+  html.dark :where(.text-slate-800, .text-gray-800):not(.id-card *):not(.print-page *):not(.print-surface *):not(#idCardLiveCanvas *) {
+    color: #e2e8f0;
+  }
+  html.dark :where(.text-slate-700, .text-gray-700):not(.id-card *):not(.print-page *):not(.print-surface *):not(#idCardLiveCanvas *) {
+    color: #cbd5e1;
+  }
+  html.dark :where(.bg-slate-100, .bg-gray-100):not(.print-page *) {
+    background-color: #1e293b;
+  }
+  /* Inputs outside <main> (header search, filter bars) */
+  html.dark input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]),
+  html.dark select,
+  html.dark textarea {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #f8fafc;
+  }
+  /* Table rows zebra */
+  html.dark tbody tr:nth-child(even):not(.print-page *) {
+    background-color: rgba(15, 23, 42, 0.5);
   }
 
   /* Strict Print Mode Light Isolation */

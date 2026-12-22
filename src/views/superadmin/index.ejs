@@ -745,7 +745,7 @@
   </div>
 
   <!-- Step 20: Tenant Rental Terms & Expiry Customization Modal -->
-  <div x-show="rentalModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div x-show="rentalModal" x-cloak @click.self="rentalModal = false" @keydown.escape.window="rentalModal = false" class="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div @click.away="rentalModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
@@ -849,7 +849,7 @@
   </div>
 
   <!-- Plan Change Modal (Alpine.js) -->
-  <div x-show="changePlanModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div x-show="changePlanModal" x-cloak @click.self="changePlanModal = false" @keydown.escape.window="changePlanModal = false" class="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div @click.away="changePlanModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <h3 class="text-base font-bold text-slate-900 dark:text-white">সাবস্ক্রিপশন প্ল্যান পরিবর্তন</h3>
@@ -884,7 +884,7 @@
   </div>
 
   <!-- Level 1: Tenant Modules Control Modal (Alpine.js) -->
-  <div x-show="moduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div x-show="moduleModal" x-cloak @click.self="moduleModal = false" @keydown.escape.window="moduleModal = false" class="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div @click.away="moduleModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
         <div>
@@ -984,7 +984,7 @@
   </div>
 
   <!-- Step 26: Super Admin Client Password Reset Modal (Alpine.js) -->
-  <div x-show="resetPasswordModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+  <div x-show="resetPasswordModal" x-cloak @click.self="resetPasswordModal = false" @keydown.escape.window="resetPasswordModal = false" class="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
     <div @click.away="resetPasswordModal = false" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5">
       
       <!-- Modal Header -->

@@ -40,7 +40,8 @@
     <button type="button" @click="activeTab = 'exam'" :class="activeTab === 'exam' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৩. পরীক্ষা ও নম্বর পদ্ধতি</button>
     <button type="button" @click="activeTab = 'print'" :class="activeTab === 'print' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৪. প্রিন্ট ও ডকুমেন্ট স্টুডিও</button>
     <button type="button" @click="activeTab = 'messaging'" :class="activeTab === 'messaging' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৫. মেসেজিং ও অটোমেশন</button>
-    <button type="button" @click="activeTab = 'rbac'" :class="activeTab === 'rbac' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৬. স্টাফ ও রোল পারমিশন</button>
+    <button type="button" @click="activeTab = 'rbac'" :class="activeTab === 'rbac' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৬. স্টaff ও রール পারমিশন</button>
+<button type="button" @click="activeTab = 'shifts'" :class="activeTab === 'shifts' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'" class="px-3.5 py-2 rounded-xl transition">৭. শিফট ও টাইম</button>
   </div>
 
   <!-- TAB 1: General Profile, Branding, Language & Dynamic Terminology -->
@@ -189,6 +190,20 @@
     </a>
   </div>
 
+  <!-- TAB 7: Shift & Biometric Engine -->
+  <div x-show="activeTab === 'shifts'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-xs">
+    <h2 class="text-base font-bold text-slate-900 dark:text-white">ডাইনামিক শিফট ও বায়োমেট্রিক ইঞ্জিন</h2>
+    <p class="text-slate-500">শিফট (Morning/Day/Evening/Office) কনফিগার করুন, শিক্ষার্থী ও স্টাফে অ্যাসাইন করুন, এবং ZKTeco / RFID ডিভাইস রেজিস্টার করে Live Punch যাচাই করুন।</p>
+    <div class="flex flex-wrap gap-3">
+      <a href="/admin/attendance/shifts" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">
+        ⏰ Shift Manager →
+      </a>
+      <a href="/admin/attendance/devices" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">
+        📟 Devices &amp; Simulator →
+      </a>
+    </div>
+  </div>
+
   <!-- TAB 6: Role & Staff Permissions Matrix -->
   <div x-show="activeTab === 'rbac'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-xs">
     <h2 class="text-base font-bold text-slate-900 dark:text-white">স্টাফ-ফার্স্ট অ্যাক্সেস কন্ট্রোল ও রোল পারমিশন ম্যাট্রিক্স</h2>
@@ -225,6 +240,7 @@
           { key: 'enableAiQuestionGen', labelBn: 'AI Question Generator', desc: 'AI সৃজনশীল প্রশ্ন ও লেসন প্ল্যান' },
           { key: 'enableOtpGatePass', labelBn: 'Digital OTP Gate Pass', desc: 'অভিভাবক ভেরিফায়েড গেট পাস' },
           { key: 'enablePublicWebsite', labelBn: 'Public Institute Website', desc: 'সাবডোমেইন ওয়েবসাইট ও অনলাইন ভর্তি' },
+          { key: 'enableShiftEngine', labelBn: 'Shift & Session Engine', desc: 'ডাইনামিক শিফট ও টাইম ব্যবস্থাপনা' },
         ],
         async _post(url, body) {
           const res = await fetch(url, {

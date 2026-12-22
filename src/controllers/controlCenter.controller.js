@@ -5,6 +5,7 @@
  */
 
 const tenantConfigService = require('../services/tenantConfig.service');
+const shiftEngine = require('../services/shiftEngine.service');
 const gradingService = require('../services/gradingService');
 const documentSettingsRepository = require('../repositories/documentSettings.repository');
 const receiptSettingsRepository = require('../repositories/receiptSettings.repository');
@@ -105,6 +106,64 @@ class ControlCenterController {
         receiptSettings,
         message: 'প্রিন্ট ও মানি রিসিট সেটিংস সংরক্ষিত হয়েছে!',
       });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  }
+
+  async saveShifts(req, res) {
+    try {
+      const { shifts, devices } = req.body || {};
+      // Upsert shifts
+      if (shifts && Array.isArray(shifts)) {
+        for (const shift of shifts) {
+          await shiftEngine.createShift(shift);
+        }
+      }
+      // Upsert devices
+      if (devices && Array.isArray(devices)) {
+        for (const device of devices) {
+          await shiftEngine.createDevice(device);
+        }
+      }
+      return res.json({
+        success: true,
+        message: 'শিফট ও ডিভাইস সেটিংস সফলভাবে সংরক্ষিত!',
+      });
+    } catch (err) {
+      logger.error('Error saving shifts/devices:', err);
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  }
+
+  async listCustomFields(req, res) {
+    const customFieldService = require('../services/customField.service');
+    const fields = await customFieldService.listFields(req.tenant.id, req.query.entityType || null);
+    return res.json({ success: true, fields });
+  }
+
+  async createCustomField(req, res) {
+    try {
+      const customFieldService = require('../services/customField.service');
+      const field = await customFieldService.createField(req.tenant.id, req.body);
+      return res.status(201).json({ success: true, field, message: 'কাস্টম প্রোফাইল ফিল্ড তৈরি হয়েছে।' });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  }
+
+  async deleteCustomField(req, res) {
+    const customFieldService = require('../services/customField.service');
+    await customFieldService.deleteField(req.tenant.id, req.params.id);
+    return res.json({ success: true, message: 'কাস্টম প্রোফাইল ফিল্ড মুছে ফেলা হয়েছে।' });
+  }
+
+  async saveSidebarConfig(req, res) {
+    try {
+      const updated = await tenantConfigService.saveTenantConfig(req.tenant, {
+        sidebarConfigJson: req.body.sidebarConfigJson || req.body,
+      });
+      return res.json({ success: true, sidebarConfigJson: updated.sidebarConfigJson, message: 'মেনু কাস্টমাইজেশন সংরক্ষিত হয়েছে।' });
     } catch (err) {
       return res.status(400).json({ success: false, message: err.message });
     }

@@ -27,7 +27,7 @@ router.post('/preview', (req, res, next) => idCardController.preview(req, res, n
 router.get('/bulk-print', (req, res, next) => idCardController.bulkPrint(req, res, next));
 router.post('/bulk-print', (req, res, next) => idCardController.bulkPrint(req, res, next));
 
-// Single Student / Staff CR80 Print
+// Single Student / Staff Standard ID Card Print
 router.get('/student/:id', (req, res, next) => idCardController.printStudent(req, res, next));
 router.get('/staff/:id', (req, res, next) => idCardController.printStaff(req, res, next));
 

@@ -1,0 +1,377 @@
+<script type="application/json" id="student-leave-init-json">
+  <%- JSON.stringify({
+    activeTab: activeTab || 'requests',
+    policy: policy || {},
+    requests: requests || [],
+    myApplications: myApplications || [],
+    mentorQueue: mentorQueue || [],
+    approverInbox: approverInbox || [],
+    escalatedQueue: escalatedQueue || [],
+    approverCandidates: (approverCandidates || []).map(s => ({
+      id: s.id,
+      name: s.fullNameBn || s.fullName || s.staffName || s.id,
+      role: s.systemRole || s.designation || 'STAFF',
+      code: s.employeeCode || ''
+    })),
+    userRole: currentUser ? currentUser.role : 'STUDENT'
+  }).replace(/</g, '\\u003c') %>
+</script>
+
+<div class="space-y-6" x-data="studentLeavePortal()">
+  <!-- Header -->
+  <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-xl font-bold text-slate-900 dark:text-white">ছুটি ও অনুমোদন পোর্টাল (Leave, Mentor &amp; Escalation)</h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        সরাসরি অনুমোদন সীমা: <strong class="text-indigo-600 dark:text-indigo-400"><%= policy.maxDirectHours %> ঘন্টা</strong>
+        • সীমা অতিক্রম করলে অ্যাডমিন-নির্ধারিত অনুমোদকের নিকট স্বয়ংক্রিয়ভাবে প্রেরিত হবে।
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2 text-xs font-bold">
+      <button type="button" @click="tab = 'requests'"
+              :class="tab === 'requests' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+              class="px-3.5 py-2 rounded-xl transition">আবেদন ও তালিকা</button>
+      <button type="button" @click="tab = 'my'"
+              :class="tab === 'my' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+              class="px-3.5 py-2 rounded-xl transition inline-flex items-center gap-1.5">
+        <span>আমার আবেদন</span>
+        <span class="px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px]" x-text="myApplications.length"></span>
+      </button>
+      <% if (['SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'TEACHER'].includes(currentUser?.role)) { %>
+        <button type="button" @click="tab = 'teacher'"
+                :class="tab === 'teacher' ? 'bg-teal-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                class="px-3.5 py-2 rounded-xl transition inline-flex items-center gap-1.5">
+          <span>নেগরান / মেন্টর কিউ</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px]" x-text="mentorQueue.length"></span>
+        </button>
+      <% } %>
+      <% if (currentUser?.role !== 'STUDENT' && currentUser?.role !== 'PARENT' && currentUser?.role !== 'GUARDIAN') { %>
+        <button type="button" @click="tab = 'escalated'"
+                :class="tab === 'escalated' ? 'bg-amber-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                class="px-3.5 py-2 rounded-xl transition inline-flex items-center gap-1.5">
+          <span>Pending My Approval</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-black/10 dark:bg-white/10 text-[10px]" x-text="approverInbox.length"></span>
+        </button>
+      <% } %>
+      <% if (['SUPER_ADMIN', 'INSTITUTE_ADMIN'].includes(currentUser?.role)) { %>
+        <button type="button" @click="tab = 'policy'"
+                :class="tab === 'policy' ? 'bg-slate-800 dark:bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+                class="px-3.5 py-2 rounded-xl transition">অ্যাপ্রুভার ও নীতিমালা</button>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div x-show="toastMsg" x-cloak style="display: none;"
+       class="px-4 py-2.5 rounded-xl text-xs font-semibold border"
+       :class="toastType === 'success' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'"
+       x-text="toastMsg"></div>
+
+  <!-- Tab 1: Submit & All Requests -->
+  <div x-show="tab === 'requests'" x-cloak class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <form @submit.prevent="submitRequest()" class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3 text-xs h-fit">
+      <h2 class="text-sm font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">নতুন ছুটির আবেদন</h2>
+
+      <% if (currentUser?.role !== 'STUDENT' && currentUser?.role !== 'PARENT' && currentUser?.role !== 'GUARDIAN') { %>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="flex items-center gap-2 p-2 rounded-xl border cursor-pointer"
+                 :class="form.requestScope === 'STUDENT' ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700'">
+            <input type="radio" x-model="form.requestScope" value="STUDENT" class="text-indigo-600">
+            <span class="font-semibold">শিক্ষার্থীর ছুটি</span>
+          </label>
+          <label class="flex items-center gap-2 p-2 rounded-xl border cursor-pointer"
+                 :class="form.requestScope === 'STAFF' ? 'border-indigo-500 bg-indigo-50/60 dark:bg-indigo-950/30' : 'border-slate-200 dark:border-slate-700'">
+            <input type="radio" x-model="form.requestScope" value="STAFF" class="text-indigo-600">
+            <span class="font-semibold">নিজ (শিক্ষক/স্টাফ)</span>
+          </label>
+        </div>
+      <% } %>
+
+      <div x-show="form.requestScope === 'STUDENT'">
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">শিক্ষার্থী *</label>
+        <select x-model="form.studentId" :required="form.requestScope === 'STUDENT'" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="">নির্বাচন করুন...</option>
+          <% (students || []).forEach(st => { %>
+            <option value="<%= st.id %>"><%= st.user?.fullNameBn || st.user?.fullName %> (<%= st.studentIdCode %>)</option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3">
+        <div>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">শুরুর সময় (Start) *</label>
+          <input type="datetime-local" x-model="form.startAt" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">শেষের সময় (End) *</label>
+          <input type="datetime-local" x-model="form.endAt" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        </div>
+      </div>
+
+      <template x-if="computedHours > 0">
+        <div class="p-2.5 rounded-xl border text-[11px] font-semibold"
+             :class="(form.requestScope === 'STAFF' || computedHours > Number(policy.maxDirectHours || 6)) ? 'bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-950/30 dark:text-amber-300' : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-300'">
+          <span>মোট সময়: <strong x-text="computedHours"></strong> ঘন্টা</span>
+          <span class="block mt-0.5" x-text="form.requestScope === 'STAFF' ? 'নির্ধারিত অ্যাপ্রুভারের নিকট প্রেরিত হবে।' : (computedHours > Number(policy.maxDirectHours || 6) ? '⚠️ সীমা (' + (policy.maxDirectHours || 6) + ' ঘন্টা) অতিক্রম — অ্যাডমিন-নির্ধারিত অ্যাপ্রুভারের নিকট প্রেরিত হবে।' : '✓ নেগরান শিক্ষকের সরাসরি অনুমোদন সীমার মধ্যে।')"></span>
+        </div>
+      </template>
+
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">কারণ *</label>
+        <textarea x-model="form.reason" rows="2" required placeholder="ছুটির কারণ লিখুন..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
+      </div>
+      <button type="submit" :disabled="submitting" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">আবেদন জমা দিন</button>
+    </form>
+
+    <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">সকল ছুটির আবেদন</div>
+      <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+        <template x-if="requests.length === 0">
+          <div class="p-8 text-center text-slate-400">কোনো ছুটির আবেদন নেই।</div>
+        </template>
+        <template x-for="r in requests" :key="r.id">
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-slate-900 dark:text-white">
+                <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] mr-1" x-text="r.requestScope"></span>
+                <span x-text="r.studentName + (r.studentIdCode ? ' (' + r.studentIdCode + ')' : '')"></span>
+              </div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5" x-text="r.durationHours + ' ঘন্টা (' + r.durationDays + ' দিন) • ' + r.reason"></div>
+              <template x-if="r.escalatedToName">
+                <div class="text-[10px] text-indigo-600 dark:text-indigo-400 mt-0.5" x-text="'রাউটিং: ' + r.escalatedToName"></div>
+              </template>
+              <template x-if="r.rejectionReason">
+                <div class="text-[11px] text-rose-600 mt-0.5" x-text="'কারণ: ' + r.rejectionReason"></div>
+              </template>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold self-start sm:self-center"
+                  :class="{
+                    'bg-emerald-100 text-emerald-800': r.status === 'APPROVED',
+                    'bg-amber-100 text-amber-800': r.status === 'ESCALATED_PENDING',
+                    'bg-indigo-100 text-indigo-800': r.status === 'PENDING_TEACHER',
+                    'bg-rose-100 text-rose-800': r.status === 'REJECTED'
+                  }"
+                  x-text="r.status"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: My Applications -->
+  <div x-show="tab === 'my'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">আমার জমাকৃত আবেদনসমূহ (My Applications)</div>
+    <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+      <template x-if="myApplications.length === 0">
+        <div class="p-8 text-center text-slate-400">আপনার কোনো আবেদন নেই।</div>
+      </template>
+      <template x-for="r in myApplications" :key="r.id">
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white" x-text="r.studentName + ' • ' + r.durationHours + ' ঘন্টা'"></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="r.reason"></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold"
+                :class="r.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : (r.status === 'REJECTED' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800')"
+                x-text="r.status"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Tab 2: Mentor / Teacher Queue -->
+  <div x-show="tab === 'teacher'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">নেগরান / মেন্টর পর্যালোচনা কিউ (Mentor / Student Queue)</div>
+    <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+      <template x-for="r in mentorQueue" :key="r.id">
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white" x-text="r.studentName + ' • ' + r.durationHours + ' ঘন্টা'"></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="r.reason"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <template x-if="!r.exceedsTeacherLimit && r.status === 'PENDING_TEACHER'">
+              <button type="button" @click="teacherAction(r.id, 'APPROVE')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">✓ অনুমোদন</button>
+            </template>
+            <template x-if="r.exceedsTeacherLimit && r.status === 'PENDING_TEACHER'">
+              <button type="button" @click="teacherAction(r.id, 'FORWARD')" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold"
+                      x-text="'Exceeds ' + policy.maxDirectHours + 'h limit — Forward to Approver'"></button>
+            </template>
+            <template x-if="r.status === 'PENDING_TEACHER'">
+              <button type="button" @click="teacherAction(r.id, 'REJECT')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">✕ বাতিল</button>
+            </template>
+            <template x-if="r.status !== 'PENDING_TEACHER'">
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold" x-text="r.status"></span>
+            </template>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Tab 3: Approver Inbox (Pending My Approval) -->
+  <div x-show="tab === 'escalated'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 font-bold text-sm text-slate-900 dark:text-white">আমার অনুমোদনের অপেক্ষমাণ তালিকা (Pending My Approval)</div>
+    <div class="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+      <template x-if="approverInbox.length === 0">
+        <div class="p-8 text-center text-slate-400">আপনার অনুমোদনের জন্য কোনো আবেদন অপেক্ষমাণ নেই।</div>
+      </template>
+      <template x-for="r in approverInbox" :key="r.id">
+        <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="font-bold text-slate-900 dark:text-white">
+              <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[10px] mr-1" x-text="r.requestScope"></span>
+              <span x-text="r.studentName + (r.studentIdCode ? ' (' + r.studentIdCode + ')' : '') + ' • ' + r.durationHours + ' ঘন্টা'"></span>
+            </div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400" x-text="r.reason"></div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" @click="seniorDecision(r.id, 'APPROVE')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold">✓ অনুমোদন (Approve)</button>
+            <button type="button" @click="seniorDecision(r.id, 'REJECT')" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold">✕ প্রত্যাখ্যান (Reject)</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <!-- Tab 4: All-Staff Approver Selector & Policy Config -->
+  <div x-show="tab === 'policy'" x-cloak style="display: none;" class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm max-w-2xl text-xs space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 dark:text-white">অল-স্টাফ অ্যাপ্রুভার ও নীতিমালা (Leave Policy &amp; Routing)</h2>
+
+    <div>
+      <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">স্টাফ খুঁজুন (Filter All Staff &amp; Teachers)</label>
+      <input type="text" x-model="staffFilter" placeholder="নাম বা পদবি লিখে ফিল্টার করুন..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">প্রাথমিক অনুমোদক (Primary Approver Staff)</label>
+        <select x-model="policy.primaryApproverStaffId" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="">-- ডিফল্ট রোল অনুযায়ী --</option>
+          <template x-for="st in filteredStaff" :key="st.id">
+            <option :value="st.id" x-text="st.name + ' (' + st.role + ')'"></option>
+          </template>
+        </select>
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">এসকেলেশন অনুমোদক (Escalation Approver Staff)</label>
+        <select x-model="policy.escalationApproverStaffId" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="">-- প্রাইমারি / অ্যাডমিন --</option>
+          <template x-for="st in filteredStaff" :key="st.id">
+            <option :value="st.id" x-text="st.name + ' (' + st.role + ')'"></option>
+          </template>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">সর্বোচ্চ সরাসরি অনুমোদন (ঘন্টা)</label>
+        <input type="number" step="0.5" min="0.5" x-model.number="policy.maxDirectHours" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono">
+      </div>
+      <div>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">ফলব্যাক রোল</label>
+        <select x-model="policy.escalationTargetRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="INSTITUTE_ADMIN">Principal / Institute Admin</option>
+          <option value="CO_ADMIN">Vice Principal / Co-Admin</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" @click="savePolicy()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">নীতিমালা সংরক্ষণ</button>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const register = () => {
+      if (!window.Alpine || typeof window.Alpine.data !== 'function') return;
+      window.Alpine.data('studentLeavePortal', () => {
+        const init = JSON.parse(document.getElementById('student-leave-init-json').textContent || '{}');
+        const isStudentOrGuardian = ['STUDENT', 'PARENT', 'GUARDIAN'].includes(init.userRole);
+        return {
+          tab: init.activeTab || 'requests',
+          policy: init.policy || { maxDirectHours: 6, escalationTargetRole: 'INSTITUTE_ADMIN', primaryApproverStaffId: '', escalationApproverStaffId: '' },
+          requests: init.requests || [],
+          myApplications: init.myApplications || [],
+          mentorQueue: init.mentorQueue || [],
+          approverInbox: init.approverInbox || [],
+          allStaff: init.approverCandidates || [],
+          staffFilter: '',
+          submitting: false,
+          toastMsg: '',
+          toastType: 'success',
+          form: { requestScope: isStudentOrGuardian ? 'STUDENT' : 'STUDENT', studentId: '', startAt: '', endAt: '', reason: '' },
+          get filteredStaff() {
+            const q = (this.staffFilter || '').toLowerCase().trim();
+            if (!q) return this.allStaff;
+            return this.allStaff.filter((s) => (s.name + ' ' + s.role + ' ' + s.code).toLowerCase().includes(q));
+          },
+          get computedHours() {
+            if (!this.form.startAt || !this.form.endAt) return 0;
+            const s = new Date(this.form.startAt).getTime();
+            const e = new Date(this.form.endAt).getTime();
+            if (!s || !e || e <= s) return 0;
+            return Math.round(((e - s) / 3600000) * 100) / 100;
+          },
+          async submitRequest() {
+            this.submitting = true;
+            try {
+              const res = await fetch('/student-leaves/request', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                body: JSON.stringify(this.form),
+              });
+              const data = await res.json();
+              if (!res.ok || !data.success) throw new Error(data.message || 'Failed');
+              window.location.reload();
+            } catch (err) {
+              this.toastType = 'error';
+              this.toastMsg = err.message;
+            } finally {
+              this.submitting = false;
+            }
+          },
+          async teacherAction(id, action) {
+            const note = action === 'REJECT' ? (prompt('বাতিলের কারণ লিখুন:') || 'Rejected') : '';
+            const res = await fetch(`/student-leaves/${id}/teacher-action`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ action, note }),
+            });
+            const data = await res.json();
+            this.toastType = data.success ? 'success' : 'error';
+            this.toastMsg = data.message || 'Updated';
+            if (data.success) setTimeout(() => window.location.reload(), 500);
+          },
+          async seniorDecision(id, action) {
+            const note = action === 'REJECT' ? prompt('প্রত্যাখ্যানের কারণ (Rejection Note) লিখুন:') : 'Approved';
+            if (action === 'REJECT' && !note) return;
+            const res = await fetch(`/student-leaves/${id}/senior-decision`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify({ action, note }),
+            });
+            const data = await res.json();
+            this.toastType = data.success ? 'success' : 'error';
+            this.toastMsg = data.message || 'Updated';
+            if (data.success) setTimeout(() => window.location.reload(), 500);
+          },
+          async savePolicy() {
+            const res = await fetch('/student-leaves/policy', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+              body: JSON.stringify(this.policy),
+            });
+            const data = await res.json();
+            this.toastType = data.success ? 'success' : 'error';
+            this.toastMsg = data.message || 'Saved';
+          },
+        };
+      });
+    };
+    document.addEventListener('alpine:init', register);
+    if (window.Alpine && typeof window.Alpine.data === 'function') register();
+  })();
+</script>

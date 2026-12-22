@@ -1,9 +1,9 @@
 /**
- * Multi-Template CR80 ID Card Engine Service (Step 29)
+ * Multi-Template Standard ID Card ID Card Engine Service (Step 29)
  * - Generates scannable Code128B vector SVG barcodes (zero external dependencies)
  * - Generates dynamic QR codes linking to /verify/student/:token or /verify/staff/:token
  * - Normalizes Student & Staff profiles with strict photo/gender silhouette fallback rules
- * - Prepares bulk A4 CR80 print batches filtered by Class, Section, or Staff Category
+ * - Prepares bulk A4 Standard ID Card print batches filtered by Class, Section, or Staff Category
  */
 
 const idCardConfigRepository = require('../repositories/idCardConfig.repository');

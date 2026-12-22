@@ -225,12 +225,12 @@
 
               <!-- Grade -->
               <td class="py-3.5 px-4 text-center font-bold text-sm" :class="{
-                'text-emerald-600': st.grade === 'A+' || st.grade === 'A',
-                'text-blue-600': st.grade === 'A-' || st.grade === 'B',
-                'text-amber-600': st.grade === 'C' || st.grade === 'D',
-                'text-rose-600': st.grade === 'F' || st.grade === 'ABS'
+                'text-emerald-600': st.grade === 'A+' || st.grade === 'A' || st.grade === 'Mumtaz' || st.grade === 'Jayyid Jiddan',
+                'text-blue-600': st.grade === 'A-' || st.grade === 'B' || st.grade === 'Jayyid',
+                'text-amber-600': st.grade === 'C' || st.grade === 'D' || st.grade === 'Maqbool',
+                'text-rose-600': st.grade === 'F' || st.grade === 'Rasib' || st.grade === 'ABS'
               }">
-                <span x-text="st.grade"></span>
+                <span x-text="st.gradeBn && tenantConfig.gradingMode === 'MADRASA_DIVISION' ? st.gradeBn + ' (' + st.grade + ')' : st.grade"></span>
               </td>
 
               <!-- GPA -->
@@ -295,15 +295,39 @@
         st.totalMarks = total;
 
         const fullMarks = Number(this.effectiveComponents.fullMarks || (this.targetSubject ? this.targetSubject.fullMarks : 100) || 100);
-        const pct = (total / fullMarks) * 100;
+        const pct = fullMarks > 0 ? (total / fullMarks) * 100 : 0;
 
-        if (pct >= 80) { st.grade = 'A+'; st.gpa = 5.0; }
-        else if (pct >= 70) { st.grade = 'A'; st.gpa = 4.0; }
-        else if (pct >= 60) { st.grade = 'A-'; st.gpa = 3.5; }
-        else if (pct >= 50) { st.grade = 'B'; st.gpa = 3.0; }
-        else if (pct >= 40) { st.grade = 'C'; st.gpa = 2.0; }
-        else if (pct >= 33) { st.grade = 'D'; st.gpa = 1.0; }
-        else { st.grade = 'F'; st.gpa = 0.0; }
+        if (this.tenantConfig && this.tenantConfig.gradingMode === 'MADRASA_DIVISION') {
+          const tiers = (Array.isArray(this.tenantConfig.madrasaTiersJson) && this.tenantConfig.madrasaTiersJson.length > 0)
+            ? [...this.tenantConfig.madrasaTiersJson].sort((a, b) => Number(b.min || 0) - Number(a.min || 0))
+            : [
+                { min: 80, division: 'Mumtaz', divisionBn: 'মুমতাজ', gpa: 5.0 },
+                { min: 65, division: 'Jayyid Jiddan', divisionBn: 'জায়্যিদ জিদ্দান', gpa: 4.0 },
+                { min: 50, division: 'Jayyid', divisionBn: 'জায়্যিদ', gpa: 3.0 },
+                { min: 33, division: 'Maqbool', divisionBn: 'মাকবুল', gpa: 1.0 },
+                { min: 0, division: 'Rasib', divisionBn: 'রাসিব', gpa: 0.0 },
+              ];
+          const matched = tiers.find((t) => pct >= Number(t.min || 0)) || tiers[tiers.length - 1];
+          st.grade = matched.division || matched.grade;
+          st.gradeBn = matched.divisionBn || matched.gradeBn;
+          st.gpa = Number(matched.gpa ?? 0);
+        } else {
+          const scale = (this.tenantConfig && Array.isArray(this.tenantConfig.gradingScaleJson) && this.tenantConfig.gradingScaleJson.length > 0)
+            ? [...this.tenantConfig.gradingScaleJson].sort((a, b) => Number(b.min || 0) - Number(a.min || 0))
+            : [
+                { min: 80, grade: 'A+', gpa: 5.0 },
+                { min: 70, grade: 'A', gpa: 4.0 },
+                { min: 60, grade: 'A-', gpa: 3.5 },
+                { min: 50, grade: 'B', gpa: 3.0 },
+                { min: 40, grade: 'C', gpa: 2.0 },
+                { min: 33, grade: 'D', gpa: 1.0 },
+                { min: 0, grade: 'F', gpa: 0.0 },
+              ];
+          const matched = scale.find((b) => pct >= Number(b.min || 0)) || scale[scale.length - 1];
+          st.grade = matched.grade;
+          st.gradeBn = matched.gradeBn || matched.grade;
+          st.gpa = Number(matched.gpa ?? 0);
+        }
       },
 
       async saveAllMarks() {

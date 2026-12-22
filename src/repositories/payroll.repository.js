@@ -156,6 +156,68 @@ class PayrollRepository extends BaseRepository {
     super('staffSalarySheet');
     this.memoryProfiles = [...SEED_SALARY_PROFILES];
     this.memorySheets = [...SEED_SALARY_SHEETS];
+    this.memoryAdvances = [];
+  }
+
+  async getStaffAdvances(tenantId, { profileId = null, status = null } = {}) {
+    let list = this.memoryAdvances.filter((a) => a.tenantId === tenantId);
+    if (profileId) list = list.filter((a) => a.profileId === profileId);
+    if (status) list = list.filter((a) => a.status === status);
+    return list;
+  }
+
+  async createStaffAdvance(tenantId, data = {}) {
+    const amount = Math.max(0, Number(data.amount || 0));
+    if (!data.profileId || amount <= 0) {
+      throw new Error('স্টাফ এবং অগ্রিম টাকার পরিমাণ আবশ্যক।');
+    }
+    const profiles = await this.getStaffProfiles(tenantId);
+    const targetProfile = profiles.find((p) => p.id === data.profileId);
+    if (!targetProfile) {
+      throw new Error('নির্বাচিত স্টাফ এই প্রতিষ্ঠানের অন্তর্ভুক্ত নয়।');
+    }
+    const now = new Date();
+    const month = parseInt(data.month, 10) || (now.getMonth() + 1);
+    const year = parseInt(data.year, 10) || now.getFullYear();
+    const monthlyInstallment = Math.min(amount, Math.max(0, Number(data.monthlyInstallment || amount)));
+    const record = {
+      id: `adv-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      tenantId,
+      profileId: data.profileId,
+      staffName: targetProfile.staffName || data.staffName || '',
+      month,
+      year,
+      amount,
+      monthlyInstallment,
+      remainingBalance: amount,
+      reason: String(data.reason || 'অগ্রিম বেতন (Salary Advance)').trim(),
+      status: 'ACTIVE',
+      issuedDate: data.issuedDate || now.toISOString().slice(0, 10),
+      createdAt: now,
+    };
+    this.memoryAdvances.unshift(record);
+
+    // Immediately recalculate sheet for (tenantId, profileId, month, year) if it exists
+    const existingSheet = this.memorySheets.find(
+      (s) => s.tenantId === tenantId && s.profileId === data.profileId && s.month === month && s.year === year && s.status !== 'DISBURSED'
+    );
+    if (existingSheet) {
+      const activeAdvances = this.memoryAdvances.filter(
+        (a) => a.tenantId === tenantId && a.profileId === data.profileId && a.status === 'ACTIVE' && Number(a.remainingBalance || 0) > 0
+      );
+      const totalAdv = activeAdvances.reduce(
+        (sum, a) => sum + Math.min(Number(a.remainingBalance || 0), Number(a.monthlyInstallment || a.remainingBalance || 0)),
+        0
+      );
+      existingSheet.advanceLoanDeduction = totalAdv;
+      existingSheet.totalDeductions = Number(existingSheet.attendanceDeduction || 0) + totalAdv;
+      existingSheet.currentMonthNet = Math.max(0, Number(existingSheet.grossSalary || 0) + Number(existingSheet.additions || 0) - existingSheet.totalDeductions);
+      existingSheet.netPayable = existingSheet.currentMonthNet + Number(existingSheet.priorMonthDue || 0);
+      existingSheet.dueBalance = Math.max(0, existingSheet.netPayable - Number(existingSheet.paidAmount || 0));
+      existingSheet.updatedAt = new Date();
+    }
+
+    return record;
   }
 
   async getStaffProfiles(tenantId) {
@@ -228,24 +290,66 @@ class PayrollRepository extends BaseRepository {
     }
 
     const totalGross = list.reduce((sum, s) => sum + Number(s.grossSalary || 0), 0);
+    const totalPriorDue = list.reduce((sum, s) => sum + Number(s.priorMonthDue || 0), 0);
+    const totalAdvanceTaken = list.reduce((sum, s) => sum + Number(s.advanceLoanDeduction || 0), 0);
     const totalDeductions = list.reduce((sum, s) => sum + Number(s.totalDeductions || 0), 0);
+    const totalPaid = list.reduce((sum, s) => sum + Number(s.paidAmount || 0), 0);
     const totalNet = list.reduce((sum, s) => sum + Number(s.netPayable || 0), 0);
+    const totalRemainingDue = list.reduce((sum, s) => sum + Math.max(0, Number(s.netPayable || 0) - Number(s.paidAmount || 0)), 0);
+
+    const enriched = list.map((s) => {
+      const paidAmount = Number(s.paidAmount || 0);
+      const netPayable = Number(s.netPayable || 0);
+      const remainingDue = Math.max(0, netPayable - paidAmount);
+      const advanceTaken = Number(s.advanceLoanDeduction || 0);
+      let payStatus = 'UNPAID';
+      if (s.status === 'DISBURSED' || (netPayable > 0 && remainingDue <= 0)) payStatus = 'PAID';
+      else if (paidAmount > 0 && remainingDue > 0) payStatus = 'PARTIAL';
+      else if (advanceTaken > 0) payStatus = 'ADVANCE_TAKEN';
+
+      return {
+        ...s,
+        baseSalary: Number(s.baseEarnings || s.grossSalary || 0),
+        priorMonthDue: Number(s.priorMonthDue || 0),
+        additions: Number(s.additions || 0),
+        advanceTaken,
+        deductions: Number(s.attendanceDeduction || 0),
+        paidAmount,
+        remainingDue,
+        payStatus,
+      };
+    });
 
     return {
-      sheets: list,
-      count: list.length,
+      sheets: enriched,
+      count: enriched.length,
       stats: {
         totalGross,
+        totalPriorDue,
+        totalAdvanceTaken,
         totalDeductions,
+        totalPaid,
         totalNet,
+        totalRemainingDue,
       },
     };
+  }
+
+  async getPayListForMonth(tenantId, tenantCode, { month, year }) {
+    const m = parseInt(month, 10) || new Date().getMonth() + 1;
+    const y = parseInt(year, 10) || new Date().getFullYear();
+    const profiles = await this.getStaffProfiles(tenantId);
+    const existing = this.memorySheets.filter((s) => s.tenantId === tenantId && s.month === m && s.year === y);
+    if (existing.length < profiles.length) {
+      await this.generateMonthlyPayroll(tenantId, tenantCode || 'INST', m, y, {}, { preservePaid: true });
+    }
+    return this.findSalarySheets(tenantId, { month: m, year: y });
   }
 
   /**
    * Generates automated monthly payroll factoring in absenteeism and advance loans
    */
-  async generateMonthlyPayroll(tenantId, tenantCode, month, year, attendanceMap = {}) {
+  async generateMonthlyPayroll(tenantId, tenantCode, month, year, attendanceMap = {}, { preservePaid = false } = {}) {
     const profiles = await this.getStaffProfiles(tenantId);
     const generated = [];
     const salaryMonthYear = `${year}-${String(month).padStart(2, '0')}`;
@@ -253,14 +357,28 @@ class PayrollRepository extends BaseRepository {
 
     for (let i = 0; i < profiles.length; i++) {
       const p = profiles[i];
+      const existingIdx = this.memorySheets.findIndex(
+        s => s.tenantId === tenantId && s.profileId === p.id && s.salaryMonthYear === salaryMonthYear
+      );
+      if (preservePaid && existingIdx >= 0 && (this.memorySheets[existingIdx].status === 'DISBURSED' || this.memorySheets[existingIdx].status === 'PARTIAL')) {
+        generated.push(this.memorySheets[existingIdx]);
+        continue;
+      }
       const seq = String(i + 1).padStart(3, '0');
       const payslipNumber = `SLIP-${tenantCode}-${year}-${String(month).padStart(2, '0')}-${seq}`;
 
-      // Check attendance deductions
+      // Check attendance deductions + active staff advances
       const attendance = attendanceMap[p.id] || { absentDays: 0, lateDays: 0, advanceLoan: 0 };
       const absentDays = attendance.absentDays || 0;
       const lateDays = attendance.lateDays || 0;
-      const advanceLoan = Number(attendance.advanceLoan || 0);
+      const activeAdvances = this.memoryAdvances.filter(
+        (a) => a.tenantId === tenantId && a.profileId === p.id && a.status === 'ACTIVE' && Number(a.remainingBalance || 0) > 0
+      );
+      const scheduledAdvanceDeduction = activeAdvances.reduce(
+        (sum, a) => sum + Math.min(Number(a.remainingBalance || 0), Number(a.monthlyInstallment || a.remainingBalance || 0)),
+        0
+      );
+      const advanceLoan = Number(attendance.advanceLoan || 0) + scheduledAdvanceDeduction;
 
       const allowancesTotal = Number(p.houseRent || 0) + Number(p.medicalAllowance || 0) + Number(p.transportAllowance || 0) + Number(p.specialAllowance || 0);
       const grossSalary = Number(p.basicSalary) + allowancesTotal;
@@ -272,12 +390,24 @@ class PayrollRepository extends BaseRepository {
       const attendanceDeduction = Math.round((absentDays + lateDayEquivalent) * dailyRate);
 
       const totalDeductions = attendanceDeduction + advanceLoan;
-      const netPayable = Math.max(0, grossSalary - totalDeductions);
+      const currentMonthNet = Math.max(0, grossSalary - totalDeductions);
 
-      // Check existing sheet for this month
-      const existingIdx = this.memorySheets.findIndex(
-        s => s.tenantId === tenantId && s.profileId === p.id && s.salaryMonthYear === salaryMonthYear
-      );
+      // Carry over unpaid prior-month salary balances
+      const targetYm = parseInt(year, 10) * 100 + parseInt(month, 10);
+      const priorUnpaidSheets = this.memorySheets.filter((s) => {
+        if (s.tenantId !== tenantId || s.profileId !== p.id) return false;
+        const sYm = Number(s.year || 0) * 100 + Number(s.month || 0);
+        if (sYm >= targetYm) return false;
+        if (s.status === 'DISBURSED' || s.status === 'CARRIED_OVER') return false;
+        const rem = s.dueBalance !== undefined ? Number(s.dueBalance) : Math.max(0, Number(s.netPayable || 0) - Number(s.paidAmount || 0));
+        return rem > 0;
+      });
+      const priorMonthDue = priorUnpaidSheets.reduce((sum, s) => {
+        const rem = s.dueBalance !== undefined ? Number(s.dueBalance) : Math.max(0, Number(s.netPayable || 0) - Number(s.paidAmount || 0));
+        return sum + rem;
+      }, 0);
+
+      const netPayable = currentMonthNet + priorMonthDue;
 
       const sheetRecord = {
         id: existingIdx >= 0 ? this.memorySheets[existingIdx].id : `ss-${Date.now()}-${p.id}`,
@@ -300,7 +430,12 @@ class PayrollRepository extends BaseRepository {
         attendanceDeduction,
         advanceLoanDeduction: advanceLoan,
         totalDeductions,
+        currentMonthNet,
+        priorMonthDue,
+        carriedOverSheetIds: priorUnpaidSheets.map((s) => s.id),
         netPayable,
+        paidAmount: 0,
+        dueBalance: netPayable,
         status: 'DRAFT',
         paymentMethod: p.bankAccountNo ? 'BANK_TRANSFER' : 'CASH',
         payslipNumber,
@@ -321,14 +456,49 @@ class PayrollRepository extends BaseRepository {
     return generated;
   }
 
-  async disburseSalary(tenantId, sheetId, paymentMethod = 'BANK_TRANSFER') {
+  async disburseSalary(tenantId, sheetId, paymentMethod = 'BANK_TRANSFER', paidAmountInput = null, allowAdvance = false) {
     const sheet = this.memorySheets.find(s => s.tenantId === tenantId && s.id === sheetId);
     if (!sheet) throw new Error('Salary sheet record not found');
 
-    sheet.status = 'DISBURSED';
+    const totalDue = sheet.dueBalance !== undefined ? Number(sheet.dueBalance) : Math.max(0, Number(sheet.netPayable || 0) - Number(sheet.paidAmount || 0));
+    if (paidAmountInput !== null && paidAmountInput !== undefined && !allowAdvance && Number(paidAmountInput) > totalDue) {
+      throw new Error(`বাকি পাওনার (৳${totalDue}) চেয়ে বেশি টাকা প্রদান করা যাবে না।`);
+    }
+    const payNow = paidAmountInput !== null && paidAmountInput !== undefined
+      ? Math.max(0, Number(paidAmountInput))
+      : totalDue;
+
+    sheet.paidAmount = Number(sheet.paidAmount || 0) + payNow;
+    sheet.dueBalance = Math.max(0, Number(sheet.netPayable || 0) - sheet.paidAmount);
+    sheet.status = sheet.dueBalance <= 0 ? 'DISBURSED' : 'PARTIAL';
     sheet.paymentMethod = paymentMethod;
     sheet.disbursedAt = new Date();
     sheet.updatedAt = new Date();
+
+    // Mark carried-over prior sheets as CARRIED_OVER once current sheet is settled/disbursed
+    if (Array.isArray(sheet.carriedOverSheetIds) && sheet.carriedOverSheetIds.length > 0) {
+      this.memorySheets.forEach((s) => {
+        if (s.tenantId === tenantId && sheet.carriedOverSheetIds.includes(s.id)) {
+          s.status = 'CARRIED_OVER';
+          s.dueBalance = 0;
+          s.updatedAt = new Date();
+        }
+      });
+    }
+
+    // Deduct from active advances when disbursed
+    if (Number(sheet.advanceLoanDeduction || 0) > 0) {
+      let remDeduct = Number(sheet.advanceLoanDeduction);
+      this.memoryAdvances.forEach((a) => {
+        if (remDeduct <= 0) return;
+        if (a.tenantId === tenantId && a.profileId === sheet.profileId && a.status === 'ACTIVE' && Number(a.remainingBalance || 0) > 0) {
+          const take = Math.min(remDeduct, Number(a.remainingBalance));
+          a.remainingBalance -= take;
+          remDeduct -= take;
+          if (a.remainingBalance <= 0) a.status = 'SETTLED';
+        }
+      });
+    }
 
     // Step 28: Automatic expense voucher entry in the Institute Accounts Ledger
     try {

@@ -179,6 +179,19 @@ enum AttendanceStatus {
   LATE
   LEAVE
   HALF_DAY
+  EARLY_LEAVE
+}
+
+enum ShiftApplicableTo {
+  STUDENTS
+  STAFF
+  BOTH
+}
+
+enum BiometricDeviceType {
+  ZKTECO_ADMS
+  GENERIC_WEBHOOK
+  RFID_API
 }
 
 enum AttendanceMethod {
@@ -312,6 +325,8 @@ model Tenant {
   enrollments           StudentEnrollment[]
   attendances           StudentAttendance[]
   deviceLogs            AttendanceDeviceLog[]
+  attendanceShifts      AttendanceShift[]
+  biometricDevices      BiometricDevice[]
   hifzLogs              HifzDailyLog[]
   auditLogs             AuditLog[]
   communicationConfig   CommunicationConfig?
@@ -320,42 +335,43 @@ model Tenant {
   messageLogs           MessageLog[]
 
   // Step 6: Value-Added SaaS Features
-  aiGenerations        AiGeneration[]
-  lmsMaterials         LmsCourseMaterial[]
-  gatePasses           GatePass[]
-  cmsConfig            CmsWebsiteConfig?
-  cmsNotices           CmsNotice[]
-  cmsGalleries         CmsGallery[]
-  documentSettings     DocumentSettings?
-  receiptSettings      ReceiptSettings?
-  idCardConfig         IdCardConfig?
-  rolePermissions      RolePermission[]
-  classFeeStructures   ClassFeeStructure[]
-  studentFeeConfigs    StudentFeeConfig[]
-  FeeHead              FeeHead[]
-  FeeStructure         FeeStructure[]
-  StudentWaiver        StudentWaiver[]
-  Invoice              Invoice[]
-  PaymentTransaction   PaymentTransaction[]
-  PaymentGatewayConfig PaymentGatewayConfig[]
-  ExpenseCategory      ExpenseCategory[]
-  ExpenseVoucher       ExpenseVoucher[]
-  StaffSalaryProfile   StaffSalaryProfile[]
-  StaffSalarySheet     StaffSalarySheet[]
-  staffMembers         StaffMember[]
-  staffLeaves          StaffLeave[]
-  staffAttendance      StaffAttendance[]
-  staffAdvanceLoans    StaffAdvanceLoan[]
-  liveClassSessions    LiveClassSession[]
-  liveAttendanceLogs   LiveAttendanceLog[]
-  notifications        Notification[]
-  noticeLetterhead     NoticeLetterheadConfig?
-  officialNotices      Notice[]
-  academicSessions     AcademicSession[]
-  examTerms            ExamTerm[]
-  studentFeeLedgers    StudentFeeLedger[]
-  examConfig           TenantExamConfig?
-  tenantConfig         TenantConfig?
+  aiGenerations             AiGeneration[]
+  lmsMaterials              LmsCourseMaterial[]
+  gatePasses                GatePass[]
+  cmsConfig                 CmsWebsiteConfig?
+  cmsNotices                CmsNotice[]
+  cmsGalleries              CmsGallery[]
+  documentSettings          DocumentSettings?
+  receiptSettings           ReceiptSettings?
+  idCardConfig              IdCardConfig?
+  rolePermissions           RolePermission[]
+  classFeeStructures        ClassFeeStructure[]
+  studentFeeConfigs         StudentFeeConfig[]
+  FeeHead                   FeeHead[]
+  FeeStructure              FeeStructure[]
+  StudentWaiver             StudentWaiver[]
+  Invoice                   Invoice[]
+  PaymentTransaction        PaymentTransaction[]
+  PaymentGatewayConfig      PaymentGatewayConfig[]
+  ExpenseCategory           ExpenseCategory[]
+  ExpenseVoucher            ExpenseVoucher[]
+  StaffSalaryProfile        StaffSalaryProfile[]
+  StaffSalarySheet          StaffSalarySheet[]
+  staffMembers              StaffMember[]
+  staffLeaves               StaffLeave[]
+  staffAttendance           StaffAttendance[]
+  staffAdvanceLoans         StaffAdvanceLoan[]
+  liveClassSessions         LiveClassSession[]
+  liveAttendanceLogs        LiveAttendanceLog[]
+  notifications             Notification[]
+  noticeLetterhead          NoticeLetterheadConfig?
+  officialNotices           Notice[]
+  academicSessions          AcademicSession[]
+  examTerms                 ExamTerm[]
+  studentFeeLedgers         StudentFeeLedger[]
+  examConfig                TenantExamConfig?
+  tenantConfig              TenantConfig?
+  AttendanceShiftAssignment AttendanceShiftAssignment[]
 
   @@index([subdomain])
   @@index([customDomain])
@@ -528,14 +544,15 @@ model StudentProfile {
   guardians          StudentGuardian[]
   attendances        StudentAttendance[]
   deviceLogs         AttendanceDeviceLog[]
+  shiftAssignments   AttendanceShiftAssignment[]
   hifzLogs           HifzDailyLog[]
   collegeGroupMajors CollegeStudentGroup[]
 
-  createdAt     DateTime           @default(now())
-  updatedAt     DateTime           @updatedAt
-  StudentWaiver StudentWaiver[]
-  feeConfigs    StudentFeeConfig[]
-  Invoice       Invoice[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  StudentWaiver   StudentWaiver[]
+  feeConfigs      StudentFeeConfig[]
+  Invoice         Invoice[]
   liveAttendances LiveAttendanceLog[]
 
   @@map("student_profiles")
@@ -718,8 +735,8 @@ model AcademicClass {
   attendances        StudentAttendance[]
   classFeeStructures ClassFeeStructure[]
 
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
   FeeStructure FeeStructure[]
   liveClasses  LiveClassSession[]
 
@@ -771,8 +788,8 @@ model Subject {
   code   String // e.g. "101", "126", "QUR-01"
   type   SubjectType @default(COMPULSORY)
 
-  fullMarks      Int      @default(100)
-  passMarks      Int      @default(33)
+  fullMarks          Int      @default(100)
+  passMarks          Int      @default(33)
   theoryMarks        Int?     @default(70)
   mcqMarks           Int?     @default(30)
   practicalMarks     Int?     @default(0)
@@ -961,13 +978,20 @@ model StudentAttendance {
   sectionId     String
   section       Section            @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
-  date         DateTime         @db.Date
-  status       AttendanceStatus @default(PRESENT)
-  method       AttendanceMethod @default(MANUAL)
-  inTime       DateTime?
-  outTime      DateTime?
-  remarks      String?
-  recordedById String?
+  date              DateTime         @db.Date
+  status            AttendanceStatus @default(PRESENT)
+  method            AttendanceMethod @default(MANUAL)
+  inTime            DateTime?
+  outTime           DateTime?
+  lateMinutes       Int              @default(0)
+  earlyLeaveMinutes Int              @default(0)
+  overtimeMinutes   Int              @default(0)
+  workMinutes       Int              @default(0)
+  shiftId           String?
+  deviceSn          String?
+  punchCount        Int              @default(0)
+  remarks           String?
+  recordedById      String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -984,6 +1008,8 @@ model AttendanceDeviceLog {
   tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   studentId String?
   student   StudentProfile? @relation(fields: [studentId], references: [id], onDelete: SetNull)
+  staffId   String?
+  staff     StaffMember?    @relation(fields: [staffId], references: [id], onDelete: SetNull)
 
   deviceSn       String // Biometric device serial number
   userDeviceCode String // Card number or biometric user ID
@@ -1042,9 +1068,9 @@ model FeeHead {
   tenantId String
   tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  name        String // "Admission Fee", "Monthly Tuition", "Exam Fee", "Hostel Fee", "Qawmi Mess/Lillah"
-  nameBn      String? // "ভর্তি ফি", "মাসিক বেতন", "পরীক্ষা ফি", "ছাত্রাবাস ফি"
-  code        String // "FEE-ADM", "FEE-TUI", "FEE-EXM"
+  name             String // "Admission Fee", "Monthly Tuition", "Exam Fee", "Hostel Fee", "Qawmi Mess/Lillah"
+  nameBn           String? // "ভর্তি ফি", "মাসিক বেতন", "পরীক্ষা ফি", "ছাত্রাবাস ফি"
+  code             String // "FEE-ADM", "FEE-TUI", "FEE-EXM"
   periodicity      FeePeriodicity   @default(MONTHLY)
   billingFrequency BillingFrequency @default(MONTHLY) @map("billing_frequency")
   lateFineAmount   Decimal?         @default(0.00) @map("late_fine_amount") @db.Decimal(8, 2)
@@ -1134,7 +1160,6 @@ model StudentFeeConfig {
   @@index([tenantId, studentId])
   @@map("student_fee_configs")
 }
-
 
 model StudentWaiver {
   id        String         @id @default(uuid())
@@ -1346,13 +1371,13 @@ model StaffSalaryProfile {
 }
 
 model StaffSalarySheet {
-  id        String             @id @default(uuid())
-  tenantId  String
-  tenant    Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  profileId String
-  profile   StaffSalaryProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  staffId   String?
-  staffMember StaffMember?     @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  id          String             @id @default(uuid())
+  tenantId    String
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  profileId   String
+  profile     StaffSalaryProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  staffId     String?
+  staffMember StaffMember?       @relation(fields: [staffId], references: [id], onDelete: SetNull)
 
   month           Int // 1 to 12
   year            Int // 2026
@@ -1391,54 +1416,56 @@ model StaffSalarySheet {
 // ==========================================
 
 model StaffMember {
-  id                 String          @id @default(uuid())
-  tenantId           String
-  tenant             Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  employeeId         String
-  category           StaffCategory   @default(TEACHING)
-  fullName           String
-  fullNameBn         String?
-  designation        String
-  designationBn      String?
-  department         String?
-  gender             Gender          @default(MALE)
-  phone              String?
-  email              String?
-  nidNumber          String?
-  bloodGroup         BloodGroup?
-  presentAddress     String?
-  permanentAddress   String?
-  joiningDate        DateTime        @default(now())
-  employmentType     EmploymentType  @default(PERMANENT)
-  status             StaffStatus     @default(ACTIVE)
-  photoUrl           String?
-  deviceCode         String?
-  verifyToken        String?
+  id               String         @id @default(uuid())
+  tenantId         String
+  tenant           Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  employeeId       String
+  category         StaffCategory  @default(TEACHING)
+  fullName         String
+  fullNameBn       String?
+  designation      String
+  designationBn    String?
+  department       String?
+  gender           Gender         @default(MALE)
+  phone            String?
+  email            String?
+  nidNumber        String?
+  bloodGroup       BloodGroup?
+  presentAddress   String?
+  permanentAddress String?
+  joiningDate      DateTime       @default(now())
+  employmentType   EmploymentType @default(PERMANENT)
+  status           StaffStatus    @default(ACTIVE)
+  photoUrl         String?
+  deviceCode       String?
+  verifyToken      String?
 
   // Banking & Compensation
-  basicSalary        Decimal         @default(0.00) @db.Decimal(10, 2)
-  houseRent          Decimal?        @default(0.00) @db.Decimal(10, 2)
-  medicalAllowance   Decimal?        @default(0.00) @db.Decimal(10, 2)
-  transportAllowance Decimal?        @default(0.00) @db.Decimal(10, 2)
-  specialAllowance   Decimal?        @default(0.00) @db.Decimal(10, 2)
+  basicSalary        Decimal  @default(0.00) @db.Decimal(10, 2)
+  houseRent          Decimal? @default(0.00) @db.Decimal(10, 2)
+  medicalAllowance   Decimal? @default(0.00) @db.Decimal(10, 2)
+  transportAllowance Decimal? @default(0.00) @db.Decimal(10, 2)
+  specialAllowance   Decimal? @default(0.00) @db.Decimal(10, 2)
   bankName           String?
   bankAccountNo      String?
   mobileBankingType  String?
   mobileBankingNo    String?
 
   // On-Demand Software Access
-  hasSystemAccess    Boolean         @default(false)
-  userId             String?         @unique
-  user               User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
-  customPermissions  Json?
+  hasSystemAccess   Boolean @default(false)
+  userId            String? @unique
+  user              User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  customPermissions Json?
 
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  leaves             StaffLeave[]
-  salarySheets       StaffSalarySheet[]
-  attendanceLogs     StaffAttendance[]
-  advanceLoans       StaffAdvanceLoan[]
+  leaves           StaffLeave[]
+  salarySheets     StaffSalarySheet[]
+  attendanceLogs   StaffAttendance[]
+  advanceLoans     StaffAdvanceLoan[]
+  deviceLogs       AttendanceDeviceLog[]
+  shiftAssignments AttendanceShiftAssignment[]
 
   @@unique([tenantId, employeeId])
   @@index([tenantId, category, status])
@@ -1467,19 +1494,25 @@ model StaffLeave {
 }
 
 model StaffAttendance {
-  id           String            @id @default(uuid())
-  tenantId     String
-  tenant       Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  staffId      String
-  staff        StaffMember       @relation(fields: [staffId], references: [id], onDelete: Cascade)
-  date         String            // YYYY-MM-DD
-  status       AttendanceStatus  @default(PRESENT)
-  checkInTime  DateTime?
-  checkOutTime DateTime?
-  method       AttendanceMethod  @default(MANUAL)
-  deviceSn     String?
-  remarks      String?
-  createdAt    DateTime          @default(now())
+  id                String           @id @default(uuid())
+  tenantId          String
+  tenant            Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  staffId           String
+  staff             StaffMember      @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  date              String // YYYY-MM-DD
+  status            AttendanceStatus @default(PRESENT)
+  checkInTime       DateTime?
+  checkOutTime      DateTime?
+  lateMinutes       Int              @default(0)
+  earlyLeaveMinutes Int              @default(0)
+  overtimeMinutes   Int              @default(0)
+  workMinutes       Int              @default(0)
+  shiftId           String?
+  punchCount        Int              @default(0)
+  method            AttendanceMethod @default(MANUAL)
+  deviceSn          String?
+  remarks           String?
+  createdAt         DateTime         @default(now())
 
   @@unique([tenantId, staffId, date])
   @@index([tenantId, date, status])
@@ -2008,11 +2041,11 @@ enum LiveClassStatus {
 }
 
 model LiveClassSession {
-  id        String  @id @default(uuid())
-  tenantId  String  @map("tenant_id")
-  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  tenantId String @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  classId   String        @map("class_id")
+  classId       String        @map("class_id")
   academicClass AcademicClass @relation(fields: [classId], references: [id], onDelete: Cascade)
 
   sectionId String?  @map("section_id")
@@ -2021,8 +2054,8 @@ model LiveClassSession {
   subjectId String  @map("subject_id")
   subject   Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
 
-  teacherId String  @map("teacher_id")
-  teacher   User    @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  teacherId String @map("teacher_id")
+  teacher   User   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
 
   title       String
   mode        LiveClassMode   @default(IN_APP_BUILT_IN)
@@ -2045,9 +2078,9 @@ model LiveClassSession {
 }
 
 model LiveAttendanceLog {
-  id        String   @id @default(uuid())
-  tenantId  String   @map("tenant_id")
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  tenantId String @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   sessionId String           @map("session_id")
   session   LiveClassSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -2063,26 +2096,26 @@ model LiveAttendanceLog {
 }
 
 model Notification {
-  id        String   @id @default(uuid())
-  tenantId  String   @map("tenant_id")
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id       String @id @default(uuid())
+  tenantId String @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
-  userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  studentId String?  @map("student_id")
-  classId   String?  @map("class_id")
-  sectionId String?  @map("section_id")
-  sessionId String?  @map("session_id")
+  studentId String?           @map("student_id")
+  classId   String?           @map("class_id")
+  sectionId String?           @map("section_id")
+  sessionId String?           @map("session_id")
   session   LiveClassSession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
 
-  type      String   @default("LIVE_CLASS")
+  type      String    @default("LIVE_CLASS")
   title     String
-  message   String   @db.Text
-  actionUrl String?  @map("action_url")
-  isRead    Boolean  @default(false) @map("is_read")
+  message   String    @db.Text
+  actionUrl String?   @map("action_url")
+  isRead    Boolean   @default(false) @map("is_read")
   readAt    DateTime? @map("read_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  createdAt DateTime  @default(now()) @map("created_at")
 
   @@index([tenantId, userId, isRead])
   @@index([sessionId])
@@ -2146,7 +2179,7 @@ model Notice {
   category      String   @default("GENERAL") // GENERAL | HOLIDAY | EXAM | FEE_ACCOUNTS | URGENT
   memoNumber    String   @map("memo_number")
   publishDate   DateTime @default(now()) @map("publish_date")
-  bodyHtml      String   @db.Text @map("body_html")
+  bodyHtml      String   @map("body_html") @db.Text
   attachmentUrl String?  @map("attachment_url")
 
   audiences   Json    @default("[\"PUBLIC\",\"ALL_STUDENTS\"]")
@@ -2168,14 +2201,15 @@ model Notice {
 // ============================================================================
 
 model AcademicSession {
-  id        String   @id @default(cuid())
-  tenantId  String   @map("tenant_id")
-  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  nameEn    String   @map("name_en")
-  nameBn    String   @map("name_bn")
+  id        String    @id @default(cuid())
+  tenantId  String    @map("tenant_id")
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nameEn    String    @map("name_en")
+  nameBn    String    @map("name_bn")
+  nameHijri String?   @map("name_hijri")
   startDate DateTime? @map("start_date") @db.Date
   endDate   DateTime? @map("end_date") @db.Date
-  isCurrent Boolean  @default(false) @map("is_current")
+  isCurrent Boolean   @default(false) @map("is_current")
 
   examTerms ExamTerm[]
 
@@ -2188,23 +2222,23 @@ model AcademicSession {
 }
 
 model ExamTerm {
-  id                 String          @id @default(cuid())
-  tenantId           String          @map("tenant_id")
-  tenant             Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  academicSessionId  String          @map("academic_session_id")
-  academicSession    AcademicSession @relation(fields: [academicSessionId], references: [id], onDelete: Cascade)
-  nameEn             String          @map("name_en")
-  nameBn             String          @map("name_bn")
-  shortCode          String          @map("short_code")
-  examType           String          @default("TERMINAL") @map("exam_type") // TERMINAL | HALF_YEARLY | ANNUAL | PRE_TEST | TEST | CLASS_TEST | CUSTOM
-  weightagePercentage Decimal        @default(100) @map("weightage_percentage") @db.Decimal(5, 2)
-  applicableClassIds Json?           @map("applicable_class_ids")
-  startDate          DateTime?       @map("start_date") @db.Date
-  endDate            DateTime?       @map("end_date") @db.Date
-  sortOrder          Int             @default(0) @map("sort_order")
-  status             String          @default("UPCOMING") // UPCOMING | ONGOING | COMPLETED | PUBLISHED
-  isResultPublished  Boolean         @default(false) @map("is_result_published")
-  isArchived         Boolean         @default(false) @map("is_archived")
+  id                  String          @id @default(cuid())
+  tenantId            String          @map("tenant_id")
+  tenant              Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  academicSessionId   String          @map("academic_session_id")
+  academicSession     AcademicSession @relation(fields: [academicSessionId], references: [id], onDelete: Cascade)
+  nameEn              String          @map("name_en")
+  nameBn              String          @map("name_bn")
+  shortCode           String          @map("short_code")
+  examType            String          @default("TERMINAL") @map("exam_type") // TERMINAL | HALF_YEARLY | ANNUAL | PRE_TEST | TEST | CLASS_TEST | CUSTOM
+  weightagePercentage Decimal         @default(100) @map("weightage_percentage") @db.Decimal(5, 2)
+  applicableClassIds  Json?           @map("applicable_class_ids")
+  startDate           DateTime?       @map("start_date") @db.Date
+  endDate             DateTime?       @map("end_date") @db.Date
+  sortOrder           Int             @default(0) @map("sort_order")
+  status              String          @default("UPCOMING") // UPCOMING | ONGOING | COMPLETED | PUBLISHED
+  isResultPublished   Boolean         @default(false) @map("is_result_published")
+  isArchived          Boolean         @default(false) @map("is_archived")
 
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -2245,20 +2279,20 @@ model StudentFeeLedger {
   monthName         String?          @map("month_name")
   year              Int              @default(2026)
 
-  baseAmount        Decimal          @db.Decimal(10, 2) @map("base_amount")
-  discountAmount    Decimal          @default(0.00) @db.Decimal(10, 2) @map("discount_amount")
-  lateFine          Decimal          @default(0.00) @db.Decimal(10, 2) @map("late_fine")
-  netAmount         Decimal          @db.Decimal(10, 2) @map("net_amount")
-  paidAmount        Decimal          @default(0.00) @db.Decimal(10, 2) @map("paid_amount")
-  dueAmount         Decimal          @db.Decimal(10, 2) @map("due_amount")
+  baseAmount     Decimal @map("base_amount") @db.Decimal(10, 2)
+  discountAmount Decimal @default(0.00) @map("discount_amount") @db.Decimal(10, 2)
+  lateFine       Decimal @default(0.00) @map("late_fine") @db.Decimal(10, 2)
+  netAmount      Decimal @map("net_amount") @db.Decimal(10, 2)
+  paidAmount     Decimal @default(0.00) @map("paid_amount") @db.Decimal(10, 2)
+  dueAmount      Decimal @map("due_amount") @db.Decimal(10, 2)
 
-  status            LedgerItemStatus @default(UNPAID)
-  receiptNumber     String?          @map("receipt_number")
-  voidedAt          DateTime?        @map("voided_at")
-  voidReason        String?          @map("void_reason")
+  status        LedgerItemStatus @default(UNPAID)
+  receiptNumber String?          @map("receipt_number")
+  voidedAt      DateTime?        @map("voided_at")
+  voidReason    String?          @map("void_reason")
 
-  createdAt         DateTime         @default(now()) @map("created_at")
-  updatedAt         DateTime         @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([tenantId, studentId, year, monthIndex])
   @@index([tenantId, status])
@@ -2274,28 +2308,36 @@ enum MarkingMode {
   COMPONENT_BASED
 }
 
+enum GradingMode {
+  GPA_LETTER
+  MADRASA_DIVISION
+}
+
 model TenantExamConfig {
   id                     String      @id @default(cuid())
   tenantId               String      @unique @map("tenant_id")
   tenant                 Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   markingMode            MarkingMode @default(COMPONENT_BASED) @map("marking_mode")
+  gradingMode            GradingMode @default(GPA_LETTER) @map("grading_mode")
+  gradingScaleJson       Json?       @map("grading_scale_json")
+  madrasaTiersJson       Json?       @map("madrasa_tiers_json")
   enableCq               Boolean     @default(true) @map("enable_cq")
   enableMcq              Boolean     @default(true) @map("enable_mcq")
   enablePractical        Boolean     @default(false) @map("enable_practical")
   enableAssignmentOrOral Boolean     @default(false) @map("enable_assignment_or_oral")
   showAbsentCheckbox     Boolean     @default(true) @map("show_absent_checkbox")
 
-  cqLabelEn              String      @default("CQ / Written") @map("cq_label_en")
-  cqLabelBn              String      @default("রচনামূলক (CQ)") @map("cq_label_bn")
-  mcqLabelEn             String      @default("MCQ") @map("mcq_label_en")
-  mcqLabelBn             String      @default("নৈর্ব্যক্তিক (MCQ)") @map("mcq_label_bn")
-  practicalLabelEn       String      @default("Practical") @map("practical_label_en")
-  practicalLabelBn       String      @default("ব্যবহারিক (Practical)") @map("practical_label_bn")
-  oralLabelEn            String      @default("Oral / CT") @map("oral_label_en")
-  oralLabelBn            String      @default("মৌখিক / সি.টি") @map("oral_label_bn")
+  cqLabelEn        String @default("CQ / Written") @map("cq_label_en")
+  cqLabelBn        String @default("রচনামূলক (CQ)") @map("cq_label_bn")
+  mcqLabelEn       String @default("MCQ") @map("mcq_label_en")
+  mcqLabelBn       String @default("নৈর্ব্যক্তিক (MCQ)") @map("mcq_label_bn")
+  practicalLabelEn String @default("Practical") @map("practical_label_en")
+  practicalLabelBn String @default("ব্যবহারিক (Practical)") @map("practical_label_bn")
+  oralLabelEn      String @default("Oral / CT") @map("oral_label_en")
+  oralLabelBn      String @default("মৌখিক / সি.টি") @map("oral_label_bn")
 
-  createdAt              DateTime    @default(now()) @map("created_at")
-  updatedAt              DateTime    @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("tenant_exam_configs")
 }
@@ -2305,19 +2347,19 @@ model TenantExamConfig {
 // ============================================================================
 
 model TenantConfig {
-  id                        String  @id @default(cuid())
-  tenantId                  String  @unique @map("tenant_id")
-  tenant                    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id       String @id @default(cuid())
+  tenantId String @unique @map("tenant_id")
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   // Identity, Branding & Terminology
-  defaultLanguage           String  @default("BN") @map("default_language") // EN | BN | BILINGUAL
-  defaultTheme              String  @default("LIGHT") @map("default_theme") // LIGHT | DARK
-  primaryColor              String  @default("#4f46e5") @map("primary_color")
-  secondaryColor            String  @default("#0f172a") @map("secondary_color")
-  logoUrl                   String? @map("logo_url")
-  sealUrl                   String? @map("seal_url")
-  principalSignatureUrl     String? @map("principal_signature_url")
-  terminologyJson           Json?   @map("terminology_json")
+  defaultLanguage       String  @default("BN") @map("default_language") // EN | BN | BILINGUAL
+  defaultTheme          String  @default("LIGHT") @map("default_theme") // LIGHT | DARK
+  primaryColor          String  @default("#4f46e5") @map("primary_color")
+  secondaryColor        String  @default("#0f172a") @map("secondary_color")
+  logoUrl               String? @map("logo_url")
+  sealUrl               String? @map("seal_url")
+  principalSignatureUrl String? @map("principal_signature_url")
+  terminologyJson       Json?   @map("terminology_json")
 
   // Master Module & Feature Toggle Switches
   enableAttendanceBiometric Boolean @default(true) @map("enable_attendance_biometric")
@@ -2330,10 +2372,199 @@ model TenantConfig {
   enableOtpGatePass         Boolean @default(true) @map("enable_otp_gate_pass")
   enablePublicWebsite       Boolean @default(true) @map("enable_public_website")
 
-  extraSettingsJson         Json?   @map("extra_settings_json")
+  extraSettingsJson Json? @map("extra_settings_json")
+  sidebarConfigJson Json? @map("sidebar_config_json")
 
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("tenant_configs")
+}
+
+model CustomProfileField {
+  id                String   @id @default(cuid())
+  tenantId          String   @map("tenant_id")
+  entityType        String   @default("STUDENT") @map("entity_type")
+  fieldKey          String   @map("field_key")
+  labelEn           String   @map("label_en")
+  labelBn           String   @map("label_bn")
+  fieldType         String   @default("TEXT") @map("field_type")
+  optionsJson       Json?    @map("options_json")
+  isRequired        Boolean  @default(false) @map("is_required")
+  isActive          Boolean  @default(true) @map("is_active")
+  sortOrder         Int      @default(1) @map("sort_order")
+  provisionedColumn String?  @map("provisioned_column")
+  storageMode       String   @default("JSON_FALLBACK") @map("storage_mode")
+  createdAt         DateTime @default(now()) @map("created_at")
+
+  @@unique([tenantId, entityType, fieldKey])
+  @@map("custom_profile_fields")
+}
+
+// ============================================================================
+// 17. TIERED STUDENT LEAVE APPROVAL & AUTOMATIC ESCALATION WORKFLOW
+// ============================================================================
+
+enum LeaveRequestStatus {
+  DRAFT
+  PENDING_TEACHER
+  ESCALATED_PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+model LeaveApprovalPolicy {
+  id                        String   @id @default(cuid())
+  tenantId                  String   @map("tenant_id")
+  classId                   String?  @map("class_id")
+  departmentId              String?  @map("department_id")
+  maxDirectHours            Float    @default(6) @map("max_direct_hours")
+  maxDirectDays             Float?   @map("max_direct_days")
+  allowTeacherDirectApprove Boolean  @default(true) @map("allow_teacher_direct_approve")
+  escalationTargetRole      String   @default("INSTITUTE_ADMIN") @map("escalation_target_role")
+  approverStaffId           String?  @map("approver_staff_id")
+  approverUserId            String?  @map("approver_user_id")
+  primaryApproverStaffId    String?  @map("primary_approver_staff_id")
+  escalationApproverStaffId String?  @map("escalation_approver_staff_id")
+  fallbackRole              String   @default("CO_ADMIN") @map("fallback_role")
+  isActive                  Boolean  @default(true) @map("is_active")
   createdAt                 DateTime @default(now()) @map("created_at")
   updatedAt                 DateTime @updatedAt @map("updated_at")
 
-  @@map("tenant_configs")
+  @@index([tenantId, classId, departmentId])
+  @@map("leave_approval_policies")
+}
+
+model LeaveRequest {
+  id                 String             @id @default(cuid())
+  tenantId           String             @map("tenant_id")
+  requestScope       String             @default("STUDENT") @map("request_scope")
+  studentId          String?            @map("student_id")
+  staffId            String?            @map("staff_id")
+  mentorStaffId      String?            @map("mentor_staff_id")
+  classId            String?            @map("class_id")
+  sectionId          String?            @map("section_id")
+  submittedByUserId  String?            @map("submitted_by_user_id")
+  submittedByRole    String?            @map("submitted_by_role")
+  startAt            DateTime           @map("start_at")
+  endAt              DateTime           @map("end_at")
+  durationHours      Float              @map("duration_hours")
+  durationDays       Float              @map("duration_days")
+  reason             String
+  attachmentUrl      String?            @map("attachment_url")
+  status             LeaveRequestStatus @default(PENDING_TEACHER)
+  policyId           String?            @map("policy_id")
+  approvedByUserId   String?            @map("approved_by_user_id")
+  approvedByRole     String?            @map("approved_by_role")
+  escalatedToUserId  String?            @map("escalated_to_user_id")
+  escalatedToStaffId String?            @map("escalated_to_staff_id")
+  escalatedToRole    String?            @map("escalated_to_role")
+  rejectionReason   String?            @map("rejection_reason")
+  decidedAt         DateTime?          @map("decided_at")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+
+  logs LeaveApprovalLog[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, studentId])
+  @@map("leave_requests")
+}
+
+model LeaveApprovalLog {
+  id             String             @id @default(cuid())
+  tenantId       String             @map("tenant_id")
+  leaveRequestId String             @map("leave_request_id")
+  leaveRequest   LeaveRequest       @relation(fields: [leaveRequestId], references: [id], onDelete: Cascade)
+  actorUserId    String?            @map("actor_user_id")
+  actorRole      String?            @map("actor_role")
+  action         String
+  fromStatus     LeaveRequestStatus? @map("from_status")
+  toStatus       LeaveRequestStatus @map("to_status")
+  note           String?
+  createdAt      DateTime           @default(now()) @map("created_at")
+
+  @@index([tenantId, leaveRequestId])
+  @@map("leave_approval_logs")
+}
+
+// ============================================================================
+// 16. DYNAMIC SHIFT & SESSION TIME ENGINE + BIOMETRIC DEVICE REGISTRY
+// ============================================================================
+
+model AttendanceShift {
+  id                        String                      @id @default(uuid())
+  tenantId                  String                      @map("tenant_id")
+  tenant                    Tenant                      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  nameEn                    String                      @map("name_en")
+  nameBn                    String?                     @map("name_bn")
+  applicableTo              ShiftApplicableTo           @default(BOTH) @map("applicable_to")
+  assignedClassIds          Json?                       @map("assigned_class_ids")
+  assignedSectionIds        Json?                       @map("assigned_section_ids")
+  assignedDepartments       Json?                       @map("assigned_departments")
+  assignedStaffIds          Json?                       @map("assigned_staff_ids")
+  startTime                 String                      @map("start_time")
+  endTime                   String                      @map("end_time")
+  checkInWindowStart        String?                     @map("check_in_window_start")
+  lateGraceMinutes          Int                         @default(15) @map("late_grace_minutes")
+  halfDayCutoffTime         String?                     @map("half_day_cutoff_time")
+  earlyLeaveGraceMinutes    Int                         @default(15) @map("early_leave_grace_minutes")
+  overtimeStartAfterMinutes Int                         @default(30) @map("overtime_start_after_minutes")
+  punchDebounceMinutes      Int                         @default(5) @map("punch_debounce_minutes")
+  weekendDays               Json?                       @map("weekend_days")
+  holidayCalendarSync       Boolean                     @default(false) @map("holiday_calendar_sync")
+  isDefault                 Boolean                     @default(false) @map("is_default")
+  isActive                  Boolean                     @default(true) @map("is_active")
+  assignments               AttendanceShiftAssignment[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([tenantId, applicableTo, isActive])
+  @@map("attendance_shifts")
+}
+
+model AttendanceShiftAssignment {
+  id         String          @id @default(uuid())
+  tenantId   String          @map("tenant_id")
+  tenant     Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shiftId    String          @map("shift_id")
+  shift      AttendanceShift @relation(fields: [shiftId], references: [id], onDelete: Cascade)
+  studentId  String?         @map("student_id")
+  student    StudentProfile? @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  staffId    String?         @map("staff_id")
+  staff      StaffMember?    @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  classId    String?         @map("class_id")
+  sectionId  String?         @map("section_id")
+  department String?         @map("department")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([tenantId, studentId])
+  @@unique([tenantId, staffId])
+  @@index([tenantId, shiftId])
+  @@map("attendance_shift_assignments")
+}
+
+model BiometricDevice {
+  id                 String              @id @default(uuid())
+  tenantId           String              @map("tenant_id")
+  tenant             Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deviceName         String              @map("device_name")
+  deviceSerialNumber String              @map("device_serial_number")
+  deviceType         BiometricDeviceType @default(GENERIC_WEBHOOK) @map("device_type")
+  apiSecretKey       String              @map("api_secret_key")
+  locationLabel      String?             @map("location_label")
+  lastPingAt         DateTime?           @map("last_ping_at")
+  lastPunchAt        DateTime?           @map("last_punch_at")
+  isActive           Boolean             @default(true) @map("is_active")
+  extraConfigJson    Json?               @map("extra_config_json")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([deviceSerialNumber])
+  @@index([tenantId, isActive])
+  @@map("biometric_devices")
 }

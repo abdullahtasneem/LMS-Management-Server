@@ -18,6 +18,7 @@ router.post('/subjects/:subjectId/components', checkPermission('exams.manage'), 
 // --- Academic Year & Exam Term / Session Manager (Step 36) ---
 router.get('/sessions', (req, res, next) => examController.sessionsPage(req, res, next));
 router.post('/sessions/academic-year', checkPermission('exams.manage'), (req, res, next) => examController.createAcademicSession(req, res, next));
+router.post('/sessions/academic-year/:id/update', checkPermission('exams.manage'), (req, res, next) => examController.updateAcademicSession(req, res, next));
 router.post('/sessions/academic-year/:id/set-current', checkPermission('exams.manage'), (req, res, next) => examController.setCurrentAcademicSession(req, res, next));
 router.post('/sessions/presets', checkPermission('exams.manage'), (req, res, next) => examController.loadStandardPresets(req, res, next));
 router.post('/sessions/terms/reorder', checkPermission('exams.manage'), (req, res, next) => examController.reorderExamTerms(req, res, next));
@@ -48,6 +49,9 @@ router.get('/marks-entry', (req, res, next) => examController.marksEntry(req, re
 router.post('/marks-entry', (req, res, next) => examController.saveMarks(req, res, next));
 
 // --- Tabulation Broadsheet, Marksheet & Merit Lists ---
+router.get('/results', (req, res, next) => examController.resultsHub(req, res, next));
+router.post('/results/recalculate', checkPermission('exams.manage'), (req, res, next) => examController.recalculateResults(req, res, next));
+router.get('/results/bulk-print', (req, res, next) => examController.bulkPrintResults(req, res, next));
 router.get('/export-excel', checkPermission('exams.view'), (req, res, next) => excelController.exportExamTabulation(req, res, next));
 router.get('/:examId/export-excel', checkPermission('exams.view'), (req, res, next) => excelController.exportExamTabulation(req, res, next));
 router.get('/tabulation/cumulative', (req, res, next) => examController.cumulativeTabulation(req, res, next));

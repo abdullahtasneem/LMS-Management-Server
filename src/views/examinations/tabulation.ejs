@@ -123,11 +123,11 @@
                       <% if (subRes.isAbsent) { %>
                         <span class="text-rose-500 font-bold text-[10px]">অনুপস্থিত</span>
                       <% } else { %>
-                        <div class="font-bold <%= subRes.grade === 'F' ? 'text-rose-600' : 'text-slate-900' %>">
+                        <div class="font-bold <%= (subRes.grade === 'F' || subRes.grade === 'Rasib') ? 'text-rose-600' : 'text-slate-900' %>">
                           <%= subRes.totalMarks %>
                         </div>
-                        <div class="text-[9px] <%= subRes.grade === 'F' ? 'text-rose-500 font-bold' : 'text-slate-500' %>">
-                          <%= subRes.grade %> (<%= Number(subRes.gpa).toFixed(1) %>)
+                        <div class="text-[9px] <%= (subRes.grade === 'F' || subRes.grade === 'Rasib') ? 'text-rose-500 font-bold' : 'text-slate-500' %>">
+                          <%= row.gradingMode === 'MADRASA_DIVISION' ? (subRes.divisionBn || subRes.grade) : `${subRes.grade} (${Number(subRes.gpa).toFixed(1)})` %>
                         </div>
                       <% } %>
                     <% } else { %>
@@ -146,9 +146,9 @@
                   <%= row.gpa %>
                 </td>
 
-                <!-- Grade -->
-                <td class="py-2.5 px-2 text-center font-bold text-sm border-r border-slate-200 <%= row.grade === 'F' ? 'text-rose-600' : 'text-emerald-700' %>">
-                  <%= row.grade %>
+                <!-- Grade / Division -->
+                <td class="py-2.5 px-2 text-center font-bold text-sm border-r border-slate-200 <%= (row.grade === 'F' || row.grade === 'Rasib') ? 'text-rose-600' : 'text-emerald-700' %>">
+                  <%= row.gradingMode === 'MADRASA_DIVISION' ? (row.gradeBn || row.grade) : row.grade %>
                 </td>
 
                 <!-- Result Status -->

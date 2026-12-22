@@ -11,13 +11,13 @@
   const sideMode = typeof renderSide !== 'undefined' ? renderSide : 'BOTH';
 %>
 
-<!-- TEMPLATE 2: CLEAN DOUBLE-SIDED WAVE LAYOUT (CR80 Portrait 324x514 Front + Back) -->
+<!-- TEMPLATE 2: CLEAN DOUBLE-SIDED WAVE LAYOUT (Standard ID Card Portrait 324x514 Front + Back) -->
 <div class="inline-flex flex-wrap items-center justify-center gap-4" data-template-id="TEMPLATE_2_DUAL_WAVE">
 
   <% if (sideMode === 'FRONT' || sideMode === 'BOTH') { %>
   <!-- ================= FRONT SIDE ================= -->
   <div
-    class="cr80-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
+    class="id-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
     data-card-side="front"
     style="
       width: 324px;
@@ -142,7 +142,7 @@
   <% if (sideMode === 'BACK' || sideMode === 'BOTH') { %>
   <!-- ================= BACK SIDE ================= -->
   <div
-    class="cr80-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
+    class="id-card relative bg-white overflow-hidden select-none flex flex-col justify-between shadow-lg border border-slate-200"
     data-card-side="back"
     style="
       width: 324px;

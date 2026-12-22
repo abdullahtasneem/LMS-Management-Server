@@ -345,6 +345,92 @@ class AuthController {
     }
     return res.redirect('/auth/login');
   }
+
+  /**
+   * Top-Right User Profile Hub
+   */
+  async renderProfile(req, res, next) {
+    try {
+      const user = req.user;
+      if (!user) return res.redirect('/auth/login');
+      const liveUser = await userRepository.findById(user.id) || user;
+      res.render('auth/profile', {
+        title: `আমার প্রোফাইল (My Profile) - ${req.tenant?.name || 'RizeX'}`,
+        profileUser: liveUser,
+        flashSuccess: req.session?.flashSuccess || null,
+        flashError: req.session?.flashError || null,
+      });
+      if (req.session) {
+        req.session.flashSuccess = null;
+        req.session.flashError = null;
+      }
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async updateProfile(req, res, next) {
+    try {
+      const user = req.user;
+      if (!user) return res.status(401).json({ success: false, message: 'Unauthorized' });
+      const { fullName, fullNameBn, email, phone, gender } = req.body;
+      const updated = await userRepository.updateProfile(user.id, {
+        fullName: fullName ? String(fullName).trim() : undefined,
+        fullNameBn: fullNameBn ? String(fullNameBn).trim() : undefined,
+        email: email !== undefined ? String(email).trim() : undefined,
+        phone: phone !== undefined ? String(phone).trim() : undefined,
+        gender: gender || undefined,
+      });
+      if (req.session?.user) {
+        req.session.user = { ...req.session.user, ...updated };
+      }
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.json({ success: true, message: 'প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।', user: updated });
+      }
+      if (req.session) req.session.flashSuccess = 'প্রোফাইল সফলভাবে হালনাগাদ হয়েছে।';
+      return res.redirect('/profile');
+    } catch (err) {
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(400).json({ success: false, message: err.message });
+      }
+      next(err);
+    }
+  }
+
+  async updatePassword(req, res, next) {
+    try {
+      const user = req.user;
+      if (!user) return res.status(401).json({ success: false, message: 'Unauthorized' });
+      const { currentPassword, newPassword, confirmPassword } = req.body;
+      if (!newPassword || String(newPassword).length < 6) {
+        return res.status(400).json({ success: false, message: 'নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' });
+      }
+      if (newPassword !== confirmPassword) {
+        return res.status(400).json({ success: false, message: 'নতুন পাসওয়ার্ড এবং নিশ্চিত পাসওয়ার্ড মিলছে না।' });
+      }
+      await userRepository.changePassword(user.id, currentPassword, newPassword);
+      return res.json({ success: true, message: 'পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।' });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message || 'পাসওয়ার্ড পরিবর্তন ব্যর্থ হয়েছে।' });
+    }
+  }
+
+  async uploadAvatar(req, res, next) {
+    try {
+      const user = req.user;
+      if (!user) return res.status(401).json({ success: false, message: 'Unauthorized' });
+      if (!req.uploadedFileUrl) {
+        return res.status(400).json({ success: false, message: 'কোনো ছবি পাওয়া যায়নি।' });
+      }
+      const updated = await userRepository.updateProfile(user.id, { avatarUrl: req.uploadedFileUrl });
+      if (req.session?.user) {
+        req.session.user.avatarUrl = req.uploadedFileUrl;
+      }
+      return res.json({ success: true, message: 'প্রোফাইল ছবি আপলোড হয়েছে।', avatarUrl: updated.avatarUrl });
+    } catch (err) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+  }
 }
 
 module.exports = new AuthController();

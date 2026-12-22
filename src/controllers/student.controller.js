@@ -378,7 +378,7 @@ class StudentController {
   }
 
   /**
-   * Printable Digital Student ID Card (CR80 standard)
+   * Printable Digital Student ID Card (Standard ID Card standard)
    */
   async idCard(req, res, next) {
     try {

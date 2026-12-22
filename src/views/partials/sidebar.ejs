@@ -1,7 +1,35 @@
 <!-- Standardized Desktop & Mobile Sidebar Wrapper (Light + Dark Mode Adaptive) -->
-<aside class="z-20 flex-shrink-0 hidden w-64 overflow-y-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 md:block transition-colors duration-150">
+<aside id="appSidebarScroll" class="z-20 flex-shrink-0 hidden w-64 overflow-y-auto bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 md:block transition-colors duration-150">
   <%- include('./sidebarNavItems') %>
 </aside>
+<script>
+  (function () {
+    const el = document.getElementById('appSidebarScroll');
+    if (!el) return;
+    const key = 'rizex_sidebar_scroll_v1';
+    try {
+      const saved = sessionStorage.getItem(key);
+      if (saved !== null) {
+        el.scrollTop = parseInt(saved, 10) || 0;
+      } else {
+        const active = el.querySelector('.border-indigo-600, .border-indigo-400, [aria-current="page"]');
+        if (active && typeof active.scrollIntoView === 'function') {
+          active.scrollIntoView({ block: 'nearest' });
+        }
+      }
+      let t = null;
+      el.addEventListener('scroll', () => {
+        clearTimeout(t);
+        t = setTimeout(() => sessionStorage.setItem(key, String(el.scrollTop)), 60);
+      }, { passive: true });
+      el.addEventListener('click', (e) => {
+        if (e.target && e.target.closest('a')) {
+          sessionStorage.setItem(key, String(el.scrollTop));
+        }
+      });
+    } catch (_) {}
+  })();
+</script>
 
 <!-- Mobile Backdrop -->
 <div x-show="sidebarOpen" x-cloak

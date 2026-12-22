@@ -12,6 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Dancing+Script:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
   <style>
+    :root {
+      --brand-primary: <%= (typeof config !== 'undefined' && config?.primaryColor) ? config.primaryColor : ((typeof tenant !== 'undefined' && tenant?.primaryColor) ? tenant.primaryColor : '#4f46e5') %>;
+      --brand-secondary: <%= (typeof config !== 'undefined' && config?.secondaryColor) ? config.secondaryColor : '#0f172a' %>;
+    }
     body { font-family: 'Hind Siliguri', 'Inter', sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     .font-serif-title { font-family: 'Cinzel', serif; }
 

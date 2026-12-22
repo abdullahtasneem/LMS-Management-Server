@@ -19,7 +19,7 @@ router.post('/invoices/bulk-generate', checkPermission('fees.manage'), (req, res
 router.post('/invoices', checkPermission('fees.manage'), (req, res, next) => feeController.store(req, res, next));
 router.get('/invoices/:id/receipt-thermal', checkPermission('fees.collect'), (req, res, next) => feeController.receiptThermal(req, res, next));
 router.get('/invoices/:id/receipt-a4', checkPermission('fees.collect'), (req, res, next) => feeController.receiptA4(req, res, next));
-router.get('/receipts/:id/print', checkPermission('fees.collect'), (req, res, next) => {
+router.get('/receipts/:invoiceId/print', checkPermission('fees.collect'), (req, res, next) => {
   return req.query.format === 'a4'
     ? feeController.receiptA4(req, res, next)
     : feeController.receiptThermal(req, res, next);
@@ -78,6 +78,8 @@ router.get('/ledger', checkPermission('accounts.view'), (req, res, next) => expe
 router.get('/balance-sheet', checkPermission('accounts.view'), (req, res, next) => expenseController.balanceSheet(req, res, next));
 
 // --- Staff Payroll Management (Strictly Guarded) ---
+router.get('/payroll/advances', checkPermission('payroll.view'), (req, res, next) => payrollController.listAdvances(req, res, next));
+router.post('/payroll/advances', checkPermission('payroll.manage'), (req, res, next) => payrollController.createAdvance(req, res, next));
 router.get('/payroll/:id/payslip', checkPermission('payroll.view'), (req, res, next) => payrollController.payslip(req, res, next));
 router.get('/payroll/:id/disburse', (req, res) => res.redirect('/accounts/payroll'));
 router.post('/payroll/:id/disburse', checkPermission('payroll.manage'), (req, res, next) => payrollController.disburse(req, res, next));

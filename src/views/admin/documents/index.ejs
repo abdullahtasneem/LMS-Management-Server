@@ -25,7 +25,7 @@
       exams: init.exams || [],
       previewHtml: init.initialHtml || '',
 
-      // Tab 1: CR80 Live Preview State
+      // Tab 1: Standard ID Card Live Preview State
       previewEntityType: 'STUDENT',
       previewPersonId: (init.students[0] && init.students[0].id) || '',
       renderSide: 'BOTH',
@@ -275,7 +275,7 @@
           ডকুমেন্টস ও আইডি কার্ড সেন্টার (Documents & ID Cards)
         </h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          ডকুমেন্ট কাস্টমাইজেশন ও আইডি কার্ড টেমপ্লেট ডিজাইনার — CR80 আইডি কার্ড, বাল্ক প্রিন্ট, অ্যাডমিট কার্ড, সনদপত্র ও মানি রিসিট এক জায়গায়।
+          ডকুমেন্ট কাস্টমাইজেশন ও আইডি কার্ড টেমপ্লেট ডিজাইনার — আইডি কার্ড, বাল্ক প্রিন্ট, অ্যাডমিট কার্ড, সনদপত্র ও মানি রিসিট এক জায়গায়।
         </p>
       </div>
 
@@ -287,7 +287,7 @@
         </button>
         <a :href="singlePrintUrl" target="_blank" x-show="activeTab === 'id-cards'"
            class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
-          একক CR80 কার্ড প্রিন্ট ↗
+          একক আইডি কার্ড প্রিন্ট ↗
         </a>
       </div>
     </div>
@@ -369,7 +369,7 @@
         <div x-show="activeControlSubTab === 'design'" class="p-5 space-y-6">
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-              ১. ৪টি CR80 ভেক্টর টেমপ্লেট (Select Template)
+              ১. ৪টি ভেক্টর টেমপ্লেট (Select Template)
             </h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <template x-for="tpl in templates" :key="tpl.id">
@@ -572,14 +572,14 @@
       </div>
     </div>
 
-    <!-- RIGHT PANEL: INSTANT CR80 LIVE PREVIEW (6 Cols) -->
+    <!-- RIGHT PANEL: INSTANT Standard ID Card LIVE PREVIEW (6 Cols) -->
     <div class="xl:col-span-6 space-y-4">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <div class="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
-              রিয়েল-টাইম CR80 প্রিভিউ (85.6×54mm)
+              রিয়েল-টাইম আইডি কার্ড প্রিভিউ (85.6×54mm)
             </h3>
             <span x-show="isLoadingPreview" class="text-[11px] font-semibold text-indigo-600">Updating...</span>
           </div>
@@ -642,8 +642,8 @@
     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
         <div>
-          <h2 class="text-lg font-bold text-slate-900 dark:text-white">বাল্ক আইডি কার্ড জেনারেটর ও প্রিন্ট (CR80 A4 Sheets)</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">একসাথে পুরো শ্রেণি, শাখা বা সকল স্টাফদের CR80 (9-up Front / Duplex Front+Back) A4 প্রিন্ট শিট তৈরি করুন।</p>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white">বাল্ক আইডি কার্ড জেনারেটর ও প্রিন্ট (Standard ID Card A4 Sheets)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">একসাথে পুরো শ্রেণি, শাখা বা সকল স্টাফদের Standard ID Card (9-up Front / Duplex Front+Back) A4 প্রিন্ট শিট তৈরি করুন।</p>
         </div>
         <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 text-xs font-semibold">
           Active Template: <span class="font-mono" x-text="cfg.selectedTemplate"></span>

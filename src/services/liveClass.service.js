@@ -210,24 +210,48 @@ class LiveClassService {
       return studentRepository.findByStudentIdCode(tenantId, 'RMSC-2026-0001');
     }
 
-    const explicitId = user.studentId || user.student_id || user.studentProfile?.id;
+    // 1. User.studentProfile.id — populated when auth uses Prisma findById (includes studentProfile)
+    const profileId = user.studentProfile?.id;
+    if (profileId) {
+      const byId = await studentRepository.findByIdWithDetails(tenantId, profileId);
+      if (byId) return byId;
+    }
+
+    // 2. Direct FK fields / seed-stub user object
+    const explicitId = user.studentId || user.student_id;
     if (explicitId) {
       const byId = await studentRepository.findByIdWithDetails(tenantId, explicitId);
       if (byId) return byId;
     }
 
-    const codeCandidate = user.studentIdCode || user.studentProfile?.studentIdCode || user.username;
-    if (codeCandidate) {
-      const byCode = await studentRepository.findByStudentIdCode(tenantId, codeCandidate);
+    // 3. studentIdCode stored on the User (Prisma seed / admission-created users set username=studentIdCode)
+    const codeCandidates = [
+      user.studentIdCode,
+      user.studentProfile?.studentIdCode,
+      user.username,
+    ].filter(Boolean);
+
+    for (const code of codeCandidates) {
+      const byCode = await studentRepository.findByStudentIdCode(tenantId, code);
       if (byCode) return byCode;
     }
 
+    // 4. Email fallback — match against studentEmail / user.email
     if (user.email) {
       const { students } = await studentRepository.findStudents(tenantId, { search: user.email, limit: 10, page: 1 });
       const byEmail = (students || []).find(
         (s) => s.studentEmail === user.email || s.user?.email === user.email
       );
       if (byEmail) return byEmail;
+    }
+
+    // 5. Seed-user fallback: username matches studentIdCode in seed data even if
+    // the student record lives in memoryStudents (findByStudentIdCode already checked).
+    // Also try resolving via userId link (StudentProfile.userId → User.id).
+    if (user.id) {
+      const { students } = await studentRepository.findStudents(tenantId, { limit: 500, page: 1 });
+      const byUserId = (students || []).find((s) => s.userId === user.id || s.user?.id === user.id);
+      if (byUserId) return byUserId;
     }
 
     return null;

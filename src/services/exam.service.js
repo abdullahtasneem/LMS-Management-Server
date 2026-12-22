@@ -23,6 +23,10 @@ class ExamService {
     return examRepository.createAcademicSession(tenant.id, data);
   }
 
+  async updateAcademicSession(tenant, sessionId, data) {
+    return examRepository.updateAcademicSession(tenant.id, sessionId, data);
+  }
+
   async setCurrentAcademicSession(tenant, sessionId) {
     return examRepository.setCurrentAcademicSession(tenant.id, sessionId);
   }
@@ -299,9 +303,9 @@ class ExamService {
       return {
         studentId: st.id,
         studentIdCode: st.studentIdCode,
-        fullName: st.user.fullName,
-        fullNameBn: st.user.fullNameBn || st.user.fullName,
-        avatarUrl: st.user.avatarUrl,
+        fullName: st.user?.fullName || '—',
+        fullNameBn: st.user?.fullNameBn || st.user?.fullName || '—',
+        avatarUrl: st.user?.avatarUrl || null,
         rollNumber: enrollment ? enrollment.rollNumber : 1,
         rollNumberBn: enrollment ? toBanglaNumber(enrollment.rollNumber) : '১',
         cqMarks: mark ? mark.cqMarks : 0,
@@ -336,15 +340,16 @@ class ExamService {
     return examRepository.saveBatchMarks(tenant.id, { examId, classId, subjectId, subject, tenantConfig, marksList });
   }
 
-  async getTabulationData(tenant, { examId, classId }) {
-    const [res, tenantConfig] = await Promise.all([
-      examRepository.calculateClassResults(tenant.id, {
-        examId,
-        classId,
-        instituteType: tenant.instituteType,
-      }),
-      gradingService.getTenantExamConfig(tenant),
-    ]);
+  async getTabulationData(tenant, { examId, classId, sectionId = null, gradingModeOverride = null }) {
+    const tenantConfig = await gradingService.getTenantExamConfig(tenant);
+    const res = await examRepository.calculateClassResults(tenant.id, {
+      examId,
+      classId,
+      sectionId,
+      instituteType: tenant.instituteType,
+      tenantConfig,
+      gradingModeOverride,
+    });
     return { ...res, tenantConfig };
   }
 
@@ -357,10 +362,12 @@ class ExamService {
 
     if (!classId) throw new Error('শিক্ষার্থীর শ্রেণি তথ্য পাওয়া যায়নি');
 
+    const tenantConfig = await gradingService.getTenantExamConfig(tenant);
     const classResults = await examRepository.calculateClassResults(tenant.id, {
       examId,
       classId,
       instituteType: tenant.instituteType,
+      tenantConfig,
     });
 
     const marksheetItem = classResults.broadsheet.find(s => s.studentId === studentId);
@@ -377,9 +384,9 @@ class ExamService {
       student: {
         id: student.id,
         studentIdCode: student.studentIdCode,
-        fullName: student.user.fullName,
-        fullNameBn: student.user.fullNameBn || student.user.fullName,
-        avatarUrl: student.user.avatarUrl,
+        fullName: student.user?.fullName || '—',
+        fullNameBn: student.user?.fullNameBn || student.user?.fullName || '—',
+        avatarUrl: student.user?.avatarUrl || null,
         className: activeEnrollment.className || 'Class 10',
         classNameBn: activeEnrollment.classNameBn || 'দশম শ্রেণি',
         sectionName: activeEnrollment.sectionName || 'A',
@@ -426,9 +433,9 @@ class ExamService {
         student: {
           id: st.id,
           studentIdCode: st.studentIdCode,
-          fullName: st.user.fullName,
-          fullNameBn: st.user.fullNameBn || st.user.fullName,
-          avatarUrl: st.user.avatarUrl,
+          fullName: st.user?.fullName || '—',
+          fullNameBn: st.user?.fullNameBn || st.user?.fullName || '—',
+          avatarUrl: st.user?.avatarUrl || null,
           className: targetClass.nameBn || targetClass.name,
           sectionName: enrollment ? enrollment.sectionName : 'A',
           rollNumber: enrollment ? enrollment.rollNumber : 1,
@@ -486,7 +493,7 @@ class ExamService {
             roll: en ? en.rollNumber : 1,
             rollBn: en ? toBanglaNumber(en.rollNumber) : '১',
             studentIdCode: st.studentIdCode,
-            name: st.user.fullNameBn || st.user.fullName,
+            name: st.user?.fullNameBn || st.user?.fullName || '—',
           };
         }),
       });
@@ -533,9 +540,9 @@ class ExamService {
         rollNumber: en ? en.rollNumber : 1,
         rollNumberBn: en ? toBanglaNumber(en.rollNumber) : '১',
         studentIdCode: st.studentIdCode,
-        fullName: st.user.fullName,
-        fullNameBn: st.user.fullNameBn || st.user.fullName,
-        avatarUrl: st.user.avatarUrl,
+        fullName: st.user?.fullName || '—',
+        fullNameBn: st.user?.fullNameBn || st.user?.fullName || '—',
+        avatarUrl: st.user?.avatarUrl || null,
         sectionName: en ? en.sectionName : 'A',
       };
     });

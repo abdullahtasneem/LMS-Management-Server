@@ -662,6 +662,41 @@ class AcademicRepository {
     return newSubject;
   }
 
+  async _resolveTeacherForTenant(tenantId, rawTeacherId) {
+    if (rawTeacherId === undefined) return { provided: false };
+    const cleanId = rawTeacherId ? String(rawTeacherId).trim() : null;
+    if (!cleanId) return { provided: true, teacherId: null, teacherName: null };
+
+    try {
+      const hrRepo = require('./hr.repository');
+      const staffList = await hrRepo.listStaff(tenantId);
+      const stf = (staffList || []).find(
+        (s) => s.id === cleanId || s.userId === cleanId || s.staffId === cleanId
+      );
+      if (stf) {
+        return {
+          provided: true,
+          teacherId: cleanId,
+          teacherName: stf.fullNameBn || stf.fullName || stf.staffName || null,
+        };
+      }
+    } catch (_) {}
+
+    try {
+      const userRepo = require('./user.repository');
+      const usr = await userRepo.findById(cleanId);
+      if (usr && usr.tenantId === tenantId) {
+        return {
+          provided: true,
+          teacherId: cleanId,
+          teacherName: usr.fullNameBn || usr.fullName || null,
+        };
+      }
+    } catch (_) {}
+
+    return { provided: true, teacherId: cleanId, teacherName: null };
+  }
+
   async updateSubject(tenantId, subjectId, data) {
     const subject = await this.findSubjectById(tenantId, subjectId);
     if (!subject) throw new Error('বিষয়টি খুঁজে পাওয়া যায়নি');
@@ -684,13 +719,48 @@ class AcademicRepository {
     if (data.cqMarks !== undefined) subject.cqMarks = parseInt(data.cqMarks, 10) || 0;
     if (data.mcqMarks !== undefined) subject.mcqMarks = parseInt(data.mcqMarks, 10) || 0;
     if (data.practicalMarks !== undefined) subject.practicalMarks = parseInt(data.practicalMarks, 10) || 0;
-    if (data.teacherId !== undefined) subject.teacherId = data.teacherId;
-    if (data.teacherName !== undefined) subject.teacherName = data.teacherName;
+
+    const rawTeacherId = data.teacherId !== undefined ? data.teacherId
+      : (data.teacher_id !== undefined ? data.teacher_id
+      : (data.staff_id !== undefined ? data.staff_id : data.assignedTeacherId));
+
+    const resolvedTeacher = await this._resolveTeacherForTenant(tenantId, rawTeacherId);
+    if (resolvedTeacher.provided) {
+      subject.teacherId = resolvedTeacher.teacherId;
+      subject.teacherName = data.teacherName !== undefined
+        ? (data.teacherName || null)
+        : resolvedTeacher.teacherName;
+    } else if (data.teacherName !== undefined) {
+      subject.teacherName = data.teacherName || null;
+    }
+
     if (data.status !== undefined) subject.status = data.status;
 
     subject.updatedAt = new Date();
-    logger.info(`Subject updated: ${subject.name} (${subject.id})`);
-    return subject;
+
+    if (process.env.DB_DISABLED !== 'true' && prisma && prisma.subject) {
+      try {
+        await prisma.subject.updateMany({
+          where: { id: subjectId, tenantId },
+          data: {
+            name: subject.name,
+            nameBn: subject.nameBn,
+            code: subject.code,
+            teacherId: subject.teacherId,
+            fullMarks: subject.fullMarks,
+            passMarks: subject.passMarks,
+          },
+        });
+      } catch (err) {
+        logger.debug('Prisma updateSubject fallback:', err.message);
+      }
+    }
+
+    logger.info(`Subject updated: ${subject.name} (${subject.id}) teacherId=${subject.teacherId}`);
+    return {
+      ...subject,
+      teacher: subject.teacherId ? { id: subject.teacherId, name: subject.teacherName } : null,
+    };
   }
 
   async deleteSubject(tenantId, subjectId) {

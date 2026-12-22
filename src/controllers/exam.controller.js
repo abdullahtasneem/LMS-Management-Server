@@ -9,6 +9,7 @@ const academicService = require('../services/academic.service');
 const academicRepository = require('../repositories/academic.repository');
 const gradingService = require('../services/gradingService');
 const documentSettingsRepository = require('../repositories/documentSettings.repository');
+const { generateQRCodeDataURI } = require('../services/qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
 
@@ -64,6 +65,17 @@ class ExamController {
     try {
       const session = await examService.createAcademicSession(req.tenant, req.body);
       if (wantsJson(req)) return res.status(201).json({ success: true, session });
+      return res.redirect('/admin/exams/sessions');
+    } catch (error) {
+      if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
+      next(error);
+    }
+  }
+
+  async updateAcademicSession(req, res, next) {
+    try {
+      const session = await examService.updateAcademicSession(req.tenant, req.params.id, req.body);
+      if (wantsJson(req)) return res.json({ success: true, session });
       return res.redirect('/admin/exams/sessions');
     } catch (error) {
       if (wantsJson(req)) return res.status(400).json({ success: false, message: error.message });
@@ -715,6 +727,169 @@ class ExamController {
       });
     } catch (error) {
       logger.error('Error generating merit list:', error);
+      next(error);
+    }
+  }
+
+  /**
+   * Class-Wise & Section/Department-Wise Results Hub
+   * GET /admin/exams/results
+   */
+  async resultsHub(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const { sessionId, examId, classId, sectionId, status = 'ALL', q = '', gradingMode } = req.query;
+
+      const [academicSessions, classes] = await Promise.all([
+        examService.getAcademicSessions(tenant),
+        academicService.getClasses(tenant.id, tenant.instituteType),
+      ]);
+      const activeSessionId = sessionId || (academicSessions.find((s) => s.isCurrent)?.id || academicSessions[0]?.id || '');
+      const exams = await examService.getExams(tenant, activeSessionId ? { academicSessionId: activeSessionId } : {});
+      const activeExamId = examId || exams[0]?.id || '';
+      const activeClassId = classId || classes[0]?.id || '';
+      const sections = activeClassId ? await academicService.getSections(tenant.id, { classId: activeClassId }) : [];
+      const activeSectionId = sectionId || '';
+
+      const results = (activeExamId && activeClassId)
+        ? await examService.getTabulationData(tenant, {
+            examId: activeExamId,
+            classId: activeClassId,
+            sectionId: activeSectionId || null,
+            gradingModeOverride: gradingMode || null,
+          })
+        : { subjects: [], broadsheet: [], stats: {}, meritList: [], failedList: [], tenantConfig: {}, gradingMode: 'GPA_LETTER' };
+
+      const term = String(q || '').trim().toLowerCase();
+      let filteredRows = results.broadsheet || [];
+      if (status === 'PASSED') {
+        filteredRows = filteredRows.filter((r) => r.resultStatus === 'PASSED');
+      } else if (status === 'FAILED') {
+        filteredRows = filteredRows.filter((r) => r.resultStatus !== 'PASSED');
+      } else if (status === 'MERIT_TOP') {
+        filteredRows = filteredRows.filter((r) => r.resultStatus === 'PASSED').slice(0, 10);
+      }
+      if (term) {
+        filteredRows = filteredRows.filter((r) =>
+          String(r.fullName || '').toLowerCase().includes(term) ||
+          String(r.fullNameBn || '').toLowerCase().includes(term) ||
+          String(r.studentIdCode || '').toLowerCase().includes(term) ||
+          String(r.rollNumber || '').includes(term)
+        );
+      }
+
+      res.render('examinations/results', {
+        layout: 'layouts/main',
+        title: `শ্রেণি ও বিভাগভিত্তিক ফলাফল - ${tenant.name}`,
+        academicSessions,
+        exams,
+        classes,
+        sections,
+        activeSessionId,
+        activeExamId,
+        activeClassId,
+        activeSectionId,
+        status,
+        q,
+        targetClass: classes.find((c) => c.id === activeClassId) || null,
+        targetSection: sections.find((s) => s.id === activeSectionId) || null,
+        ...results,
+        filteredRows,
+        toBanglaNumber,
+      });
+    } catch (error) {
+      logger.error('Error loading class/section results hub:', error);
+      next(error);
+    }
+  }
+
+  /**
+   * 1-Click Recalculate Class/Section Results
+   * POST /admin/exams/results/recalculate
+   */
+  async recalculateResults(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const { examId, classId, sectionId, gradingMode } = req.body;
+      if (!examId || !classId) {
+        return res.status(400).json({ success: false, message: 'পরীক্ষা এবং শ্রেণি নির্বাচন করুন।' });
+      }
+      const results = await examService.getTabulationData(tenant, {
+        examId,
+        classId,
+        sectionId: sectionId || null,
+        gradingModeOverride: gradingMode || null,
+      });
+      return res.json({
+        success: true,
+        message: `${toBanglaNumber(results.broadsheet?.length || 0)} জন শিক্ষার্থীর ফলাফল সফলভাবে পুনঃগণনা করা হয়েছে।`,
+        stats: results.stats,
+        count: results.broadsheet?.length || 0,
+      });
+    } catch (error) {
+      logger.error('Error recalculating results:', error);
+      next(error);
+    }
+  }
+
+  /**
+   * Bulk Print Class/Section Results (Page-break per student marksheet)
+   * GET /admin/exams/results/bulk-print
+   */
+  async bulkPrintResults(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const { examId, classId, sectionId, status = 'ALL', q = '', gradingMode } = req.query;
+      const exams = await examService.getExams(tenant);
+      const classes = await academicService.getClasses(tenant.id, tenant.instituteType);
+      const activeExamId = examId || exams[0]?.id;
+      const activeClassId = classId || classes[0]?.id;
+      const sections = activeClassId ? await academicService.getSections(tenant.id, { classId: activeClassId }) : [];
+
+      const [results, settings] = await Promise.all([
+        examService.getTabulationData(tenant, {
+          examId: activeExamId,
+          classId: activeClassId,
+          sectionId: sectionId || null,
+          gradingModeOverride: gradingMode || null,
+        }),
+        documentSettingsRepository.getSettings(tenant.id, tenant),
+      ]);
+
+      const term = String(q || '').trim().toLowerCase();
+      let rows = results.broadsheet || [];
+      if (status === 'PASSED') rows = rows.filter((r) => r.resultStatus === 'PASSED');
+      else if (status === 'FAILED') rows = rows.filter((r) => r.resultStatus !== 'PASSED');
+      else if (status === 'MERIT_TOP') rows = rows.filter((r) => r.resultStatus === 'PASSED').slice(0, 10);
+      if (term) {
+        rows = rows.filter((r) =>
+          String(r.fullName || '').toLowerCase().includes(term) ||
+          String(r.fullNameBn || '').toLowerCase().includes(term) ||
+          String(r.studentIdCode || '').toLowerCase().includes(term) ||
+          String(r.rollNumber || '').includes(term)
+        );
+      }
+
+      const baseDomain = process.env.BASE_DOMAIN || 'localhost:3000';
+      const enrichedRows = await Promise.all(rows.map(async (r) => {
+        const verifyUrl = `http://${tenant.subdomain}.${baseDomain}/verify/student/${r.studentId}`;
+        const qrDataUri = await Promise.resolve().then(() => generateQRCodeDataURI(verifyUrl)).catch(() => null);
+        return { ...r, qrDataUri };
+      }));
+
+      res.render('examinations/results-bulk-print', {
+        layout: 'layouts/print',
+        title: `বাল্ক মার্কশিট প্রিন্ট - ${tenant.name}`,
+        targetClass: classes.find((c) => c.id === activeClassId) || null,
+        targetSection: sections.find((s) => s.id === sectionId) || null,
+        ...results,
+        rows: enrichedRows,
+        settings,
+        toBanglaNumber,
+        formatDate,
+      });
+    } catch (error) {
+      logger.error('Error generating bulk print results: ' + (error?.stack || error?.message || error));
       next(error);
     }
   }

@@ -23,6 +23,15 @@ router.get('/health', (req, res) => {
   });
 });
 
+// 1. Universal Biometric / RFID Device Punch Endpoint (Unauth — verified via device_serial_number / api_secret_key)
+router.post('/biometric/punch', attendanceController.universalPunchWebhook);
+
+// 2. ZKTeco ADMS / iClock Protocol Support
+// GET & POST endpoints for native ZKTeco SN query and tab-separated ATTLOG sync
+router.get('/iclock/cdata', (req, res, next) => attendanceController.iclockCdata(req, res, next));
+router.post('/iclock/getrequest', attendanceController.iclockGetRequest);
+router.post('/iclock/cdata', attendanceController.iclockGetRequest);
+
 // List Active Tenants for Frontend Quick Switcher
 router.get('/tenants', async (req, res) => {
   try {

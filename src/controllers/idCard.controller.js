@@ -110,7 +110,7 @@ class IdCardController {
 
   /**
    * GET/POST /admin/id-cards/preview
-   * Returns rendered CR80 HTML fragment + normalized preview metadata for live Studio updates
+   * Returns rendered Standard ID Card HTML fragment + normalized preview metadata for live Studio updates
    */
   async preview(req, res, next) {
     try {
@@ -146,7 +146,7 @@ class IdCardController {
 
   /**
    * GET /admin/id-cards/student/:id
-   * Printable CR80 card for a single student
+   * Printable Standard ID Card card for a single student
    */
   async printStudent(req, res, next) {
     try {
@@ -178,7 +178,7 @@ class IdCardController {
 
   /**
    * GET /admin/id-cards/staff/:id
-   * Printable CR80 card for a single teacher or non-teaching staff
+   * Printable Standard ID Card card for a single teacher or non-teaching staff
    */
   async printStaff(req, res, next) {
     try {
@@ -210,7 +210,7 @@ class IdCardController {
 
   /**
    * GET/POST /admin/id-cards/bulk-print
-   * Generates A4 Bulk Print Sheet (CR80 grid with crop marks & @media print optimization)
+   * Generates A4 Bulk Print Sheet (Standard ID Card grid with crop marks & @media print optimization)
    */
   async bulkPrint(req, res, next) {
     try {

@@ -35,6 +35,14 @@ class GatePassService {
       throw new Error(`শিক্ষার্থী আইডি '${studentIdCode}' পাওয়া যায়নি।`);
     }
 
+    if (reason === 'LEAVE' || reason === 'APPROVED_LEAVE') {
+      const studentLeaveService = require('./studentLeave.service');
+      const hasApproved = await studentLeaveService.hasApprovedLeaveForStudent(tenantId, student.id, new Date());
+      if (!hasApproved) {
+        throw new Error('অনুমোদিত ছুটির আবেদন (APPROVED) ছাড়া ছুটি-ভিত্তিক গেট পাস ইস্যু করা যাবে না।');
+      }
+    }
+
     const recipientDetails = extractRecipientDetails(student);
     const guardianName = recipientDetails.guardianName;
     const guardianPhone = recipientDetails.guardianPhoneE164 || recipientDetails.primaryPhoneE164;

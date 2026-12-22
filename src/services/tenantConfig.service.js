@@ -63,6 +63,11 @@ function buildDefaultTenantConfig(tenant = {}) {
     secondaryColor: tenant.secondaryColor || '#0f172a',
     logoUrl: tenant.logoUrl || null,
     sealUrl: tenant.sealUrl || null,
+    sidebarConfigJson: {
+      hiddenSections: [],
+      hiddenLinks: [],
+      sectionOrder: ['MAIN', 'ACADEMICS', 'EXAMS', 'FINANCE', 'COMMUNICATION', 'SYSTEM'],
+    },
     principalSignatureUrl: tenant.principalSignatureUrl || null,
     terminology: defaultTerminology(instType),
     modules: {

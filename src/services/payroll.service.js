@@ -17,6 +17,10 @@ class PayrollService {
     return payrollRepository.findSalarySheets(tenantId, filters);
   }
 
+  async getPayListForMonth(tenant, { month, year }) {
+    return payrollRepository.getPayListForMonth(tenant.id, tenant.code, { month, year });
+  }
+
   /**
    * Generates automated monthly payroll factoring in smart attendance deductions
    */
@@ -26,8 +30,8 @@ class PayrollService {
     return payrollRepository.generateMonthlyPayroll(tenant.id, tenant.code, m, y, attendanceMap);
   }
 
-  async disburseSalary(tenant, sheetId, paymentMethod = 'BANK_TRANSFER') {
-    return payrollRepository.disburseSalary(tenant.id, sheetId, paymentMethod);
+  async disburseSalary(tenant, sheetId, paymentMethod = 'BANK_TRANSFER', paidAmount = null, allowAdvance = false) {
+    return payrollRepository.disburseSalary(tenant.id, sheetId, paymentMethod, paidAmount, allowAdvance);
   }
 
   async getPayslipData(tenant, sheetId) {

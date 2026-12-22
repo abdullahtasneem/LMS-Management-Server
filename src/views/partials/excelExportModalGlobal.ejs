@@ -105,8 +105,8 @@
      :style="($store.excelExport && $store.excelExport.open) ? 'display: flex;' : 'display: none;'"
      @click.self="$store.excelExport.open = false"
      @keydown.escape.window="if ($store.excelExport) $store.excelExport.open = false"
-     class="fixed inset-0 z-50 items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
-  <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 text-left">
+     class="fixed inset-0 z-50 overflow-y-auto items-start sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+  <div class="my-auto max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 text-left">
     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
       <div>
         <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="$store.excelExport.title"></h3>

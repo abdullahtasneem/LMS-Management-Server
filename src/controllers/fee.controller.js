@@ -348,7 +348,7 @@ class FeeController {
   async receiptThermal(req, res, next) {
     try {
       const tenant = req.tenant;
-      const invoiceId = req.params.id;
+      const invoiceId = req.params.id || req.params.invoiceId;
       const receiptNumber = req.query.receiptNumber || null;
 
       const receiptData = await feeService.getReceiptData(tenant, invoiceId, receiptNumber, req);
@@ -370,7 +370,7 @@ class FeeController {
   async receiptA4(req, res, next) {
     try {
       const tenant = req.tenant;
-      const invoiceId = req.params.id;
+      const invoiceId = req.params.id || req.params.invoiceId;
       const receiptNumber = req.query.receiptNumber || null;
 
       const receiptData = await feeService.getReceiptData(tenant, invoiceId, receiptNumber, req);

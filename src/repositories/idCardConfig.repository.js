@@ -44,7 +44,7 @@ const ID_CARD_TEMPLATES = [
     id: 'TEMPLATE_2_DUAL_WAVE',
     name: 'Front & Back Two-Sided Wave',
     nameBn: 'ডাবল-সাইড ফ্রন্ট ও ব্যাক ওয়েভ',
-    badge: 'Duplex CR80',
+    badge: 'Duplex ID Card',
     description: 'Double-sided front & back layout with top corner curves, circular ringed portrait, silver-gray dual waves, and full back details + QR.',
     descriptionBn: 'ফ্রন্ট এবং ব্যাক দুই পাশের পূর্ণাঙ্গ ডিজাইন—সার্কেল ফটো, ডাবল ওয়েভ ফুটার এবং পেছনে ঠিকানা ও QR ভেরিফিকেশন।',
     defaultColors: {

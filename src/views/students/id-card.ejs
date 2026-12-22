@@ -385,9 +385,6 @@
         <img src="<%= qrCodeDataURI %>" alt="Verification QR Code" class="w-32 h-32">
       </div>
       <p class="text-[9px] font-mono text-slate-400 mt-2">স্ক্যান করে সতত্য যাচাই করুন</p>
-      <% if (typeof verifyUrl !== 'undefined' && verifyUrl) { %>
-        <span class="text-[8px] font-mono text-slate-400 truncate max-w-[200px] block mt-0.5"><%= verifyUrl %></span>
-      <% } %>
       <% if (student.rfidCardNumber) { %>
         <span class="mt-1 font-mono text-[10px] bg-slate-100 px-2.5 py-0.5 rounded text-slate-600 border border-slate-200">
           RFID: <%= student.rfidCardNumber %>

@@ -234,6 +234,7 @@ class ExamRepository {
       tenantId,
       nameEn,
       nameBn: String(data.nameBn || '').trim() || `শিক্ষাবর্ষ ${toBanglaNumber(nameEn)}`,
+      nameHijri: String(data.nameHijri || '').trim() || null,
       startDate: data.startDate || `${nameEn.slice(0, 4)}-01-01`,
       endDate: data.endDate || `${nameEn.slice(0, 4)}-12-31`,
       isCurrent,
@@ -241,6 +242,26 @@ class ExamRepository {
     };
     this.memoryAcademicSessions.push(record);
     return record;
+  }
+
+  async updateAcademicSession(tenantId, sessionId, data = {}) {
+    await this.ensureTenantSeed(tenantId);
+    const target = this.memoryAcademicSessions.find((s) => s.tenantId === tenantId && s.id === sessionId);
+    if (!target) throw new Error('শিক্ষাবর্ষটি খুঁজে পাওয়া যায়নি।');
+    if (data.nameEn !== undefined && String(data.nameEn).trim()) target.nameEn = String(data.nameEn).trim();
+    if (data.nameBn !== undefined && String(data.nameBn).trim()) target.nameBn = String(data.nameBn).trim();
+    if (data.nameHijri !== undefined) target.nameHijri = String(data.nameHijri || '').trim() || null;
+    if (data.startDate !== undefined) target.startDate = data.startDate;
+    if (data.endDate !== undefined) target.endDate = data.endDate;
+    if (data.isCurrent !== undefined) {
+      const makeCurrent = Boolean(data.isCurrent && data.isCurrent !== 'false');
+      if (makeCurrent) {
+        this.memoryAcademicSessions.forEach((s) => {
+          if (s.tenantId === tenantId) s.isCurrent = s.id === sessionId;
+        });
+      }
+    }
+    return target;
   }
 
   async setCurrentAcademicSession(tenantId, sessionId) {
@@ -572,28 +593,17 @@ class ExamRepository {
   /**
    * NCTB Standard Grading Scale for Bangladeshi Curriculum
    */
-  calculateSubjectGrade(totalMarks, fullMarks = 100) {
+  calculateSubjectGrade(totalMarks, fullMarks = 100, tenantConfig = null) {
     if (fullMarks <= 0) fullMarks = 100;
     const percentage = (totalMarks / fullMarks) * 100;
-
-    if (percentage >= 80) return { grade: 'A+', gpa: 5.0, gradeBn: 'এ+', remarks: 'Outstanding' };
-    if (percentage >= 70) return { grade: 'A', gpa: 4.0, gradeBn: 'এ', remarks: 'Excellent' };
-    if (percentage >= 60) return { grade: 'A-', gpa: 3.5, gradeBn: 'এ-', remarks: 'Very Good' };
-    if (percentage >= 50) return { grade: 'B', gpa: 3.0, gradeBn: 'বি', remarks: 'Good' };
-    if (percentage >= 40) return { grade: 'C', gpa: 2.0, gradeBn: 'সি', remarks: 'Satisfactory' };
-    if (percentage >= 33) return { grade: 'D', gpa: 1.0, gradeBn: 'ডি', remarks: 'Pass' };
-    return { grade: 'F', gpa: 0.0, gradeBn: 'এফ', remarks: 'Fail' };
+    return gradingService.calculateGradeFromPercentage(percentage, tenantConfig || 'SCHOOL');
   }
 
   /**
    * Madrasa Marhala Divisions (Qawmi / Alia standard)
    */
-  calculateMadrasaDivision(percentage) {
-    if (percentage >= 80) return { division: 'Mumtaz', divisionBn: 'মুমতাজ (১ম বিভাগ স্টার)', grade: 'A+', gpa: 5.0 };
-    if (percentage >= 65) return { division: 'Jayyid Jiddan', divisionBn: 'জায়্যিদ জিদ্দান (১ম বিভাগ)', grade: 'A', gpa: 4.0 };
-    if (percentage >= 50) return { division: 'Jayyid', divisionBn: 'জায়্যিদ (২য় বিভাগ)', grade: 'B', gpa: 3.0 };
-    if (percentage >= 33) return { division: 'Maqbool', divisionBn: 'মাকবুল (উত্তীর্ণ/৩য় বিভাগ)', grade: 'D', gpa: 1.0 };
-    return { division: 'Rasib', divisionBn: 'রাসিব (অনুত্তীর্ণ)', grade: 'F', gpa: 0.0 };
+  calculateMadrasaDivision(percentage, tenantConfig = null) {
+    return gradingService.calculateMadrasaDivision(percentage, tenantConfig);
   }
 
   async getMarksForExamClass(tenantId, { examId, classId, subjectId = null }) {
@@ -663,16 +673,24 @@ class ExamRepository {
    * Implements Bangladeshi NCTB 4th subject optional bonus calculation
    * & Madrasa Marhala division logic.
    */
-  async calculateClassResults(tenantId, { examId, classId, instituteType = null }) {
+  async calculateClassResults(tenantId, { examId, classId, sectionId = null, instituteType = null, tenantConfig = null, gradingModeOverride = null }) {
     await this.ensureTenantSeed(tenantId);
 
     const studentRepository = require('./student.repository');
     const academicRepository = require('./academic.repository');
+    const effectiveConfig = tenantConfig || await gradingService.getTenantExamConfig({ id: tenantId, instituteType });
+    const activeGradingMode = gradingModeOverride || effectiveConfig.gradingMode || (instituteType === 'QAWMI_MADRASA' ? 'MADRASA_DIVISION' : 'GPA_LETTER');
+    const evalConfig = { ...effectiveConfig, gradingMode: activeGradingMode };
 
-    // Fetch enrolled students and subjects for this class
+    // Fetch enrolled students and subjects for this class (and optional section/department)
     const students = (studentRepository.memoryStudents || []).filter(s => {
       if (s.tenantId !== tenantId) return false;
-      return Array.isArray(s.enrollments) && s.enrollments.some(e => e.classId === classId && e.status !== 'INACTIVE');
+      if (!Array.isArray(s.enrollments)) return false;
+      return s.enrollments.some(e => {
+        if (e.classId !== classId || e.status === 'INACTIVE') return false;
+        if (sectionId && e.sectionId !== sectionId) return false;
+        return true;
+      });
     });
 
     const allSubjects = await academicRepository.getSubjects(tenantId, { classId });
@@ -716,8 +734,8 @@ class ExamRepository {
         let totalMarks = markEntry ? markEntry.totalMarks : 0;
         let isAbsent = markEntry ? markEntry.isAbsent : false;
         let gradeInfo = isAbsent
-          ? { grade: 'ABS', gpa: 0.0, gradeBn: 'অনুপস্থিত' }
-          : this.calculateSubjectGrade(totalMarks, subFullMarks);
+          ? { grade: 'ABS', gpa: 0.0, gradeBn: 'অনুপস্থিত', division: 'Absent', divisionBn: 'অনুপস্থিত' }
+          : this.calculateSubjectGrade(totalMarks, subFullMarks, evalConfig);
 
         totalMarksEarned += totalMarks;
 
@@ -730,7 +748,7 @@ class ExamRepository {
         } else {
           compulsoryCount++;
           compulsoryGpaSum += gradeInfo.gpa;
-          if (gradeInfo.grade === 'F' || isAbsent) {
+          if (gradeInfo.grade === 'F' || gradeInfo.grade === 'Rasib' || isAbsent) {
             hasFailedSubject = true;
           }
         }
@@ -746,44 +764,58 @@ class ExamRepository {
           cqMarks: markEntry ? markEntry.cqMarks : 0,
           mcqMarks: markEntry ? markEntry.mcqMarks : 0,
           practicalMarks: markEntry ? markEntry.practicalMarks : 0,
+          oralMarks: markEntry ? (markEntry.oralMarks || 0) : 0,
           totalMarks,
           isAbsent,
           grade: gradeInfo.grade,
+          gradeBn: gradeInfo.gradeBn,
+          division: gradeInfo.division || null,
+          divisionBn: gradeInfo.divisionBn || null,
           gpa: gradeInfo.gpa,
         });
       });
 
-      // Overall GPA calculation
+      const percentageEarned = totalFullMarks > 0 ? (totalMarksEarned / totalFullMarks) * 100 : 0;
+      const madrasaDiv = this.calculateMadrasaDivision(percentageEarned, evalConfig);
+
+      // Overall GPA / Division calculation
       let finalGpa = 0.0;
-      let finalGrade = 'F';
-      let resultStatus = 'FAIL';
+      let finalGrade = activeGradingMode === 'MADRASA_DIVISION' ? 'Rasib' : 'F';
+      let finalGradeBn = activeGradingMode === 'MADRASA_DIVISION' ? 'রাসিব' : 'এফ';
+      let resultStatus = 'FAILED';
 
       if (!hasFailedSubject && compulsoryCount > 0) {
-        // Calculate GPA with 4th subject bonus
-        const effectiveTotalPoints = compulsoryGpaSum + fourthSubjectBonus;
-        finalGpa = Math.min(5.00, parseFloat((effectiveTotalPoints / compulsoryCount).toFixed(2)));
-        resultStatus = 'PASSED';
+        if (activeGradingMode === 'MADRASA_DIVISION') {
+          finalGpa = madrasaDiv.gpa;
+          finalGrade = madrasaDiv.division;
+          finalGradeBn = madrasaDiv.divisionBn;
+          resultStatus = madrasaDiv.division === 'Rasib' ? 'FAILED' : 'PASSED';
+        } else {
+          // Calculate GPA with 4th subject bonus
+          const effectiveTotalPoints = compulsoryGpaSum + fourthSubjectBonus;
+          finalGpa = Math.min(5.00, parseFloat((effectiveTotalPoints / compulsoryCount).toFixed(2)));
+          resultStatus = 'PASSED';
 
-        if (finalGpa >= 5.0) finalGrade = 'A+';
-        else if (finalGpa >= 4.0) finalGrade = 'A';
-        else if (finalGpa >= 3.5) finalGrade = 'A-';
-        else if (finalGpa >= 3.0) finalGrade = 'B';
-        else if (finalGpa >= 2.0) finalGrade = 'C';
-        else if (finalGpa >= 1.0) finalGrade = 'D';
-        else finalGrade = 'F';
+          const scale = gradingService.getGradeScale(evalConfig);
+          const matched = scale.find((b) => Number(b.gpa) <= finalGpa && b.grade !== 'F');
+          finalGrade = matched ? matched.grade : 'D';
+          finalGradeBn = matched ? (matched.gradeBn || matched.grade) : 'ডি';
+          if (finalGpa >= 5.0) finalGrade = 'A+';
+        }
 
-        passedCount++;
-        if (finalGpa >= 5.0) gpa5Count++;
+        if (resultStatus === 'PASSED') {
+          passedCount++;
+          if (finalGpa >= 5.0) gpa5Count++;
+        } else {
+          failedCount++;
+        }
       } else {
         resultStatus = 'FAILED';
-        finalGrade = 'F';
+        finalGrade = activeGradingMode === 'MADRASA_DIVISION' ? 'Rasib' : 'F';
+        finalGradeBn = activeGradingMode === 'MADRASA_DIVISION' ? 'রাসিব' : 'এফ';
         finalGpa = 0.0;
         failedCount++;
       }
-
-      // Madrasa Division calculation
-      const percentageEarned = totalFullMarks > 0 ? (totalMarksEarned / totalFullMarks) * 100 : 0;
-      const madrasaDiv = this.calculateMadrasaDivision(percentageEarned);
 
       broadsheet.push({
         studentId: student.id,
@@ -793,6 +825,7 @@ class ExamRepository {
         avatarUrl: student.user.avatarUrl,
         rollNumber,
         rollNumberBn: toBanglaNumber(rollNumber),
+        sectionId: activeEnrollment ? activeEnrollment.sectionId : null,
         sectionName: activeEnrollment ? activeEnrollment.sectionName : 'A',
         subjects: studentSubjectResults,
         totalMarks: totalMarksEarned,
@@ -801,6 +834,8 @@ class ExamRepository {
         gpa: finalGpa.toFixed(2),
         gpaBn: toBanglaNumber(finalGpa.toFixed(2)),
         grade: finalGrade,
+        gradeBn: finalGradeBn,
+        gradingMode: activeGradingMode,
         resultStatus,
         resultStatusBn: resultStatus === 'PASSED' ? 'উত্তীর্ণ' : 'অকৃতকার্য',
         hasFailedSubject,
@@ -838,6 +873,8 @@ class ExamRepository {
     return {
       exam,
       classId,
+      sectionId,
+      gradingMode: activeGradingMode,
       subjects,
       broadsheet,
       stats: {

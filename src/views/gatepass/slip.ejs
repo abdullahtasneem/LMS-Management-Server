@@ -116,13 +116,11 @@
         <div class="text-xs font-bold text-slate-900"><%= pass.verifiedBy || 'নিরাপত্তা প্রধান, গেট ১' %></div>
         <div class="text-[10px] text-slate-400">ডিজিটাল ওটিপি অথেনটিকেটেড</div>
       </div>
-      <!-- QR Code Simulation -->
+      <!-- Real QR Code -->
       <div class="text-center">
-        <div class="w-16 h-16 bg-slate-900 text-white flex flex-col items-center justify-center rounded-lg p-1 text-[8px] font-mono leading-tight shadow-sm">
-          <div class="w-12 h-12 border-2 border-white flex items-center justify-center font-bold">
-            QR CODE
-          </div>
-        </div>
+        <% if (typeof qrCodeDataURI !== 'undefined' && qrCodeDataURI) { %>
+          <img src="<%= qrCodeDataURI %>" alt="Gate Pass Verification QR" class="w-16 h-16 rounded-lg border border-slate-200 p-0.5 bg-white shadow-sm mx-auto" />
+        <% } %>
         <span class="text-[9px] text-slate-400 block mt-0.5">স্ক্যান ভেরিফিকেশন</span>
       </div>
     </div>

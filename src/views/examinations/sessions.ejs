@@ -49,14 +49,18 @@
     <div class="flex flex-wrap items-center gap-2">
       <span class="text-xs font-bold text-slate-600 dark:text-slate-300">সক্রিয় শিক্ষাবর্ষ:</span>
       <template x-for="ses in academicSessions" :key="ses.id">
-        <a :href="'/admin/exams/sessions?academicSessionId=' + ses.id"
-           :class="ses.id === activeSessionId ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
-           class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
-          <span x-text="ses.nameBn + ' (' + ses.nameEn + ')'"></span>
-          <template x-if="ses.isCurrent">
-            <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9px]">Current</span>
-          </template>
-        </a>
+        <div class="inline-flex items-center gap-1">
+          <a :href="'/admin/exams/sessions?academicSessionId=' + ses.id"
+             :class="ses.id === activeSessionId ? 'bg-purple-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'"
+             class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5">
+            <span x-text="ses.nameBn + ' (' + ses.nameEn + (ses.nameHijri ? ' • ' + ses.nameHijri : '') + ')'"></span>
+            <template x-if="ses.isCurrent">
+              <span class="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9px]">Current</span>
+            </template>
+          </a>
+          <button type="button" @click="openEditYear(ses)" title="শিক্ষাবর্ষ সম্পাদনা"
+                  class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-[11px]">✏️</button>
+        </div>
       </template>
     </div>
     <a :href="'/admin/exams/tabulation/cumulative?academicSessionId=' + activeSessionId"
@@ -120,9 +124,9 @@
   </div>
 
   <!-- Create/Edit Exam Term Modal -->
-  <div x-show="termModal" x-cloak style="display: none;" :style="termModal ? 'display: flex;' : 'display: none;'" @click.self="termModal = false"
-       class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-xs max-h-[92vh] overflow-y-auto">
+  <div x-show="termModal" x-cloak style="display: none;" :style="termModal ? 'display: flex;' : 'display: none;'" @click.self="termModal = false" @keydown.escape.window="termModal = false"
+       class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-xs items-start sm:items-center justify-center p-4">
+    <div class="my-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
         <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="editingId ? 'পরীক্ষার সেশন সম্পাদনা' : 'নতুন পরীক্ষার সেশন তৈরি করুন'"></h3>
         <button type="button" @click="termModal = false" class="text-slate-400">✕</button>
@@ -196,29 +200,33 @@
   </div>
 
   <!-- Create Academic Session Modal -->
-  <div x-show="yearModal" x-cloak style="display: none;" :style="yearModal ? 'display: flex;' : 'display: none;'" @click.self="yearModal = false"
-       class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
+  <div x-show="yearModal" x-cloak style="display: none;" :style="yearModal ? 'display: flex;' : 'display: none;'" @click.self="yearModal = false" @keydown.escape.window="yearModal = false"
+       class="fixed inset-0 z-50 overflow-y-auto bg-slate-950/60 backdrop-blur-xs items-start sm:items-center justify-center p-4">
+    <div class="my-auto max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">+ নতুন শিক্ষাবর্ষ (Academic Session)</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white" x-text="editingYearId ? 'শিক্ষাবর্ষ সম্পাদনা (Edit Session)' : '+ নতুন শিক্ষাবর্ষ (Academic Session)'"></h3>
         <button type="button" @click="yearModal = false" class="text-slate-400">✕</button>
       </div>
-      <form action="/admin/exams/sessions/academic-year" method="POST" class="space-y-3">
+      <form :action="editingYearId ? ('/admin/exams/sessions/academic-year/' + editingYearId + '/update') : '/admin/exams/sessions/academic-year'" method="POST" class="space-y-3">
         <div>
-          <label class="block font-semibold mb-1">শিক্ষাবর্ষ (English, e.g., 2026-2027) *</label>
-          <input type="text" name="nameEn" required placeholder="2027" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <label class="block font-semibold mb-1">শিক্ষাবর্ষ (English, e.g., 2026 / 2026-2027) *</label>
+          <input type="text" name="nameEn" x-model="yearForm.nameEn" required placeholder="2027" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
         </div>
         <div>
           <label class="block font-semibold mb-1">শিক্ষাবর্ষ (বাংলা) *</label>
-          <input type="text" name="nameBn" required placeholder="শিক্ষাবর্ষ ২০২৭" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <input type="text" name="nameBn" x-model="yearForm.nameBn" required placeholder="শিক্ষাবর্ষ ২০২৭" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">হিজরি / বহু-লিপি বছর (Hijri / Multi-Script, যেমন: ১৪৪৮ হিজরি)</label>
+          <input type="text" name="nameHijri" x-model="yearForm.nameHijri" placeholder="১৪৪৮ হিজরি / 1448 AH" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
         </div>
         <label class="flex items-center gap-2 font-semibold">
-          <input type="checkbox" name="isCurrent" value="true" checked class="rounded text-purple-600">
+          <input type="checkbox" name="isCurrent" value="true" x-model="yearForm.isCurrent" class="rounded text-purple-600">
           <span>বর্তমান ডিফল্ট শিক্ষাবর্ষ হিসেবে সেট করুন</span>
         </label>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" @click="yearModal = false" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700">বাতিল</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold">তৈরি করুন</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold" x-text="editingYearId ? 'আপডেট করুন' : 'তৈরি করুন'"></button>
         </div>
       </form>
     </div>
@@ -236,6 +244,18 @@
       termModal: false,
       yearModal: false,
       editingId: null,
+      editingYearId: null,
+      yearForm: { nameEn: '', nameBn: '', nameHijri: '', isCurrent: true },
+      openEditYear(ses) {
+        this.editingYearId = ses.id;
+        this.yearForm = {
+          nameEn: ses.nameEn || '',
+          nameBn: ses.nameBn || '',
+          nameHijri: ses.nameHijri || '',
+          isCurrent: Boolean(ses.isCurrent),
+        };
+        this.yearModal = true;
+      },
       toastMsg: '',
       toastType: 'success',
       form: {

@@ -22,6 +22,11 @@
   const _isGuardian = (_role === 'PARENT' || _role === 'GUARDIAN');
   const _isAdminStaff = !_isTeacher && !_isStudent && !_isGuardian;
   const _isBn = (typeof locale === 'undefined' || locale !== 'en');
+  const _sbCfg = (typeof tenantConfig !== 'undefined' && tenantConfig && tenantConfig.sidebarConfigJson) ? tenantConfig.sidebarConfigJson : {};
+  const _hiddenSections = Array.isArray(_sbCfg.hiddenSections) ? _sbCfg.hiddenSections : [];
+  const _hiddenLinks = Array.isArray(_sbCfg.hiddenLinks) ? _sbCfg.hiddenLinks : [];
+  const _isSectionVisible = (key) => !_hiddenSections.includes(key);
+  const _isLinkVisible = (href) => !_hiddenLinks.includes(href);
 %>
 
 <div class="py-5 px-3 flex flex-col min-h-full">
@@ -44,8 +49,20 @@
     </div>
   </div>
 
+  <!-- Quick Menu Filter -->
+  <div class="px-1 mb-3">
+    <div class="relative">
+      <input id="sidebarQuickFilter" type="text"
+             placeholder="<%= _isBn ? 'মেনু খুঁজুন...' : 'Filter menu...' %>"
+             class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+      <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+      </svg>
+    </div>
+  </div>
+
   <!-- Navigation Sections -->
-  <nav class="flex-1 space-y-1" aria-label="Sidebar Navigation">
+  <nav id="sidebarNavContainer" class="flex-1 space-y-1" aria-label="Sidebar Navigation">
 
     <% if (_isTeacher) { %>
       <!-- TEACHER PORTAL NAVIGATION -->
@@ -236,6 +253,24 @@
           label: __('nav.attendance'),
           iconPath: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'
         }) %>
+        <%- include('./sidebarLink', {
+          href: '/student-leaves',
+          label: _isBn ? 'শিক্ষার্থী ছুটি অনুমোদন' : 'Student Leaves',
+          matchPrefixes: ['/student-leaves', '/admin/student-leaves', '/teacher/student-leaves'],
+          iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
+        }) %>
+        <%- include('./sidebarLink', {
+          href: '/admin/attendance/shifts',
+          label: _isBn ? 'শিফট ও টাইম ইঞ্জিন' : 'Shifts & Time Engine',
+          matchPrefixes: ['/admin/attendance/shifts'],
+          iconPath: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z'
+        }) %>
+        <%- include('./sidebarLink', {
+          href: '/admin/attendance/devices',
+          label: _isBn ? 'বায়োমেট্রিক ডিভাইস' : 'Biometric Devices',
+          matchPrefixes: ['/admin/attendance/devices'],
+          iconPath: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z'
+        }) %>
       <% } %>
 
       <% if (typeof tenant !== 'undefined' && tenant && (tenant.instituteType === 'QAWMI_MADRASA' || tenant.instituteType === 'ALIA_MADRASA') && (typeof typeConfig === 'undefined' || typeConfig.hasHifz || hasModule('MODULE_HIFZ_DAILY_TRACKER'))) { %>
@@ -302,6 +337,12 @@
             label: _isBn ? 'শিক্ষাবর্ষ ও পরীক্ষার সেশন' : 'Exam Sessions & Years',
             matchPrefixes: ['/admin/exams/sessions', '/examinations/sessions'],
             iconPath: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
+          }) %>
+          <%- include('./sidebarLink', {
+            href: '/admin/exams/results',
+            label: _isBn ? 'শ্রেণি ও বিভাগভিত্তিক ফলাফল' : 'Class & Section Results',
+            matchPrefixes: ['/admin/exams/results', '/examinations/results'],
+            iconPath: 'M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
           }) %>
           <%- include('./sidebarLink', {
             href: '/admin/exams/settings',
@@ -511,9 +552,9 @@
 
   </nav>
 
-  <!-- Bottom Tenant Switcher (Admin/Demo convenience) & Account Card -->
+  <!-- Bottom Tenant Switcher (SUPER_ADMIN Only) & Account Card -->
   <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
-    <% if (_isAdminStaff) { %>
+    <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'SUPER_ADMIN') { %>
       <div class="px-3 py-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 text-xs">
         <div class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
           <%= _isBn ? 'প্রতিষ্ঠান পরিবর্তন' : 'Switch Tenant' %>
@@ -557,3 +598,82 @@
   </div>
 
 </div>
+
+<script>
+  (function () {
+    const nav = document.getElementById('sidebarNavContainer');
+    const filterInput = document.getElementById('sidebarQuickFilter');
+    if (!nav) return;
+
+    // 1. Collapsible section headers (always keep section containing active link open)
+    const storageKey = 'rizex_sidebar_collapsed_v1';
+    let collapsed = {};
+    try { collapsed = JSON.parse(sessionStorage.getItem(storageKey) || '{}'); } catch (_) {}
+
+    const headers = Array.from(nav.querySelectorAll(':scope > div.uppercase'));
+    headers.forEach((hdr, idx) => {
+      const groupLinks = [];
+      let sib = hdr.nextElementSibling;
+      while (sib && !sib.classList.contains('uppercase')) {
+        if (sib.tagName === 'A' || sib.querySelector('a')) groupLinks.push(sib);
+        sib = sib.nextElementSibling;
+      }
+      if (groupLinks.length === 0) return;
+
+      const hasActive = groupLinks.some((el) =>
+        el.classList.contains('border-indigo-600') ||
+        el.classList.contains('border-indigo-400') ||
+        el.querySelector('.border-indigo-600, .border-indigo-400')
+      );
+      const secKey = 'sec_' + idx;
+      if (hasActive) collapsed[secKey] = false;
+
+      hdr.classList.add('cursor-pointer', 'flex', 'items-center', 'justify-between', 'select-none', 'hover:text-slate-600', 'dark:hover:text-slate-300');
+      const caret = document.createElement('span');
+      caret.className = 'text-[10px] opacity-60 transition-transform';
+      caret.textContent = collapsed[secKey] ? '▸' : '▾';
+      hdr.appendChild(caret);
+
+      const applyState = () => {
+        const isClosed = Boolean(collapsed[secKey]);
+        caret.textContent = isClosed ? '▸' : '▾';
+        groupLinks.forEach((el) => { el.style.display = isClosed ? 'none' : ''; });
+      };
+      applyState();
+
+      hdr.addEventListener('click', () => {
+        collapsed[secKey] = !collapsed[secKey];
+        try { sessionStorage.setItem(storageKey, JSON.stringify(collapsed)); } catch (_) {}
+        applyState();
+      });
+    });
+
+    // 2. Live menu search filter
+    if (filterInput) {
+      filterInput.addEventListener('input', () => {
+        const q = filterInput.value.trim().toLowerCase();
+        const links = Array.from(nav.querySelectorAll('a'));
+        if (!q) {
+          links.forEach((a) => { a.style.display = ''; });
+          headers.forEach((hdr, idx) => {
+            hdr.style.display = '';
+            const secKey = 'sec_' + idx;
+            let sib = hdr.nextElementSibling;
+            while (sib && !sib.classList.contains('uppercase')) {
+              if (sib.tagName === 'A' || sib.querySelector('a')) {
+                sib.style.display = collapsed[secKey] ? 'none' : '';
+              }
+              sib = sib.nextElementSibling;
+            }
+          });
+          return;
+        }
+        headers.forEach((hdr) => { hdr.style.display = 'none'; });
+        links.forEach((a) => {
+          const match = (a.textContent || '').toLowerCase().includes(q);
+          a.style.display = match ? '' : 'none';
+        });
+      });
+    }
+  })();
+</script>

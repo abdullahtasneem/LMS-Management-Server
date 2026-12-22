@@ -11,22 +11,26 @@ class PayrollController {
   async index(req, res, next) {
     try {
       const tenant = req.tenant;
-      const month = req.query.month || new Date().getMonth() + 1;
-      const year = req.query.year || new Date().getFullYear();
+      const month = parseInt(req.query.month, 10) || (new Date().getMonth() + 1);
+      const year = parseInt(req.query.year, 10) || new Date().getFullYear();
 
       const [payrollData, profiles] = await Promise.all([
-        payrollService.getSalarySheets(tenant.id, { month, year }),
+        payrollService.getPayListForMonth(tenant, { month, year }),
         payrollService.getStaffProfiles(tenant.id),
       ]);
 
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.json({ success: true, month, year, ...payrollData });
+      }
+
       res.render('accounts/payroll/index', {
         layout: 'layouts/main',
-        title: `কর্মকর্তা ও শিক্ষক বেতন ব্যবস্থাপনা (Payroll) - ${tenant.name}`,
+        title: `কর্মকর্তা ও শিক্ষক বেতন তালিকা (Staff Pay List) - ${tenant.name}`,
         sheets: payrollData.sheets,
         stats: payrollData.stats,
         profiles,
-        month: parseInt(month, 10),
-        year: parseInt(year, 10),
+        month,
+        year,
         flash: req.session?.flash || null,
       });
 
@@ -74,12 +78,19 @@ class PayrollController {
     try {
       const tenant = req.tenant;
       const sheetId = req.params.id;
-      const { paymentMethod } = req.body;
+      const { paymentMethod, paidAmount, allowAdvance } = req.body;
 
-      const sheet = await payrollService.disburseSalary(tenant, sheetId, paymentMethod || 'BANK_TRANSFER');
+      const parsedPaid = paidAmount !== undefined && paidAmount !== '' ? Number(paidAmount) : null;
+      const sheet = await payrollService.disburseSalary(
+        tenant,
+        sheetId,
+        paymentMethod || 'BANK_TRANSFER',
+        parsedPaid,
+        allowAdvance === true || allowAdvance === 'true'
+      );
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
-        return res.json({ success: true, sheet });
+        return res.json({ success: true, sheet, message: `${sheet.staffName} এর বেতন প্রদান সম্পন্ন হয়েছে!` });
       }
 
       req.session = req.session || {};
@@ -91,6 +102,9 @@ class PayrollController {
       res.redirect(`/accounts/payroll?month=${sheet.month}&year=${sheet.year}`);
     } catch (error) {
       logger.error('Error disbursing salary:', error);
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(400).json({ success: false, message: error.message });
+      }
       next(error);
     }
   }
@@ -118,6 +132,32 @@ class PayrollController {
         message: 'অনুরোধকৃত পে-স্লিপ খুঁজে পাওয়া যায়নি।',
       };
       res.redirect('/accounts/payroll');
+    }
+  }
+
+  async listAdvances(req, res, next) {
+    try {
+      const payrollRepo = require('../repositories/payroll.repository');
+      const advances = await payrollRepo.getStaffAdvances(req.tenant.id);
+      return res.json({ success: true, advances });
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async createAdvance(req, res, next) {
+    try {
+      const payrollRepo = require('../repositories/payroll.repository');
+      const advance = await payrollRepo.createStaffAdvance(req.tenant.id, req.body);
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(201).json({ success: true, advance, message: 'স্টাফ অগ্রিম বেতন সংরক্ষিত হয়েছে।' });
+      }
+      return res.redirect('/accounts/payroll');
+    } catch (error) {
+      if (req.xhr || req.headers.accept?.includes('application/json')) {
+        return res.status(400).json({ success: false, message: error.message });
+      }
+      next(error);
     }
   }
 }

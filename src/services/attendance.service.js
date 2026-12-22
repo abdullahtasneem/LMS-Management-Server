@@ -23,12 +23,25 @@ class AttendanceService {
     if (!records || !Array.isArray(records)) {
       throw new Error('Attendance records array is required');
     }
+    const studentLeaveService = require('./studentLeave.service');
+    const targetDate = date ? new Date(date) : new Date();
+    const sanitizedRecords = await Promise.all(
+      records.map(async (rec) => {
+        if ((rec.status === 'ABSENT' || rec.status === 'LATE') && rec.studentId) {
+          const onApprovedLeave = await studentLeaveService.hasApprovedLeaveForStudent(tenant.id, rec.studentId, targetDate);
+          if (onApprovedLeave) {
+            return { ...rec, status: 'ON_LEAVE', remarks: rec.remarks || 'অনুমোদিত ছুটি (Approved Leave)' };
+          }
+        }
+        return rec;
+      })
+    );
     return attendanceRepository.saveClassAttendance(
       tenant.id,
       classId,
       sectionId,
       date,
-      records,
+      sanitizedRecords,
       recordedBy || 'Teacher'
     );
   }

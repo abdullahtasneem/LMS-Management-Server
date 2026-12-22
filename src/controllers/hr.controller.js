@@ -411,20 +411,45 @@ class HrController {
   async applyLeave(req, res, next) {
     try {
       const tenant = req.tenant;
-      const { staffId, leaveType, startDate, endDate, reason, autoApprove } = req.body;
+      const { staffId, leaveType, startDate, endDate, hours, reason, autoApprove } = req.body;
+      const leaveRules = req.tenantConfig?.extraSettingsJson?.leaveRules || {};
+      const isSeniorApprover = ['SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN'].includes(req.user?.role);
+
       const newLeave = await hrService.applyLeave(tenant.id, staffId, {
         leaveType,
         startDate,
         endDate,
+        hours: hours !== undefined && hours !== '' ? Number(hours) : undefined,
         reason,
         autoApprove: autoApprove === true || autoApprove === 'true',
+        isSeniorApprover,
+        maxDirectGrantHours: Number(leaveRules.maxDirectGrantHours ?? 6),
+        maxDirectGrantDays: Number(leaveRules.maxDirectGrantDays ?? 1),
+        designatedApproverRole: leaveRules.escalationTargetRole || 'INSTITUTE_ADMIN',
+        approverUserId: leaveRules.approverUserId || null,
         approvedBy: req.user?.fullName || 'Institute Admin',
       });
+
+      if (newLeave.status === 'PENDING_APPROVAL') {
+        try {
+          const eventDispatcher = require('../services/eventDispatcher');
+          await eventDispatcher.dispatch('hr.leave_escalated', {
+            tenantId: tenant.id,
+            leaveId: newLeave.id,
+            staffId,
+            requestedHours: newLeave.requestedHours,
+            designatedApproverRole: newLeave.designatedApproverRole,
+            approverUserId: newLeave.approverUserId,
+          });
+        } catch (_) {}
+      }
 
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.status(201).json({
           success: true,
-          message: 'ছুটির আবেদন সফলভাবে গ্রহণ করা হয়েছে!',
+          message: newLeave.status === 'PENDING_APPROVAL'
+            ? 'নির্ধারিত সীমার বেশি হওয়ায় আবেদনটি অনুমোদনের জন্য প্রেরণ করা হয়েছে (PENDING_APPROVAL)।'
+            : 'ছুটির আবেদন সফলভাবে গ্রহণ করা হয়েছে!',
           leave: newLeave,
         });
       }

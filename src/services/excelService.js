@@ -553,7 +553,7 @@ class ExcelService {
         if (!sr) return;
         sum += Number(sr.totalMarks || 0);
         if (sr.isAbsent) absent++;
-        else if (sr.grade === 'F') fail++;
+        else if (sr.grade === 'F' || sr.grade === 'Rasib') fail++;
         else pass++;
       });
       const total = broadsheet.length;

@@ -298,8 +298,8 @@
   </div>
 
   <!-- Live Attendance Modal -->
-  <div x-show="attendeeModalOpen" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-    <div @click.away="attendeeModalOpen = false" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-lg w-full p-6 shadow-2xl space-y-4">
+  <div x-show="attendeeModalOpen" x-cloak @click.self="attendeeModalOpen = false" @keydown.escape.window="attendeeModalOpen = false" class="fixed inset-0 z-50 overflow-y-auto flex items-start sm:items-center justify-center bg-slate-900/60 p-4">
+    <div @click.away="attendeeModalOpen = false" class="my-auto max-h-[90vh] overflow-y-auto bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 max-w-lg w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
         <div>
           <h3 class="text-sm font-bold text-slate-900 dark:text-white">লাইভ ক্লাস উপস্থিতি লগ</h3>

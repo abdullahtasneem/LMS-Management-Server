@@ -354,8 +354,14 @@ class UserRepository {
               { username: clean },
               { email: clean },
               { phone: identifier },
+              { studentProfile: { studentIdCode: clean } },
             ],
             ...(tenantId ? { OR: [{ tenantId }, { role: 'SUPER_ADMIN' }] } : {}),
+          },
+          include: {
+            teacherProfile: true,
+            studentProfile: true,
+            guardianProfile: true,
           },
         });
         if (user) return user;
@@ -889,6 +895,65 @@ class UserRepository {
       }
     }
 
+    return true;
+  }
+
+  async updateProfile(userId, data = {}) {
+    const user = await this.findById(userId);
+    if (!user) throw new Error('ব্যবহারকারী খুঁজে পাওয়া যায়নি।');
+
+    const patch = {};
+    if (data.fullName !== undefined) patch.fullName = data.fullName;
+    if (data.fullNameBn !== undefined) patch.fullNameBn = data.fullNameBn;
+    if (data.email !== undefined) {
+      const normalizedEmail = data.email ? String(data.email).trim().toLowerCase() : null;
+      if (normalizedEmail) {
+        const dupMem = SEED_USERS.find((u) => u.id !== userId && u.email && u.email.toLowerCase() === normalizedEmail);
+        if (dupMem) throw new Error('এই ইমেইলটি ইতিমধ্যে অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।');
+        if (process.env.DB_DISABLED !== 'true' && prisma && prisma.user) {
+          const dupDb = await prisma.user.findFirst({ where: { email: normalizedEmail, id: { not: userId } } }).catch(() => null);
+          if (dupDb) throw new Error('এই ইমেইলটি ইতিমধ্যে অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।');
+        }
+      }
+      patch.email = normalizedEmail;
+    }
+    if (data.phone !== undefined) patch.phone = data.phone || null;
+    if (data.gender !== undefined) patch.gender = data.gender;
+    if (data.avatarUrl !== undefined) patch.avatarUrl = data.avatarUrl;
+
+    const mem = SEED_USERS.find((u) => u.id === userId);
+    if (mem) Object.assign(mem, patch);
+
+    if (process.env.DB_DISABLED !== 'true' && prisma && prisma.user) {
+      try {
+        await prisma.user.update({ where: { id: userId }, data: patch });
+      } catch (err) {
+        logger.debug('Prisma updateProfile fallback:', err.message);
+      }
+    }
+    return { ...user, ...patch };
+  }
+
+  async changePassword(userId, currentPassword, newPassword) {
+    const user = await this.findById(userId);
+    if (!user) throw new Error('ব্যবহারকারী খুঁজে পাওয়া যায়নি।');
+
+    if (user.passwordHash && currentPassword) {
+      const ok = bcrypt.compareSync(String(currentPassword), user.passwordHash);
+      if (!ok) throw new Error('বর্তমান পাসওয়ার্ড সঠিক নয়।');
+    }
+
+    const newHash = bcrypt.hashSync(String(newPassword), 10);
+    const mem = SEED_USERS.find((u) => u.id === userId);
+    if (mem) mem.passwordHash = newHash;
+
+    if (process.env.DB_DISABLED !== 'true' && prisma && prisma.user) {
+      try {
+        await prisma.user.update({ where: { id: userId }, data: { passwordHash: newHash } });
+      } catch (err) {
+        logger.debug('Prisma changePassword fallback:', err.message);
+      }
+    }
     return true;
   }
 }

@@ -74,6 +74,29 @@ class FeeLedgerService {
   }
 
   /**
+   * Resolves admission anchor { admissionYear, admissionMonth (1..12) }
+   * Uses admissionDate (fallback to createdAt)
+   */
+  getAdmissionAnchor(student) {
+    const raw = student?.admissionDate || student?.admission_date || student?.createdAt || student?.created_at;
+    if (raw) {
+      const d = new Date(raw);
+      if (!Number.isNaN(d.getTime())) {
+        return { admissionYear: d.getFullYear(), admissionMonth: d.getMonth() + 1 };
+      }
+    }
+    return { admissionYear: new Date().getFullYear(), admissionMonth: 1 };
+  }
+
+  isPreAdmissionMonth(student, monthIndex, year) {
+    if (!monthIndex || !year) return false;
+    const { admissionYear, admissionMonth } = this.getAdmissionAnchor(student);
+    if (Number(year) < admissionYear) return true;
+    if (Number(year) === admissionYear && Number(monthIndex) < admissionMonth) return true;
+    return false;
+  }
+
+  /**
    * Generates missing MONTHLY, ONE_TIME, and PER_EXAM ledger entries for a single student
    */
   async generateStudentLedger(tenant, student, { startMonth = 1, year = new Date().getFullYear(), academicSessionId = null } = {}) {
@@ -81,6 +104,7 @@ class FeeLedgerService {
     const tenantId = tenant.id;
     const enrollment = student.enrollments?.[0] || {};
     const classId = enrollment.classId || student.classId || null;
+    const { admissionYear, admissionMonth } = this.getAdmissionAnchor(student);
 
     const [heads, structures, configs, exams] = await Promise.all([
       feeRepository.getFeeHeads(tenantId),
@@ -112,7 +136,9 @@ class FeeLedgerService {
       const { baseAmount, discountAmount, netAmount } = this._computeNetWithDiscount(str.amount, cfg);
 
       if (freq === 'MONTHLY') {
-        const sMonth = Math.max(1, Math.min(12, parseInt(startMonth, 10) || 1));
+        if (Number(year) < admissionYear) continue;
+        const requestedStart = Math.max(1, Math.min(12, parseInt(startMonth, 10) || 1));
+        const sMonth = Number(year) === admissionYear ? Math.max(requestedStart, admissionMonth) : requestedStart;
         for (let m = sMonth; m <= 12; m++) {
           const exists = this.memoryLedgers.some(
             (l) => l.tenantId === tenantId && l.studentId === student.id && l.feeHeadId === head.id && l.year === year && l.monthIndex === m && !l.voidedAt
@@ -244,14 +270,20 @@ class FeeLedgerService {
     await this.generateStudentLedger(tenant, student, { startMonth: 1, year });
 
     const studentLedgers = this.memoryLedgers.filter(
-      (l) => l.tenantId === tenant.id && l.studentId === student.id && l.year === year && !l.voidedAt
+      (l) => l.tenantId === tenant.id
+        && l.studentId === student.id
+        && l.year === year
+        && !l.voidedAt
+        && !(l.billingFrequency === 'MONTHLY' && Number(l.paidAmount || 0) === 0 && this.isPreAdmissionMonth(student, l.monthIndex, l.year))
     );
 
     const now = new Date();
     const curMonth = now.getMonth() + 1;
     const curYear = now.getFullYear();
+    const { admissionYear, admissionMonth } = this.getAdmissionAnchor(student);
 
     const monthlyGrid = MONTHS.map((m) => {
+      const preAdmission = this.isPreAdmissionMonth(student, m.index, year);
       const items = studentLedgers.filter((l) => l.billingFrequency === 'MONTHLY' && l.monthIndex === m.index);
       const baseAmount = items.reduce((s, i) => s + Number(i.baseAmount || 0), 0);
       const discountAmount = items.reduce((s, i) => s + Number(i.discountAmount || 0), 0);
@@ -261,7 +293,9 @@ class FeeLedgerService {
       const dueAmount = items.reduce((s, i) => s + Number(i.dueAmount || 0), 0);
 
       let cardStatus = 'UPCOMING';
-      if (items.length > 0 && dueAmount <= 0 && (paidAmount > 0 || items.every((i) => i.status === 'PAID' || i.status === 'WAIVED'))) {
+      if (preAdmission && paidAmount <= 0) {
+        cardStatus = 'NOT_APPLICABLE';
+      } else if (items.length > 0 && dueAmount <= 0 && (paidAmount > 0 || items.every((i) => i.status === 'PAID' || i.status === 'WAIVED'))) {
         cardStatus = 'PAID';
       } else if (paidAmount > 0 && dueAmount > 0) {
         cardStatus = 'PARTIAL';
@@ -279,14 +313,17 @@ class FeeLedgerService {
         monthBn: m.bn,
         short: m.short,
         cardStatus,
-        baseAmount,
-        discountAmount,
-        lateFine,
-        netAmount,
+        isNotApplicable: cardStatus === 'NOT_APPLICABLE',
+        admissionMonth,
+        admissionYear,
+        baseAmount: cardStatus === 'NOT_APPLICABLE' ? 0 : baseAmount,
+        discountAmount: cardStatus === 'NOT_APPLICABLE' ? 0 : discountAmount,
+        lateFine: cardStatus === 'NOT_APPLICABLE' ? 0 : lateFine,
+        netAmount: cardStatus === 'NOT_APPLICABLE' ? 0 : netAmount,
         paidAmount,
-        dueAmount,
+        dueAmount: cardStatus === 'NOT_APPLICABLE' ? 0 : dueAmount,
         receiptNumber,
-        items,
+        items: cardStatus === 'NOT_APPLICABLE' ? [] : items,
       };
     });
 
@@ -307,6 +344,24 @@ class FeeLedgerService {
       netPayable: m.netAmount,
       ledgerIds: (m.items || []).map((i) => i.id),
     }));
+
+    // Invoice "create" page consumes data.months[] expecting the same shape
+    // as collect-pos's monthlyGrid — expose aliased fields for compatibility.
+    const invoiceMonths = months.map((m) => ({
+      monthIndex: m.monthIndex,
+      monthBn: m.monthBn,
+      monthEn: m.monthEn,
+      status: m.status,          // PAID | DUE | PARTIAL | UPCOMING
+      cardStatus: m.cardStatus,
+      baseAmount: m.baseAmount,
+      discountAmount: m.discountAmount,
+      lateFine: m.lateFine,
+      netAmount: m.netAmount,
+      paidAmount: m.paidAmount,
+      dueAmount: m.dueAmount,
+      receiptNumber: m.receiptNumber,
+      ledgerIds: m.ledgerIds,
+    }));
     const otherFees = [...examItems, ...oneTimeItems];
 
     return {
@@ -325,6 +380,7 @@ class FeeLedgerService {
       },
       year,
       months,
+      invoiceMonths,
       monthlyGrid,
       otherFees,
       examItems,
@@ -513,6 +569,105 @@ class FeeLedgerService {
     tx.voidReason = reason;
     logger.warn(`[POS Void] Transaction ${tx.receiptNumber} voided by ${tx.voidedBy}: ${reason}`);
     return tx;
+  }
+
+  /**
+   * Retroactive Dry-Run / Apply Cleanup for Pre-Admission Unpaid Monthly Ledgers
+   */
+  async cleanupPreAdmissionLedgers({ tenantId = null, apply = false } = {}) {
+    const { prisma } = require('../config/database');
+    const summary = {
+      mode: apply ? 'APPLY' : 'DRY_RUN',
+      memoryScanned: 0,
+      memoryMatched: 0,
+      memoryRemoved: 0,
+      dbScanned: 0,
+      dbMatched: 0,
+      dbRemoved: 0,
+      samples: [],
+    };
+
+    // 1. In-memory ledgers
+    const memCandidates = [];
+    for (const l of this.memoryLedgers) {
+      if (tenantId && l.tenantId !== tenantId) continue;
+      if (l.voidedAt || l.billingFrequency !== 'MONTHLY') continue;
+      if (Number(l.paidAmount || 0) > 0 || l.status === 'PAID') continue;
+      summary.memoryScanned++;
+      const stu = await studentRepository.findByIdWithDetails(l.tenantId, l.studentId);
+      if (!stu) continue;
+      if (this.isPreAdmissionMonth(stu, l.monthIndex, l.year)) {
+        memCandidates.push(l);
+        if (summary.samples.length < 15) {
+          const anchor = this.getAdmissionAnchor(stu);
+          summary.samples.push({
+            source: 'memory',
+            ledgerId: l.id,
+            studentId: stu.id,
+            studentCode: stu.studentIdCode,
+            monthIndex: l.monthIndex,
+            year: l.year,
+            admissionMonth: anchor.admissionMonth,
+            admissionYear: anchor.admissionYear,
+            dueAmount: l.dueAmount,
+          });
+        }
+      }
+    }
+    summary.memoryMatched = memCandidates.length;
+    if (apply && memCandidates.length > 0) {
+      const idsToRemove = new Set(memCandidates.map((c) => c.id));
+      this.memoryLedgers = this.memoryLedgers.filter((l) => !idsToRemove.has(l.id));
+      summary.memoryRemoved = memCandidates.length;
+    }
+
+    // 2. Prisma DB ledgers (when DB is enabled)
+    if (process.env.DB_DISABLED !== 'true' && prisma && prisma.studentFeeLedger) {
+      try {
+        const where = {
+          billingFrequency: 'MONTHLY',
+          paidAmount: 0,
+          voidedAt: null,
+          status: { in: ['UNPAID', 'WAIVED'] },
+        };
+        if (tenantId) where.tenantId = tenantId;
+
+        const rows = await prisma.studentFeeLedger.findMany({
+          where,
+          include: { student: { select: { id: true, studentIdCode: true, admissionDate: true, createdAt: true } } },
+        });
+        summary.dbScanned = rows.length;
+        const dbIds = [];
+        for (const r of rows) {
+          if (r.student && this.isPreAdmissionMonth(r.student, r.monthIndex, r.year)) {
+            dbIds.push(r.id);
+            if (summary.samples.length < 15) {
+              const anchor = this.getAdmissionAnchor(r.student);
+              summary.samples.push({
+                source: 'db',
+                ledgerId: r.id,
+                studentId: r.student.id,
+                studentCode: r.student.studentIdCode,
+                monthIndex: r.monthIndex,
+                year: r.year,
+                admissionMonth: anchor.admissionMonth,
+                admissionYear: anchor.admissionYear,
+                dueAmount: Number(r.dueAmount || 0),
+              });
+            }
+          }
+        }
+        summary.dbMatched = dbIds.length;
+        if (apply && dbIds.length > 0) {
+          const del = await prisma.studentFeeLedger.deleteMany({ where: { id: { in: dbIds } } });
+          summary.dbRemoved = del.count;
+        }
+      } catch (err) {
+        logger.warn(`[CleanupPreAdmissionLedgers] DB cleanup skipped: ${err.message}`);
+      }
+    }
+
+    return summary;
   }
 }
 
