@@ -31,6 +31,20 @@ const PERMISSION_FEATURE_DEPENDENCIES = {
 
   'attendance.view': FEATURE_FLAGS.MODULE_ATTENDANCE,
   'attendance.mark': FEATURE_FLAGS.MODULE_ATTENDANCE,
+
+  'public_website.view': FEATURE_FLAGS.MODULE_PUBLIC_WEBSITE,
+  'public_website.edit': FEATURE_FLAGS.MODULE_PUBLIC_WEBSITE,
+  'public_website.manage': FEATURE_FLAGS.MODULE_PUBLIC_WEBSITE,
+  'cms.manage': FEATURE_FLAGS.MODULE_PUBLIC_WEBSITE,
+  'website.manage': FEATURE_FLAGS.MODULE_PUBLIC_WEBSITE,
+};
+
+const PERMISSION_ALIASES = {
+  'website.manage': ['website.manage', 'public_website.manage', 'can_manage_website'],
+  'can_manage_website': ['can_manage_website', 'website.manage', 'public_website.manage'],
+  'can_manage_cms': ['can_manage_cms', 'cms.manage'],
+  'cms.manage': ['cms.manage', 'can_manage_cms'],
+  'public_website.manage': ['public_website.manage', 'website.manage', 'can_manage_website'],
 };
 
 class PermissionService {
@@ -90,12 +104,20 @@ class PermissionService {
     if (role === 'INSTITUTE_ADMIN') return true;
 
     // Per-user granular custom permissions take precedence over role defaults
-    if (customPermissions && typeof customPermissions === 'object' && customPermissions[permissionKey] !== undefined) {
-      return Boolean(customPermissions[permissionKey]);
+    if (customPermissions && typeof customPermissions === 'object') {
+      const candidates = PERMISSION_ALIASES[permissionKey] || [permissionKey];
+      for (const k of candidates) {
+        if (customPermissions[k] !== undefined) {
+          return Boolean(customPermissions[k]);
+        }
+      }
     }
 
     const tenantId = typeof tenant === 'string' ? tenant : tenant?.id;
-    return permissionRepository.hasPermissionSync(tenantId, role, permissionKey);
+    const normalizedKey = (permissionKey === 'website.manage' || permissionKey === 'can_manage_website')
+      ? 'public_website.manage'
+      : (permissionKey === 'can_manage_cms' ? 'cms.manage' : permissionKey);
+    return permissionRepository.hasPermissionSync(tenantId, role, normalizedKey);
   }
 
   /**
@@ -138,13 +160,21 @@ class PermissionService {
     }
 
     // 4. Per-user granular custom permissions take precedence over role defaults
-    if (customPermissions && typeof customPermissions === 'object' && customPermissions[permissionKey] !== undefined) {
-      return Boolean(customPermissions[permissionKey]);
+    if (customPermissions && typeof customPermissions === 'object') {
+      const candidates = PERMISSION_ALIASES[permissionKey] || [permissionKey];
+      for (const k of candidates) {
+        if (customPermissions[k] !== undefined) {
+          return Boolean(customPermissions[k]);
+        }
+      }
     }
 
     // 5. Level 2 Role Matrix Gate: Check specific role privileges configured by Institute Admin
     const normalizedRole = role === 'GUARDIAN' ? 'PARENT' : role;
-    return permissionRepository.hasPermission(tenantId, normalizedRole, permissionKey);
+    const normalizedKey = (permissionKey === 'website.manage' || permissionKey === 'can_manage_website')
+      ? 'public_website.manage'
+      : (permissionKey === 'can_manage_cms' ? 'cms.manage' : permissionKey);
+    return permissionRepository.hasPermission(tenantId, normalizedRole, normalizedKey);
   }
 
   /**

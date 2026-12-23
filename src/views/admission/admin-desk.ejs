@@ -1,0 +1,121 @@
+<% const _adEn = (typeof locale !== 'undefined' && locale === 'en'); %>
+
+<script type="application/json" id="admission-desk-init-json"><%- JSON.stringify({ campaign, isCampaignOpen, isEn: _adEn }).replace(/</g, '\\u003c') %></script>
+
+<div class="space-y-6" x-data="admissionDeskApp()">
+  <!-- Campaign Control Card -->
+  <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <div>
+        <h1 class="text-xl font-extrabold text-slate-900 dark:text-white"><%= _adEn ? 'Admission Campaign & Verification Desk' : 'ভর্তি ক্যাম্পেইন ও আবেদন যাচাই ডেস্ক' %></h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400"><%= _adEn ? 'Control public admission window, required documents, and convert verified applicants to SIS students' : 'পাবলিক ভর্তি উইন্ডো, ডকুমেন্ট চেকলিস্ট ও আবেদনকারীকে শিক্ষার্থীতে রূপান্তর' %></p>
+      </div>
+      <span class="px-3 py-1 rounded-full text-xs font-bold <%= isCampaignOpen ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' %>">
+        <%= isCampaignOpen ? (_adEn ? '🟢 Admission Open' : '🟢 ভর্তি চলছে') : (_adEn ? '🔴 Admission Closed' : '🔴 ভর্তি বন্ধ') %>
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+      <label class="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 font-bold cursor-pointer">
+        <input type="checkbox" x-model="cfg.isOpen" class="rounded text-emerald-600">
+        <span><%= _adEn ? 'Master Toggle: Admission Open' : 'মাস্টার টগল: ভর্তি চালু' %></span>
+      </label>
+      <input type="text" x-model="cfg.activeSession" placeholder="Session (e.g. 2026)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="date" x-model="cfg.startDate" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="date" x-model="cfg.endDate" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="text" x-model="openClassesText" placeholder="Open Classes (comma-separated)" class="md:col-span-2 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="number" x-model="cfg.admissionFeeAmount" placeholder="Admission Fee (BDT)" class="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <button type="button" @click="saveCampaign()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+        ✓ <%= _adEn ? 'Save Campaign Settings' : 'ক্যাম্পেইন সংরক্ষণ' %>
+      </button>
+    </div>
+  </div>
+
+  <!-- Applications Verification Desk -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="p-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap gap-1.5">
+        <% ['ALL','PENDING_VERIFICATION','VERIFIED','SELECTED','WAITING_LIST','ENROLLED','REJECTED'].forEach(st => { %>
+          <a href="/admin/admissions?status=<%= st %>" class="px-3 py-1.5 rounded-lg font-bold <%= statusFilter === st ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300' %>"><%= st %></a>
+        <% }) %>
+      </div>
+      <a href="/admission/apply" target="_blank" class="text-emerald-600 font-bold hover:underline">↗ <%= _adEn ? 'Open Public Apply Form' : 'পাবলিক ফরম দেখুন' %></a>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs">
+        <thead class="bg-slate-50 dark:bg-slate-800 font-bold uppercase text-slate-600 dark:text-slate-300">
+          <tr>
+            <th class="p-3.5">Tracking ID</th>
+            <th class="p-3.5">Applicant</th>
+            <th class="p-3.5">Class</th>
+            <th class="p-3.5">Guardian & Mobile</th>
+            <th class="p-3.5">Status</th>
+            <th class="p-3.5 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <% if (!applications || applications.length === 0) { %>
+            <tr><td colspan="6" class="p-8 text-center text-slate-400"><%= _adEn ? 'No online admission applications found.' : 'কোনো অনলাইন আবেদন পাওয়া যায়নি।' %></td></tr>
+          <% } %>
+          <% (applications || []).forEach(a => { %>
+            <tr>
+              <td class="p-3.5 font-mono font-bold text-emerald-600"><%= a.trackingId %></td>
+              <td class="p-3.5"><div class="font-bold"><%= a.fullNameEn %></div><div class="text-[10px] text-slate-400">BC: <%= a.birthCertNumber %></div></td>
+              <td class="p-3.5"><%= a.targetClass %></td>
+              <td class="p-3.5"><div><%= a.fatherName %></div><div class="font-mono text-[11px] text-slate-500"><%= a.guardianPhone %></div></td>
+              <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700"><%= a.status %></span></td>
+              <td class="p-3.5 text-right space-x-1">
+                <button type="button" @click="setStatus('<%= a.id %>', 'VERIFIED')" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 font-bold">Verify</button>
+                <button type="button" @click="setStatus('<%= a.id %>', 'SELECTED')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 font-bold">Select</button>
+                <button type="button" @click="setStatus('<%= a.id %>', 'REJECTED')" class="px-2 py-1 rounded bg-rose-50 text-rose-700 font-bold">Reject</button>
+                <% if (!a.convertedStudentId) { %>
+                  <button type="button" @click="convert('<%= a.id %>')" class="px-2.5 py-1 rounded bg-orange-500 text-white font-bold">Convert → SIS</button>
+                <% } else { %>
+                  <span class="px-2 py-1 rounded bg-emerald-600 text-white font-bold">✓ Enrolled</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function admissionDeskApp() {
+    const init = JSON.parse(document.getElementById('admission-desk-init-json').textContent || '{}');
+    const c = init.campaign || {};
+    return {
+      cfg: {
+        isOpen: !!c.isOpen,
+        activeSession: c.activeSession || '2026',
+        startDate: c.startDate ? String(c.startDate).slice(0, 10) : '',
+        endDate: c.endDate ? String(c.endDate).slice(0, 10) : '',
+        admissionFeeAmount: c.admissionFeeAmount || 500,
+      },
+      openClassesText: Array.isArray(c.openClassesJson) ? c.openClassesJson.join(', ') : 'Play, Nursery, KG, Class 1, Class 6, Class 9',
+      async saveCampaign() {
+        const res = await fetch('/admin/admissions/campaign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...this.cfg, openClasses: this.openClassesText }),
+        });
+        if ((await res.json()).success) window.location.reload();
+      },
+      async setStatus(id, status) {
+        const res = await fetch('/admin/admissions/' + id + '/status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status }),
+        });
+        if ((await res.json()).success) window.location.reload();
+      },
+      async convert(id) {
+        const res = await fetch('/admin/admissions/' + id + '/convert', { method: 'POST' });
+        if ((await res.json()).success) window.location.reload();
+      }
+    };
+  }
+</script>

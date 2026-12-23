@@ -1,3 +1,4 @@
+<% const _isReadOnlyPortal = typeof currentUser !== 'undefined' && currentUser && ['PARENT', 'GUARDIAN', 'STUDENT'].includes(currentUser.role); %>
 <!-- Header Partial -->
 <header class="no-print z-10 h-[70px] flex items-center bg-white dark:bg-[#151e2e] shadow-sm border-b border-slate-200 dark:border-slate-800 px-6 transition-colors duration-150 shrink-0">
   <div class="flex items-center justify-between w-full">
@@ -8,19 +9,21 @@
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
 
-      <form action="/students" method="GET" class="relative hidden sm:block w-72">
-        <input type="text" name="search" placeholder="<%= __('topbar.search_placeholder') %>" class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-        </div>
-      </form>
+      <% if (!_isReadOnlyPortal) { %>
+        <form action="/students" method="GET" class="relative hidden sm:block w-72">
+          <input type="text" name="search" placeholder="<%= __('topbar.search_placeholder') %>" class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-900 transition">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg class="w-4 h-4 text-slate-400 dark:text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+        </form>
+      <% } %>
     </div>
 
     <!-- Right: Academic Session, Language Switcher & Profile -->
     <div class="flex items-center space-x-4">
       
       <!-- Student Quota Pill (Step 27) -->
-      <% if (typeof tenant !== 'undefined' && tenant && tenant.maxStudentsLimit && Number(tenant.maxStudentsLimit) > 0) { 
+      <% if (!_isReadOnlyPortal && typeof tenant !== 'undefined' && tenant && tenant.maxStudentsLimit && Number(tenant.maxStudentsLimit) > 0) { 
           const quotaCur = (typeof tenant.activeStudentCount !== 'undefined') ? tenant.activeStudentCount : (typeof analytics !== 'undefined' && analytics.studentStats && analytics.studentStats.total ? analytics.studentStats.total : 0);
           const quotaLim = Number(tenant.maxStudentsLimit);
           const quotaIsFull = quotaCur >= quotaLim;

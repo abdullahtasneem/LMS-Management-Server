@@ -326,10 +326,31 @@ class SuperAdminController {
       }
 
       const featureMap = {};
+      const modalModuleKeys = [
+        'MODULE_STAFF_PAYROLL',
+        'MODULE_FEES_COLLECTION',
+        'MODULE_EXAMINATION_RESULTS',
+        'MODULE_SMS_GATEWAY',
+        'MODULE_AI_GENERATOR',
+        'MODULE_LMS',
+        'MODULE_GATEPASS',
+        'MODULE_HIFZ_DAILY_TRACKER',
+        'MODULE_PUBLIC_WEBSITE',
+      ];
+      if (features.__submittedModules) {
+        for (const k of modalModuleKeys) {
+          const val = features[k];
+          featureMap[k] = val === true || val === 'true' || val === 'on' || val === 1 || val === '1';
+        }
+      }
       for (const [key, val] of Object.entries(features)) {
         if (key.startsWith('MODULE_') || key.includes('FEATURE_')) {
           featureMap[key] = val === true || val === 'true' || val === 'on' || val === 1 || val === '1';
         }
+      }
+      if (features.cmsEnabled !== undefined) {
+        featureMap.MODULE_PUBLIC_WEBSITE =
+          features.cmsEnabled === true || features.cmsEnabled === 'true' || features.cmsEnabled === 'on' || features.cmsEnabled === 1 || features.cmsEnabled === '1';
       }
 
       const updated = await tenantService.updateTenantFeatures(tenantId, featureMap);

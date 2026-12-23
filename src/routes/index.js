@@ -40,8 +40,10 @@ const excelRoutes = require('./excel.routes');
 const noticeRoutes = require('./notice.routes');
 const routineRoutes = require('./routine.routes');
 const syllabusRoutes = require('./syllabus.routes');
+const admissionRoutes = require('./admission.routes');
 const liveClassController = require('../controllers/liveClass.controller');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
+const { guardianLockdownMiddleware } = require('../middlewares/guardianLockdown.middleware');
 const studentController = require('../controllers/student.controller');
 const feeController = require('../controllers/fee.controller');
 const gatePassController = require('../controllers/gatepass.controller');
@@ -60,6 +62,7 @@ router.post('/api/language', (req, res) => {
 });
 router.use('/api/notifications', notificationRoutes);
 router.use('/api/v1/notifications', notificationRoutes);
+router.use(guardianLockdownMiddleware);
 router.get(
   '/api/student/live-classes',
   authorizeRoles('STUDENT', 'SUPER_ADMIN'),
@@ -179,6 +182,8 @@ router.use('/routine', routineRoutes);
 router.use('/admin/routine', routineRoutes);
 router.use('/syllabus', syllabusRoutes);
 router.use('/admin/syllabus', syllabusRoutes);
+router.use('/admission', admissionRoutes);
+router.use('/admin/admissions', admissionRoutes);
 router.use('/admin/exams', examRoutes);
 router.use('/examinations', examRoutes);
 router.use('/exams', examRoutes);
@@ -206,6 +211,8 @@ router.use('/communication', communicationRoutes);
 router.use('/lms', requireModuleToggle('enableMiniLms', 'Mini LMS'), lmsRoutes);
 router.use('/gatepass', requireModuleToggle('enableOtpGatePass', 'OTP Gate Pass'), gatepassRoutes);
 router.use('/settings/cms', cmsAdminRoutes);
+router.use('/admin/cms', cmsAdminRoutes);
+router.use('/admin/website', cmsAdminRoutes);
 router.use('/admin/documents', documentSettingsRoutes);
 router.use('/settings/document', documentSettingsRoutes);
 router.get('/settings/documents', (req, res) => res.redirect(301, '/admin/documents'));

@@ -896,6 +896,7 @@
 
       <template x-if="selectedModulesTenant">
         <form :action="'/super-admin/tenants/' + selectedModulesTenant.id + '/features'" method="POST" class="space-y-4">
+          <input type="hidden" name="__submittedModules" value="1">
           <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
             সুপার অ্যাডমিন হিসেবে আপনি নির্দিষ্ট প্রতিষ্ঠানের জন্য মডিউল সক্রিয় বা নিষ্ক্রিয় করতে পারেন। মডিউল বন্ধ থাকলে প্রতিষ্ঠানের অ্যাডমিন বা শিক্ষক কেউই তা ব্যবহার করতে পারবে না।
           </p>
@@ -970,6 +971,15 @@
               <div class="text-xs">
                 <div class="font-bold text-amber-400">হিফজ ট্র্যাকার</div>
                 <div class="text-[10px] text-slate-500 dark:text-slate-400">Qawmi/Alia Hifz</div>
+              </div>
+            </label>
+
+            <!-- MODULE_PUBLIC_WEBSITE (Website & CMS Enabled) -->
+            <label class="flex items-center space-x-2.5 p-3 rounded-xl bg-white dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <input type="checkbox" name="MODULE_PUBLIC_WEBSITE" value="true" :checked="tenantModules.MODULE_PUBLIC_WEBSITE !== false" class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500 bg-slate-700 border-slate-600">
+              <div class="text-xs">
+                <div class="font-bold text-cyan-500">ওয়েবসাইট ও সিএমএস</div>
+                <div class="text-[10px] text-slate-500 dark:text-slate-400">Website & CMS Enabled</div>
               </div>
             </label>
           </div>

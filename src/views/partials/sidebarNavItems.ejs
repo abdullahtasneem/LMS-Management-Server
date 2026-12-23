@@ -27,6 +27,8 @@
         typeConfig: typeof typeConfig !== 'undefined' ? typeConfig : null,
         hasPerm,
         hasModule,
+        canAccessCms: typeof canAccessCms !== 'undefined' ? canAccessCms : undefined,
+        canAccessWebsite: typeof canAccessWebsite !== 'undefined' ? canAccessWebsite : undefined,
         currentPath: typeof currentPath !== 'undefined' ? currentPath : '/',
         currentQuery: typeof currentQuery !== 'undefined' ? currentQuery : {},
         activeMenu: typeof activeMenu !== 'undefined' ? activeMenu : '',
@@ -177,12 +179,15 @@
       </a>
     </div>
 
-    <div class="grid grid-cols-2 gap-1.5">
-      <a href="/settings/communication"
-         class="px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold flex items-center justify-center gap-1 transition shadow-xs">
-        <span>⚡</span>
-        <span><%= _isBn ? 'জরুরি SMS' : 'Quick SMS' %></span>
-      </a>
+    <% const _hideQuickSms = ['PARENT', 'GUARDIAN', 'STUDENT'].includes(_role); %>
+    <div class="grid <%= _hideQuickSms ? 'grid-cols-1' : 'grid-cols-2' %> gap-1.5">
+      <% if (!_hideQuickSms) { %>
+        <a href="/settings/communication"
+           class="px-2.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white font-bold flex items-center justify-center gap-1 transition shadow-xs">
+          <span>⚡</span>
+          <span><%= _isBn ? 'জরুরি SMS' : 'Quick SMS' %></span>
+        </a>
+      <% } %>
       <% if (typeof currentUser !== 'undefined' && currentUser) { %>
         <a href="/auth/logout"
            class="px-2.5 py-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800/50 font-bold flex items-center justify-center gap-1 transition">

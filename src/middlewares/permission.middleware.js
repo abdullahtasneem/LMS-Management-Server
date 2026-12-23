@@ -5,13 +5,15 @@
 
 const permissionService = require('../services/permission.service');
 const { getRoleDashboardUrl, ROLES } = require('./rbac.middleware');
+const { canAccessCmsSync } = require('./cmsAccess.middleware');
 const logger = require('../utils/logger');
 
 /**
- * Express middleware to strictly protect routes based on a permission key
- * e.g. checkPermission('payroll.view') or checkPermission('fees.collect')
+ * Express middleware to strictly protect routes based on one or more permission keys
+ * e.g. checkPermission('payroll.view') or checkPermission('cms.manage', 'public_website.manage')
  */
-function checkPermission(permissionKey) {
+function checkPermission(...permissionKeys) {
+  const keys = permissionKeys.flat().filter(Boolean);
   return async (req, res, next) => {
     const isApiRequest = req.xhr || (req.headers.accept?.includes('application/json') && !req.headers.accept?.includes('text/html'));
 
@@ -46,21 +48,28 @@ function checkPermission(permissionKey) {
     const features = req.features || res.locals.features || {};
 
     try {
-      const isAllowed = await permissionService.can(tenant, req.user, permissionKey, { features, user: req.user });
+      let isAllowed = keys.length === 0;
+      for (const key of keys) {
+        if (await permissionService.can(tenant, req.user, key, { features, user: req.user })) {
+          isAllowed = true;
+          break;
+        }
+      }
 
       if (isAllowed) {
         return next();
       }
 
       // Access Denied
-      logger.warn(`[PermissionGuard] Access denied for user ${req.user.id} (${userRole}) requesting '${permissionKey}' on ${req.method} ${req.originalUrl}`);
+      const primaryKey = keys[0] || '';
+      logger.warn(`[PermissionGuard] Access denied for user ${req.user.id} (${userRole}) requesting '${keys.join('|')}' on ${req.method} ${req.originalUrl}`);
 
       if (isApiRequest) {
         return res.status(403).json({
           success: false,
           code: 'FORBIDDEN',
           message: 'অনুমোদনহীন প্রবেশাধিকার: আপনার রোল এই কার্যক্রমে প্রবেশের জন্য অনুমোদিত নয়।',
-          permission: permissionKey,
+          permission: primaryKey,
         });
       }
 
@@ -68,11 +77,11 @@ function checkPermission(permissionKey) {
         title: 'প্রবেশাধিকার সংরক্ষিত (Access Forbidden)',
         message: 'আপনার অ্যাকাউন্টের রোল অনুযায়ী এই মডিউলে প্রবেশের অনুমতি নেই। প্রশাসনিক অনুমোদনের জন্য প্রতিষ্ঠান প্রধানের সাথে যোগাযোগ করুন।',
         userRole: req.user.role,
-        permissionKey,
+        permissionKey: primaryKey,
         suggestedUrl: getRoleDashboardUrl(req.user, req.tenant?.subdomain || req.tenant?.code?.toLowerCase() || 'school'),
       });
     } catch (err) {
-      logger.error(`[PermissionGuard] Error checking permission '${permissionKey}':`, err);
+      logger.error(`[PermissionGuard] Error checking permission '${keys.join('|')}':`, err);
       next(err);
     }
   };
@@ -86,12 +95,12 @@ function attachPermissionHelpers(req, res, next) {
   const tenant = req.tenant;
   const features = req.features || res.locals.features || {};
 
-  // View helper: can('payroll.view') - resolves active req.user dynamically so demo fallback users also get menu access
+  // View helper: can('payroll.view') - resolves active req.user dynamically (including customPermissions)
   res.locals.can = (permissionKey) => {
     const activeUser = req.user || res.locals.currentUser;
     if (!activeUser) return false;
     if (activeUser.role === 'SUPER_ADMIN') return true;
-    return permissionService.canSync(tenant, activeUser.role, permissionKey, features);
+    return permissionService.canSync(tenant, activeUser, permissionKey, features);
   };
 
   // View helper: hasFeature('MODULE_STAFF_PAYROLL')
@@ -101,6 +110,13 @@ function attachPermissionHelpers(req, res, next) {
     if (!featureKey) return true;
     return Boolean(features[featureKey]);
   };
+
+  // Unified Website & CMS visibility flag (identical condition to requireCmsAccess)
+  const activeUser = req.user || res.locals.currentUser;
+  const tenantConfig = req.tenantConfig || res.locals.config || {};
+  const cmsAllowed = canAccessCmsSync({ user: activeUser, tenant, features, tenantConfig });
+  res.locals.canAccessCms = cmsAllowed;
+  res.locals.canAccessWebsite = cmsAllowed;
 
   next();
 }

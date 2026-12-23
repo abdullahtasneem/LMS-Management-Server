@@ -7,7 +7,26 @@ const cmsRepository = require('../repositories/cms.repository');
 const studentRepository = require('../repositories/student.repository');
 const tenantRepository = require('../repositories/tenant.repository');
 const noticeService = require('../services/notice.service');
+const academicRepo = require('../repositories/academic.repository');
+const hrRepo = require('../repositories/hr.repository');
+const examRepo = require('../repositories/exam.repository');
+const routineRepo = require('../repositories/routine.repository');
+const admissionRepo = require('../repositories/admission.repository');
 const logger = require('../utils/logger');
+
+function assertTenantScope(req, res) {
+  const user = req.user || (req.session && req.session.user);
+  if (user && user.role !== 'SUPER_ADMIN' && user.tenantId && req.tenant && req.tenant.id !== user.tenantId) {
+    res.status(403).render('errors/403', {
+      layout: false,
+      title: 'Access Denied',
+      message: 'Cross-tenant CMS access is strictly prohibited.',
+      userRole: user.role,
+    });
+    return null;
+  }
+  return (user && user.role !== 'SUPER_ADMIN' && user.tenantId) ? user.tenantId : req.tenant.id;
+}
 
 class CmsController {
   // ==========================================
@@ -15,7 +34,8 @@ class CmsController {
   // ==========================================
   async adminIndex(req, res, next) {
     try {
-      const tenantId = req.tenant.id;
+      const tenantId = assertTenantScope(req, res);
+      if (!tenantId) return;
       const config = await cmsRepository.getConfig(tenantId, req.tenant);
       const notices = await cmsRepository.listNotices(tenantId);
       const galleries = await cmsRepository.listGalleries(tenantId);
@@ -35,7 +55,8 @@ class CmsController {
 
   async updateConfig(req, res, next) {
     try {
-      const tenantId = req.tenant.id;
+      const tenantId = assertTenantScope(req, res);
+      if (!tenantId) return;
       const {
         heroTitle,
         heroSubtitle,
@@ -57,6 +78,8 @@ class CmsController {
         youtubeUrl,
         primaryColor,
         accentColor,
+        tickerEnabled,
+        tickerSpeed,
       } = req.body;
 
       const updated = await cmsRepository.updateConfig(tenantId, {
@@ -80,6 +103,8 @@ class CmsController {
         youtubeUrl,
         primaryColor,
         accentColor,
+        tickerEnabled: tickerEnabled !== undefined ? (tickerEnabled === 'on' || tickerEnabled === true || tickerEnabled === 'true') : undefined,
+        tickerSpeed: tickerSpeed || undefined,
       });
 
       if (req.xhr || req.headers.accept?.includes('json')) {
@@ -96,8 +121,9 @@ class CmsController {
 
   async createNotice(req, res, next) {
     try {
-      const tenantId = req.tenant.id;
-      const { title, content, category, attachmentUrl, isPinned } = req.body;
+      const tenantId = assertTenantScope(req, res);
+      if (!tenantId) return;
+      const { title, content, category, attachmentUrl, isPinned, showInTicker, tickerLinkUrl, tickerStartAt, tickerExpiresAt } = req.body;
 
       if (!title || !content) {
         req.session.flash = { error: 'নোটিশের শিরোনাম ও বিষয়বস্তু আবশ্যক।' };
@@ -110,6 +136,10 @@ class CmsController {
         category: category || 'GENERAL',
         attachmentUrl: attachmentUrl || null,
         isPinned: isPinned === 'on' || isPinned === true || isPinned === 'true',
+        showInTicker: showInTicker === 'on' || showInTicker === true || showInTicker === 'true',
+        tickerLinkUrl: tickerLinkUrl || null,
+        tickerStartAt: tickerStartAt ? new Date(tickerStartAt) : null,
+        tickerExpiresAt: tickerExpiresAt ? new Date(tickerExpiresAt) : null,
       });
 
       req.session.flash = { success: 'নতুন নোটিশ সফলভাবে ওয়েবসাইটে প্রকাশিত হয়েছে।' };
@@ -122,7 +152,8 @@ class CmsController {
 
   async deleteNotice(req, res, next) {
     try {
-      const tenantId = req.tenant.id;
+      const tenantId = assertTenantScope(req, res);
+      if (!tenantId) return;
       const { id } = req.params;
       await cmsRepository.deleteNotice(tenantId, id);
 
@@ -136,7 +167,8 @@ class CmsController {
 
   async createGallery(req, res, next) {
     try {
-      const tenantId = req.tenant.id;
+      const tenantId = assertTenantScope(req, res);
+      if (!tenantId) return;
       const { title, category, imageUrl, caption, displayOrder } = req.body;
 
       if (!title || !imageUrl) {
@@ -162,7 +194,8 @@ class CmsController {
 
   async deleteGallery(req, res, next) {
     try {
-      const tenantId = req.tenant.id;
+      const tenantId = assertTenantScope(req, res);
+      if (!tenantId) return;
       const { id } = req.params;
       await cmsRepository.deleteGallery(tenantId, id);
 
@@ -181,45 +214,70 @@ class CmsController {
     try {
       const tenant = req.tenant;
       const tenantId = tenant.id;
-      const config = await cmsRepository.getConfig(tenantId, tenant);
-      const notices = await cmsRepository.listNotices(tenantId);
-      const galleries = await cmsRepository.listGalleries(tenantId);
+      const [config, notices, galleries, classes, subjects, staffList, exams, periods, admissionCampaign] = await Promise.all([
+        cmsRepository.getConfig(tenantId, tenant),
+        cmsRepository.listNotices(tenantId),
+        cmsRepository.listGalleries(tenantId),
+        academicRepo.getClasses(tenantId).catch(() => []),
+        academicRepo.getSubjects(tenantId).catch(() => []),
+        hrRepo.listStaff(tenantId).catch(() => []),
+        examRepo.getExams ? examRepo.getExams(tenant).catch(() => []) : [],
+        routineRepo.getPeriods(tenantId, 'DAY', null).catch(() => []),
+        admissionRepo.getCampaignConfig(tenantId).catch(() => null),
+      ]);
 
-      // Default mock teachers directory
-      const teachers = [
-        {
-          name: config.principalName || 'প্রফেসর ড. মুহাম্মদ নুরুল ইসলাম',
-          designation: config.principalDesignation || 'অধ্যক্ষ',
-          qualification: 'Ph.D, M.Sc in Physics',
-          photoUrl: config.principalPhotoUrl || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
-        },
-        {
-          name: 'মোঃ আব্দুল্লাহ আল মামুন',
-          designation: 'সহকারী প্রধান শিক্ষক',
-          qualification: 'M.A in English (DU), B.Ed',
-          photoUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-        },
-        {
-          name: 'নাসরিন আক্তার',
-          designation: 'সিনিয়র শিক্ষক (বিজ্ঞান শাখা)',
-          qualification: 'M.Sc in Chemistry (RU)',
-          photoUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80',
-        },
-        {
-          name: 'মাওলানা মুহাম্মদ ইব্রাহিম',
-          designation: 'সিনিয়র আরবি শিক্ষক / মুহাদ্দিস',
-          qualification: 'দাওরায়ে হাদিস (বেফাক), কামিল (হাদিস)',
-          photoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-        },
-      ];
+      const isAdmissionOpen = admissionRepo.isCampaignCurrentlyOpen(admissionCampaign);
+      const now = new Date();
+      const tickerNotices = (notices || []).filter((n) => {
+        if (!n.showInTicker) return false;
+        if (n.tickerStartAt && new Date(n.tickerStartAt) > now) return false;
+        if (n.tickerExpiresAt && new Date(n.tickerExpiresAt) < now) return false;
+        return true;
+      });
+
+      const teachingStaff = (staffList || []).filter((s) => s.category === 'TEACHING' || !s.category);
+      const teachers = teachingStaff.length > 0
+        ? teachingStaff.slice(0, 8).map((s) => ({
+            name: s.fullName || s.name,
+            nameBn: s.fullNameBn || s.fullName,
+            designation: s.designation || 'Teacher',
+            department: s.department || 'Academic',
+            qualification: s.qualification || '',
+            photoUrl: s.photoUrl || null,
+            gender: s.gender || 'MALE',
+          }))
+        : [
+            {
+              name: config.principalName || 'Principal',
+              nameBn: config.principalName || 'অধ্যক্ষ',
+              designation: config.principalDesignation || 'Principal / Headmaster',
+              department: 'Administration',
+              qualification: '',
+              photoUrl: config.principalPhotoUrl || null,
+              gender: 'MALE',
+            },
+          ];
 
       res.render('cms/public/home', {
-        layout: false, // Self-contained public layout
+        layout: false,
         tenant,
         config,
-        notices: notices.slice(0, 5),
-        galleries: galleries.slice(0, 8),
+        notices: (notices || []).slice(0, 8),
+        galleries: (galleries || []).slice(0, 12),
+        classes: classes || [],
+        subjects: subjects || [],
         teachers,
+        exams: exams || [],
+        periods: periods || [],
+        admissionCampaign,
+        isAdmissionOpen,
+        tickerNotices,
+        liveStats: {
+          studentsCount: config.statsStudents || (classes || []).reduce((sum, c) => sum + Number(c.studentCount || 0), 0) || 450,
+          teachersCount: (staffList || []).length || config.statsTeachers || 24,
+          classesCount: (classes || []).length || 10,
+          subjectsCount: (subjects || []).length || 18,
+        },
         activePage: 'home',
       });
     } catch (err) {

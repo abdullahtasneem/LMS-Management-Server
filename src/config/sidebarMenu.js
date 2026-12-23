@@ -51,11 +51,16 @@ function buildSidebarMenu({
   typeConfig = null,
   hasPerm = () => true,
   hasModule = () => true,
+  canAccessCms = undefined,
+  canAccessWebsite = undefined,
   currentPath = '/',
   currentQuery = {},
   activeMenu = '',
   sidebarConfig = {},
 } = {}) {
+  const _canCms = (canAccessCms !== undefined || canAccessWebsite !== undefined)
+    ? Boolean(canAccessCms || canAccessWebsite)
+    : (hasModule('MODULE_PUBLIC_WEBSITE') && (hasPerm('cms.manage') || hasPerm('public_website.manage') || hasPerm('public_website.edit') || hasPerm('public_website.view') || hasPerm('website.manage') || hasPerm('settings.manage')));
   const _role = String(role || 'INSTITUTE_ADMIN').toUpperCase();
   const _isTeacher = _role === 'TEACHER';
   const _isStudent = _role === 'STUDENT';
@@ -106,7 +111,18 @@ function buildSidebarMenu({
           hasModule('MODULE_AI_GENERATOR') && { id: 't-ai', href: '/ai-generator', labelBn: 'AI প্রশ্ন ও লেসন প্ল্যান', labelEn: 'AI Question & Lesson Plan' },
         ].filter(Boolean),
       },
-    ];
+      _canCms && {
+        type: 'group',
+        id: 'teacher-website',
+        labelBn: 'ওয়েবসাইট ও সিএমএস',
+        labelEn: 'Website & CMS',
+        iconPath: 'M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9',
+        children: [
+          { id: 't-cms', href: '/admin/cms', labelBn: 'ওয়েবসাইট ও নোটিশ CMS', labelEn: 'Website & CMS', matchPrefixes: ['/admin/cms', '/admin/website', '/settings/cms'] },
+          { id: 't-site', href: '/site', labelBn: 'পাবলিক ওয়েবসাইট দেখুন', labelEn: 'Public Campus Site', target: '_blank', matchPrefixes: ['/site'] },
+        ],
+      },
+    ].filter(Boolean);
   } else if (_isStudent) {
     rawItems = [
       {
@@ -203,7 +219,8 @@ function buildSidebarMenu({
         iconPath: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
         children: [
           { id: 'stu-list', href: '/admin/students', labelBn: 'শিক্ষার্থীর তালিকা', labelEn: 'Student List', matchPrefixes: ['/admin/students', '/students'], excludePrefixes: ['/students/admission'] },
-          hasPerm('students.create') && { id: 'stu-adm', href: '/students/admission', labelBn: 'ভর্তি আবেদন ফরম', labelEn: 'Online Admission', matchPrefixes: ['/students/admission'] },
+          hasPerm('students.create') && { id: 'stu-adm', href: '/students/admission', labelBn: 'ভর্তি আবেদন ফরম', labelEn: 'Direct Admission', matchPrefixes: ['/students/admission'] },
+          hasPerm('students.create') && { id: 'stu-camp', href: '/admin/admissions', labelBn: 'অনলাইন ভর্তি ক্যাম্পেইন', labelEn: 'Online Admission Desk', matchPrefixes: ['/admin/admissions'] },
           hasPerm('students.create') && { id: 'stu-import', href: '/admin/excel/import', labelBn: 'এক্সেল বাল্ক ইম্পোর্ট', labelEn: 'Bulk Excel Import', matchPrefixes: ['/admin/excel'] },
         ].filter(Boolean),
       },
@@ -285,30 +302,30 @@ function buildSidebarMenu({
           hasPerm('settings.manage') && { id: 'hr-adm', href: '/admin/hr/staff?tab=ADMINS', labelBn: 'অ্যাডমিন ও সাব-অ্যাডমিন', labelEn: 'Admins & Sub-Admins', matchPrefixes: ['/admin/hr/staff', '/admin/staff-users'], matchQuery: { tab: 'ADMINS' } },
         ].filter(Boolean),
       },
-      (hasPerm('communication.view') || hasModule('MODULE_GATE_PASS') || hasPerm('settings.view')) && {
+      (hasPerm('communication.view') || hasPerm('sms.manage') || hasModule('MODULE_GATE_PASS') || hasPerm('settings.view')) && {
         type: 'group',
         id: 'grp-comm',
         labelBn: 'যোগাযোগ, নোটিশ ও গেট পাস',
         labelEn: 'Communication & Notices',
         iconPath: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z',
         children: [
-          hasPerm('communication.view') && { id: 'comm-msg', href: '/settings/communication', labelBn: 'হোয়াটসঅ্যাপ ও এসএমএস', labelEn: 'WhatsApp & SMS', matchPrefixes: ['/settings/communication'] },
+          (hasPerm('communication.view') || hasPerm('sms.manage')) && { id: 'comm-msg', href: '/settings/communication', labelBn: 'হোয়াটসঅ্যাপ ও এসএমএস', labelEn: 'WhatsApp & SMS', matchPrefixes: ['/settings/communication'] },
           hasModule('MODULE_GATE_PASS') && { id: 'comm-gp', href: '/gatepass', labelBn: 'ডিজিটাল গেট পাস', labelEn: 'Digital Gate Pass', matchPrefixes: ['/gatepass'] },
           hasPerm('settings.view') && { id: 'comm-not', href: '/admin/notices', labelBn: 'অফিশিয়াল নোটিশ বোর্ড', labelEn: 'Official Notices', matchPrefixes: ['/admin/notices'], excludePrefixes: ['/admin/notices/letterhead'] },
           hasPerm('settings.view') && { id: 'comm-lh', href: '/admin/notices/letterhead', labelBn: 'লেটারহেড ও প্যাড সেটিংস', labelEn: 'Letterhead Settings', matchPrefixes: ['/admin/notices/letterhead'] },
         ].filter(Boolean),
       },
-      (hasPerm('settings.manage') || hasPerm('settings.view')) && {
+      (hasPerm('system.manage') || hasPerm('settings.manage') || hasPerm('settings.view') || _canCms) && {
         type: 'group',
         id: 'grp-settings',
         labelBn: 'সিস্টেম ও ওয়েবসাইট',
         labelEn: 'Settings & Website',
         iconPath: 'M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z',
         children: [
-          hasPerm('settings.manage') && { id: 'set-perm', href: '/settings/permissions', labelBn: 'রোল ও পারমিশন ম্যাট্রিক্স', labelEn: 'Role Permissions', matchPrefixes: ['/settings/permissions'] },
-          hasPerm('settings.manage') && { id: 'set-ctrl', href: '/admin/settings', labelBn: 'প্রতিষ্ঠান কন্ট্রোল সেন্টার', labelEn: 'Control Center', matchPrefixes: ['/admin/settings'] },
-          hasModule('MODULE_PUBLIC_WEBSITE') && { id: 'set-cms', href: '/settings/cms', labelBn: 'ওয়েবসাইট ও নোটিশ CMS', labelEn: 'Website CMS', matchPrefixes: ['/settings/cms'] },
-          hasModule('MODULE_PUBLIC_WEBSITE') && { id: 'set-site', href: '/site', labelBn: 'পাবলিক ওয়েবসাইট দেখুন', labelEn: 'Public Campus Site', target: '_blank', matchPrefixes: ['/site'] },
+          (hasPerm('settings.manage') || hasPerm('system.manage')) && { id: 'set-perm', href: '/settings/permissions', labelBn: 'রোল ও পারমিশন ম্যাট্রিক্স', labelEn: 'Role Permissions', matchPrefixes: ['/settings/permissions'] },
+          (hasPerm('settings.manage') || hasPerm('system.manage')) && { id: 'set-ctrl', href: '/admin/settings', labelBn: 'প্রতিষ্ঠান কন্ট্রোল সেন্টার', labelEn: 'Control Center', matchPrefixes: ['/admin/settings'] },
+          _canCms && { id: 'set-cms', href: '/admin/cms', labelBn: 'ওয়েবসাইট ও নোটিশ CMS', labelEn: 'Website CMS', matchPrefixes: ['/admin/cms', '/admin/website', '/settings/cms'] },
+          _canCms && { id: 'set-site', href: '/site', labelBn: 'পাবলিক ওয়েবসাইট দেখুন', labelEn: 'Public Campus Site', target: '_blank', matchPrefixes: ['/site'] },
         ].filter(Boolean),
       },
     ].filter(Boolean);

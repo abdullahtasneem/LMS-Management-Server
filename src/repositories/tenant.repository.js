@@ -723,6 +723,20 @@ class TenantRepository {
       });
     }
 
+    if (featureKey === 'MODULE_PUBLIC_WEBSITE') {
+      tenant.cmsEnabled = Boolean(isEnabled);
+      if (prisma && prisma.tenant) {
+        try {
+          await prisma.tenant.update({
+            where: { id: tenantId },
+            data: { cmsEnabled: Boolean(isEnabled) },
+          });
+        } catch (err) {
+          logger.debug('DB cmsEnabled update fallback:', err.message);
+        }
+      }
+    }
+
     if (prisma && prisma.tenantFeatureOverride) {
       try {
         await prisma.tenantFeatureOverride.upsert({

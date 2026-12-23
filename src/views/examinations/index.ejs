@@ -14,7 +14,7 @@
           </svg>
         </span>
         <div>
-          <h1 class="text-2xl font-bold text-slate-900 tracking-tight dark:text-white"><%= __('nav.examinations') %> ও ফলাফল ব্যবস্থাপনা</h1>
+          <h1 class="text-2xl font-bold text-slate-900 tracking-tight dark:text-white"><%= (typeof locale !== 'undefined' && locale === 'en') ? 'Exam & Result Management' : 'পরীক্ষা ও ফলাফল ব্যবস্থাপনা' %></h1>
           <p class="text-xs text-slate-500 font-medium mt-0.5 dark:text-slate-400"><%= tenant.name %> • পরীক্ষার টার্ম সেটআপ, রুটিন, প্রবেশপত্র, নম্বর এন্ট্রি ও ফলাফল বিশ্লেষণ</p>
         </div>
       </div>
@@ -57,7 +57,7 @@
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
         </svg>
-        <span>+ নতুন পরীক্ষা টার্ম</span>
+        <span><%= (typeof locale !== 'undefined' && locale === 'en') ? 'New Exam Term' : 'নতুন পরীক্ষা টার্ম' %></span>
       </button>
     </div>
   </div>

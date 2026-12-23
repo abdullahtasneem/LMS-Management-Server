@@ -9,6 +9,7 @@ const { prisma } = require('../config/database');
 const userRepository = require('../repositories/user.repository');
 const studentRepository = require('../repositories/student.repository');
 const notificationRepository = require('../repositories/notification.repository');
+const { isStudentOwnedByGuardian } = require('./guardianScope.service');
 const eventDispatcher = require('./eventDispatcher');
 const logger = require('../utils/logger');
 
@@ -494,6 +495,18 @@ class StudentLeaveService {
   async cancelRequest(tenantId, actorUser, requestId) {
     const reqObj = memoryRequests.find((r) => r.tenantId === tenantId && r.id === requestId);
     if (!reqObj) throw new Error('আবেদনটি খুঁজে পাওয়া যায়নি।');
+    if (actorUser?.role === 'PARENT' || actorUser?.role === 'GUARDIAN') {
+      const owned = await isStudentOwnedByGuardian(actorUser, reqObj.studentId, tenantId);
+      if (!owned) {
+        const err = new Error('এই ছুটির আবেদনটি বাতিল করার অনুমতি আপনার নেই।');
+        err.status = 403;
+        throw err;
+      }
+    } else if (actorUser?.role === 'STUDENT' && reqObj.studentId !== actorUser.studentProfileId) {
+      const err = new Error('এই ছুটির আবেদনটি বাতিল করার অনুমতি আপনার নেই।');
+      err.status = 403;
+      throw err;
+    }
     if (reqObj.status === 'APPROVED') throw new Error('ইতিমধ্যে অনুমোদিত ছুটি বাতিল করা যাবে না।');
     const prev = reqObj.status;
     reqObj.status = 'CANCELLED';

@@ -12,6 +12,19 @@ const logger = require('../utils/logger');
 const ACCESS_REVOKED_MSG =
   'আপনার সফটওয়্যার লগইন এক্সেস সাময়িকভাবে বন্ধ করা হয়েছে। প্রতিষ্ঠানের অ্যাডমিনের সাথে যোগাযোগ করুন।';
 
+async function hydrateStaffPermissions(user) {
+  if (!user) return user;
+  const linkedStaff = await hrRepository.findByUserId(user.id);
+  if (linkedStaff && linkedStaff.customPermissions && typeof linkedStaff.customPermissions === 'object') {
+    const baseCustom = (user.customPermissions && typeof user.customPermissions === 'object') ? user.customPermissions : {};
+    return {
+      ...user,
+      customPermissions: { ...linkedStaff.customPermissions, ...baseCustom },
+    };
+  }
+  return user;
+}
+
 async function isUserAccessRevoked(user, decodedToken = null) {
   if (!user) return true;
   if (user.status !== 'ACTIVE') return true;
@@ -73,11 +86,12 @@ async function authMiddleware(req, res, next) {
 
     // Validate active session user against live access status (never trust stale session!)
     if (!token && req.session?.user) {
-      const liveUser = await userRepository.findById(req.session.user.id);
+      let liveUser = await userRepository.findById(req.session.user.id);
       if (await isUserAccessRevoked(liveUser)) {
         logger.warn(`Revoked session invalidated for user ${req.session.user.id}`);
         return handleRevokedSession(req, res, next);
       }
+      liveUser = await hydrateStaffPermissions(liveUser);
       req.session.user = liveUser;
       req.user = liveUser;
       res.locals.currentUser = liveUser;
@@ -111,8 +125,9 @@ async function authMiddleware(req, res, next) {
       });
     }
 
-    req.user = user;
-    res.locals.currentUser = user;
+    const hydratedUser = await hydrateStaffPermissions(user);
+    req.user = hydratedUser;
+    res.locals.currentUser = hydratedUser;
     next();
   } catch (error) {
     logger.debug('Auth token verification skipped or expired:', error.message);

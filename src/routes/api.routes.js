@@ -5,6 +5,7 @@ const studentController = require('../controllers/student.controller');
 const paymentController = require('../controllers/payment.controller');
 const dashboardController = require('../controllers/dashboard.controller');
 const { prisma } = require('../config/database');
+const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 // 0. System Health & Tenant Info API (Decoupled Frontend Integration)
 router.get('/health', (req, res) => {
@@ -82,8 +83,8 @@ router.get('/policies', (req, res) => {
   res.json({ success: true, policy, allowedMenus });
 });
 
-router.post('/policies', (req, res) => {
-  const isSuperAdmin = req.user?.role === 'SUPER_ADMIN' || req.body?.asSuperAdmin === true;
+router.post('/policies', authorizeRoles('SUPER_ADMIN', 'INSTITUTE_ADMIN'), (req, res) => {
+  const isSuperAdmin = req.user?.role === 'SUPER_ADMIN';
   const policy = institutePolicyService.updatePolicy(req.tenant || {}, req.body || {}, isSuperAdmin);
   res.json({ success: true, policy, allowedMenus: institutePolicyService.getAllowedMenus(policy.instituteType) });
 });

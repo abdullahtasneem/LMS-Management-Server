@@ -18,6 +18,7 @@ const dashboardService = require('../services/dashboard.service');
 const liveClassService = require('../services/liveClass.service');
 const academicService = require('../services/academic.service');
 const noticeService = require('../services/notice.service');
+const { getGuardianStudents } = require('../services/guardianScope.service');
 const { INSTITUTE_METADATA } = require('../config/constants');
 const logger = require('../utils/logger');
 
@@ -388,25 +389,21 @@ class RolePortalController {
   async guardianDashboard(req, res, next) {
     try {
       const tenantId = req.tenant?.id || req.user?.tenantId || 'ten-school-001';
-      const linkedStudentCodes = (req.user?.linkedChildren && req.user.linkedChildren.length > 0)
-        ? req.user.linkedChildren
-        : ['RMSC-2026-0001'];
+      const linkedStudents = await getGuardianStudents(req.user, tenantId);
 
-      // Fetch linked children details
+      // Fetch linked children details strictly scoped to this guardian
       const children = [];
-      for (const code of linkedStudentCodes) {
-        const stu = await studentRepository.findByStudentIdCode(tenantId, code);
-        if (stu) {
-          const invoiceData = await feeRepository.findInvoices(tenantId, { studentIdCode: code });
-          const invoices = Array.isArray(invoiceData) ? invoiceData : (invoiceData?.invoices || []);
-          const gatePasses = await gatePassRepository.listPasses(tenantId, { studentIdCode: code });
-          children.push({
-            student: stu,
-            invoices,
-            gatePasses,
-            attendanceToday: { status: 'PRESENT', statusBn: 'উপস্থিত' },
-          });
-        }
+      for (const stu of linkedStudents) {
+        const code = stu.studentIdCode || stu.id;
+        const invoiceData = await feeRepository.findInvoices(tenantId, { studentIdCode: code });
+        const invoices = Array.isArray(invoiceData) ? invoiceData : (invoiceData?.invoices || []);
+        const gatePasses = await gatePassRepository.listPasses(tenantId, { studentIdCode: code });
+        children.push({
+          student: stu,
+          invoices,
+          gatePasses,
+          attendanceToday: { status: 'PRESENT', statusBn: 'উপস্থিত' },
+        });
       }
 
       const officialNotices = await noticeService.listVisibleNotices(tenantId, {

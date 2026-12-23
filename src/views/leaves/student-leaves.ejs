@@ -1,3 +1,11 @@
+<%
+  const _isBn = (typeof locale === 'undefined' || locale !== 'en');
+  const _isGuardian = ['PARENT', 'GUARDIAN'].includes(currentUser?.role);
+  const _isStudent = currentUser?.role === 'STUDENT';
+  const _scopedStudents = students || [];
+  const _noLinkedStudent = (_isGuardian || _isStudent) && _scopedStudents.length === 0;
+  const _singleChild = (_isGuardian || _isStudent) && _scopedStudents.length === 1 ? _scopedStudents[0] : null;
+%>
 <script type="application/json" id="student-leave-init-json">
   <%- JSON.stringify({
     activeTab: activeTab || 'requests',
@@ -7,6 +15,8 @@
     mentorQueue: mentorQueue || [],
     approverInbox: approverInbox || [],
     escalatedQueue: escalatedQueue || [],
+    defaultStudentId: _singleChild ? _singleChild.id : '',
+    noLinkedStudent: _noLinkedStudent,
     approverCandidates: (approverCandidates || []).map(s => ({
       id: s.id,
       name: s.fullNameBn || s.fullName || s.staffName || s.id,
@@ -89,13 +99,25 @@
       <% } %>
 
       <div x-show="form.requestScope === 'STUDENT'">
-        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">শিক্ষার্থী *</label>
-        <select x-model="form.studentId" :required="form.requestScope === 'STUDENT'" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <option value="">নির্বাচন করুন...</option>
-          <% (students || []).forEach(st => { %>
-            <option value="<%= st.id %>"><%= st.user?.fullNameBn || st.user?.fullName %> (<%= st.studentIdCode %>)</option>
-          <% }) %>
-        </select>
+        <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1"><%= _isBn ? 'শিক্ষার্থী *' : 'Student *' %></label>
+        <% if (_noLinkedStudent) { %>
+          <div class="p-3 rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-300 text-xs font-medium">
+            <%= typeof t === 'function' ? t('leaves.noLinkedStudent', _isBn ? 'কোনো সংযুক্ত শিক্ষার্থী পাওয়া যায়নি। অনুগ্রহ করে প্রতিষ্ঠান প্রশাসনের সাথে যোগাযোগ করুন।' : 'No linked student found. Please contact the institute administration.') : (_isBn ? 'কোনো সংযুক্ত শিক্ষার্থী পাওয়া যায়নি। অনুগ্রহ করে প্রতিষ্ঠান প্রশাসনের সাথে যোগাযোগ করুন।' : 'No linked student found. Please contact the institute administration.') %>
+          </div>
+        <% } else if (_singleChild) { %>
+          <input type="hidden" x-model="form.studentId" value="<%= _singleChild.id %>">
+          <div class="px-3 py-2.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/30 text-indigo-900 dark:text-indigo-200 font-semibold flex items-center justify-between">
+            <span><%= _singleChild.user?.fullNameBn || _singleChild.user?.fullName %> (<%= _singleChild.studentIdCode %>)</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white"><%= _isBn ? 'নির্বাচিত' : 'Selected' %></span>
+          </div>
+        <% } else { %>
+          <select x-model="form.studentId" :required="form.requestScope === 'STUDENT'" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <option value=""><%= _isBn ? 'নির্বাচন করুন...' : 'Select student...' %></option>
+            <% _scopedStudents.forEach(st => { %>
+              <option value="<%= st.id %>"><%= st.user?.fullNameBn || st.user?.fullName %> (<%= st.studentIdCode %>)</option>
+            <% }) %>
+          </select>
+        <% } %>
       </div>
 
       <div class="grid grid-cols-1 gap-3">
@@ -121,7 +143,7 @@
         <label class="block font-semibold text-slate-600 dark:text-slate-300 mb-1">কারণ *</label>
         <textarea x-model="form.reason" rows="2" required placeholder="ছুটির কারণ লিখুন..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800"></textarea>
       </div>
-      <button type="submit" :disabled="submitting" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold">আবেদন জমা দিন</button>
+      <button type="submit" :disabled="submitting || noLinkedStudent" :class="(submitting || noLinkedStudent) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-indigo-700'" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white font-bold"><%= _isBn ? 'আবেদন জমা দিন' : 'Submit Leave Request' %></button>
     </form>
 
     <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
@@ -299,10 +321,11 @@
           approverInbox: init.approverInbox || [],
           allStaff: init.approverCandidates || [],
           staffFilter: '',
+          noLinkedStudent: Boolean(init.noLinkedStudent),
           submitting: false,
           toastMsg: '',
           toastType: 'success',
-          form: { requestScope: isStudentOrGuardian ? 'STUDENT' : 'STUDENT', studentId: '', startAt: '', endAt: '', reason: '' },
+          form: { requestScope: isStudentOrGuardian ? 'STUDENT' : 'STUDENT', studentId: init.defaultStudentId || '', startAt: '', endAt: '', reason: '' },
           get filteredStaff() {
             const q = (this.staffFilter || '').toLowerCase().trim();
             if (!q) return this.allStaff;

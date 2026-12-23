@@ -302,6 +302,7 @@ model Tenant {
   gracePeriodDays        Int                @default(7) // Grace period before hard block
   isSuspended            Boolean            @default(false)
   suspensionReason       String?
+  cmsEnabled             Boolean            @default(true) @map("cms_enabled")
 
   // Dynamic Settings (Grading scales, SMS config, Attendance rules, Feature overrides)
   settings Json @default("{}")
@@ -383,6 +384,8 @@ model Tenant {
   examIncidents             ExamIncident[]
   examSeatPlans             ExamSeatPlan[]
   examMarks                 ExamMark[]
+  admissionCampaign         AdmissionCampaignConfig?
+  admissionApplications     AdmissionApplication[]
 
   @@index([subdomain])
   @@index([customDomain])
@@ -1862,6 +1865,10 @@ model CmsWebsiteConfig {
   primaryColor String @default("#1e3a8a")
   accentColor  String @default("#0d9488")
 
+  // Smart Top Notice Ticker Settings
+  tickerEnabled Boolean @default(true) @map("ticker_enabled")
+  tickerSpeed   String  @default("NORMAL") @map("ticker_speed") // SLOW | NORMAL | FAST
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -1876,9 +1883,13 @@ model CmsNotice {
   title         String
   content       String         @db.Text
   category      NoticeCategory @default(GENERAL)
-  attachmentUrl String? // PDF circular link
-  isPinned      Boolean        @default(false)
-  publishedAt   DateTime       @default(now())
+  attachmentUrl   String? // PDF circular link
+  isPinned        Boolean        @default(false)
+  showInTicker    Boolean        @default(false) @map("show_in_ticker")
+  tickerLinkUrl   String?        @map("ticker_link_url")
+  tickerStartAt   DateTime?      @map("ticker_start_at") @db.Timestamptz
+  tickerExpiresAt DateTime?      @map("ticker_expires_at") @db.Timestamptz
+  publishedAt     DateTime       @default(now())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -2913,4 +2924,72 @@ model ExamMark {
   @@index([tenantId, examId])
   @@map("exam_marks")
 }
+
+// ==========================================
+// ONLINE ADMISSION CAMPAIGN & APPLICATIONS
+// ==========================================
+
+model AdmissionCampaignConfig {
+  id                    String    @id @default(uuid())
+  tenantId              String    @unique @map("tenant_id")
+  tenant                Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  isOpen                Boolean   @default(false) @map("is_open")
+  activeSession         String    @default("2026") @map("active_session")
+  startDate             DateTime? @map("start_date") @db.Date
+  endDate               DateTime? @map("end_date") @db.Date
+  openClassesJson       Json?     @map("open_classes_json")
+  seatLimitsJson        Json?     @map("seat_limits_json")
+  admissionFeeAmount    Decimal   @default(500) @map("admission_fee_amount") @db.Decimal(10, 2)
+  paymentInstructionsEn String?   @map("payment_instructions_en") @db.Text
+  paymentInstructionsBn String?   @map("payment_instructions_bn") @db.Text
+  bannerTextEn          String?   @map("banner_text_en")
+  bannerTextBn          String?   @map("banner_text_bn")
+  instructionsEn        String?   @map("instructions_en") @db.Text
+  instructionsBn        String?   @map("instructions_bn") @db.Text
+  requiredDocsJson      Json?     @map("required_docs_json")
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admission_campaign_configs")
+}
+
+model AdmissionApplication {
+  id                  String    @id @default(uuid())
+  tenantId            String    @map("tenant_id")
+  tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  trackingId          String    @map("tracking_id")
+  sessionLabel        String    @default("2026") @map("session_label")
+  targetClass         String    @map("target_class")
+  groupOrShift        String?   @map("group_or_shift")
+  fullNameEn          String    @map("full_name_en")
+  fullNameBn          String?   @map("full_name_bn")
+  dateOfBirth         DateTime? @map("date_of_birth") @db.Date
+  gender              String    @default("MALE")
+  religion            String?
+  bloodGroup          String?   @map("blood_group")
+  birthCertNumber     String    @map("birth_cert_number")
+  previousSchool      String?   @map("previous_school")
+  lastExamClass       String?   @map("last_exam_class")
+  previousRollGpa     String?   @map("previous_roll_gpa")
+  fatherName          String    @map("father_name")
+  motherName          String?   @map("mother_name")
+  guardianName        String?   @map("guardian_name")
+  guardianPhone       String    @map("guardian_phone")
+  guardianEmail       String?   @map("guardian_email")
+  presentAddress      String?   @map("present_address")
+  permanentAddress    String?   @map("permanent_address")
+  documentsJson       Json?     @map("documents_json")
+  photoUrl            String?   @map("photo_url")
+  status              String    @default("PENDING_VERIFICATION") // PENDING_VERIFICATION | VERIFIED | SELECTED | WAITING_LIST | ENROLLED | REJECTED
+  statusNote          String?   @map("status_note")
+  convertedStudentId  String?   @map("converted_student_id")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, trackingId])
+  @@index([tenantId, sessionLabel, birthCertNumber])
+  @@index([tenantId, status])
+  @@map("admission_applications")
+}
+
 

@@ -5,6 +5,7 @@
 const studentLeaveService = require('../services/studentLeave.service');
 const studentRepository = require('../repositories/student.repository');
 const hrRepository = require('../repositories/hr.repository');
+const { getGuardianStudents, isStudentOwnedByGuardian } = require('../services/guardianScope.service');
 const logger = require('../utils/logger');
 
 function wantsJson(req) {
@@ -23,16 +24,31 @@ class StudentLeaveController {
         studentFilterId = user.studentProfileId;
       }
 
-      const [queues, policy, allStaff, studentsRes] = await Promise.all([
+      const isGuardian = user?.role === 'PARENT' || user?.role === 'GUARDIAN';
+      const isStudent = user?.role === 'STUDENT';
+
+      const [queues, policy, allStaff, scopedStudents] = await Promise.all([
         studentLeaveService.getPortalQueues(tenant.id, user),
         studentLeaveService.resolvePolicy(tenant.id),
-        hrRepository.listStaff(tenant.id).catch(() => []),
-        studentRepository.findStudents(tenant.id, { limit: 200, page: 1 }).catch(() => ({ students: [] })),
+        (isGuardian || isStudent) ? Promise.resolve([]) : hrRepository.listStaff(tenant.id).catch(() => []),
+        isGuardian
+          ? getGuardianStudents(user, tenant.id)
+          : isStudent
+            ? (user.studentProfileId
+                ? studentRepository.findByIdWithDetails(tenant.id, user.studentProfileId).then((s) => (s ? [s] : [])).catch(() => [])
+                : Promise.resolve([]))
+            : studentRepository.findStudents(tenant.id, { limit: 200, page: 1 }).then((r) => r.students || []).catch(() => []),
       ]);
 
       let requests = queues.all;
-      if (user?.role === 'STUDENT' && user?.studentProfileId) {
+      let myApplications = queues.myApplications;
+      if (isGuardian) {
+        const allowedIds = new Set(scopedStudents.map((s) => s.id));
+        requests = requests.filter((r) => r.studentId && allowedIds.has(r.studentId));
+        myApplications = myApplications.filter((r) => r.studentId && allowedIds.has(r.studentId));
+      } else if (isStudent && user?.studentProfileId) {
         requests = requests.filter((r) => r.studentId === user.studentProfileId);
+        myApplications = myApplications.filter((r) => r.studentId === user.studentProfileId);
       }
 
       const escalatedQueue = queues.approverInbox;
@@ -42,11 +58,12 @@ class StudentLeaveController {
         return res.json({
           success: true,
           requests,
-          myApplications: queues.myApplications,
-          mentorQueue: queues.mentorQueue,
-          approverInbox: queues.approverInbox,
-          escalatedQueue,
+          myApplications,
+          mentorQueue: (isGuardian || isStudent) ? [] : queues.mentorQueue,
+          approverInbox: (isGuardian || isStudent) ? [] : queues.approverInbox,
+          escalatedQueue: (isGuardian || isStudent) ? [] : escalatedQueue,
           policy,
+          students: scopedStudents,
           allStaff: approverCandidates,
         });
       }
@@ -55,13 +72,13 @@ class StudentLeaveController {
         layout: 'layouts/main',
         title: `শিক্ষার্থী ও স্টাফ ছুটি (Leave & Escalation) - ${tenant.name}`,
         requests,
-        myApplications: queues.myApplications,
-        mentorQueue: queues.mentorQueue,
-        approverInbox: queues.approverInbox,
-        escalatedQueue,
+        myApplications,
+        mentorQueue: (isGuardian || isStudent) ? [] : queues.mentorQueue,
+        approverInbox: (isGuardian || isStudent) ? [] : queues.approverInbox,
+        escalatedQueue: (isGuardian || isStudent) ? [] : escalatedQueue,
         policy,
         approverCandidates,
-        students: studentsRes.students || [],
+        students: scopedStudents,
         activeTab,
       });
     } catch (err) {
@@ -82,7 +99,33 @@ class StudentLeaveController {
 
   async submit(req, res) {
     try {
-      const leave = await studentLeaveService.submitLeaveRequest(req.tenant, req.user, req.body);
+      const user = req.user;
+      const payload = { ...req.body };
+
+      if (user?.role === 'PARENT' || user?.role === 'GUARDIAN') {
+        payload.requestScope = 'STUDENT';
+        const ownedStudent = await isStudentOwnedByGuardian(user, payload.studentId, req.tenant.id);
+        if (!ownedStudent) {
+          return res.status(403).json({
+            success: false,
+            code: 'FORBIDDEN',
+            message: 'অনুমোদনহীন প্রবেশাধিকার: আপনি শুধুমাত্র আপনার নিজের সন্তানের জন্য ছুটির আবেদন করতে পারবেন।',
+          });
+        }
+        payload.studentId = ownedStudent.id;
+      } else if (user?.role === 'STUDENT') {
+        payload.requestScope = 'STUDENT';
+        if (payload.studentId && user.studentProfileId && payload.studentId !== user.studentProfileId) {
+          return res.status(403).json({
+            success: false,
+            code: 'FORBIDDEN',
+            message: 'অনুমোদনহীন প্রবেশাধিকার: আপনি অন্য শিক্ষার্থীর জন্য আবেদন করতে পারবেন না।',
+          });
+        }
+        payload.studentId = user.studentProfileId;
+      }
+
+      const leave = await studentLeaveService.submitLeaveRequest(req.tenant, user, payload);
       if (wantsJson(req)) {
         return res.status(201).json({
           success: true,
@@ -131,7 +174,7 @@ class StudentLeaveController {
       const leave = await studentLeaveService.cancelRequest(req.tenant.id, req.user, req.params.id);
       return res.json({ success: true, leave, message: 'আবেদন বাতিল করা হয়েছে।' });
     } catch (err) {
-      return res.status(400).json({ success: false, message: err.message });
+      return res.status(err.status || 400).json({ success: false, message: err.message });
     }
   }
 }

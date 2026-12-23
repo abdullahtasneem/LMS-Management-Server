@@ -370,5 +370,11 @@
     "mark_all_read": "Mark all read",
     "empty": "No new notifications",
     "join_now": "Join Now"
+  },
+  "leaves": {
+    "noLinkedStudent": "No linked student found. Please contact the institute administration.",
+    "selectChild": "Select child...",
+    "linkedChild": "Linked Student",
+    "submit": "Submit Leave Request"
   }
 }

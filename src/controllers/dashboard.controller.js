@@ -31,7 +31,20 @@ class DashboardController {
         });
       }
 
-      // 2. Tenant Portal
+      // 2. Role Portal Redirects (GUARDIAN / STUDENT / TEACHER never see Admin dashboard)
+      if (req.user) {
+        if (req.user.role === 'PARENT' || req.user.role === 'GUARDIAN') {
+          return res.redirect('/guardian');
+        }
+        if (req.user.role === 'STUDENT') {
+          return res.redirect('/student');
+        }
+        if (req.user.role === 'TEACHER') {
+          return res.redirect('/teacher');
+        }
+      }
+
+      // 3. Tenant Portal
       const tenant = req.tenant;
       const instituteType = req.instituteType;
 

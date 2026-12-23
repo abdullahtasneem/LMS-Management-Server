@@ -105,6 +105,7 @@ const PERMISSION_MODULES = [
     permissions: [
       { key: 'communication.view', labelBn: 'এসএমএস ও নোটিফিকেশন হিস্ট্রি দেখা', labelEn: 'View Communication Delivery Logs' },
       { key: 'communication.send', labelBn: 'বাল্ক এসএমএস ও হোয়াটসঅ্যাপ বার্তা পাঠানো', labelEn: 'Broadcast SMS & WhatsApp Messages' },
+      { key: 'sms.manage', labelBn: 'এসএমএস, হোয়াটসঅ্যাপ ও গেটওয়ে কনফিগ পরিচালনা', labelEn: 'Manage SMS, WhatsApp & Gateway Config' },
     ],
   },
   {
@@ -125,6 +126,19 @@ const PERMISSION_MODULES = [
     permissions: [
       { key: 'settings.view', labelBn: 'প্রতিষ্ঠান প্রোফাইল ও প্রিন্ট সেটিংস দেখা', labelEn: 'View Institute Settings & Profiles' },
       { key: 'settings.manage', labelBn: 'ডকুমেন্ট, রসিদ, রোল পারমিশন ও কনফিগ পরিবর্তন', labelEn: 'Manage Document, Receipt & Role Access Matrix' },
+      { key: 'system.manage', labelBn: 'সিস্টেম ও কন্ট্রোল সেন্টার সেটিংস পরিচালনা', labelEn: 'Manage System & Control Center Settings' },
+    ],
+  },
+  {
+    moduleKey: 'public_website',
+    moduleNameBn: 'পাবলিক ওয়েবসাইট ও সিএমএস (Website & CMS)',
+    moduleNameEn: 'Public Campus Website & CMS',
+    icon: 'globe-alt',
+    permissions: [
+      { key: 'public_website.view', labelBn: 'পাবলিক ক্যাম্পাস ওয়েবসাইট দেখা ও প্রিভিউ', labelEn: 'View & Preview Public Campus Website' },
+      { key: 'public_website.edit', labelBn: 'ওয়েবসাইট থিম, হিরো, পরিচিতি ও যোগাযোগ সম্পাদনা', labelEn: 'Edit Public Website Theme & Content' },
+      { key: 'public_website.manage', labelBn: 'পাবলিক ওয়েবসাইট সম্পূর্ণ পরিচালনা', labelEn: 'Full Public Website Management' },
+      { key: 'cms.manage', labelBn: 'সিএমএস নোটিশ, গ্যালারি ও পেজ প্রকাশ', labelEn: 'Manage CMS Notices, Gallery & Publishing' },
     ],
   },
 ];

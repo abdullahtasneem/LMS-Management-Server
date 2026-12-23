@@ -14,6 +14,7 @@ const { toBanglaNumber, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
 const seatPlanService = require('../services/seatPlan.service');
 const hrRepo = require('../repositories/hr.repository');
+const { getGuardianStudents, isStudentOwnedByGuardian } = require('../services/guardianScope.service');
 
 function wantsJson(req) {
   if (req.query.format === 'json' || req.xhr) return true;
@@ -273,12 +274,54 @@ class ExamController {
   async index(req, res, next) {
     try {
       const tenant = req.tenant;
+      const role = String(req.user?.role || '').toUpperCase();
+
+      // Dedicated Read-Only Parent/Guardian Result View
+      if (role === 'PARENT' || role === 'GUARDIAN') {
+        const [linkedStudents, allExams] = await Promise.all([
+          getGuardianStudents(req.user, tenant.id),
+          examService.getExams(tenant, req.query),
+        ]);
+        const publishedExams = (allExams || []).filter((e) => e.isPublished === true);
+        const childrenResults = [];
+
+        for (const stu of linkedStudents) {
+          const publishedResults = [];
+          for (const ex of publishedExams) {
+            try {
+              const ms = await examService.getStudentMarksheet(tenant, { examId: ex.id, studentId: stu.id });
+              publishedResults.push({
+                exam: ex,
+                totalMarks: ms.summary?.totalMarksObtained ?? ms.totalMarks ?? 0,
+                gpa: ms.summary?.gpa ?? ms.gpa ?? '-',
+                grade: ms.summary?.grade ?? ms.grade ?? '-',
+              });
+            } catch (_) {
+              publishedResults.push({ exam: ex, totalMarks: 0, gpa: '-', grade: '-' });
+            }
+          }
+          childrenResults.push({ student: stu, publishedResults });
+        }
+
+        if (wantsJson(req)) {
+          return res.json({ success: true, readOnly: true, childrenResults });
+        }
+
+        return res.render('examinations/parent-results', {
+          layout: 'layouts/main',
+          title: `${res.locals.__('nav.examinations')} - ${tenant.name}`,
+          childrenResults,
+          toBanglaNumber,
+          formatDate,
+        });
+      }
+
       const [exams, classes] = await Promise.all([
         examService.getExams(tenant, req.query),
         academicService.getClasses(tenant.id, tenant.instituteType),
       ]);
 
-      if (req.xhr || req.headers.accept?.includes('application/json')) {
+      if (wantsJson(req)) {
         return res.json({ success: true, exams, classes });
       }
 
@@ -470,7 +513,20 @@ class ExamController {
   async bulkAdmitCards(req, res, next) {
     try {
       const tenant = req.tenant;
-      const { examId, classId } = req.query;
+      const { examId, classId, studentId } = req.query;
+      const role = String(req.user?.role || '').toUpperCase();
+
+      if (role === 'PARENT' || role === 'GUARDIAN') {
+        const owned = studentId ? await isStudentOwnedByGuardian(req.user, studentId, tenant.id) : null;
+        if (!owned) {
+          return res.status(403).render('errors/403', {
+            title: 'প্রবেশাধিকার সংরক্ষিত',
+            message: 'অভিভাবক শুধুমাত্র নিজের সন্তানের প্রবেশপত্র দেখতে পারবেন।',
+            userRole: role,
+            suggestedUrl: '/examinations',
+          });
+        }
+      }
 
       const exams = await examService.getExams(tenant);
       const classes = await academicService.getClasses(tenant.id, tenant.instituteType);
@@ -482,6 +538,10 @@ class ExamController {
         examId: activeExamId,
         classId: activeClassId,
       }, req);
+
+      if ((role === 'PARENT' || role === 'GUARDIAN') && Array.isArray(admitData.students)) {
+        admitData.students = admitData.students.filter((s) => s.id === studentId || s.studentIdCode === studentId);
+      }
 
       const settings = await documentSettingsRepository.getSettings(tenant.id, tenant);
 
@@ -680,9 +740,32 @@ class ExamController {
       const tenant = req.tenant;
       const studentId = req.params.studentId;
       const examId = req.query.examId;
+      const role = String(req.user?.role || '').toUpperCase();
+
+      if (role === 'PARENT' || role === 'GUARDIAN') {
+        const owned = await isStudentOwnedByGuardian(req.user, studentId, tenant.id);
+        if (!owned) {
+          return res.status(403).render('errors/403', {
+            title: 'প্রবেশাধিকার সংরক্ষিত',
+            message: 'আপনি শুধুমাত্র আপনার নিজের সন্তানের নম্বরপত্র দেখতে পারবেন।',
+            userRole: role,
+            suggestedUrl: '/guardian',
+          });
+        }
+      }
 
       const exams = await examService.getExams(tenant);
       const activeExamId = examId || exams[0]?.id;
+      const targetExam = exams.find((e) => e.id === activeExamId);
+
+      if ((role === 'PARENT' || role === 'GUARDIAN') && targetExam && !targetExam.isPublished) {
+        return res.status(403).render('errors/403', {
+          title: 'ফলাফল অপ্রকাশিত',
+          message: 'এই পরীক্ষার ফলাফল এখনো প্রকাশিত হয়নি।',
+          userRole: role,
+          suggestedUrl: '/examinations',
+        });
+      }
 
       const marksheetData = await examService.getStudentMarksheet(tenant, {
         examId: activeExamId,
