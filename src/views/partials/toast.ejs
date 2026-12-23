@@ -61,7 +61,7 @@
 
       <!-- Message Content -->
       <div class="flex-1 min-w-0 pt-0.5">
-        <h5 class="text-xs font-bold leading-tight" x-text="toast.title || (toast.type === 'success' ? 'সফল হয়েছে (Success)' : (toast.type === 'error' ? 'ত্রুটি (Error)' : 'বিজ্ঞপ্তি (Notification)'))"></h5>
+        <h5 class="text-xs font-bold leading-tight" x-text="toast.title || (toast.type === 'success' ? '<%= (typeof locale !== 'undefined' && locale === 'en') ? 'Success' : 'সফল হয়েছে' %>' : (toast.type === 'error' ? '<%= (typeof locale !== 'undefined' && locale === 'en') ? 'Error' : 'ত্রুটি' %>' : '<%= (typeof locale !== 'undefined' && locale === 'en') ? 'Notification' : 'বিজ্ঞপ্তি' %>'))"></h5>
         <p class="text-xs text-slate-600 mt-1 leading-relaxed break-words dark:text-slate-300" x-text="toast.message"></p>
       </div>
 
@@ -95,13 +95,13 @@
           <% } else if (flash.success) { %>
             this.add({
               type: 'success',
-              title: 'সফল হয়েছে',
+              title: '<%= (typeof locale !== 'undefined' && locale === 'en') ? 'Success' : 'সফল হয়েছে' %>',
               message: `<%- String(flash.success || "").replace(/`/g, "\\`").replace(/\\/g, "\\\\") %>`
             });
           <% } else if (flash.error) { %>
             this.add({
               type: 'error',
-              title: 'ত্রুটি',
+              title: '<%= (typeof locale !== 'undefined' && locale === 'en') ? 'Error' : 'ত্রুটি' %>',
               message: `<%- String(flash.error || "").replace(/`/g, "\\`").replace(/\\/g, "\\\\") %>`
             });
           <% } %>

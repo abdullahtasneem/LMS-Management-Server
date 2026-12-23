@@ -7,6 +7,7 @@
  */
 
 const tenantConfigService = require('../services/tenantConfig.service');
+const { buildSidebarMenu } = require('../config/sidebarMenu');
 const logger = require('../utils/logger');
 
 async function attachTenantConfig(req, res, next) {
@@ -21,6 +22,7 @@ async function attachTenantConfig(req, res, next) {
       return Boolean(config.modules[key]);
     };
     // Also expose dynamic terminology shorthand for views
+    res.locals.buildSidebarMenu = buildSidebarMenu;
     res.locals.term = (field, isBn = true) => {
       const t = config?.terminology || {};
       if (field === 'class') return isBn ? (t.classLabelBn || 'শ্রেণি') : (t.classLabelEn || 'Class');

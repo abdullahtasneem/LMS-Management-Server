@@ -372,6 +372,17 @@ model Tenant {
   examConfig                TenantExamConfig?
   tenantConfig              TenantConfig?
   AttendanceShiftAssignment AttendanceShiftAssignment[]
+  routinePeriodTemplates    RoutinePeriodTemplate[]
+  routineSlots              RoutineSlot[]
+  universalRoutineRows      UniversalRoutineRow[]
+  universalDutyRosters      UniversalDutyRoster[]
+  instituteHolidays         InstituteHoliday[]
+  syllabusPlans             SyllabusPlan[]
+  examHalls                 ExamHall[]
+  examScheduleSlots         ExamScheduleSlot[]
+  examIncidents             ExamIncident[]
+  examSeatPlans             ExamSeatPlan[]
+  examMarks                 ExamMark[]
 
   @@index([subdomain])
   @@index([customDomain])
@@ -2238,6 +2249,7 @@ model ExamTerm {
   sortOrder           Int             @default(0) @map("sort_order")
   status              String          @default("UPCOMING") // UPCOMING | ONGOING | COMPLETED | PUBLISHED
   isResultPublished   Boolean         @default(false) @map("is_result_published")
+  isResultLocked      Boolean         @default(false) @map("is_result_locked")
   isArchived          Boolean         @default(false) @map("is_archived")
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -2568,3 +2580,337 @@ model BiometricDevice {
   @@index([tenantId, isActive])
   @@map("biometric_devices")
 }
+
+// ==========================================
+// MODULE 1: ROUTINE STUDIO MODELS
+// ==========================================
+
+model RoutinePeriodTemplate {
+  id          String   @id @default(uuid())
+  tenantId    String   @map("tenant_id")
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shiftName   String   @default("DAY") @map("shift_name")
+  classId     String?  @map("class_id")
+  periodKey   String   @map("period_key") // P1..P8 or BREAK
+  label       String
+  startTime   String   @map("start_time")
+  endTime     String   @map("end_time")
+  isBreak     Boolean  @default(false) @map("is_break")
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, shiftName, classId, sortOrder])
+  @@map("routine_period_templates")
+}
+
+model RoutineSlot {
+  id                String   @id @default(uuid())
+  tenantId          String   @map("tenant_id")
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  sessionLabel      String   @default("2026-2027") @map("session_label")
+  calendarYear      Int      @default(2026) @map("calendar_year")
+  monthNumber       Int      @default(1) @map("month_number")
+  weekNumber        Int      @default(1) @map("week_number")
+  scope             String   @default("ALL_WEEKS") // THIS_WEEK | ALL_WEEKS
+  classKey          String   @map("class_key")
+  sectionKey        String   @default("A") @map("section_key")
+  shiftKey          String   @default("DAY") @map("shift_key")
+  dayOfWeek         String   @map("day_of_week") // SAT | SUN | MON | TUE | WED | THU | FRI
+  periodKey         String   @map("period_key") // P1..P7 | BREAK
+  startTime         String   @map("start_time")
+  endTime           String   @map("end_time")
+  subjectName       String?  @map("subject_name")
+  subjectCode       String?  @map("subject_code")
+  teacherStaffId    String?  @map("teacher_staff_id")
+  teacherName       String?  @map("teacher_name")
+  roomNo            String?  @map("room_no")
+  topic             String?
+  isBreak           Boolean  @default(false) @map("is_break")
+  isHoliday         Boolean  @default(false) @map("is_holiday")
+  holidayTitle      String?  @map("holiday_title")
+  isPublished       Boolean  @default(false) @map("is_published")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, sessionLabel, classKey, sectionKey, shiftKey])
+  @@index([tenantId, dayOfWeek, periodKey])
+  @@map("routine_slots")
+}
+
+model UniversalRoutineRow {
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  classTitle      String   @map("class_title")
+  assemblyNote    String?  @map("assembly_note")
+  slotsJson       Json     @map("slots_json")
+  notes           String?
+  sortOrder       Int      @default(0) @map("sort_order")
+  isPublished     Boolean  @default(false) @map("is_published")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, sortOrder])
+  @@map("universal_routine_rows")
+}
+
+model UniversalDutyRoster {
+  id                String   @id @default(uuid())
+  tenantId          String   @map("tenant_id")
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  dayOfWeek         String   @map("day_of_week")
+  assemblyTeacher   String?  @map("assembly_teacher")
+  assemblyBanner    String?  @map("assembly_banner")
+  supervisorsJson   Json     @map("supervisors_json")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, dayOfWeek])
+  @@map("universal_duty_rosters")
+}
+
+model InstituteHoliday {
+  id            String   @id @default(uuid())
+  tenantId      String   @map("tenant_id")
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  calendarYear  Int      @map("calendar_year")
+  titleEn       String   @map("title_en")
+  titleBn       String   @map("title_bn")
+  category      String   @default("NATIONAL") // NATIONAL | RELIGIOUS | CULTURAL
+  startDate     DateTime @map("start_date") @db.Date
+  endDate       DateTime? @map("end_date") @db.Date
+  isGovt        Boolean  @default(true) @map("is_govt")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, calendarYear, category])
+  @@map("institute_holidays")
+}
+
+// ==========================================
+// MODULE 2: SYLLABUS & CURRICULUM MODELS
+// ==========================================
+
+model SyllabusPlan {
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  academicYear    String   @default("2026-2027") @map("academic_year")
+  classKey        String   @map("class_key")
+  groupStream     String   @default("General") @map("group_stream")
+  examTermLabel   String   @default("Annual") @map("exam_term_label")
+  titleEn         String   @map("title_en")
+  titleBn         String   @map("title_bn")
+  targetDate      DateTime? @map("target_date") @db.Date
+  isLocked        Boolean  @default(false) @map("is_locked")
+  isPublished     Boolean  @default(false) @map("is_published")
+  versionNumber   Int      @default(1) @map("version_number")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  subjects        SyllabusSubject[]
+  resources       SyllabusResource[]
+  auditLogs       SyllabusAuditLog[]
+
+  @@index([tenantId, academicYear, classKey])
+  @@map("syllabus_plans")
+}
+
+model SyllabusSubject {
+  id              String       @id @default(uuid())
+  tenantId        String       @map("tenant_id")
+  syllabusPlanId  String       @map("syllabus_plan_id")
+  syllabusPlan    SyllabusPlan @relation(fields: [syllabusPlanId], references: [id], onDelete: Cascade)
+  subjectCode     String       @map("subject_code")
+  subjectNameEn   String       @map("subject_name_en")
+  subjectNameBn   String       @map("subject_name_bn")
+  fullMarks       Int          @default(100) @map("full_marks")
+  cqMarks         Int          @default(70) @map("cq_marks")
+  mcqMarks        Int          @default(30) @map("mcq_marks")
+  practicalMarks  Int          @default(0) @map("practical_marks")
+  passMarks       Int          @default(33) @map("pass_marks")
+  teacherStaffId  String?      @map("teacher_staff_id")
+  teacherName     String?      @map("teacher_name")
+  chapters        SyllabusChapter[]
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, syllabusPlanId])
+  @@map("syllabus_subjects")
+}
+
+model SyllabusChapter {
+  id                String          @id @default(uuid())
+  tenantId          String          @map("tenant_id")
+  syllabusSubjectId String          @map("syllabus_subject_id")
+  syllabusSubject   SyllabusSubject @relation(fields: [syllabusSubjectId], references: [id], onDelete: Cascade)
+  titleEn           String          @map("title_en")
+  titleBn           String          @map("title_bn")
+  subTopicsCount    Int             @default(3) @map("sub_topics_count")
+  bloomLevel        String          @default("UNDERSTAND") @map("bloom_level")
+  assessmentType    String          @default("WRITTEN") @map("assessment_type")
+  weightPercent     Int             @default(10) @map("weight_percent")
+  priority          String          @default("MEDIUM")
+  targetMonth       Int             @default(1) @map("target_month")
+  targetWeek        Int             @default(1) @map("target_week")
+  allocatedPeriods  Int             @default(6) @map("allocated_periods")
+  completedPeriods  Int             @default(0) @map("completed_periods")
+  isCompleted       Boolean         @default(false) @map("is_completed")
+  completedAt       DateTime?       @map("completed_at") @db.Timestamptz
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, syllabusSubjectId, targetMonth])
+  @@map("syllabus_chapters")
+}
+
+model SyllabusResource {
+  id              String       @id @default(uuid())
+  tenantId        String       @map("tenant_id")
+  syllabusPlanId  String       @map("syllabus_plan_id")
+  syllabusPlan    SyllabusPlan @relation(fields: [syllabusPlanId], references: [id], onDelete: Cascade)
+  titleEn         String       @map("title_en")
+  titleBn         String?      @map("title_bn")
+  resourceType    String       @default("PDF") @map("resource_type")
+  fileUrl         String       @map("file_url")
+  fileSizeBytes   Int?         @map("file_size_bytes")
+  uploadedBy      String?      @map("uploaded_by")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, syllabusPlanId])
+  @@map("syllabus_resources")
+}
+
+model SyllabusAuditLog {
+  id              String       @id @default(uuid())
+  tenantId        String       @map("tenant_id")
+  syllabusPlanId  String       @map("syllabus_plan_id")
+  syllabusPlan    SyllabusPlan @relation(fields: [syllabusPlanId], references: [id], onDelete: Cascade)
+  action          String
+  summary         String
+  actorName       String?      @map("actor_name")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, syllabusPlanId])
+  @@map("syllabus_audit_logs")
+}
+
+// ==========================================
+// MODULE 3 & 4: EXAMS, SEAT PLAN & RESULTS
+// ==========================================
+
+model ExamHall {
+  id            String   @id @default(uuid())
+  tenantId      String   @map("tenant_id")
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name          String
+  code          String
+  building      String?
+  floorNo       String?  @map("floor_no")
+  rowsCount     Int      @default(5) @map("rows_count")
+  colsCount     Int      @default(4) @map("cols_count")
+  seatsPerBench Int      @default(2) @map("seats_per_bench")
+  antiCopySets  Int      @default(4) @map("anti_copy_sets")
+  hasCctv       Boolean  @default(false) @map("has_cctv")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, code])
+  @@map("exam_halls")
+}
+
+model ExamScheduleSlot {
+  id                 String   @id @default(uuid())
+  tenantId           String   @map("tenant_id")
+  tenant             Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  examId             String   @map("exam_id")
+  classKey           String   @map("class_key")
+  sectionKey         String?  @map("section_key")
+  subjectCode        String   @map("subject_code")
+  subjectName        String   @map("subject_name")
+  paper              String   @default("COMBINED")
+  groupStream        String   @default("COMPULSORY") @map("group_stream")
+  examDate           DateTime @map("exam_date") @db.Date
+  startTime          String   @map("start_time")
+  endTime            String   @map("end_time")
+  cqMarks            Int      @default(70) @map("cq_marks")
+  mcqMarks           Int      @default(30) @map("mcq_marks")
+  practicalMarks     Int      @default(0) @map("practical_marks")
+  hallId             String?  @map("hall_id")
+  hallName           String?  @map("hall_name")
+  invigilatorStaffId String?  @map("invigilator_staff_id")
+  invigilatorName    String?  @map("invigilator_name")
+  dutyRole           String   @default("INVIGILATOR") @map("duty_role")
+  dutyStatus         String   @default("ASSIGNED") @map("duty_status")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, examId, examDate])
+  @@map("exam_schedule_slots")
+}
+
+model ExamIncident {
+  id               String   @id @default(uuid())
+  tenantId         String   @map("tenant_id")
+  tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  examId           String   @map("exam_id")
+  rollNumber       String   @map("roll_number")
+  candidateName    String   @map("candidate_name")
+  hallName         String?  @map("hall_name")
+  incidentType     String   @map("incident_type")
+  description      String
+  actionTaken      String?  @map("action_taken")
+  recordedByName   String?  @map("recorded_by_name")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([tenantId, examId])
+  @@map("exam_incidents")
+}
+
+model ExamSeatPlan {
+  id              String   @id @default(uuid())
+  tenantId        String   @map("tenant_id")
+  tenant          Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  examId          String   @map("exam_id")
+  examTitle       String   @map("exam_title")
+  classKey        String   @map("class_key")
+  sectionKey      String?  @map("section_key")
+  academicYear    String   @default("2026") @map("academic_year")
+  strategy        String   @default("COLUMN_TOP_DOWN")
+  setPattern      String   @default("CHECKERBOARD") @map("set_pattern")
+  setCount        Int      @default(4) @map("set_count")
+  genderFilter    String   @default("ALL") @map("gender_filter")
+  genderRule      String   @default("MIXED") @map("gender_rule")
+  allocationsJson Json     @map("allocations_json")
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([tenantId, examId, classKey])
+  @@map("exam_seat_plans")
+}
+
+model ExamMark {
+  id             String   @id @default(uuid())
+  tenantId       String   @map("tenant_id")
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  examId         String   @map("exam_id")
+  studentId      String   @map("student_id")
+  subjectId      String   @map("subject_id")
+  isAbsent       Boolean  @default(false) @map("is_absent")
+  cqMarks        Decimal  @default(0) @map("cq_marks") @db.Decimal(6, 2)
+  mcqMarks       Decimal  @default(0) @map("mcq_marks") @db.Decimal(6, 2)
+  practicalMarks Decimal  @default(0) @map("practical_marks") @db.Decimal(6, 2)
+  oralMarks      Decimal  @default(0) @map("oral_marks") @db.Decimal(6, 2)
+  totalMarks     Decimal  @default(0) @map("total_marks") @db.Decimal(6, 2)
+  grade          String?
+  gradePoint     Decimal? @map("grade_point") @db.Decimal(4, 2)
+  remarks        String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([tenantId, examId, studentId, subjectId])
+  @@index([tenantId, examId])
+  @@map("exam_marks")
+}
+

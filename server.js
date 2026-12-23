@@ -100,6 +100,19 @@ app.use((req, res, next) => {
     const mergedOptions = { ...defaultLocals, ...res.locals, ...options };
     const layout = options.layout !== undefined ? options.layout : 'layouts/main';
 
+    const { translateHtmlForEnglish } = require('./src/utils/uiTranslator');
+    const activeLocale = mergedOptions.locale || req.locale || 'bn';
+
+    const sendRendered = (err, html) => {
+      if (err) {
+        if (callback) return callback(err);
+        return next(err);
+      }
+      const finalHtml = activeLocale === 'en' ? translateHtmlForEnglish(html) : html;
+      if (callback) return callback(null, finalHtml);
+      return res.send(finalHtml);
+    };
+
     if (layout) {
       originalRender(view, mergedOptions, (err, html) => {
         if (err) {
@@ -107,10 +120,10 @@ app.use((req, res, next) => {
           return next(err);
         }
         const layoutOptions = { ...mergedOptions, body: html };
-        originalRender(layout, layoutOptions, callback);
+        originalRender(layout, layoutOptions, sendRendered);
       });
     } else {
-      originalRender(view, mergedOptions, callback);
+      originalRender(view, mergedOptions, sendRendered);
     }
   };
   next();
@@ -147,11 +160,16 @@ app.use((req, res, next) => {
   res.locals.currentUrl = req.originalUrl || req.url || '/';
   res.locals.currentQuery = req.query || {};
   res.locals.toBanglaNumber = toBanglaNumber;
-  res.locals.formatCurrency = formatCurrency;
-  res.locals.formatDate = formatDate;
+  if (!res.locals.formatCurrency) res.locals.formatCurrency = (amount) => formatCurrency(amount, req.locale || 'bn');
+  if (!res.locals.formatDate) res.locals.formatDate = (date) => formatDate(date, req.locale || 'bn');
 
   if (req.session && req.session.flash) {
-    res.locals.flash = req.session.flash;
+    const fl = { ...req.session.flash };
+    if (req.locale === 'en' && fl.message) {
+      const { translateTextSegment } = require('./src/utils/uiTranslator');
+      fl.message = translateTextSegment(fl.message);
+    }
+    res.locals.flash = fl;
     delete req.session.flash;
   }
   next();

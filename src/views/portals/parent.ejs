@@ -1,18 +1,19 @@
+<% const _ppEn = (typeof locale !== 'undefined' && locale === 'en'); %>
 <div class="space-y-6">
   <!-- Parent Banner -->
   <div class="bg-gradient-to-r from-amber-950 via-slate-900 to-indigo-950 p-6 md:p-8 rounded-3xl text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
     <div class="space-y-1">
       <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-semibold border border-amber-400/20">
-        অভিভাবক পোর্টাল (Parent & Guardian Portal)
+        <%= _ppEn ? 'Parent & Guardian Portal' : 'অভিভাবক পোর্টাল' %>
       </div>
-      <h1 class="text-2xl font-bold font-siliguri">সম্মানিত অভিভাবক, <%= user.fullName %>!</h1>
+      <h1 class="text-2xl font-bold font-siliguri"><%= _ppEn ? 'Dear Guardian,' : 'সম্মানিত অভিভাবক,' %> <%= _ppEn ? user.fullName : (user.fullNameBn || user.fullName) %>!</h1>
       <p class="text-xs text-slate-300">
-        আপনার সন্তানের দৈনিক ক্লাসের উপস্থিতি, বকেয়া ফি পরিশোধ, পরীক্ষার ফলাফল ও ডিজিটাল গেট পাস পর্যবেক্ষণ।
+        <%= _ppEn ? "Monitor your child's daily attendance, pending fees, exam results, and digital gate passes." : 'আপনার সন্তানের দৈনিক ক্লাসের উপস্থিতি, বকেয়া ফি পরিশোধ, পরীক্ষার ফলাফল ও ডিজিটাল গেট পাস পর্যবেক্ষণ।' %>
       </p>
     </div>
     <div class="flex items-center gap-3">
       <span class="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-amber-300">
-        সংযুক্ত সন্তান: <%= children.length %> জন
+        <%= _ppEn ? `Linked Children: ${children.length}` : `সংযুক্ত সন্তান: ${toBanglaNumber(children.length)} জন` %>
       </span>
     </div>
   </div>
@@ -28,10 +29,10 @@
           </div>
           <div>
             <h2 class="text-lg font-bold font-siliguri text-slate-900 dark:text-white">
-              <%= item.student.user?.fullNameBn || item.student.user?.fullName %>
+              <%= _ppEn ? (item.student.user?.fullName || item.student.user?.fullNameBn) : (item.student.user?.fullNameBn || item.student.user?.fullName) %>
             </h2>
             <p class="text-xs text-slate-500 font-mono dark:text-slate-400">
-              আইডি: <strong class="text-indigo-600"><%= item.student.studentIdCode %></strong> • শ্রেণি: <%= item.student.enrollments?.[0]?.className || 'Class 9' %> (রোল: <%= item.student.enrollments?.[0]?.rollNumber || '01' %>)
+              <%= _ppEn ? 'ID:' : 'আইডি:' %> <strong class="text-indigo-600"><%= item.student.studentIdCode %></strong> • <%= _ppEn ? 'Class:' : 'শ্রেণি:' %> <%= item.student.enrollments?.[0]?.className || 'Class 9' %> (<%= _ppEn ? 'Roll:' : 'রোল:' %> <%= _ppEn ? (item.student.enrollments?.[0]?.rollNumber || '01') : toBanglaNumber(item.student.enrollments?.[0]?.rollNumber || '01') %>)
             </p>
           </div>
         </div>
@@ -39,13 +40,13 @@
         <div class="flex items-center gap-2">
           <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            আজকের উপস্থিতি: উপস্থিত (Present)
+            <%= _ppEn ? "Today's Attendance: Present" : 'আজকের উপস্থিতি: উপস্থিত' %>
           </span>
           <a href="/students/<%= item.student.id %>/id-card" target="_blank" class="px-3.5 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold dark:hover:bg-slate-800/60 dark:border-slate-800 dark:text-slate-200">
-            আইডি কার্ড
+            <%= _ppEn ? 'ID Card' : 'আইডি কার্ড' %>
           </a>
           <a href="/examinations/marksheet/<%= item.student.id %>" target="_blank" class="px-3.5 py-1.5 rounded-xl border border-purple-200 text-purple-700 bg-purple-50/50 hover:bg-purple-100 text-xs font-bold transition">
-            নম্বরপত্র (Marksheet)
+            <%= _ppEn ? 'Marksheet' : 'নম্বরপত্র' %>
           </a>
         </div>
       </div>
@@ -55,25 +56,25 @@
         <!-- Fees & Online Payment -->
         <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3 dark:bg-slate-800/70 dark:border-slate-800">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">ফি ও ইনভয়েস বিবরণ</h3>
-            <span class="text-xs text-slate-500 dark:text-slate-400">বিকাশ/নগদ পেমেন্ট সক্রিয়</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"><%= _ppEn ? 'Fees & Invoices' : 'ফি ও ইনভয়েস বিবরণ' %></h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400"><%= _ppEn ? 'bKash/Nagad Active' : 'বিকাশ/নগদ পেমেন্ট সক্রিয়' %></span>
           </div>
 
           <% if (item.invoices.length === 0) { %>
-            <p class="text-xs text-slate-400 py-3">বর্তমানে কোনো বকেয়া ইনভয়েস নেই।</p>
+            <p class="text-xs text-slate-400 py-3"><%= _ppEn ? 'No pending invoices.' : 'বর্তমানে কোনো বকেয়া ইনভয়েস নেই।' %></p>
           <% } else { %>
             <div class="divide-y divide-slate-200/70">
               <% item.invoices.forEach(inv => { %>
                 <div class="py-2.5 flex items-center justify-between">
                   <div>
                     <div class="font-mono text-xs font-bold text-slate-900 dark:text-white"><%= inv.invoiceNumber %></div>
-                    <div class="text-[11px] text-slate-500 dark:text-slate-400"><%= inv.month %> • ৳<%= inv.totalAmount %></div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400"><%= inv.month %> • <%= formatCurrency(inv.totalAmount || 0, locale) %></div>
                   </div>
                   <% if (inv.status === 'PAID') { %>
-                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">পরিশোধিত</span>
+                    <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded"><%= __('finance.paid') %></span>
                   <% } else { %>
                     <a href="/payment/checkout/<%= inv.id %>" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm">
-                      ফি পরিশোধ করুন →
+                      <%= _ppEn ? 'Pay Fee →' : 'ফি পরিশোধ করুন →' %>
                     </a>
                   <% } %>
                 </div>
@@ -85,26 +86,26 @@
         <!-- Campus Safety & Gate Pass -->
         <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3 dark:bg-slate-800/70 dark:border-slate-800">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">ডিজিটাল গেট পাস ও নিরাপত্তা রেকর্ড</h3>
-            <span class="text-xs text-slate-500 dark:text-slate-400">স্মার্ট এক্সিট ট্র্যাকার</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200"><%= _ppEn ? 'Digital Gate Pass & Safety' : 'ডিজিটাল গেট পাস ও নিরাপত্তা রেকর্ড' %></h3>
+            <span class="text-xs text-slate-500 dark:text-slate-400"><%= _ppEn ? 'Smart Exit Tracker' : 'স্মার্ট এক্সিট ট্র্যাকার' %></span>
           </div>
 
           <% if (item.gatePasses.length === 0) { %>
-            <p class="text-xs text-slate-400 py-3">সাম্প্রতিক কোনো গেট পাস ছাড়পত্র ইস্যু হয়নি।</p>
+            <p class="text-xs text-slate-400 py-3"><%= _ppEn ? 'No recent gate passes issued.' : 'সাম্প্রতিক কোনো গেট পাস ছাড়পত্র ইস্যু হয়নি।' %></p>
           <% } else { %>
             <div class="divide-y divide-slate-200/70">
               <% item.gatePasses.forEach(gp => { %>
                 <div class="py-2.5 flex items-center justify-between">
                   <div>
                     <span class="font-mono text-xs font-bold text-slate-900 dark:text-white"><%= gp.passNumber %></span>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400">কারণ: <%= gp.reason %></p>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400"><%= _ppEn ? 'Reason:' : 'কারণ:' %> <%= gp.reason %></p>
                   </div>
                   <div class="flex items-center gap-2">
                     <% if (gp.status === 'APPROVED') { %>
-                      <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded">অনুমোদিত</span>
-                      <a href="/gatepass/<%= gp.id %>/slip" target="_blank" class="text-xs text-indigo-600 font-bold hover:underline">স্লিপ</a>
+                      <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded"><%= _ppEn ? 'Approved' : 'অনুমোদিত' %></span>
+                      <a href="/gatepass/<%= gp.id %>/slip" target="_blank" class="text-xs text-indigo-600 font-bold hover:underline"><%= _ppEn ? 'Slip' : 'স্লিপ' %></a>
                     <% } else { %>
-                      <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">অপেক্ষমাণ OTP</span>
+                      <span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded"><%= _ppEn ? 'Pending OTP' : 'অপেক্ষমাণ OTP' %></span>
                     <% } %>
                   </div>
                 </div>

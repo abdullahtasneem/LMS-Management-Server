@@ -12,6 +12,8 @@ const documentSettingsRepository = require('../repositories/documentSettings.rep
 const { generateQRCodeDataURI } = require('../services/qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
 const logger = require('../utils/logger');
+const seatPlanService = require('../services/seatPlan.service');
+const hrRepo = require('../repositories/hr.repository');
 
 function wantsJson(req) {
   if (req.query.format === 'json' || req.xhr) return true;
@@ -600,6 +602,17 @@ class ExamController {
       const tenant = req.tenant;
       const { examId, classId, subjectId, marksList } = req.body;
 
+      // Server-side Result Lock enforcement
+      const exams = await examService.getExams(tenant);
+      const activeExam = exams.find((e) => e.id === examId);
+      const isLockedInMem = this._lockedExamIds && this._lockedExamIds.has(`${tenant.id}:${examId}`);
+      if ((activeExam && activeExam.isResultLocked) || isLockedInMem) {
+        return res.status(403).json({
+          success: false,
+          message: res.locals.locale === 'en' ? 'Results are locked for this exam. Unlock before editing marks.' : 'এই পরীক্ষার ফলাফল লক করা আছে। নম্বর সম্পাদনা করতে আগে আনলক করুন।',
+        });
+      }
+
       const result = await examService.saveBatchMarks(tenant, {
         examId,
         classId,
@@ -891,6 +904,236 @@ class ExamController {
     } catch (error) {
       logger.error('Error generating bulk print results: ' + (error?.stack || error?.message || error));
       next(error);
+    }
+  }
+
+  // --- Module 3C: Exam Halls & Rooms ---
+  async hallsPage(req, res, next) {
+    try {
+      const [halls, exams] = await Promise.all([
+        seatPlanService.getHalls(req.tenant.id),
+        examService.getExams(req.tenant),
+      ]);
+      res.render('examinations/halls', {
+        title: res.locals.t('exams.halls_title', 'Exam Halls & Rooms'),
+        halls,
+        exams,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createHall(req, res) {
+    try {
+      const hall = await seatPlanService.createHall(req.tenant.id, req.body);
+      return res.json({ success: true, hall });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  async deleteHall(req, res) {
+    try {
+      await seatPlanService.deleteHall(req.tenant.id, req.params.id);
+      return res.json({ success: true });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  // --- Module 3D: Invigilation Duty ---
+  async invigilationPage(req, res, next) {
+    try {
+      const [slots, halls, exams, staff] = await Promise.all([
+        seatPlanService.getScheduleSlots(req.tenant.id, req.query.examId || null),
+        seatPlanService.getHalls(req.tenant.id),
+        examService.getExams(req.tenant),
+        hrRepo.listStaff ? hrRepo.listStaff(req.tenant.id).catch(() => []) : [],
+      ]);
+      res.render('examinations/invigilation', {
+        title: res.locals.t('exams.invigilation_title', 'Invigilation Duty Roster'),
+        slots,
+        halls,
+        exams,
+        teachers: staff || [],
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async addScheduleSlot(req, res) {
+    try {
+      const result = await seatPlanService.addScheduleSlot(req.tenant.id, req.body);
+      return res.json({ success: true, ...result });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  // --- Module 3E: Discipline / Incidents Log ---
+  async incidentsPage(req, res, next) {
+    try {
+      const [incidents, halls, exams] = await Promise.all([
+        seatPlanService.getIncidents(req.tenant.id, req.query.examId || null),
+        seatPlanService.getHalls(req.tenant.id),
+        examService.getExams(req.tenant),
+      ]);
+      res.render('examinations/incidents', {
+        title: res.locals.t('exams.incidents_title', 'Exam Discipline & Incidents'),
+        incidents,
+        halls,
+        exams,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async createIncident(req, res) {
+    try {
+      const incident = await seatPlanService.createIncident(req.tenant.id, {
+        ...req.body,
+        recordedByName: req.user?.fullName || 'Invigilator',
+      });
+      return res.json({ success: true, incident });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  // --- Module 3F: 4-Step Seat Plan Studio ---
+  async seatPlanStudio(req, res, next) {
+    try {
+      if (req.query.print === '1') return this.seatPlan(req, res, next);
+      const tenant = req.tenant;
+      const [exams, classes, halls, savedPlans] = await Promise.all([
+        examService.getExams(tenant),
+        academicService.getClasses(tenant.id, tenant.instituteType),
+        seatPlanService.getHalls(tenant.id),
+        seatPlanService.getSavedSeatPlans(tenant.id),
+      ]);
+      res.render('examinations/seat-plan-studio', {
+        title: res.locals.t('seatPlan.title', 'Seat Plan Studio'),
+        exams,
+        classes,
+        halls,
+        savedPlans,
+        strategies: seatPlanService.SEATING_STRATEGIES,
+        setPatterns: seatPlanService.SET_PATTERNS,
+        genderRules: seatPlanService.GENDER_RULES,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async generateSeatPlanApi(req, res) {
+    try {
+      const tenant = req.tenant;
+      const allHalls = await seatPlanService.getHalls(tenant.id);
+      const selectedHallIds = Array.isArray(req.body.hallIds) ? req.body.hallIds : [];
+      const halls = selectedHallIds.length > 0 ? allHalls.filter((h) => selectedHallIds.includes(h.id)) : allHalls;
+
+      const seatData = await examService.getSeatPlanData(tenant, {
+        examId: req.body.examId,
+        classId: req.body.classId,
+      }).catch(() => ({ seats: [] }));
+
+      const students = (seatData.seats && seatData.seats.length > 0)
+        ? seatData.seats.map((s, idx) => ({ id: s.studentId || `st-${idx}`, name: s.studentName || `Candidate ${idx + 1}`, roll: s.rollNumber || idx + 1, gender: s.gender || (idx % 2 === 0 ? 'MALE' : 'FEMALE') }))
+        : Array.from({ length: 30 }, (_, i) => ({ id: `demo-${i + 1}`, name: `Candidate ${i + 1}`, roll: i + 1, gender: i % 2 === 0 ? 'MALE' : 'FEMALE' }));
+
+      const result = seatPlanService.generateAllocation({
+        students,
+        halls,
+        strategy: req.body.strategy,
+        setPattern: req.body.setPattern,
+        setCount: req.body.setCount,
+        genderFilter: req.body.genderFilter,
+        genderRule: req.body.genderRule,
+      });
+      return res.json({ success: true, ...result, totalStudents: students.length });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  async saveSeatPlanApi(req, res) {
+    try {
+      const saved = await seatPlanService.saveSeatPlan(req.tenant.id, req.body);
+      return res.json({ success: true, plan: saved });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  // --- Module 4: Result Lock & 4C/4E Tabs ---
+  async toggleResultLock(req, res) {
+    try {
+      const tenant = req.tenant;
+      const examId = req.params.id;
+      const exams = await examService.getExams(tenant);
+      const exam = exams.find((e) => e.id === examId);
+      if (!this._lockedExamIds) this._lockedExamIds = new Set();
+      const lockKey = `${tenant.id}:${examId}`;
+      const currentlyLocked = (exam && exam.isResultLocked) || this._lockedExamIds.has(lockKey);
+      const nextLocked = !currentlyLocked;
+      if (exam) exam.isResultLocked = nextLocked;
+      if (nextLocked) this._lockedExamIds.add(lockKey);
+      else this._lockedExamIds.delete(lockKey);
+      if (process.env.DB_DISABLED !== 'true') {
+        const { prisma } = require('../config/database');
+        await prisma.examTerm.updateMany({ where: { id: examId, tenantId: tenant.id }, data: { isResultLocked: nextLocked } }).catch(() => null);
+      }
+      return res.json({ success: true, isResultLocked: nextLocked });
+    } catch (err) {
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  }
+
+  async resultsSubjectsPage(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const [exams, classes, subjects, examConfig] = await Promise.all([
+        examService.getExams(tenant),
+        academicService.getClasses(tenant.id, tenant.instituteType),
+        academicService.getSubjects(tenant.id).catch(() => []),
+        examService.getExamConfig ? examService.getExamConfig(tenant.id).catch(() => ({})) : {},
+      ]);
+      res.render('examinations/results-subjects', {
+        title: res.locals.t('results.subjects_policy', 'Subject & Grading Policy'),
+        exams,
+        classes,
+        subjects,
+        examConfig,
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async resultsTranscriptPage(req, res, next) {
+    try {
+      const tenant = req.tenant;
+      const [exams, classes] = await Promise.all([
+        examService.getExams(tenant),
+        academicService.getClasses(tenant.id, tenant.instituteType),
+      ]);
+      const activeExamId = req.query.examId || exams[0]?.id;
+      const activeClassId = req.query.classId || classes[0]?.id;
+      const results = await examService.getTabulationData(tenant, { examId: activeExamId, classId: activeClassId });
+      res.render('examinations/results-transcript', {
+        title: res.locals.t('results.transcripts_title', 'Transcripts & Marksheets'),
+        exams,
+        classes,
+        activeExamId,
+        activeClassId,
+        rows: results.broadsheet || [],
+      });
+    } catch (err) {
+      next(err);
     }
   }
 }

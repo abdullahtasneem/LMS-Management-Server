@@ -32,16 +32,28 @@ router.put('/terms/:id', (req, res, next) => examController.updateExam(req, res,
 router.post('/terms/:id/update', (req, res, next) => examController.updateExam(req, res, next));
 router.delete('/terms/:id', (req, res, next) => examController.deleteExam(req, res, next));
 router.post('/terms/:id/publish', (req, res, next) => examController.togglePublish(req, res, next));
+router.post('/terms/:id/lock', checkPermission('exams.manage'), (req, res) => examController.toggleResultLock(req, res));
 
 // --- Routine Scheduler ---
 router.get('/routine', (req, res, next) => examController.routine(req, res, next));
 router.post('/routine', (req, res, next) => examController.saveRoutine(req, res, next));
+router.post('/routine/slot', checkPermission('exams.manage'), (req, res) => examController.addScheduleSlot(req, res));
 router.delete('/routine/:id', (req, res, next) => examController.deleteRoutine(req, res, next));
 router.get('/routine/print', (req, res, next) => examController.printRoutine(req, res, next));
 
+// --- Halls, Invigilation & Incidents (3C-3E) ---
+router.get('/halls', (req, res, next) => examController.hallsPage(req, res, next));
+router.post('/halls', checkPermission('exams.manage'), (req, res) => examController.createHall(req, res));
+router.delete('/halls/:id', checkPermission('exams.manage'), (req, res) => examController.deleteHall(req, res));
+router.get('/invigilation', (req, res, next) => examController.invigilationPage(req, res, next));
+router.get('/incidents', (req, res, next) => examController.incidentsPage(req, res, next));
+router.post('/incidents', checkPermission('exams.manage'), (req, res) => examController.createIncident(req, res));
+
 // --- Admit Cards, Seat Plan & Hall Attendance ---
 router.get('/admit-cards', (req, res, next) => examController.bulkAdmitCards(req, res, next));
-router.get('/seat-plan', (req, res, next) => examController.seatPlan(req, res, next));
+router.get('/seat-plan', (req, res, next) => examController.seatPlanStudio(req, res, next));
+router.post('/seat-plan/generate', checkPermission('exams.manage'), (req, res) => examController.generateSeatPlanApi(req, res));
+router.post('/seat-plan/save', checkPermission('exams.manage'), (req, res) => examController.saveSeatPlanApi(req, res));
 router.get('/hall-sheet', (req, res, next) => examController.hallAttendance(req, res, next));
 
 // --- Marks Entry & Automated Grading Engine ---
@@ -58,5 +70,7 @@ router.get('/tabulation/cumulative', (req, res, next) => examController.cumulati
 router.get('/tabulation', (req, res, next) => examController.tabulation(req, res, next));
 router.get('/marksheet/:studentId', (req, res, next) => examController.marksheet(req, res, next));
 router.get('/merit-list', (req, res, next) => examController.meritList(req, res, next));
+router.get('/results/subjects', (req, res, next) => examController.resultsSubjectsPage(req, res, next));
+router.get('/results/transcript', (req, res, next) => examController.resultsTranscriptPage(req, res, next));
 
 module.exports = router;

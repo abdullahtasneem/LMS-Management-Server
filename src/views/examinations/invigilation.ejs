@@ -1,0 +1,44 @@
+<% const _invEn = (typeof locale !== 'undefined' && locale === 'en'); %>
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div>
+      <h1 class="text-xl font-extrabold text-slate-900 dark:text-white"><%= _invEn ? 'Invigilation Duty Roster' : 'পরীক্ষা পরিদর্শক ডিউটি রোস্টার' %></h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400"><%= _invEn ? 'Hall invigilation assignments with teacher double-booking prevention' : 'পরীক্ষার হলে শিক্ষকদের ডিউটি বণ্টন ও ডাবল-বুকিং প্রতিরোধ' %></p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs">
+      <a href="/admin/hr" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold"><%= _invEn ? 'Teacher Directory' : 'শিক্ষক ডিরেক্টরি' %></a>
+      <a href="/examinations/routine" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold"><%= _invEn ? 'Go to Exam Routine' : 'পরীক্ষা রুটিন' %></a>
+      <a href="/examinations" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-bold"><%= _invEn ? 'Existing Exams' : 'সকল পরীক্ষা' %></a>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead class="bg-slate-100 dark:bg-slate-800 font-bold uppercase">
+        <tr>
+          <th class="p-3.5"><%= _invEn ? 'Duty Date' : 'ডিউটির তারিখ' %></th>
+          <th class="p-3.5"><%= _invEn ? 'Invigilator Name' : 'পরিদর্শকের নাম' %></th>
+          <th class="p-3.5"><%= _invEn ? 'Assigned Hall' : 'নির্ধারিত হল' %></th>
+          <th class="p-3.5"><%= _invEn ? 'Duty Role' : 'দায়িত্ব' %></th>
+          <th class="p-3.5"><%= _invEn ? 'Time Window' : 'সময়সূচি' %></th>
+          <th class="p-3.5"><%= _invEn ? 'Status' : 'অবস্থা' %></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <% if (!slots || slots.length === 0) { %>
+          <tr><td colspan="6" class="p-8 text-center text-slate-400"><%= _invEn ? 'No invigilation duties scheduled yet.' : 'এখনো কোনো ডিউটি নির্ধারিত হয়নি।' %></td></tr>
+        <% } %>
+        <% (slots || []).forEach(s => { %>
+          <tr>
+            <td class="p-3.5"><%= formatDate(s.examDate, locale) %></td>
+            <td class="p-3.5 font-bold text-slate-900 dark:text-white"><%= s.invigilatorName || 'Unassigned' %></td>
+            <td class="p-3.5"><%= s.hallName || '—' %></td>
+            <td class="p-3.5"><%= s.dutyRole || 'INVIGILATOR' %></td>
+            <td class="p-3.5 font-mono"><%= s.startTime %> – <%= s.endTime %></td>
+            <td class="p-3.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700"><%= s.dutyStatus || 'ASSIGNED' %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

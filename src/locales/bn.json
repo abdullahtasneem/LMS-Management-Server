@@ -32,7 +32,8 @@
     "KINDERGARTEN_HIGH_SCHOOL": "কিন্ডারগার্টেন ও মাধ্যমিক বিদ্যালয়",
     "COLLEGE": "কলেজ ও উচ্চ মাধ্যমিক",
     "ALIA_MADRASA": "আলিয়া মাদ্রাসা",
-    "QAWMI_MADRASA": "কওমি মাদ্রাসা"
+    "QAWMI_MADRASA": "কওমি মাদ্রাসা",
+    "UNIVERSITY": "বিশ্ববিদ্যালয় ও উচ্চশিক্ষা প্রতিষ্ঠান"
   },
   "stats": {
     "total_students": "মোট শিক্ষার্থী",
@@ -80,8 +81,12 @@
     "delete": "মুছুন",
     "save": "সংরক্ষণ করুন",
     "cancel": "বাতিল",
+    "close": "বন্ধ করুন",
+    "back": "ফিরে যান",
+    "submit": "জমা দিন",
     "search": "অনুসন্ধান",
     "filter": "ফিল্টার",
+    "reset": "রিসেট",
     "status": "অবস্থা",
     "active": "সক্রিয়",
     "inactive": "নিষ্ক্রিয়",
@@ -90,8 +95,20 @@
     "view_all": "সব দেখুন",
     "export_pdf": "পিডিএফ ডাউনলোড",
     "export_excel": "এক্সেল ডাউনলোড",
+    "export_csv": "সিএসভি ডাউনলোড",
     "print": "প্রিন্ট করুন",
-    "select_option": "নির্বাচন করুন"
+    "print_pdf": "প্রিন্ট / পিডিএফ সংরক্ষণ",
+    "select_option": "নির্বাচন করুন",
+    "loading": "লোড হচ্ছে...",
+    "no_data": "কোনো তথ্য পাওয়া যায়নি",
+    "confirm_delete": "আপনি কি নিশ্চিত যে এই তথ্যটি মুছতে চান?",
+    "yes": "হ্যাঁ",
+    "no": "না",
+    "all": "সকল",
+    "date": "তারিখ",
+    "time": "সময়",
+    "total": "মোট",
+    "remarks": "মন্তব্য"
   },
   "auth": {
     "login_title": "প্রতিষ্ঠান পোর্টালে প্রবেশ করুন",
@@ -100,6 +117,258 @@
     "remember_me": "ডিভাইস মনে রাখুন",
     "forgot_password": "পাসওয়ার্ড ভুলে গেছেন?",
     "sign_in": "লগইন করুন",
-    "invalid_credentials": "ইউজারনেম অথবা পাসওয়ার্ড সঠিক নয়"
+    "invalid_credentials": "ইউজারনেম অথবা পাসওয়ার্ড সঠিক নয়",
+    "google_login": "গুগল দিয়ে লগইন করুন",
+    "logout_success": "সফলভাবে লগআউট সম্পন্ন হয়েছে"
+  },
+  "dashboard": {
+    "title": "ড্যাশবোর্ড",
+    "welcome": "স্বাগতম",
+    "overview": "প্রতিষ্ঠানের সারসংক্ষেপ",
+    "quick_links": "দ্রুত কার্যক্রম",
+    "recent_activity": "সাম্প্রতিক কার্যক্রম",
+    "attendance_today": "আজকের উপস্থিতি",
+    "fee_summary": "ফি আদায়ের সারসংক্ষেপ",
+    "upcoming_exams": "আসন্ন পরীক্ষাসমূহ",
+    "student_count": "শিক্ষার্থী",
+    "staff_count": "কর্মকর্তা ও শিক্ষক"
+  },
+  "students": {
+    "directory": "শিক্ষার্থী তালিকা",
+    "add_student": "নতুন শিক্ষার্থী যোগ করুন",
+    "edit_student": "শিক্ষার্থীর তথ্য সম্পাদনা",
+    "profile": "শিক্ষার্থীর প্রোফাইল",
+    "roll": "রোল নং",
+    "student_id": "শিক্ষার্থী আইডি",
+    "name_en": "পূর্ণ নাম (ইংরেজি)",
+    "name_bn": "পূর্ণ নাম (বাংলা)",
+    "father_name": "পিতার নাম",
+    "mother_name": "মাতার নাম",
+    "guardian_phone": "অভিভাবকের মোবাইল",
+    "blood_group": "রক্তের গ্রুপ",
+    "dob": "জন্ম তারিখ",
+    "address": "ঠিকানা",
+    "class": "শ্রেণি",
+    "section": "সেকশন / শাখা",
+    "shift": "শিফট",
+    "gender": "লিঙ্গ",
+    "male": "ছাত্র",
+    "female": "ছাত্রী"
+  },
+  "teachers": {
+    "directory": "শিক্ষক ও কর্মচারী তালিকা",
+    "add_staff": "নতুন শিক্ষক / কর্মচারী",
+    "designation": "পদবি",
+    "department": "বিভাগ",
+    "joining_date": "যোগদানের তারিখ",
+    "salary": "মূল বেতন",
+    "system_access": "সফটওয়্যার লগইন অ্যাক্সেস"
+  },
+  "admissions": {
+    "title": "নতুন ভর্তি",
+    "form_title": "শিক্ষার্থী ভর্তি ফরম",
+    "online_applications": "অনলাইন ভর্তির আবেদনসমূহ",
+    "approve_admit": "অনুমোদন ও ভর্তি করুন",
+    "reject": "বাতিল করুন"
+  },
+  "finance": {
+    "fee_collection": "ফি আদায় (পিওএস)",
+    "fee_structure": "ফি কাঠামো সেটআপ",
+    "invoices": "ইনভয়েস তালিকা",
+    "create_invoice": "নতুন ইনভয়েস তৈরি",
+    "expenses": "ব্যয়ের খাতা",
+    "expense_categories": "খরচের খাতসমূহ",
+    "payroll": "বেতন ও পে-রোল",
+    "paid": "পরিশোধিত",
+    "due": "বকেয়া",
+    "partial": "আংশিক",
+    "unpaid": "অপরিশোধিত",
+    "advance": "অগ্রিম",
+    "discount": "ছাড় / ওয়েভার",
+    "net_payable": "মোট প্রদেয়",
+    "receive_payment": "টাকা গ্রহণ ও রিসিট প্রিন্ট",
+    "save_due": "বকেয়া ইনভয়েস সংরক্ষণ",
+    "payment_method": "পেমেন্ট মাধ্যম",
+    "cash": "নগদ",
+    "bkash": "বিকাশ",
+    "nagad": "নগদ (মোবাইল ব্যাংকিং)",
+    "bank": "ব্যাংক ট্রান্সফার"
+  },
+  "attendance": {
+    "title": "দৈনিক হাজিরা",
+    "take_attendance": "হাজিরা গ্রহণ",
+    "present": "উপস্থিত",
+    "absent": "অনুপস্থিত",
+    "late": "বিলম্ব",
+    "leave": "ছুটি",
+    "devices": "বায়োমেট্রিক ও আরএফআইডি ডিভাইস",
+    "monthly_register": "মাসিক হাজিরা রেজিস্টার"
+  },
+  "routine": {
+    "title": "রুটিন স্টুডিও",
+    "universal_title": "ইউনিভার্সাল মাস্টার রুটিন",
+    "workload_title": "শিক্ষক কর্মভার বিশ্লেষণ",
+    "topics_title": "সাপ্তাহিক পাঠ্যবিষয়",
+    "full_year_title": "বার্ষিক রুটিন স্টুডিও",
+    "holidays_title": "সরকারি ছুটির তালিকা",
+    "day": "বার",
+    "period": "পিরিয়ড",
+    "subject": "বিষয়",
+    "teacher": "শিক্ষক",
+    "room": "কক্ষ নং"
+  },
+  "syllabus": {
+    "title": "সিলেবাস ও পাঠপরিকল্পনা",
+    "upload": "সিলেবাস আপলোড",
+    "chapter": "অধ্যায় / পাঠ"
+  },
+  "exams": {
+    "title": "পরীক্ষা ব্যবস্থাপনা",
+    "sessions": "পরীক্ষার টার্ম ও সেশন",
+    "marks_entry": "নম্বর এন্ট্রি",
+    "settings": "পরীক্ষা ও গ্রেডিং সেটিংস",
+    "halls_title": "পরীক্ষার হল ও কক্ষসমূহ",
+    "invigilation_title": "পরিদর্শক ডিউটি রোস্টার",
+    "incidents_title": "শৃঙ্খলা ও ঘটনা লগ",
+    "grading_mode": "গ্রেডিং পদ্ধতি",
+    "gpa_letter": "সাধারণ জিপিএ / লেটার গ্রেড",
+    "madrasa_division": "মাদ্রাসা বিভাগ (তাকদির)",
+    "full_marks": "পূর্ণমান",
+    "pass_marks": "পাস নম্বর",
+    "cq": "সৃজনশীল / লিখিত",
+    "mcq": "বহুনির্বাচনী",
+    "practical": "ব্যবহারিক"
+  },
+  "seatPlan": {
+    "title": "প্রবেশপত্র ও সিট প্ল্যান",
+    "admit_card": "প্রবেশপত্র",
+    "seat_number": "আসন নং",
+    "hall_room": "পরীক্ষার হল / কক্ষ"
+  },
+  "results": {
+    "title": "ফলাফল ও মার্কশিট",
+    "merit_list": "মেধা তালিকা",
+    "tabulation": "ট্যাবুলেশন শিট",
+    "marksheet": "নম্বরপত্র / ট্রান্সক্রিপ্ট",
+    "transcripts_title": "ট্রান্সক্রিপ্ট ও মার্কশিট",
+    "subjects_policy": "বিষয় ও গ্রেডিং নীতিমালা",
+    "bulk_print": "বাল্ক মার্কশিট প্রিন্ট",
+    "recalculate": "ফলাফল পুনঃগণনা",
+    "passed": "উত্তীর্ণ",
+    "failed": "অনুত্তীর্ণ",
+    "gpa": "জিপিএ",
+    "grade": "গ্রেড",
+    "position": "মেধাক্রম"
+  },
+  "questionBuilder": {
+    "title": "প্রশ্নপত্র তৈরি স্টুডিও",
+    "question_bank": "প্রশ্নব্যাংক",
+    "student_sheet": "শিক্ষার্থী প্রশ্নপত্র",
+    "teacher_key": "উত্তরপত্র (Answer Key)",
+    "omr_sheet": "ওএমআর শিট",
+    "shuffle_sets": "৪-সেট অ্যান্টি-চিট শাফল"
+  },
+  "paperGrader": {
+    "title": "খাতা ও ওএমআর মূল্যায়ন",
+    "scan_evaluate": "স্ক্যানিং ও মূল্যায়ন",
+    "history": "ইতিহাস ও রেকর্ড",
+    "answer_key_setup": "উত্তরপত্র সেটআপ",
+    "analytics": "ফলাফল ও বিশ্লেষণ"
+  },
+  "documents": {
+    "title": "ডকুমেন্টস ও আইডি কার্ড",
+    "id_cards": "আইডি কার্ড ডিজাইনার",
+    "bulk_id_cards": "বাল্ক আইডি কার্ড",
+    "certificates": "প্রত্যয়নপত্র ও টিসি",
+    "receipt_settings": "মানি রিসিট সেটিংস",
+    "gate_pass": "গেট পাস"
+  },
+  "lms": {
+    "title": "মিনি এলএমএস ও লাইভ ক্লাস",
+    "live_classes": "লাইভ অনলাইন ক্লাস",
+    "start_live": "লাইভ ক্লাস শুরু করুন",
+    "join_class": "লাইভ ক্লাসে যোগ দিন",
+    "live_now": "এখন লাইভ",
+    "study_materials": "পাঠ্য উপকরণ",
+    "assignments": "অ্যাসাইনমেন্ট"
+  },
+  "notices": {
+    "title": "নোটিশ বোর্ড",
+    "create_notice": "নোটিশ প্রকাশ করুন",
+    "letterhead_settings": "প্যাড ও প্রিন্ট সেটিংস",
+    "memo_no": "স্মারক নং",
+    "audience": "লক্ষ্য দর্শক"
+  },
+  "tickets": {
+    "title": "সাপোর্ট টিকেট",
+    "create_ticket": "নতুন টিকেট খুলুন",
+    "priority": "অগ্রাধিকার",
+    "resolved": "সমাধানকৃত"
+  },
+  "chat": {
+    "title": "লাইভ চ্যাট",
+    "send_message": "বার্তা পাঠান",
+    "type_message": "বার্তা লিখুন..."
+  },
+  "admin": {
+    "control_center": "কন্ট্রোল সেন্টার",
+    "permissions": "রোল পারমিশন",
+    "staff_users": "স্টাফ ও সাব-অ্যাডমিন",
+    "leaves": "ছুটির অনুমোদন",
+    "custom_fields": "কাস্টম প্রোফাইল ফিল্ড",
+    "brand_colors": "ব্র্যান্ড কালার ও থিম"
+  },
+  "publicPortal": {
+    "home": "হোম",
+    "about": "প্রতিষ্ঠান পরিচিতি",
+    "teachers": "আমাদের শিক্ষকমণ্ডলী",
+    "notices": "নোটিশবোর্ড",
+    "gallery": "ফটো গ্যালারি",
+    "admission_apply": "অনলাইন ভর্তি আবেদন",
+    "contact": "যোগাযোগ"
+  },
+  "aiAgent": {
+    "title": "এআই একাডেমিক অ্যাসিস্ট্যান্ট",
+    "generate": "তৈরি করুন",
+    "prompt_placeholder": "বিষয় বা নির্দেশনা লিখুন..."
+  },
+  "errors": {
+    "403_title": "প্রবেশাধিকার সংরক্ষিত",
+    "403_message": "এই পৃষ্ঠাটি দেখার অনুমতি আপনার নেই।",
+    "404_title": "পৃষ্ঠাটি পাওয়া যায়নি",
+    "404_message": "অনুরোধকৃত পৃষ্ঠাটি খুঁজে পাওয়া যায়নি।",
+    "500_title": "সার্ভার ত্রুটি",
+    "500_message": "কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।"
+  },
+  "validation": {
+    "required": "এই ঘরটি পূরণ করা আবশ্যক",
+    "invalid_email": "সঠিক ইমেইল ঠিকানা দিন",
+    "invalid_phone": "সঠিক মোবাইল নম্বর দিন",
+    "min_length": "তথ্যটি খুবই ছোট"
+  },
+  "charts": {
+    "attendance_trend": "মাসিক উপস্থিতির প্রবণতা",
+    "fee_collection_trend": "মাসিক ফি আদায়",
+    "present": "উপস্থিত",
+    "absent": "অনুপস্থিত",
+    "collected": "আদায়কৃত",
+    "due": "বকেয়া",
+    "students": "শিক্ষার্থী"
+  },
+  "modals": {
+    "excel_title": "কাস্টম এক্সেল এক্সপোর্ট",
+    "orientation": "পৃষ্ঠার দিকনির্দেশনা",
+    "orientation_auto": "স্মার্ট অটো",
+    "orientation_portrait": "পোর্ট্রেট (লম্বা)",
+    "orientation_landscape": "ল্যান্ডস্কেপ (আড়াআড়ি)",
+    "language": "রিপোর্টের ভাষা",
+    "format": "ফাইল ফরম্যাট",
+    "download_now": "ডাউনলোড করুন"
+  },
+  "notifications": {
+    "title": "নোটিফিকেশন",
+    "mark_all_read": "সব পঠিত",
+    "empty": "নতুন কোনো নোটিফিকেশন নেই",
+    "join_now": "যোগ দিন"
   }
 }

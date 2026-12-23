@@ -38,6 +38,8 @@ const verificationRoutes = require('./verification.routes');
 const notificationRoutes = require('./notification.routes');
 const excelRoutes = require('./excel.routes');
 const noticeRoutes = require('./notice.routes');
+const routineRoutes = require('./routine.routes');
+const syllabusRoutes = require('./syllabus.routes');
 const liveClassController = require('../controllers/liveClass.controller');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const studentController = require('../controllers/student.controller');
@@ -45,6 +47,17 @@ const feeController = require('../controllers/fee.controller');
 const gatePassController = require('../controllers/gatepass.controller');
 
 // 1. REST API Webhooks & Endpoints (Pre-session/Auth friendly for devices & payment gateways)
+router.post('/api/language', (req, res) => {
+  const raw = (req.body && (req.body.lang || req.body.locale)) || req.query.lang;
+  const lang = raw === 'en' ? 'en' : 'bn';
+  res.cookie('rizex_locale', lang, { maxAge: 365 * 24 * 60 * 60 * 1000, httpOnly: false, sameSite: 'lax' });
+  res.cookie('rizex_lang', lang, { maxAge: 365 * 24 * 60 * 60 * 1000, httpOnly: false, sameSite: 'lax' });
+  if (req.session) {
+    req.session.locale = lang;
+    if (req.session.user) req.session.user.preferredLanguage = lang;
+  }
+  return res.json({ success: true, lang });
+});
 router.use('/api/notifications', notificationRoutes);
 router.use('/api/v1/notifications', notificationRoutes);
 router.get(
@@ -162,9 +175,18 @@ router.use('/admin/attendance', attendanceRoutes);
 router.use('/attendance', attendanceRoutes);
 router.use('/hifz', requireModuleToggle('enableHifzTracker', 'Hifz Tracker'), hifzRoutes);
 router.use('/academic', academicRoutes);
+router.use('/routine', routineRoutes);
+router.use('/admin/routine', routineRoutes);
+router.use('/syllabus', syllabusRoutes);
+router.use('/admin/syllabus', syllabusRoutes);
 router.use('/admin/exams', examRoutes);
 router.use('/examinations', examRoutes);
 router.use('/exams', examRoutes);
+router.get('/results', (req, res) => res.redirect('/examinations/results'));
+router.get('/results/marks-entry', (req, res) => res.redirect('/examinations/marks-entry'));
+router.get('/results/transcript', (req, res) => res.redirect('/examinations/results/transcript'));
+router.get('/results/merit-list', (req, res) => res.redirect('/examinations/merit-list'));
+router.get('/results/subjects', (req, res) => res.redirect('/examinations/results/subjects'));
 router.get('/admin/fees/collect', (req, res) => res.redirect('/admin/accounts/collect-fee'));
 router.get('/fees/collect', (req, res) => res.redirect('/admin/accounts/collect-fee'));
 router.use('/api/admin/accounts', accountRoutes);

@@ -1,0 +1,30 @@
+<% const _rnEn = (typeof locale !== 'undefined' && locale === 'en'); %>
+<div class="mb-6 space-y-3 no-print">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap gap-2 text-xs">
+      <a href="/examinations/results" class="px-3.5 py-2 rounded-xl font-bold transition <%= activeResultTab === 'tabulation' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200' %>">
+        <%= _rnEn ? 'Tabulation Sheet' : 'ট্যাবুলেশন শিট' %>
+      </a>
+      <a href="/examinations/marks-entry" class="px-3.5 py-2 rounded-xl font-bold transition <%= activeResultTab === 'marks' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200' %>">
+        <%= _rnEn ? 'Marks Entry Console' : 'নম্বর এন্ট্রি কনসোল' %>
+      </a>
+      <a href="/examinations/results/transcript" class="px-3.5 py-2 rounded-xl font-bold transition <%= activeResultTab === 'transcript' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200' %>">
+        <%= _rnEn ? 'Transcripts & Marksheets' : 'ট্রান্সক্রিপ্ট ও মার্কশিট' %>
+      </a>
+      <a href="/examinations/merit-list" class="px-3.5 py-2 rounded-xl font-bold transition <%= activeResultTab === 'merit' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200' %>">
+        <%= _rnEn ? 'Merit List & Leaderboard' : 'মেধা তালিকা' %>
+      </a>
+      <a href="/examinations/results/subjects" class="px-3.5 py-2 rounded-xl font-bold transition <%= activeResultTab === 'subjects' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200' %>">
+        <%= _rnEn ? 'Subject & Grading Policy' : 'বিষয় ও গ্রেডিং নীতি' %>
+      </a>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs">
+      <a href="/examinations/hall-sheet" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">
+        🖨️ <%= _rnEn ? 'Examinee Attendance Sheet' : 'পরীক্ষার্থী হাজিরা শিট' %>
+      </a>
+      <a href="/examinations/results/bulk-print" target="_blank" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">
+        🖨️ <%= _rnEn ? 'Print Teacher Marksheet' : 'শিক্ষক মার্কশিট প্রিন্ট' %>
+      </a>
+    </div>
+  </div>
+</div>

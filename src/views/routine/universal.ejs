@@ -1,0 +1,148 @@
+<% const _uEn = (typeof locale !== 'undefined' && locale === 'en'); %>
+<%- include('./_nav') %>
+
+<script type="application/json" id="universal-init-json"><%- JSON.stringify({ rows, dutyRosters, isEn: _uEn }).replace(/</g, '\\u003c') %></script>
+
+<div class="space-y-6" x-data="universalRoutineApp()">
+  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div>
+      <h1 class="text-xl font-extrabold text-slate-900 dark:text-white"><%= _uEn ? 'Universal Master Routine & Duty Roster' : 'ইউনিভার্সাল মাস্টার রুটিন ও ডিউটি রোস্টার' %></h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400"><%= _uEn ? 'Institution-wide A4 master timetable across all classes and supervision duties' : 'সকল শ্রেণির সমন্বিত মাস্টার সময়সূচি ও তদারকি ডিউটি রোস্টার' %></p>
+    </div>
+    <div class="flex flex-wrap gap-2 text-xs">
+      <button type="button" @click="postAction({ action: 'auto_compile' })" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold"><%= _uEn ? 'Auto-Compile All Classes' : 'অটো-কম্পাইল' %></button>
+      <button type="button" @click="dutyModal = true" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold"><%= _uEn ? 'Assembly & Duty Roster' : 'অ্যাসেম্বলি ও ডিউটি' %></button>
+      <button type="button" @click="window.print()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">🖨️ <%= _uEn ? 'Print Master Routine (A4)' : 'প্রিন্ট মাস্টার (A4)' %></button>
+      <button type="button" @click="addRowModal = true" class="px-3 py-2 rounded-xl bg-emerald-600 text-white font-bold">+ <%= _uEn ? 'Add Class Row' : 'শ্রেণি সারি' %></button>
+      <button type="button" @click="postAction({ action: 'load_sample' })" class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-bold"><%= _uEn ? 'Load Sample Preset' : 'নমুনা লোড' %></button>
+      <button type="button" @click="postAction({ action: 'reset' })" class="px-3 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 font-bold"><%= _uEn ? 'Reset' : 'রিসেট' %></button>
+    </div>
+  </div>
+
+  <!-- Day Tabs -->
+  <div class="flex flex-wrap gap-2">
+    <template x-for="d in ['ALL','SUN','MON','TUE','WED','THU']" :key="d">
+      <button type="button" @click="activeDay = d"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition"
+              :class="activeDay === d ? 'bg-slate-900 dark:bg-emerald-600 text-white' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'"
+              x-text="d === 'ALL' ? '<%= _uEn ? "All-in-One Weekly Master" : "সাপ্তাহিক মাস্টার" %>' : d"></button>
+    </template>
+  </div>
+
+  <!-- Master Table -->
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold">
+        <tr>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">Assembly</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">Class</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P1</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P2</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P3</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700 bg-amber-50/60 dark:bg-amber-950/30">Break</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P4</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P5</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P6</th>
+          <th class="p-3 border-b border-r border-slate-200 dark:border-slate-700">P7</th>
+          <th class="p-3 border-b border-slate-200 dark:border-slate-700">Notes</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <template x-if="rows.length === 0">
+          <tr><td colspan="11" class="p-8 text-center text-slate-400"><%= _uEn ? 'No master rows yet. Click "Load Sample Preset" or "+ Add Class Row".' : 'কোনো মাস্টার সারি নেই। "নমুনা লোড" বা "+ শ্রেণি সারি" ক্লিক করুন।' %></td></tr>
+        </template>
+        <template x-for="row in rows" :key="row.id">
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/40">
+            <td class="p-2.5 border-r border-slate-200 dark:border-slate-800 text-[11px] text-slate-500" x-text="row.assemblyNote || 'PT & Prayer'"></td>
+            <td class="p-2.5 border-r border-slate-200 dark:border-slate-800 font-bold text-slate-900 dark:text-white" x-text="row.classTitle"></td>
+            <template x-for="pk in ['P1','P2','P3']" :key="pk">
+              <td @click="openEditSlot(row, pk)" class="p-2 border-r border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-emerald-50/40">
+                <div class="font-bold text-slate-900 dark:text-white" x-text="getCell(row, pk).subject || '—'"></div>
+                <div class="text-[10px] text-slate-500" x-text="getCell(row, pk).teacher || ''"></div>
+              </td>
+            </template>
+            <td class="p-2 border-r border-slate-200 dark:border-slate-800 text-center text-[10px] font-bold text-amber-700 bg-amber-50/40 dark:bg-amber-950/20">Break</td>
+            <template x-for="pk in ['P4','P5','P6','P7']" :key="pk">
+              <td @click="openEditSlot(row, pk)" class="p-2 border-r border-slate-200 dark:border-slate-800 cursor-pointer hover:bg-emerald-50/40">
+                <div class="font-bold text-slate-900 dark:text-white" x-text="getCell(row, pk).subject || '—'"></div>
+                <div class="text-[10px] text-slate-500" x-text="getCell(row, pk).teacher || ''"></div>
+              </td>
+            </template>
+            <td class="p-2.5 text-[11px] text-slate-500" x-text="row.notes || ''"></td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Add Row Modal -->
+  <div x-show="addRowModal" x-cloak @click.self="addRowModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 text-xs">
+      <h3 class="text-base font-bold"><%= _uEn ? 'Add Class Row' : 'নতুন শ্রেণি সারি যুক্ত করুন' %></h3>
+      <input type="text" x-model="newRow.classTitle" placeholder="<%= _uEn ? 'Class & Section Title *' : 'শ্রেণি ও শাখার নাম *' %>" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="text" x-model="newRow.notes" placeholder="<%= _uEn ? 'Room / Notes' : 'কক্ষ / মন্তব্য' %>" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div class="flex justify-end gap-2">
+        <button type="button" @click="addRowModal = false" class="px-3 py-2 rounded-lg border"><%= _uEn ? 'Cancel' : 'বাতিল' %></button>
+        <button type="button" @click="postAction({ action: 'add_row', ...newRow }); addRowModal = false" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold"><%= _uEn ? 'Save' : 'সংরক্ষণ' %></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Period Slot Modal -->
+  <div x-show="editSlotModal" x-cloak @click.self="editSlotModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 text-xs">
+      <h3 class="text-base font-bold"><%= _uEn ? 'Edit Period Slot' : 'পিরিয়ড স্লট সম্পাদনা' %></h3>
+      <input type="text" x-model="slotEdit.subject" placeholder="<%= _uEn ? 'Subject *' : 'বিষয় *' %>" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="text" x-model="slotEdit.teacher" placeholder="<%= _uEn ? 'Teacher Shortcode / Name *' : 'শিক্ষকের নাম / কোড *' %>" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div class="flex justify-end gap-2">
+        <button type="button" @click="editSlotModal = false" class="px-3 py-2 rounded-lg border"><%= _uEn ? 'Cancel' : 'বাতিল' %></button>
+        <button type="button" @click="postAction({ action: 'edit_slot', ...slotEdit }); editSlotModal = false" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold"><%= _uEn ? 'Update' : 'আপডেট' %></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Duty Roster Modal -->
+  <div x-show="dutyModal" x-cloak @click.self="dutyModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 text-xs">
+      <h3 class="text-base font-bold"><%= _uEn ? 'Assembly & Supervision Duty Roster' : 'অ্যাসেম্বলি ও তদারকি ডিউটি রোস্টার' %></h3>
+      <select x-model="duty.dayOfWeek" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+        <option value="SUN">SUN</option><option value="MON">MON</option><option value="TUE">TUE</option><option value="WED">WED</option><option value="THU">THU</option>
+      </select>
+      <input type="text" x-model="duty.assemblyBanner" placeholder="<%= _uEn ? 'Assembly Banner Description' : 'অ্যাসেম্বলি বিবরণ' %>" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <input type="text" x-model="duty.assemblyTeacher" placeholder="<%= _uEn ? 'Assigned Assembly Teacher' : 'অ্যাসেম্বলি শিক্ষক' %>" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <div class="flex justify-end gap-2">
+        <button type="button" @click="dutyModal = false" class="px-3 py-2 rounded-lg border"><%= _uEn ? 'Cancel' : 'বাতিল' %></button>
+        <button type="button" @click="postAction({ action: 'duty_roster', ...duty }); dutyModal = false" class="px-4 py-2 rounded-lg bg-emerald-600 text-white font-bold"><%= _uEn ? 'Save Roster' : 'সংরক্ষণ' %></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function universalRoutineApp() {
+    const init = JSON.parse(document.getElementById('universal-init-json').textContent || '{}');
+    return {
+      rows: init.rows || [],
+      activeDay: 'ALL',
+      addRowModal: false,
+      editSlotModal: false,
+      dutyModal: false,
+      newRow: { classTitle: '', notes: '' },
+      slotEdit: { rowId: '', periodKey: 'P1', dayKey: 'ALL', subject: '', teacher: '' },
+      duty: { dayOfWeek: 'SUN', assemblyBanner: '', assemblyTeacher: '', supervisorsJson: {} },
+      getCell(row, pk) {
+        const p = (row.slotsJson && row.slotsJson[pk]) || {};
+        return p[this.activeDay] || p.ALL || {};
+      },
+      openEditSlot(row, pk) {
+        const cur = this.getCell(row, pk);
+        this.slotEdit = { rowId: row.id, periodKey: pk, dayKey: this.activeDay, subject: cur.subject || '', teacher: cur.teacher || '' };
+        this.editSlotModal = true;
+      },
+      async postAction(payload) {
+        const res = await fetch('/routine/universal', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        if ((await res.json()).success) window.location.reload();
+      }
+    };
+  }
+</script>

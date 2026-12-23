@@ -1,0 +1,48 @@
+<% const _tEn = (typeof locale !== 'undefined' && locale === 'en'); %>
+<%- include('./_nav') %>
+
+<div class="space-y-6" x-data="{ saving: false, async saveAll() { this.saving = true; const rows = [...document.querySelectorAll('[data-topic-id]')].map(el => ({ id: el.getAttribute('data-topic-id'), topic: el.value })); await fetch('/routine/topics', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ updates: rows }) }); this.saving = false; window.dispatchEvent(new CustomEvent('toast', { detail: { type: 'success', message: '<%= _tEn ? "Topics saved!" : "পাঠ্যবিষয় সংরক্ষিত হয়েছে!" %>' } })); } }">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+    <div>
+      <h1 class="text-xl font-extrabold text-slate-900 dark:text-white"><%= _tEn ? 'Weekly Lesson Topics' : 'সাপ্তাহিক পাঠ্যবিষয় পরিকল্পনা' %></h1>
+      <p class="text-xs text-slate-500 dark:text-slate-400"><%= _tEn ? 'Assign chapter and discussion topics per period slot' : 'প্রতিটি পিরিয়ডের অধ্যায় ও আলোচ্য বিষয় নির্ধারণ করুন' %></p>
+    </div>
+    <div class="flex gap-2 text-xs">
+      <a href="/routine" class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 font-bold"><%= _tEn ? 'Go to Class Matrix' : 'ক্লাস ম্যাট্রিক্স' %></a>
+      <button type="button" @click="saveAll()" :disabled="saving" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold">
+        ✓ <%= _tEn ? 'Save All Topics' : 'সকল বিষয় সংরক্ষণ' %>
+      </button>
+    </div>
+  </div>
+
+  <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold uppercase">
+        <tr>
+          <th class="p-3.5"><%= _tEn ? 'Day' : 'বার' %></th>
+          <th class="p-3.5"><%= _tEn ? 'Period' : 'পিরিয়ড' %></th>
+          <th class="p-3.5"><%= _tEn ? 'Subject' : 'বিষয়' %></th>
+          <th class="p-3.5"><%= _tEn ? 'Teacher' : 'শিক্ষক' %></th>
+          <th class="p-3.5"><%= _tEn ? 'Lesson Chapter / Discussion Topic *' : 'অধ্যায় / আলোচ্য বিষয় *' %></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+        <% if (!slots || slots.length === 0) { %>
+          <tr><td colspan="5" class="p-8 text-center text-slate-400"><%= _tEn ? 'No active routine slots for selected filter.' : 'নির্বাচিত ফিল্টারে কোনো রুটিন স্লট নেই।' %></td></tr>
+        <% } %>
+        <% (slots || []).forEach(s => { %>
+          <tr>
+            <td class="p-3.5 font-bold"><%= s.dayOfWeek %></td>
+            <td class="p-3.5"><%= s.periodKey %> (<%= s.startTime %>–<%= s.endTime %>)</td>
+            <td class="p-3.5 font-semibold text-slate-900 dark:text-white"><%= s.subjectName %></td>
+            <td class="p-3.5 text-slate-600 dark:text-slate-300"><%= s.teacherName || '—' %></td>
+            <td class="p-3.5">
+              <input type="text" data-topic-id="<%= s.id %>" value="<%= s.topic || '' %>" placeholder="<%= _tEn ? 'Enter chapter or topic...' : 'অধ্যায় বা আলোচ্য বিষয় লিখুন...' %>"
+                     class="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

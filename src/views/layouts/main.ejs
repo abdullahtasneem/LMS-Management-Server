@@ -24,7 +24,7 @@
   <!-- Alpine.js -->
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.3/dist/cdn.min.js"></script>
 </head>
-<body class="h-full flex flex-col antialiased text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-950">
+<body class="h-full flex flex-col overflow-x-hidden antialiased text-[#0f172a] dark:text-[#f8fafc] bg-[#f8fafc] dark:bg-[#0b0f19]">
 
   <!-- Toast Notifications (persistent-toast-notifications) -->
   <%- include('../partials/toast') %>
@@ -55,19 +55,51 @@
       <% } %>
 
       <!-- Dynamic Page Body -->
-      <main class="w-full flex-grow p-6">
+      <main class="w-full flex-grow p-4 sm:p-6 pb-24 md:pb-6">
         <%- body %>
       </main>
 
       <!-- Footer -->
-      <footer class="no-print bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-3 px-6 text-center text-xs text-slate-500 dark:text-slate-400 flex justify-between items-center">
+      <footer class="no-print mb-[65px] md:mb-0 bg-white dark:bg-[#151e2e] border-t border-slate-200 dark:border-slate-800 py-3 px-6 text-center text-xs text-slate-500 dark:text-slate-400 flex justify-between items-center">
         <span>© <%= new Date().getFullYear() %> <%= (typeof tenant !== 'undefined' && tenant) ? tenant.name : 'RizeX EduCloud' %>. All Rights Reserved.</span>
         <span class="font-medium text-slate-600 dark:text-slate-300">RizeX Multi-Tenant EMS v1.0.0</span>
       </footer>
     </div>
   </div>
 
+  <!-- Fixed 65px Mobile Bottom Navigation (< 768px) -->
+  <% const _mobBn = (typeof locale === 'undefined' || locale !== 'en'); %>
+  <nav aria-label="Mobile navigation" class="no-print fixed bottom-0 inset-x-0 z-30 h-[65px] bg-white dark:bg-[#151e2e] border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 md:hidden text-[10px] font-semibold">
+    <a href="/" class="flex flex-col items-center justify-center gap-1 <%= (typeof currentPath !== 'undefined' && (currentPath === '/' || currentPath === '/admin')) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span><%= _mobBn ? 'প্রতিষ্ঠান' : 'Institute' %></span>
+    </a>
+    <a href="/admin/hr" class="flex flex-col items-center justify-center gap-1 <%= (typeof currentPath !== 'undefined' && currentPath.startsWith('/admin/hr')) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      <span><%= _mobBn ? 'শিক্ষক' : 'Teachers' %></span>
+    </a>
+    <a href="/admin/accounts/collect-fee" class="flex flex-col items-center justify-center gap-1 <%= (typeof currentPath !== 'undefined' && (currentPath.startsWith('/admin/accounts') || currentPath.startsWith('/accounts'))) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      <span><%= _mobBn ? 'ফাইন্যান্স' : 'Finance' %></span>
+    </a>
+    <a href="/admin/students" class="flex flex-col items-center justify-center gap-1 <%= (typeof currentPath !== 'undefined' && (currentPath.startsWith('/admin/students') || currentPath.startsWith('/students'))) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      <span><%= _mobBn ? 'শিক্ষার্থী' : 'Students' %></span>
+    </a>
+    <a href="/admin/settings" class="flex flex-col items-center justify-center gap-1 <%= (typeof currentPath !== 'undefined' && currentPath.startsWith('/admin/settings')) ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-400' %>">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/></svg>
+      <span><%= _mobBn ? 'অ্যাডমিন' : 'Admin' %></span>
+    </a>
+  </nav>
+
   <!-- Global Isolated Custom Excel Export Modal -->
   <%- include('../partials/excelExportModalGlobal') %>
+
+  <!-- Client-Side Bilingual Dictionary & Helpers -->
+  <script type="application/json" id="rizex-i18n-json"><%- JSON.stringify(typeof clientI18n !== 'undefined' ? clientI18n : { lang: (typeof locale !== 'undefined' ? locale : 'bn') }).replace(/</g, '\\u003c') %></script>
+  <script defer src="/js/i18n.js"></script>
+
+  <!-- Zero-Dependency Vanilla JS Sidebar Accordion & Mobile Drawer -->
+  <script defer src="/js/sidebar.js"></script>
 </body>
 </html>

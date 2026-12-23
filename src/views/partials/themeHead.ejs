@@ -8,9 +8,11 @@
       var root = document.documentElement;
       if (isDark) {
         root.classList.add('dark');
+        root.setAttribute('data-theme', 'dark');
         root.style.colorScheme = 'dark';
       } else {
         root.classList.remove('dark');
+        root.setAttribute('data-theme', 'light');
         root.style.colorScheme = 'light';
       }
       window.__rizexIsDark = isDark;
@@ -22,9 +24,11 @@
     var root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
+      root.setAttribute('data-theme', 'dark');
       root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.setAttribute('data-theme', 'light');
       root.style.colorScheme = 'light';
     }
     window.__rizexIsDark = isDark;
@@ -68,16 +72,32 @@
 
 <style>
   :root {
-    --brand-primary: <%= (typeof config !== 'undefined' && config?.primaryColor) ? config.primaryColor : ((typeof tenant !== 'undefined' && tenant?.primaryColor) ? tenant.primaryColor : '#4f46e5') %>;
+    --brand-primary: <%= (typeof config !== 'undefined' && config?.primaryColor) ? config.primaryColor : ((typeof tenant !== 'undefined' && tenant?.primaryColor) ? tenant.primaryColor : '#059669') %>;
     --brand-secondary: <%= (typeof config !== 'undefined' && config?.secondaryColor) ? config.secondaryColor : '#0f172a' %>;
   }
   body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+  html[lang="en"] body { font-family: 'Inter', 'Hind Siliguri', sans-serif !important; }
   [x-cloak] { display: none !important; }
+  .rizex-submenu {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.2s ease-out;
+  }
+  .rizex-submenu.is-open {
+    grid-template-rows: 1fr;
+  }
+  .rizex-submenu > ul {
+    overflow: hidden;
+  }
+  [data-sidebar-root] button,
+  [data-sidebar-root] a {
+    pointer-events: auto;
+  }
 
   /* Semantic Dark Mode Surface Fallbacks (preserves print-ready previews inside #idCardLiveCanvas / .id-card / .print-surface) */
   html.dark body {
-    background-color: #020617;
-    color: #f1f5f9;
+    background-color: #0b0f19;
+    color: #f8fafc;
     color-scheme: dark;
   }
 

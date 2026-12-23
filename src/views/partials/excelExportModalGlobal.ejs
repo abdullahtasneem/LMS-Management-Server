@@ -110,7 +110,7 @@
     <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
       <div>
         <h3 class="text-base font-bold text-slate-900 dark:text-white" x-text="$store.excelExport.title"></h3>
-        <p class="text-xs text-slate-500 dark:text-slate-400">কলাম নির্বাচন ও প্রিন্ট পেজ সেটআপ কাস্টমাইজ করুন</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400"><%= (typeof locale !== 'undefined' && locale === 'en') ? 'Customize columns and print page setup' : 'কলাম নির্বাচন ও প্রিন্ট পেজ সেটআপ কাস্টমাইজ করুন' %></p>
       </div>
       <button type="button" @click="$store.excelExport.open = false"
               class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold transition">
@@ -121,10 +121,10 @@
     <template x-if="$store.excelExport.allCols && $store.excelExport.allCols.length > 0">
       <div>
         <div class="flex items-center justify-between mb-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">কলামসমূহ (Columns)</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"><%= (typeof locale !== 'undefined' && locale === 'en') ? 'Columns' : 'কলামসমূহ' %></span>
           <div class="flex gap-2 text-[11px] font-semibold">
-            <button type="button" @click="$store.excelExport.selectedCols = $store.excelExport.allCols.map(c => c.key)" class="text-indigo-600 dark:text-indigo-400 hover:underline">সব নির্বাচন</button>
-            <button type="button" @click="$store.excelExport.selectedCols = []" class="text-slate-500 hover:underline">মুছুন</button>
+            <button type="button" @click="$store.excelExport.selectedCols = $store.excelExport.allCols.map(c => c.key)" class="text-indigo-600 dark:text-indigo-400 hover:underline"><%= (typeof locale !== 'undefined' && locale === 'en') ? 'Select All' : 'সব নির্বাচন' %></button>
+            <button type="button" @click="$store.excelExport.selectedCols = []" class="text-slate-500 hover:underline"><%= (typeof locale !== 'undefined' && locale === 'en') ? 'Clear' : 'মুছুন' %></button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto p-1">
@@ -139,23 +139,24 @@
     </template>
 
     <div class="grid grid-cols-3 gap-3">
+      <% const _exEn = (typeof locale !== 'undefined' && locale === 'en'); %>
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Orientation</label>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"><%= _exEn ? 'Orientation' : 'দিকনির্দেশনা' %></label>
         <select x-model="$store.excelExport.orientation" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
-          <option value="auto">Auto (Smart)</option>
-          <option value="landscape">Landscape</option>
-          <option value="portrait">Portrait</option>
+          <option value="auto"><%= _exEn ? 'Auto (Smart)' : 'অটো (স্মার্ট)' %></option>
+          <option value="landscape"><%= _exEn ? 'Landscape' : 'ল্যান্ডস্কেপ' %></option>
+          <option value="portrait"><%= _exEn ? 'Portrait' : 'পোর্ট্রেট' %></option>
         </select>
       </div>
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Language</label>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"><%= _exEn ? 'Language' : 'ভাষা' %></label>
         <select x-model="$store.excelExport.lang" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
           <option value="en">English</option>
-          <option value="bn">বাংলা (Bangla)</option>
+          <option value="bn">বাংলা</option>
         </select>
       </div>
       <div>
-        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">Format</label>
+        <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1"><%= _exEn ? 'Format' : 'ফরম্যাট' %></label>
         <select x-model="$store.excelExport.format" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100">
           <option value="xlsx">Excel (.xlsx)</option>
           <option value="csv">CSV (.csv)</option>
@@ -166,12 +167,12 @@
     <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
       <button type="button" @click="$store.excelExport.open = false"
               class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800">
-        বাতিল
+        <%= _exEn ? 'Cancel' : 'বাতিল' %>
       </button>
       <button type="button" @click="$store.excelExport.startDownload()"
               :disabled="$store.excelExport.isDownloading"
               class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition disabled:opacity-60">
-        <span x-text="$store.excelExport.isDownloading ? 'ডাউনলোড হচ্ছে...' : 'ডাউনলোড করুন'"></span>
+        <span x-text="$store.excelExport.isDownloading ? '<%= _exEn ? "Downloading..." : "ডাউনলোড হচ্ছে..." %>' : '<%= _exEn ? "Download Now" : "ডাউনলোড করুন" %>'"></span>
       </button>
     </div>
   </div>

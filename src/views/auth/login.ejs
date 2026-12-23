@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="bn">
+<% const _lgEn = (typeof locale !== 'undefined' && locale === 'en'); %>
+<html lang="<%= typeof locale !== 'undefined' ? locale : 'bn' %>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +12,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <style>
     body { font-family: 'Hind Siliguri', 'Inter', sans-serif; background-color: #0f172a; }
+    html[lang="en"] body { font-family: 'Inter', 'Hind Siliguri', sans-serif !important; }
   </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-slate-100" x-data="{
@@ -24,16 +26,24 @@
 }">
 
   <div class="max-w-md w-full space-y-6">
+    <!-- Top Language Switcher -->
+    <div class="flex justify-end">
+      <div class="inline-flex items-center border border-slate-700 rounded-lg overflow-hidden text-xs bg-slate-900">
+        <a href="?lang=bn" data-lang-switch="bn" class="px-2.5 py-1 <%= !_lgEn ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white' %> transition">বাংলা</a>
+        <a href="?lang=en" data-lang-switch="en" class="px-2.5 py-1 <%= _lgEn ? 'bg-indigo-600 text-white font-bold' : 'text-slate-400 hover:text-white' %> transition">ENG</a>
+      </div>
+    </div>
+
     <!-- Brand Header -->
     <div class="text-center space-y-2">
       <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-600 text-white font-bold text-2xl shadow-xl shadow-indigo-600/30">
         RX
       </div>
       <h1 class="text-2xl font-bold font-siliguri text-white">
-        <%= tenant ? tenant.name : 'RizeX EduCloud' %>
+        <%= tenant ? (_lgEn ? tenant.name : (tenant.nameBn || tenant.name)) : 'RizeX EduCloud' %>
       </h1>
       <p class="text-xs text-slate-400">
-        মাল্টি-টেন্যান্ট ক্লাউড এডুকেশন ম্যানেজমেন্ট সিস্টেমে স্বাগতম
+        <%= _lgEn ? 'Welcome to Multi-Tenant Cloud Education Management System' : 'মাল্টি-টেন্যান্ট ক্লাউড এডুকেশন ম্যানেজমেন্ট সিস্টেমে স্বাগতম' %>
       </p>
     </div>
 
@@ -58,12 +68,12 @@
           <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
           <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.36 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
         </svg>
-        Google দিয়ে লগইন করুন (Continue with Google)
+        <%= _lgEn ? 'Continue with Google' : 'Google দিয়ে লগইন করুন' %>
       </a>
 
       <div class="relative flex py-1 items-center">
         <div class="flex-grow border-t border-slate-800"></div>
-        <span class="flex-shrink mx-4 text-slate-500 text-[11px] uppercase tracking-wider dark:text-slate-400">অথবা পাসওয়ার্ড দিয়ে</span>
+        <span class="flex-shrink mx-4 text-slate-500 text-[11px] uppercase tracking-wider dark:text-slate-400"><%= _lgEn ? 'Or sign in with password' : 'অথবা পাসওয়ার্ড দিয়ে' %></span>
         <div class="flex-grow border-t border-slate-800"></div>
       </div>
 
@@ -76,7 +86,7 @@
         <!-- Email / Phone / Student ID single input (per modern-web-guidance) -->
         <div>
           <label for="identifier" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-            ইমেইল, মোবাইল অথবা শিক্ষার্থী আইডি *
+            <%= _lgEn ? 'Email, Phone or Student ID *' : 'ইমেইল, মোবাইল অথবা শিক্ষার্থী আইডি *' %>
           </label>
           <input 
             type="text" 
@@ -86,7 +96,7 @@
             autocomplete="username" 
             spellcheck="false" 
             required 
-            placeholder="e.g. admin@school.rizexems.com বা 017XXXXXXXX"
+            placeholder="<%= _lgEn ? 'e.g. admin@school.rizexems.com or 017XXXXXXXX' : 'যেমন: admin@school.rizexems.com বা 017XXXXXXXX' %>"
             class="w-full text-sm bg-slate-950/60 border border-slate-700 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors"
           >
         </div>
@@ -95,10 +105,10 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label for="password" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider">
-              পাসওয়ার্ড *
+              <%= _lgEn ? 'Password *' : 'পাসওয়ার্ড *' %>
             </label>
             <a href="/auth/forgot-password" class="text-xs text-indigo-400 hover:text-indigo-300 transition-colors">
-              ভুলে গেছেন?
+              <%= _lgEn ? 'Forgot password?' : 'ভুলে গেছেন?' %>
             </a>
           </div>
           <div class="relative">
@@ -118,7 +128,7 @@
               class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 text-xs font-semibold p-1"
               :aria-label="showPassword ? 'Hide password' : 'Show password'"
             >
-              <span x-text="showPassword ? 'লুকান' : 'দেখুন'"></span>
+              <span x-text="showPassword ? '<%= _lgEn ? "Hide" : "লুকান" %>' : '<%= _lgEn ? "Show" : "দেখুন" %>'"></span>
             </button>
           </div>
         </div>
@@ -127,15 +137,15 @@
           type="submit" 
           class="w-full py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.01]"
         >
-          লগইন করুন (Sign In)
+          <%= _lgEn ? 'Sign In' : 'লগইন করুন' %>
         </button>
       </form>
 
       <!-- Bottom Links -->
       <div class="pt-2 text-center text-xs text-slate-400 border-t border-slate-800/80">
-        নতুন প্রতিষ্ঠান হিসেবে যোগ দিতে চান? 
+        <%= _lgEn ? 'Want to register a new institute?' : 'নতুন প্রতিষ্ঠান হিসেবে যোগ দিতে চান?' %>
         <a href="/auth/register" class="text-indigo-400 hover:text-indigo-300 font-bold ml-1">
-          অনবোর্ডিং রেজিস্ট্রেশন →
+          <%= _lgEn ? 'Onboarding Registration →' : 'অনবোর্ডিং রেজিস্ট্রেশন →' %>
         </a>
       </div>
     </div>
@@ -143,30 +153,30 @@
     <!-- Quick Demo Role Switcher Drawer (Helps examiners test all 5 roles instantly) -->
     <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-4 space-y-2 text-xs">
       <div class="flex items-center justify-between text-slate-400 pb-2 border-b border-slate-800">
-        <span class="font-bold text-[10px] uppercase tracking-wider text-indigo-400">⚡ ডেমো অ্যাকাউন্ট ফাস্ট ফিল (5 Roles)</span>
-        <span class="text-[10px] text-slate-500 dark:text-slate-400">ক্লিক করলেই ফিল হবে</span>
+        <span class="font-bold text-[10px] uppercase tracking-wider text-indigo-400">⚡ <%= _lgEn ? 'Quick Demo Fill (5 Roles)' : 'ডেমো অ্যাকাউন্ট ফাস্ট ফিল (৫ রোল)' %></span>
+        <span class="text-[10px] text-slate-500 dark:text-slate-400"><%= _lgEn ? 'Click to auto-fill' : 'ক্লিক করলেই ফিল হবে' %></span>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <button type="button" @click="fillDemo('superadmin@rizex.io', 'admin123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
-          <div class="font-bold text-white">1. সুপার অ্যাডমিন</div>
+          <div class="font-bold text-white">1. <%= _lgEn ? 'Super Admin' : 'সুপার অ্যাডমিন' %></div>
           <div class="text-[10px] text-slate-400 font-mono">superadmin@rizex.io</div>
         </button>
         <button type="button" @click="fillDemo('admin@school.rizexems.com', 'admin123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
-          <div class="font-bold text-emerald-400">2. স্কুল অ্যাডমিন</div>
+          <div class="font-bold text-emerald-400">2. <%= _lgEn ? 'School Admin' : 'স্কুল অ্যাডমিন' %></div>
           <div class="text-[10px] text-slate-400 font-mono">admin@school.rizexems.com</div>
         </button>
         <button type="button" @click="fillDemo('teacher@school.rizexems.com', 'teacher123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
-          <div class="font-bold text-teal-400">3. শিক্ষক (Teacher)</div>
+          <div class="font-bold text-teal-400">3. <%= _lgEn ? 'Teacher' : 'শিক্ষক' %></div>
           <div class="text-[10px] text-slate-400 font-mono">teacher@school.rizexems.com</div>
         </button>
         <button type="button" @click="fillDemo('RMSC-2026-0001', 'student123')" class="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors">
-          <div class="font-bold text-cyan-400">4. শিক্ষার্থী (Student)</div>
+          <div class="font-bold text-cyan-400">4. <%= _lgEn ? 'Student' : 'শিক্ষার্থী' %></div>
           <div class="text-[10px] text-slate-400 font-mono">RMSC-2026-0001</div>
         </button>
         <button type="button" @click="fillDemo('01712000001', 'guardian123')" class="col-span-2 p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-left transition-colors flex items-center justify-between">
           <div>
-            <span class="font-bold text-amber-400">5. অভিভাবক (Guardian / Parent)</span>
-            <span class="text-[10px] text-slate-400 font-mono block">ফোন: 01712000001</span>
+            <span class="font-bold text-amber-400">5. <%= _lgEn ? 'Guardian / Parent' : 'অভিভাবক' %></span>
+            <span class="text-[10px] text-slate-400 font-mono block"><%= _lgEn ? 'Phone: 01712000001' : 'ফোন: 01712000001' %></span>
           </div>
           <span class="text-[10px] bg-slate-700 px-2 py-0.5 rounded text-slate-300 font-mono">guardian123</span>
         </button>
@@ -174,5 +184,7 @@
     </div>
   </div>
 
+  <script type="application/json" id="rizex-i18n-json"><%- JSON.stringify(typeof clientI18n !== 'undefined' ? clientI18n : { lang: (typeof locale !== 'undefined' ? locale : 'bn') }).replace(/</g, '\\u003c') %></script>
+  <script defer src="/js/i18n.js"></script>
 </body>
 </html>
