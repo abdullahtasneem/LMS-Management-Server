@@ -4,7 +4,9 @@
 
 const express = require('express');
 const router = express.Router();
-const aiGeneratorController = require('../controllers/aiGenerator.controller');
+const _aiGeneratorController_mod = require('../controllers/aiGenerator.controller');
+
+const aiGeneratorController = _aiGeneratorController_mod?.default || _aiGeneratorController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 router.use(authorizeRoles('SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'TEACHER'));

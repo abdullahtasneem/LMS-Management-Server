@@ -4,9 +4,16 @@
  * Manages Sabaq (New Lesson), Sabqi (Recent Revision), and Manzil (Retention).
  */
 
-const hifzService = require('../services/hifz.service');
-const academicService = require('../services/academic.service');
-const logger = require('../utils/logger');
+const _hifzService_mod = require('../services/hifz.service');
+
+
+const hifzService = _hifzService_mod?.default || _hifzService_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class HifzController {
   /**

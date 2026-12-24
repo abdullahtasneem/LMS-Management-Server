@@ -4,13 +4,26 @@
  * and handles real-time RFID / Biometric device punch webhooks.
  */
 
-const attendanceService = require('../services/attendance.service');
-const academicService = require('../services/academic.service');
-const eventDispatcher = require('../services/eventDispatcher');
-const shiftEngine = require('../services/shiftEngine.service');
-const studentRepository = require('../repositories/student.repository');
+const _attendanceService_mod = require('../services/attendance.service');
+
+
+const attendanceService = _attendanceService_mod?.default || _attendanceService_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _eventDispatcher_mod = require('../services/eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
+const _shiftEngine_mod = require('../services/shiftEngine.service');
+
+const shiftEngine = _shiftEngine_mod?.default || _shiftEngine_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const { resolveStudentRecipientPhone, isValidBdPhoneNumber } = require('../utils/phoneFormatter');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class AttendanceController {
   /**

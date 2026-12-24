@@ -7,7 +7,9 @@
 
 const QRCode = require('qrcode');
 const crypto = require('crypto');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const QR_VERIFY_SECRET = process.env.QR_VERIFY_SECRET || 'rizex-qr-verification-crypto-salt-key-2026';
 

@@ -3,10 +3,17 @@
  * Manages receipt paper sizes, field toggles, and live receipt preview.
  */
 
-const receiptSettingsRepository = require('../repositories/receiptSettings.repository');
-const feeRepository = require('../repositories/fee.repository');
+const _receiptSettingsRepository_mod = require('../repositories/receiptSettings.repository');
+
+
+const receiptSettingsRepository = _receiptSettingsRepository_mod?.default || _receiptSettingsRepository_mod;
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
 const { qrService } = require('./qrService');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const RECEIPT_PAPER_SIZES = [
   {

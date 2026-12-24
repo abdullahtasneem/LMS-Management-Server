@@ -3,18 +3,41 @@
  * Strictly tenant-scoped and RBAC-guarded across Students, Attendance, Exams, Accounts, HR, and Super Admin.
  */
 
-const excelService = require('../services/excelService');
-const studentRepository = require('../repositories/student.repository');
-const attendanceRepository = require('../repositories/attendance.repository');
-const academicRepository = require('../repositories/academic.repository');
-const examRepository = require('../repositories/exam.repository');
-const feeRepository = require('../repositories/fee.repository');
-const expenseRepository = require('../repositories/expense.repository');
-const payrollRepository = require('../repositories/payroll.repository');
-const hrRepository = require('../repositories/hr.repository');
-const tenantRepository = require('../repositories/tenant.repository');
+const _excelService_mod = require('../services/excelService');
+
+
+const excelService = _excelService_mod?.default || _excelService_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _attendanceRepository_mod = require('../repositories/attendance.repository');
+
+const attendanceRepository = _attendanceRepository_mod?.default || _attendanceRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _examRepository_mod = require('../repositories/exam.repository');
+
+const examRepository = _examRepository_mod?.default || _examRepository_mod;
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _expenseRepository_mod = require('../repositories/expense.repository');
+
+const expenseRepository = _expenseRepository_mod?.default || _expenseRepository_mod;
+const _payrollRepository_mod = require('../repositories/payroll.repository');
+
+const payrollRepository = _payrollRepository_mod?.default || _payrollRepository_mod;
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
 const { prisma } = require('../config/database');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const CSV_MIME = 'text/csv; charset=utf-8';

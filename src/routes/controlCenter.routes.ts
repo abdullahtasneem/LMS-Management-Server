@@ -2,7 +2,8 @@ import express, { Request, Response, NextFunction } from 'express';
 import institutePolicyService from '../services/institutePolicy.service';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const controlCenterController = require('../controllers/controlCenter.controller');
+const _controlCenterController_mod = require('../controllers/controlCenter.controller');
+const controlCenterController = _controlCenterController_mod?.default || _controlCenterController_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { checkPermission } = require('../middlewares/permission.middleware');
 

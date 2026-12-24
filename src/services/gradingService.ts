@@ -7,7 +7,9 @@
 
 const { prisma } = require('../config/database');
 const { toBanglaNumber } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const memoryExamConfigs = new Map();
 

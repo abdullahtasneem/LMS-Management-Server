@@ -5,12 +5,22 @@
  */
 
 const crypto = require('crypto');
-const noticeRepository = require('../repositories/notice.repository');
-const notificationRepository = require('../repositories/notification.repository');
-const studentRepository = require('../repositories/student.repository');
-const userRepository = require('../repositories/user.repository');
+const _noticeRepository_mod = require('../repositories/notice.repository');
+
+const noticeRepository = _noticeRepository_mod?.default || _noticeRepository_mod;
+const _notificationRepository_mod = require('../repositories/notification.repository');
+
+const notificationRepository = _notificationRepository_mod?.default || _notificationRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
 const { generateQRCodeDataURI } = require('./qrService');
-const eventDispatcher = require('./eventDispatcher');
+const _eventDispatcher_mod = require('./eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
 const { toBanglaNumber } = require('../utils/helpers');
 
 function sanitizeNoticeHtml(html = '') {

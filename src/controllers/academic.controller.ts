@@ -4,9 +4,14 @@
  * with Live Student Enrollment Counts, Safe Deletion Guards, and Teacher Assignment.
  */
 
-const academicService = require('../services/academic.service');
+const _academicService_mod = require('../services/academic.service');
+
+
+const academicService = _academicService_mod?.default || _academicService_mod;
 const { toBanglaNumber } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class AcademicController {
   // --- Classes & Sections Page ---

@@ -7,20 +7,45 @@
  * 4. Guardian Portal (/guardian & /parent)
  */
 
-const studentRepository = require('../repositories/student.repository');
-const feeRepository = require('../repositories/fee.repository');
-const lmsRepository = require('../repositories/lms.repository');
-const gatePassRepository = require('../repositories/gatepass.repository');
-const academicRepository = require('../repositories/academic.repository');
-const examRepository = require('../repositories/exam.repository');
-const liveClassRepository = require('../repositories/liveClass.repository');
-const dashboardService = require('../services/dashboard.service');
-const liveClassService = require('../services/liveClass.service');
-const academicService = require('../services/academic.service');
-const noticeService = require('../services/notice.service');
+const _studentRepository_mod = require('../repositories/student.repository');
+
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _lmsRepository_mod = require('../repositories/lms.repository');
+
+const lmsRepository = _lmsRepository_mod?.default || _lmsRepository_mod;
+const _gatePassRepository_mod = require('../repositories/gatepass.repository');
+
+const gatePassRepository = _gatePassRepository_mod?.default || _gatePassRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _examRepository_mod = require('../repositories/exam.repository');
+
+const examRepository = _examRepository_mod?.default || _examRepository_mod;
+const _liveClassRepository_mod = require('../repositories/liveClass.repository');
+
+const liveClassRepository = _liveClassRepository_mod?.default || _liveClassRepository_mod;
+const _dashboardService_mod = require('../services/dashboard.service');
+
+const dashboardService = _dashboardService_mod?.default || _dashboardService_mod;
+const _liveClassService_mod = require('../services/liveClass.service');
+
+const liveClassService = _liveClassService_mod?.default || _liveClassService_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _noticeService_mod = require('../services/notice.service');
+
+const noticeService = _noticeService_mod?.default || _noticeService_mod;
 const { getGuardianStudents } = require('../services/guardianScope.service');
 const { INSTITUTE_METADATA } = require('../config/constants');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class RolePortalController {
   // ==========================================
@@ -44,7 +69,10 @@ class RolePortalController {
         });
       }
 
-      const dashboardController = require('./dashboard.controller');
+      const _dashboardController_mod = require('./dashboard.controller');
+
+
+      const dashboardController = _dashboardController_mod?.default || _dashboardController_mod;
       return dashboardController.index(req, res, next);
     } catch (err) {
       logger.error('Error in RolePortalController.adminDashboard:', err);

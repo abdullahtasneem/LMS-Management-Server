@@ -3,9 +3,16 @@
  * Dispatches structured, signed JSON events to tenant-configured n8n workflow URLs.
  */
 
-const communicationRepository = require('../../repositories/communication.repository');
-const tenantRepository = require('../../repositories/tenant.repository');
-const logger = require('../../utils/logger');
+const _communicationRepository_mod = require('../../repositories/communication.repository');
+
+
+const communicationRepository = _communicationRepository_mod?.default || _communicationRepository_mod;
+const _tenantRepository_mod = require('../../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _logger_mod = require('../../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 const http = require('http');
 const https = require('https');
 

@@ -4,8 +4,13 @@
  * automated monthly salary sheet generation, and salary slips.
  */
 
-const payrollService = require('../services/payroll.service');
-const logger = require('../utils/logger');
+const _payrollService_mod = require('../services/payroll.service');
+
+
+const payrollService = _payrollService_mod?.default || _payrollService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class PayrollController {
   async index(req, res, next) {
@@ -137,7 +142,9 @@ class PayrollController {
 
   async listAdvances(req, res, next) {
     try {
-      const payrollRepo = require('../repositories/payroll.repository');
+      const _payrollRepo_mod = require('../repositories/payroll.repository');
+
+      const payrollRepo = _payrollRepo_mod?.default || _payrollRepo_mod;
       const advances = await payrollRepo.getStaffAdvances(req.tenant.id);
       return res.json({ success: true, advances });
     } catch (error) {
@@ -147,7 +154,9 @@ class PayrollController {
 
   async createAdvance(req, res, next) {
     try {
-      const payrollRepo = require('../repositories/payroll.repository');
+      const _payrollRepo_mod = require('../repositories/payroll.repository');
+
+      const payrollRepo = _payrollRepo_mod?.default || _payrollRepo_mod;
       const advance = await payrollRepo.createStaffAdvance(req.tenant.id, req.body);
       if (req.xhr || req.headers.accept?.includes('application/json')) {
         return res.status(201).json({ success: true, advance, message: 'স্টাফ অগ্রিম বেতন সংরক্ষিত হয়েছে।' });

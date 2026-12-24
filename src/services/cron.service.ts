@@ -6,12 +6,22 @@
  */
 
 const cron = require('node-cron');
-const feeRepository = require('../repositories/fee.repository');
-const tenantRepository = require('../repositories/tenant.repository');
-const studentRepository = require('../repositories/student.repository');
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const { resolveStudentRecipientPhone } = require('../utils/phoneFormatter');
-const eventDispatcher = require('./eventDispatcher');
-const logger = require('../utils/logger');
+const _eventDispatcher_mod = require('./eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class CronService {
   constructor() {

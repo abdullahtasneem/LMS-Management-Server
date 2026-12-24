@@ -4,11 +4,20 @@
  * Teacher Progress & Accountability, and Resource Vault & Version History.
  */
 
-const syllabusRepo = require('../repositories/syllabus.repository');
-const routineRepo = require('../repositories/routine.repository');
-const noticeService = require('../services/notice.service');
+const _syllabusRepo_mod = require('../repositories/syllabus.repository');
+
+
+const syllabusRepo = _syllabusRepo_mod?.default || _syllabusRepo_mod;
+const _routineRepo_mod = require('../repositories/routine.repository');
+
+const routineRepo = _routineRepo_mod?.default || _routineRepo_mod;
+const _noticeService_mod = require('../services/notice.service');
+
+const noticeService = _noticeService_mod?.default || _noticeService_mod;
 const { validatePayload } = require('../utils/validator');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class SyllabusController {
   async index(req, res, next) {

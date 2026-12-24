@@ -6,11 +6,21 @@
 
 const path = require('path');
 const ejs = require('ejs');
-const documentSettingsService = require('../services/documentSettings.service');
-const idCardService = require('../services/idCard.service');
-const receiptSettingsService = require('../services/receiptSettings.service');
-const examRepository = require('../repositories/exam.repository');
-const logger = require('../utils/logger');
+const _documentSettingsService_mod = require('../services/documentSettings.service');
+
+const documentSettingsService = _documentSettingsService_mod?.default || _documentSettingsService_mod;
+const _idCardService_mod = require('../services/idCard.service');
+
+const idCardService = _idCardService_mod?.default || _idCardService_mod;
+const _receiptSettingsService_mod = require('../services/receiptSettings.service');
+
+const receiptSettingsService = _receiptSettingsService_mod?.default || _receiptSettingsService_mod;
+const _examRepository_mod = require('../repositories/exam.repository');
+
+const examRepository = _examRepository_mod?.default || _examRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const CARD_RENDERER_PATH = path.join(__dirname, '../views/partials/id-cards/card-renderer.ejs');
 const VALID_TABS = new Set(['id-cards', 'bulk-id-cards', 'admit-cards', 'certificates', 'receipts']);

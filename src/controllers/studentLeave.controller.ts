@@ -2,11 +2,20 @@
  * Tiered Student Leave Approval Controller
  */
 
-const studentLeaveService = require('../services/studentLeave.service');
-const studentRepository = require('../repositories/student.repository');
-const hrRepository = require('../repositories/hr.repository');
+const _studentLeaveService_mod = require('../services/studentLeave.service');
+
+
+const studentLeaveService = _studentLeaveService_mod?.default || _studentLeaveService_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
 const { getGuardianStudents, isStudentOwnedByGuardian } = require('../services/guardianScope.service');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function wantsJson(req) {
   return req.xhr || req.query.format === 'json' || (req.headers.accept && req.headers.accept.includes('application/json') && !req.headers.accept.includes('text/html'));

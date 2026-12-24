@@ -5,7 +5,9 @@
 
 const express = require('express');
 const router = express.Router();
-const staffUserController = require('../controllers/staffUser.controller');
+const _staffUserController_mod = require('../controllers/staffUser.controller');
+
+const staffUserController = _staffUserController_mod?.default || _staffUserController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

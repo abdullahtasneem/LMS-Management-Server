@@ -4,7 +4,9 @@
 
 const express = require('express');
 const router = express.Router();
-const documentSettingsController = require('../controllers/documentSettings.controller');
+const _documentSettingsController_mod = require('../controllers/documentSettings.controller');
+
+const documentSettingsController = _documentSettingsController_mod?.default || _documentSettingsController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 
 router.use(checkPermission('settings.manage'));

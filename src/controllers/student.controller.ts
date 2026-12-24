@@ -4,13 +4,26 @@
  * Digital ID Cards, Testimonials, and Public QR Verification.
  */
 
-const studentService = require('../services/student.service');
-const studentRepository = require('../repositories/student.repository');
-const academicService = require('../services/academic.service');
-const feeService = require('../services/fee.service');
-const feeLedgerService = require('../services/feeLedger.service');
+const _studentService_mod = require('../services/student.service');
+
+
+const studentService = _studentService_mod?.default || _studentService_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _feeService_mod = require('../services/fee.service');
+
+const feeService = _feeService_mod?.default || _feeService_mod;
+const _feeLedgerService_mod = require('../services/feeLedger.service');
+
+const feeLedgerService = _feeLedgerService_mod?.default || _feeLedgerService_mod;
 const { INSTITUTE_TYPES, INSTITUTE_METADATA } = require('../config/constants');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class StudentController {
   /**

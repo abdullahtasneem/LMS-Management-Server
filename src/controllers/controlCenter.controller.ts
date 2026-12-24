@@ -4,14 +4,31 @@
  * Module Toggles, Exam Marking, Print/Document Studio, Messaging & RBAC.
  */
 
-const tenantConfigService = require('../services/tenantConfig.service');
-const shiftEngine = require('../services/shiftEngine.service');
-const gradingService = require('../services/gradingService');
-const documentSettingsRepository = require('../repositories/documentSettings.repository');
-const receiptSettingsRepository = require('../repositories/receiptSettings.repository');
-const noticeRepository = require('../repositories/notice.repository');
-const permissionRepository = require('../repositories/permission.repository');
-const logger = require('../utils/logger');
+const _tenantConfigService_mod = require('../services/tenantConfig.service');
+
+
+const tenantConfigService = _tenantConfigService_mod?.default || _tenantConfigService_mod;
+const _shiftEngine_mod = require('../services/shiftEngine.service');
+
+const shiftEngine = _shiftEngine_mod?.default || _shiftEngine_mod;
+const _gradingService_mod = require('../services/gradingService');
+
+const gradingService = _gradingService_mod?.default || _gradingService_mod;
+const _documentSettingsRepository_mod = require('../repositories/documentSettings.repository');
+
+const documentSettingsRepository = _documentSettingsRepository_mod?.default || _documentSettingsRepository_mod;
+const _receiptSettingsRepository_mod = require('../repositories/receiptSettings.repository');
+
+const receiptSettingsRepository = _receiptSettingsRepository_mod?.default || _receiptSettingsRepository_mod;
+const _noticeRepository_mod = require('../repositories/notice.repository');
+
+const noticeRepository = _noticeRepository_mod?.default || _noticeRepository_mod;
+const _permissionRepository_mod = require('../repositories/permission.repository');
+
+const permissionRepository = _permissionRepository_mod?.default || _permissionRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function wantsJson(req) {
   if (req.query.format === 'json' || req.xhr) return true;
@@ -137,14 +154,18 @@ class ControlCenterController {
   }
 
   async listCustomFields(req, res) {
-    const customFieldService = require('../services/customField.service');
+    const _customFieldService_mod = require('../services/customField.service');
+
+    const customFieldService = _customFieldService_mod?.default || _customFieldService_mod;
     const fields = await customFieldService.listFields(req.tenant.id, req.query.entityType || null);
     return res.json({ success: true, fields });
   }
 
   async createCustomField(req, res) {
     try {
-      const customFieldService = require('../services/customField.service');
+      const _customFieldService_mod = require('../services/customField.service');
+
+      const customFieldService = _customFieldService_mod?.default || _customFieldService_mod;
       const field = await customFieldService.createField(req.tenant.id, req.body);
       return res.status(201).json({ success: true, field, message: 'কাস্টম প্রোফাইল ফিল্ড তৈরি হয়েছে।' });
     } catch (err) {
@@ -153,7 +174,9 @@ class ControlCenterController {
   }
 
   async deleteCustomField(req, res) {
-    const customFieldService = require('../services/customField.service');
+    const _customFieldService_mod = require('../services/customField.service');
+
+    const customFieldService = _customFieldService_mod?.default || _customFieldService_mod;
     await customFieldService.deleteField(req.tenant.id, req.params.id);
     return res.json({ success: true, message: 'কাস্টম প্রোফাইল ফিল্ড মুছে ফেলা হয়েছে।' });
   }

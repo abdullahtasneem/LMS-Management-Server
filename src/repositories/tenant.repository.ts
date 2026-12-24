@@ -5,7 +5,9 @@
 
 const { prisma } = require('../config/database');
 const { INSTITUTE_TYPES, SUBSCRIPTION_STATUSES } = require('../config/constants');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Production-ready mock seed institutions for seamless demonstration across all institution types
 const SEED_TENANTS = [
@@ -479,8 +481,12 @@ class TenantRepository {
    */
   async searchTenants(filters = {}, pagination = {}) {
     const allTenants = await this.listAll();
-    const userRepository = require('./user.repository');
-    const studentRepository = require('./student.repository');
+    const _userRepository_mod = require('./user.repository');
+
+    const userRepository = _userRepository_mod?.default || _userRepository_mod;
+    const _studentRepository_mod = require('./student.repository');
+
+    const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 
     // Enrich tenants with admin user details & student quota usage (Step 27)
     const enriched = await Promise.all(

@@ -6,7 +6,8 @@
 import passport from 'passport';
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const userRepository = require('../repositories/user.repository');
+const _userRepository_mod = require('../repositories/user.repository');
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
 import logger from '../utils/logger';
 
 const GOOGLE_CLIENT_ID =

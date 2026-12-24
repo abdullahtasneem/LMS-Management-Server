@@ -6,11 +6,22 @@
  *         device setup card data, and live punch simulation.
  */
 
-const shiftEngine = require('../services/shiftEngine.service');
-const academicService = require('../services/academic.service');
-const studentRepository = require('../repositories/student.repository');
-const hrRepository = require('../repositories/hr.repository');
-const logger = require('../utils/logger');
+const _shiftEngine_mod = require('../services/shiftEngine.service');
+
+
+const shiftEngine = _shiftEngine_mod?.default || _shiftEngine_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function wantsJson(req) {
   if (req.query.format === 'json' || req.xhr) return true;

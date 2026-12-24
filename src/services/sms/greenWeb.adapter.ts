@@ -4,7 +4,9 @@
  */
 
 import BaseSmsAdapter from './baseSms.adapter';
-const logger = require('../../utils/logger');
+const _logger_mod = require('../../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 const http = require('http');
 
 class GreenWebAdapter extends BaseSmsAdapter {

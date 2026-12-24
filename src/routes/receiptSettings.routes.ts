@@ -4,7 +4,9 @@
 
 const express = require('express');
 const router = express.Router();
-const receiptSettingsController = require('../controllers/receiptSettings.controller');
+const _receiptSettingsController_mod = require('../controllers/receiptSettings.controller');
+
+const receiptSettingsController = _receiptSettingsController_mod?.default || _receiptSettingsController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 
 router.use(checkPermission('settings.manage'));

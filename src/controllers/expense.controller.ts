@@ -5,9 +5,16 @@
  * Printable Debit/Payment Vouchers, Category-Wise P&L Ledger, and Excel Export.
  */
 
-const expenseService = require('../services/expense.service');
-const excelService = require('../services/excelService');
-const logger = require('../utils/logger');
+const _expenseService_mod = require('../services/expense.service');
+
+
+const expenseService = _expenseService_mod?.default || _expenseService_mod;
+const _excelService_mod = require('../services/excelService');
+
+const excelService = _excelService_mod?.default || _excelService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function wantsJson(req) {
   if (req.query.format === 'json' || req.xhr) return true;

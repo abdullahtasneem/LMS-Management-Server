@@ -43,22 +43,9 @@ export function errorHandler(
   const statusCode = err?.status || err?.statusCode || 500;
   const isDev = process.env.NODE_ENV !== 'production';
 
-  if (isApiRequest(req)) {
-    return res.status(statusCode).json({
-      success: false,
-      message: err?.message || 'Internal Server Error',
-      stack: isDev ? err?.stack : undefined,
-    });
-  }
-
-  return res.status(statusCode).render('errors/500', {
-    layout: false,
-    title: 'সার্ভার সমস্যা (500 Internal Error)',
-    message:
-      err?.message ||
-      'অনুরোধটি সম্পন্ন করার সময় একটি অপ্রত্যাশিত সমস্যা হয়েছে। আমাদের টেকনিক্যাল টিমকে অবহিত করা হয়েছে।',
-    error: err,
-    statusCode,
-    stack: isDev ? err?.stack : null,
+  return res.status(statusCode).json({
+    success: false,
+    message: err?.message || 'Internal Server Error',
+    stack: isDev ? err?.stack : undefined,
   });
 }

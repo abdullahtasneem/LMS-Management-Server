@@ -4,7 +4,9 @@
 
 const express = require('express');
 const router = express.Router();
-const idCardController = require('../controllers/idCard.controller');
+const _idCardController_mod = require('../controllers/idCard.controller');
+
+const idCardController = _idCardController_mod?.default || _idCardController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 
 router.use(checkPermission('settings.manage'));

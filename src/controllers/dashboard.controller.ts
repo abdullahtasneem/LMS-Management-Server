@@ -4,12 +4,13 @@
  * Integrates 100% live database aggregations via dashboardService.
  */
 
-const academicService = require('../services/academic.service');
-const tenantService = require('../services/tenant.service');
-const dashboardService = require('../services/dashboard.service');
+const unwrap = (m: any) => (m && m.default ? m.default : m);
+const academicService = unwrap(require('../services/academic.service'));
+const tenantService = unwrap(require('../services/tenant.service'));
+const dashboardService = unwrap(require('../services/dashboard.service'));
 const { INSTITUTE_TYPES, INSTITUTE_METADATA } = require('../config/constants');
 const { toBanglaNumber, formatCurrency, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const logger = unwrap(require('../utils/logger'));
 
 class DashboardController {
   async index(req, res, next) {
@@ -21,13 +22,12 @@ class DashboardController {
           tenantService.getAllTenants(),
           tenantService.getPlatformRevenueStats(),
         ]);
-        return res.render('superadmin/index', {
-          layout: 'layouts/superadmin',
-          title: 'RizeX Super Admin Console',
+        return res.json({
+          success: true,
+          role: 'SUPER_ADMIN',
           stats,
           tenants,
           revenue,
-          instituteMetadata: INSTITUTE_METADATA,
         });
       }
 
@@ -84,8 +84,11 @@ class DashboardController {
         formatDate,
       };
 
-      // Render universal dashboard wrapper which includes type-specific dashboard and quota banner
-      return res.render('dashboard/index', viewData);
+      return res.json({
+        success: true,
+        message: 'RizeX API Server Running. Open Next.js Frontend at http://localhost:3000/dashboard',
+        data: viewData,
+      });
     } catch (error) {
       logger.error('Error rendering dashboard:', error);
       next(error);

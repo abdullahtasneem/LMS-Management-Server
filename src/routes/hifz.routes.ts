@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const hifzController = require('../controllers/hifz.controller');
+const _hifzController_mod = require('../controllers/hifz.controller');
+
+const hifzController = _hifzController_mod?.default || _hifzController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 router.use(authorizeRoles('SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'TEACHER', 'STAFF'));

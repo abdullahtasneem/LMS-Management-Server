@@ -4,12 +4,21 @@
  * On-Demand Software Login Provisioning, Leave Workflows, and Printable Credentials.
  */
 
-const hrRepository = require('../repositories/hr.repository');
-const tenantRepository = require('../repositories/tenant.repository');
-const permissionRepository = require('../repositories/permission.repository');
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _permissionRepository_mod = require('../repositories/permission.repository');
+
+const permissionRepository = _permissionRepository_mod?.default || _permissionRepository_mod;
 const { generateQRCodeDataURI } = require('./qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class HrService {
   /**

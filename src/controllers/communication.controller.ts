@@ -4,18 +4,33 @@
  * Dynamic Notification Templates, Interactive Dispatch Tests, and Audit Logs.
  */
 
-const communicationRepository = require('../repositories/communication.repository');
-const studentRepository = require('../repositories/student.repository');
-const smsService = require('../services/sms/sms.service');
-const whatsAppService = require('../services/whatsapp/whatsapp.service');
-const n8nWebhookService = require('../services/webhook/n8nWebhook.service');
-const cronService = require('../services/cron.service');
+const _communicationRepository_mod = require('../repositories/communication.repository');
+
+
+const communicationRepository = _communicationRepository_mod?.default || _communicationRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _smsService_mod = require('../services/sms/sms.service');
+
+const smsService = _smsService_mod?.default || _smsService_mod;
+const _whatsAppService_mod = require('../services/whatsapp/whatsapp.service');
+
+const whatsAppService = _whatsAppService_mod?.default || _whatsAppService_mod;
+const _n8nWebhookService_mod = require('../services/webhook/n8nWebhook.service');
+
+const n8nWebhookService = _n8nWebhookService_mod?.default || _n8nWebhookService_mod;
+const _cronService_mod = require('../services/cron.service');
+
+const cronService = _cronService_mod?.default || _cronService_mod;
 const {
   extractRecipientDetails,
   resolveStudentRecipientPhone,
   isValidBdPhoneNumber,
 } = require('../utils/phoneFormatter');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class CommunicationController {
   /**

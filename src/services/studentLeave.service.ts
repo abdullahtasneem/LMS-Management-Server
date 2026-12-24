@@ -6,12 +6,22 @@
  */
 
 const { prisma } = require('../config/database');
-const userRepository = require('../repositories/user.repository');
-const studentRepository = require('../repositories/student.repository');
-const notificationRepository = require('../repositories/notification.repository');
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _notificationRepository_mod = require('../repositories/notification.repository');
+
+const notificationRepository = _notificationRepository_mod?.default || _notificationRepository_mod;
 const { isStudentOwnedByGuardian } = require('./guardianScope.service');
-const eventDispatcher = require('./eventDispatcher');
-const logger = require('../utils/logger');
+const _eventDispatcher_mod = require('./eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const memoryPolicies = new Map(); // tenantId -> array of policy objects
 const memoryRequests = [];
@@ -108,7 +118,9 @@ class StudentLeaveService {
 
   async _resolveStaffByUser(tenantId, user) {
     if (!user) return null;
-    const hrRepo = require('../repositories/hr.repository');
+    const _hrRepo_mod = require('../repositories/hr.repository');
+
+    const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
     const staffList = await hrRepo.listStaff(tenantId).catch(() => []);
     return (staffList || []).find(
       (s) => (s.linkedUserId && s.linkedUserId === user.id) || (s.userId && s.userId === user.id) || s.id === user.staffId
@@ -116,7 +128,9 @@ class StudentLeaveService {
   }
 
   async _resolveApproverTarget(tenantId, policy, { isEscalation = true } = {}) {
-    const hrRepo = require('../repositories/hr.repository');
+    const _hrRepo_mod = require('../repositories/hr.repository');
+
+    const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
     const staffList = await hrRepo.listStaff(tenantId).catch(() => []);
 
     // 1. Admin-selected staff approver slot (escalation slot -> primary slot -> legacy approverStaffId)

@@ -3,8 +3,13 @@
  * Supports topbar notification bell polling (/api/notifications/unread) and read acknowledgement.
  */
 
-const notificationRepository = require('../repositories/notification.repository');
-const logger = require('../utils/logger');
+const _notificationRepository_mod = require('../repositories/notification.repository');
+
+
+const notificationRepository = _notificationRepository_mod?.default || _notificationRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class NotificationController {
   /**

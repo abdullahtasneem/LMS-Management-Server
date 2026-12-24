@@ -3,7 +3,9 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const syllabusController = require('../controllers/syllabus.controller');
+const _syllabusController_mod = require('../controllers/syllabus.controller');
+
+const syllabusController = _syllabusController_mod?.default || _syllabusController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 const uploadDir = path.join(__dirname, '../../public/uploads/syllabus');

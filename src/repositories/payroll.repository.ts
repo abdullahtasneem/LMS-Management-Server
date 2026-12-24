@@ -5,7 +5,9 @@
  */
 
 import BaseRepository from './base.repository';
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const SEED_SALARY_PROFILES = [
   {
@@ -222,7 +224,9 @@ class PayrollRepository extends BaseRepository {
 
   async getStaffProfiles(tenantId) {
     try {
-      const hrRepo = require('./hr.repository');
+      const _hrRepo_mod = require('./hr.repository');
+
+      const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
       const staffList = await hrRepo.listStaff(tenantId, { status: 'ACTIVE' });
       if (staffList && staffList.length > 0) {
         return staffList.map(s => ({
@@ -502,7 +506,9 @@ class PayrollRepository extends BaseRepository {
 
     // Step 28: Automatic expense voucher entry in the Institute Accounts Ledger
     try {
-      const expenseRepo = require('./expense.repository');
+      const _expenseRepo_mod = require('./expense.repository');
+
+      const expenseRepo = _expenseRepo_mod?.default || _expenseRepo_mod;
       const cat = expenseRepo.memoryCategories.find(c => c.tenantId === tenantId && (c.name.includes('Salary') || c.name.includes('Payroll') || c.name.includes('Staff')))
         || expenseRepo.memoryCategories[0] || { id: 'cat-payroll' };
 

@@ -6,7 +6,9 @@
 
 const { prisma } = require('../config/database');
 const { encrypt, decrypt } = require('../utils/encryption');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Default notification templates for all Bangladeshi educational events
 const DEFAULT_TEMPLATES = [

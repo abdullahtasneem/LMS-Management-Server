@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const excelController = require('../controllers/excel.controller');
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
 const { uploadExcelFile } = require('../middlewares/upload.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

@@ -6,9 +6,15 @@
 
 const path = require('path');
 const ejs = require('ejs');
-const idCardConfigRepository = require('../repositories/idCardConfig.repository');
-const idCardService = require('../services/idCard.service');
-const logger = require('../utils/logger');
+const _idCardConfigRepository_mod = require('../repositories/idCardConfig.repository');
+
+const idCardConfigRepository = _idCardConfigRepository_mod?.default || _idCardConfigRepository_mod;
+const _idCardService_mod = require('../services/idCard.service');
+
+const idCardService = _idCardService_mod?.default || _idCardService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const CARD_RENDERER_PATH = path.join(__dirname, '../views/partials/id-cards/card-renderer.ejs');
 

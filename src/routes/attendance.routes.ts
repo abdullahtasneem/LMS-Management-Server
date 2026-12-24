@@ -1,8 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const attendanceController = require('../controllers/attendance.controller');
-const excelController = require('../controllers/excel.controller');
-const shiftAdminController = require('../controllers/shiftAdmin.controller');
+const _attendanceController_mod = require('../controllers/attendance.controller');
+
+const attendanceController = _attendanceController_mod?.default || _attendanceController_mod;
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
+const _shiftAdminController_mod = require('../controllers/shiftAdmin.controller');
+
+const shiftAdminController = _shiftAdminController_mod?.default || _shiftAdminController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 
 const canView = checkPermission('attendance.view');

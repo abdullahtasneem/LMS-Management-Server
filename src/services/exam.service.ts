@@ -4,15 +4,30 @@
  * Tabulation Broadsheet, Admit Cards, Seat Planning, and Result Notifications.
  */
 
-const examRepository = require('../repositories/exam.repository');
-const academicRepository = require('../repositories/academic.repository');
-const studentRepository = require('../repositories/student.repository');
-const payrollRepository = require('../repositories/payroll.repository');
-const eventDispatcher = require('./eventDispatcher');
-const gradingService = require('./gradingService');
+const _examRepository_mod = require('../repositories/exam.repository');
+
+
+const examRepository = _examRepository_mod?.default || _examRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _payrollRepository_mod = require('../repositories/payroll.repository');
+
+const payrollRepository = _payrollRepository_mod?.default || _payrollRepository_mod;
+const _eventDispatcher_mod = require('./eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
+const _gradingService_mod = require('./gradingService');
+
+const gradingService = _gradingService_mod?.default || _gradingService_mod;
 const { qrService, generateQRCodeDataURI } = require('./qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class ExamService {
   async getAcademicSessions(tenant) {

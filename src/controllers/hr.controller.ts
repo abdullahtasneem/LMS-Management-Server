@@ -4,9 +4,14 @@
  * Daily Attendance, Leaves, and Printable Documents.
  */
 
-const hrService = require('../services/hr.service');
+const _hrService_mod = require('../services/hr.service');
+
+
+const hrService = _hrService_mod?.default || _hrService_mod;
 const { USER_ROLES } = require('../config/constants');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const SELECTABLE_STAFF_ROLES = [
   { key: 'TEACHER', nameEn: 'Teacher / Faculty Member', nameBn: 'শিক্ষক / অনুষদ সদস্য' },
@@ -432,7 +437,9 @@ class HrController {
 
       if (newLeave.status === 'PENDING_APPROVAL') {
         try {
-          const eventDispatcher = require('../services/eventDispatcher');
+          const _eventDispatcher_mod = require('../services/eventDispatcher');
+
+          const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
           await eventDispatcher.dispatch('hr.leave_escalated', {
             tenantId: tenant.id,
             leaveId: newLeave.id,

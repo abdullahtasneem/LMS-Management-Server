@@ -5,7 +5,10 @@
 
 const express = require('express');
 const router = express.Router();
-const cmsController = require('../controllers/cms.controller');
+const __cmsCtrl_mod = require('../controllers/cms.controller');
+
+const _cmsCtrl = __cmsCtrl_mod?.default || __cmsCtrl_mod;
+const cmsController = _cmsCtrl.default || _cmsCtrl;
 const { requireCmsAccess } = require('../middlewares/cmsAccess.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

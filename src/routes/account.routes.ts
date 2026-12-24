@@ -1,11 +1,22 @@
 const express = require('express');
 const router = express.Router();
 
-const feeController = require('../controllers/fee.controller');
-const feeStructureController = require('../controllers/feeStructure.controller');
-const expenseController = require('../controllers/expense.controller');
-const payrollController = require('../controllers/payroll.controller');
-const excelController = require('../controllers/excel.controller');
+const _feeController_mod = require('../controllers/fee.controller');
+
+
+const feeController = _feeController_mod?.default || _feeController_mod;
+const _feeStructureController_mod = require('../controllers/feeStructure.controller');
+
+const feeStructureController = _feeStructureController_mod?.default || _feeStructureController_mod;
+const _expenseController_mod = require('../controllers/expense.controller');
+
+const expenseController = _expenseController_mod?.default || _expenseController_mod;
+const _payrollController_mod = require('../controllers/payroll.controller');
+
+const payrollController = _payrollController_mod?.default || _payrollController_mod;
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 const { uploadVoucherAttachment } = require('../middlewares/upload.middleware');
 

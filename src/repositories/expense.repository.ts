@@ -8,7 +8,9 @@
 const crypto = require('crypto');
 import BaseRepository from './base.repository';
 const { prisma } = require('../config/database');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const SEED_TENANT_IDS = ['ten-school-001', 'ten-college-002', 'ten-alia-003', 'ten-qawmi-004'];
 

@@ -8,15 +8,31 @@
  */
 
 const { qrService } = require('../services/qrService');
-const studentRepository = require('../repositories/student.repository');
-const feeRepository = require('../repositories/fee.repository');
-const examRepository = require('../repositories/exam.repository');
-const tenantRepository = require('../repositories/tenant.repository');
-const noticeRepository = require('../repositories/notice.repository');
-const noticeService = require('../services/notice.service');
-const expenseRepository = require('../repositories/expense.repository');
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _examRepository_mod = require('../repositories/exam.repository');
+
+const examRepository = _examRepository_mod?.default || _examRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _noticeRepository_mod = require('../repositories/notice.repository');
+
+const noticeRepository = _noticeRepository_mod?.default || _noticeRepository_mod;
+const _noticeService_mod = require('../services/notice.service');
+
+const noticeService = _noticeService_mod?.default || _noticeService_mod;
+const _expenseRepository_mod = require('../repositories/expense.repository');
+
+const expenseRepository = _expenseRepository_mod?.default || _expenseRepository_mod;
 const { toBanglaNumber, formatCurrency, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function wantsJson(req) {
   if (req.query.format === 'json') return true;
@@ -573,11 +589,22 @@ class VerificationController {
       const token = req.params.token || req.params.id;
       logger.info(`[Public Verification] Staff verification requested: "${token}"`);
 
-      const hrRepository = require('../repositories/hr.repository');
-      const tenantRepository = require('../repositories/tenant.repository');
-const noticeRepository = require('../repositories/notice.repository');
-const noticeService = require('../services/notice.service');
-const expenseRepository = require('../repositories/expense.repository');
+      const _hrRepository_mod = require('../repositories/hr.repository');
+
+
+      const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+      const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+      const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _noticeRepository_mod = require('../repositories/notice.repository');
+
+const noticeRepository = _noticeRepository_mod?.default || _noticeRepository_mod;
+const _noticeService_mod = require('../services/notice.service');
+
+const noticeService = _noticeService_mod?.default || _noticeService_mod;
+const _expenseRepository_mod = require('../repositories/expense.repository');
+
+const expenseRepository = _expenseRepository_mod?.default || _expenseRepository_mod;
 
       let staff = await hrRepository.findByVerifyToken(token);
       if (!staff) {

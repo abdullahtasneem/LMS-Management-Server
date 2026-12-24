@@ -9,9 +9,11 @@ import jwt from 'jsonwebtoken';
 import { fromNodeHeaders } from 'better-auth/node';
 import { auth } from '../config/auth';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const userRepository = require('../repositories/user.repository');
+const _userRepository_mod = require('../repositories/user.repository');
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const hrRepository = require('../repositories/hr.repository');
+const _hrRepository_mod = require('../repositories/hr.repository');
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
 import logger from '../utils/logger';
 
 export const ACCESS_REVOKED_MSG =

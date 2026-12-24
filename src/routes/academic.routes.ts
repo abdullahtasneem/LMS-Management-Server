@@ -6,7 +6,9 @@
 
 const express = require('express');
 const router = express.Router();
-const academicController = require('../controllers/academic.controller');
+const _academicController_mod = require('../controllers/academic.controller');
+
+const academicController = _academicController_mod?.default || _academicController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 const academicViewGuard = authorizeRoles('SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'OFFICE_STAFF', 'TEACHER');

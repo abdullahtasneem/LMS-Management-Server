@@ -4,10 +4,17 @@
  * Weekly Topics, Full-Year Studio, Govt Holidays Calendar + Print PDF.
  */
 
-const routineRepo = require('../repositories/routine.repository');
-const academicRepo = require('../repositories/academic.repository');
+const _routineRepo_mod = require('../repositories/routine.repository');
+
+
+const routineRepo = _routineRepo_mod?.default || _routineRepo_mod;
+const _academicRepo_mod = require('../repositories/academic.repository');
+
+const academicRepo = _academicRepo_mod?.default || _academicRepo_mod;
 const { validatePayload } = require('../utils/validator');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const SESSIONS = ['2026-2027 (Current)', '2025-2026', '2024-2025', '2026 (Single Year)', '2027-2028 (Upcoming)'];
 const MONTHS = [

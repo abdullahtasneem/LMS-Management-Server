@@ -2,9 +2,16 @@
  * AI Question & Lesson Plan Generator Controller
  */
 
-const aiGeneratorService = require('../services/ai/aiGenerator.service');
-const aiGeneratorRepository = require('../repositories/aiGenerator.repository');
-const logger = require('../utils/logger');
+const _aiGeneratorService_mod = require('../services/ai/aiGenerator.service');
+
+
+const aiGeneratorService = _aiGeneratorService_mod?.default || _aiGeneratorService_mod;
+const _aiGeneratorRepository_mod = require('../repositories/aiGenerator.repository');
+
+const aiGeneratorRepository = _aiGeneratorRepository_mod?.default || _aiGeneratorRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class AiGeneratorController {
   async index(req, res, next) {

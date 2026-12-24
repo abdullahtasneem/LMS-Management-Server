@@ -4,9 +4,16 @@
  * real-time RFID/Biometric hardware webhook punches, and reporting.
  */
 
-const attendanceRepository = require('../repositories/attendance.repository');
-const tenantRepository = require('../repositories/tenant.repository');
-const logger = require('../utils/logger');
+const _attendanceRepository_mod = require('../repositories/attendance.repository');
+
+
+const attendanceRepository = _attendanceRepository_mod?.default || _attendanceRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class AttendanceService {
   /**
@@ -23,7 +30,9 @@ class AttendanceService {
     if (!records || !Array.isArray(records)) {
       throw new Error('Attendance records array is required');
     }
-    const studentLeaveService = require('./studentLeave.service');
+    const _studentLeaveService_mod = require('./studentLeave.service');
+
+    const studentLeaveService = _studentLeaveService_mod?.default || _studentLeaveService_mod;
     const targetDate = date ? new Date(date) : new Date();
     const sanitizedRecords = await Promise.all(
       records.map(async (rec) => {

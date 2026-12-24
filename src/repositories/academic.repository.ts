@@ -7,7 +7,9 @@
 const { prisma } = require('../config/database');
 const { INSTITUTE_TYPES } = require('../config/constants');
 const { toBanglaNumber } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Specialized seed templates per institution type
 const SEED_ACADEMIC_DATA = {
@@ -251,7 +253,9 @@ class AcademicRepository {
     }
 
     try {
-      const studentRepository = require('./student.repository');
+      const _studentRepository_mod = require('./student.repository');
+
+      const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
       const students = (studentRepository.memoryStudents || []).filter(s => s.tenantId === tenantId);
       let count = 0;
       students.forEach(s => {
@@ -280,7 +284,9 @@ class AcademicRepository {
     }
 
     try {
-      const studentRepository = require('./student.repository');
+      const _studentRepository_mod = require('./student.repository');
+
+      const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
       const students = (studentRepository.memoryStudents || []).filter(s => s.tenantId === tenantId);
       let count = 0;
       students.forEach(s => {
@@ -668,7 +674,9 @@ class AcademicRepository {
     if (!cleanId) return { provided: true, teacherId: null, teacherName: null };
 
     try {
-      const hrRepo = require('./hr.repository');
+      const _hrRepo_mod = require('./hr.repository');
+
+      const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
       const staffList = await hrRepo.listStaff(tenantId);
       const stf = (staffList || []).find(
         (s) => s.id === cleanId || s.userId === cleanId || s.staffId === cleanId
@@ -683,7 +691,9 @@ class AcademicRepository {
     } catch (_) {}
 
     try {
-      const userRepo = require('./user.repository');
+      const _userRepo_mod = require('./user.repository');
+
+      const userRepo = _userRepo_mod?.default || _userRepo_mod;
       const usr = await userRepo.findById(cleanId);
       if (usr && usr.tenantId === tenantId) {
         return {

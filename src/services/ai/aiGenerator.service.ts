@@ -4,8 +4,13 @@
  * Supports NCTB (Bangla & English Medium) and Madrasa (Alia BMEB & Qawmi Befaq) syllabi.
  */
 
-const logger = require('../../utils/logger');
-const aiGeneratorRepository = require('../../repositories/aiGenerator.repository');
+const _logger_mod = require('../../utils/logger');
+
+
+const logger = _logger_mod?.default || _logger_mod;
+const _aiGeneratorRepository_mod = require('../../repositories/aiGenerator.repository');
+
+const aiGeneratorRepository = _aiGeneratorRepository_mod?.default || _aiGeneratorRepository_mod;
 
 class AiGeneratorService {
   /**

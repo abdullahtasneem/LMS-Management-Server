@@ -9,8 +9,12 @@
  */
 
 require('dotenv').config();
-const staffSyncService = require('../services/staffSync.service');
-const logger = require('../utils/logger');
+const _staffSyncService_mod = require('../services/staffSync.service');
+
+const staffSyncService = _staffSyncService_mod?.default || _staffSyncService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 async function main() {
   console.log('===============================================================');

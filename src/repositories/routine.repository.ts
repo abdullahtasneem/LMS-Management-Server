@@ -7,8 +7,12 @@
 
 const crypto = require('crypto');
 const { prisma } = require('../config/database');
-const academicRepo = require('./academic.repository');
-const hrRepo = require('./hr.repository');
+const _academicRepo_mod = require('./academic.repository');
+
+const academicRepo = _academicRepo_mod?.default || _academicRepo_mod;
+const _hrRepo_mod = require('./hr.repository');
+
+const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
 
 const CLASS_PRESETS = [
   { key: 'PLAY', nameEn: 'Play', nameBn: 'প্লে' },

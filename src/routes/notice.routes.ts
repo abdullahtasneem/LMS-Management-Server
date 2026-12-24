@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const noticeController = require('../controllers/notice.controller');
+const _noticeController_mod = require('../controllers/notice.controller');
+
+const noticeController = _noticeController_mod?.default || _noticeController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 
 // Letterhead Settings (MUST come before /:id routes)

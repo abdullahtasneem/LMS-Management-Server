@@ -6,10 +6,19 @@
  * - Prepares bulk A4 Standard ID Card print batches filtered by Class, Section, or Staff Category
  */
 
-const idCardConfigRepository = require('../repositories/idCardConfig.repository');
-const studentRepository = require('../repositories/student.repository');
-const hrRepository = require('../repositories/hr.repository');
-const academicRepository = require('../repositories/academic.repository');
+const _idCardConfigRepository_mod = require('../repositories/idCardConfig.repository');
+
+
+const idCardConfigRepository = _idCardConfigRepository_mod?.default || _idCardConfigRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
 const { qrService } = require('./qrService');
 const { hasCustomPhoto } = require('../utils/avatarHelper');
 

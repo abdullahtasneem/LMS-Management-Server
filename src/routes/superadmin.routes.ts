@@ -5,8 +5,12 @@
 
 const express = require('express');
 const router = express.Router();
-const superAdminController = require('../controllers/superadmin.controller');
-const excelController = require('../controllers/excel.controller');
+const _superAdminController_mod = require('../controllers/superadmin.controller');
+
+const superAdminController = _superAdminController_mod?.default || _superAdminController_mod;
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 // Apply strict Super Admin authorization guard to all subroutes

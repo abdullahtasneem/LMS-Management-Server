@@ -4,9 +4,16 @@
  * with Safe-Delete business rules and Teacher assignments.
  */
 
-const academicRepository = require('../repositories/academic.repository');
-const payrollRepository = require('../repositories/payroll.repository');
-const logger = require('../utils/logger');
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _payrollRepository_mod = require('../repositories/payroll.repository');
+
+const payrollRepository = _payrollRepository_mod?.default || _payrollRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class AcademicService {
   async getDashboardData(tenantId, instituteType) {

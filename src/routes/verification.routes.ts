@@ -5,7 +5,9 @@
 
 const express = require('express');
 const router = express.Router();
-const verificationController = require('../controllers/verification.controller');
+const _verificationController_mod = require('../controllers/verification.controller');
+
+const verificationController = _verificationController_mod?.default || _verificationController_mod;
 
 // 1. Student ID Card Verification
 router.get('/student/:token', (req, res) => verificationController.verifyStudent(req, res));

@@ -6,15 +6,20 @@ import institutePolicyService, { InstituteType } from '../services/institutePoli
 import phase3Service from '../services/phase3Extensions.service';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const attendanceController = require('../controllers/attendance.controller');
+const _attendanceController_mod = require('../controllers/attendance.controller');
+const attendanceController = _attendanceController_mod?.default || _attendanceController_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const studentController = require('../controllers/student.controller');
+const _studentController_mod = require('../controllers/student.controller');
+const studentController = _studentController_mod?.default || _studentController_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const paymentController = require('../controllers/payment.controller');
+const _paymentController_mod = require('../controllers/payment.controller');
+const paymentController = _paymentController_mod?.default || _paymentController_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const dashboardController = require('../controllers/dashboard.controller');
+const _dashboardController_mod = require('../controllers/dashboard.controller');
+const dashboardController = _dashboardController_mod?.default || _dashboardController_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const gradingService = require('../services/gradingService');
+const _gradingService_mod = require('../services/gradingService');
+const gradingService = _gradingService_mod?.default || _gradingService_mod;
 
 const router = express.Router();
 

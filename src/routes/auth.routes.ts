@@ -5,8 +5,12 @@
 
 const express = require('express');
 const router = express.Router();
-const authController = require('../controllers/auth.controller');
-const passport = require('../config/passport');
+const _authController_mod = require('../controllers/auth.controller');
+
+const authController = _authController_mod?.default || _authController_mod;
+const _passport_mod = require('../config/passport');
+
+const passport = _passport_mod?.default || _passport_mod;
 
 // 1. Login
 router.get('/login', (req, res) => authController.renderLogin(req, res));

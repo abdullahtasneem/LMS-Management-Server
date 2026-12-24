@@ -2,10 +2,19 @@
  * Institutional Letterhead & Official Printable Notice Controller
  */
 
-const noticeRepository = require('../repositories/notice.repository');
-const academicRepository = require('../repositories/academic.repository');
-const noticeService = require('../services/notice.service');
-const logger = require('../utils/logger');
+const _noticeRepository_mod = require('../repositories/notice.repository');
+
+
+const noticeRepository = _noticeRepository_mod?.default || _noticeRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _noticeService_mod = require('../services/notice.service');
+
+const noticeService = _noticeService_mod?.default || _noticeService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class NoticeController {
   /**

@@ -2,12 +2,21 @@
  * Online Admission Campaign, Guardian Self-Admission Wizard & Admin Verification Desk
  */
 
-const admissionRepo = require('../repositories/admission.repository');
-const studentService = require('../services/student.service');
-const academicRepo = require('../repositories/academic.repository');
+const _admissionRepo_mod = require('../repositories/admission.repository');
+
+
+const admissionRepo = _admissionRepo_mod?.default || _admissionRepo_mod;
+const _studentService_mod = require('../services/student.service');
+
+const studentService = _studentService_mod?.default || _studentService_mod;
+const _academicRepo_mod = require('../repositories/academic.repository');
+
+const academicRepo = _academicRepo_mod?.default || _academicRepo_mod;
 const { validatePayload } = require('../utils/validator');
 const QRCode = require('qrcode');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 let whatsappService = null;
 try { whatsappService = require('../services/whatsapp/whatsapp.service'); } catch (_) {}

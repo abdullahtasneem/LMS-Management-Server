@@ -4,9 +4,14 @@
  * advance loans, disburse workflows, and generates printable payslips.
  */
 
-const payrollRepository = require('../repositories/payroll.repository');
+const _payrollRepository_mod = require('../repositories/payroll.repository');
+
+
+const payrollRepository = _payrollRepository_mod?.default || _payrollRepository_mod;
 const { generateQRCodeDataURI } = require('./qrService');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class PayrollService {
   async getStaffProfiles(tenantId) {

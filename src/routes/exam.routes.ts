@@ -6,8 +6,12 @@
 
 const express = require('express');
 const router = express.Router();
-const examController = require('../controllers/exam.controller');
-const excelController = require('../controllers/excel.controller');
+const _examController_mod = require('../controllers/exam.controller');
+
+const examController = _examController_mod?.default || _examController_mod;
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
 const { checkPermission } = require('../middlewares/permission.middleware');
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 

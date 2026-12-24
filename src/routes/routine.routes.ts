@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const routineController = require('../controllers/routine.controller');
+const _routineController_mod = require('../controllers/routine.controller');
+
+const routineController = _routineController_mod?.default || _routineController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 const viewGuard = authorizeRoles('SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'OFFICE_STAFF', 'TEACHER', 'STUDENT', 'PARENT', 'GUARDIAN');

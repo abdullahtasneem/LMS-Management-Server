@@ -4,9 +4,16 @@
  * and sandbox payment simulations.
  */
 
-const paymentService = require('../services/payment.service');
-const feeService = require('../services/fee.service');
-const logger = require('../utils/logger');
+const _paymentService_mod = require('../services/payment.service');
+
+
+const paymentService = _paymentService_mod?.default || _paymentService_mod;
+const _feeService_mod = require('../services/fee.service');
+
+const feeService = _feeService_mod?.default || _feeService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class PaymentController {
   /**

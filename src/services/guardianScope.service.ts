@@ -5,8 +5,12 @@
  */
 
 const { prisma } = require('../config/database');
-const studentRepository = require('../repositories/student.repository');
-const logger = require('../utils/logger');
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 async function getGuardianStudents(user, tenantIdOverride = null) {
   if (!user) return [];

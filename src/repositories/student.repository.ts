@@ -6,7 +6,9 @@
 import BaseRepository from './base.repository';
 const { prisma } = require('../config/database');
 const { INSTITUTE_TYPES } = require('../config/constants');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Initial seed students for all 4 institution types to guarantee immediate demonstration
 const SEED_STUDENTS = [
@@ -1213,7 +1215,9 @@ class StudentRepository extends BaseRepository {
 
     // Synchronize avatar & name to UserRepository session store if matched
     try {
-      const userRepository = require('./user.repository');
+      const _userRepository_mod = require('./user.repository');
+
+      const userRepository = _userRepository_mod?.default || _userRepository_mod;
       userRepository.updateUserAvatar(student.studentIdCode, student.user.avatarUrl, student.user.fullName, student.user.fullNameBn);
     } catch (syncErr) {
       // Ignored

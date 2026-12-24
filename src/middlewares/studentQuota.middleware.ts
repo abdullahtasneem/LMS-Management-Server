@@ -5,9 +5,11 @@
 
 import { Request, Response, NextFunction } from 'express';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const studentRepository = require('../repositories/student.repository');
+const _studentRepository_mod = require('../repositories/student.repository');
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const tenantRepository = require('../repositories/tenant.repository');
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
 import logger from '../utils/logger';
 
 const toBn = (n: number | string) =>

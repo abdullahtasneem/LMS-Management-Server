@@ -4,9 +4,16 @@
  * progress statistics, and parent SMS notification hooks for Qawmi Madrasas.
  */
 
-const hifzRepository = require('../repositories/hifz.repository');
-const studentRepository = require('../repositories/student.repository');
-const logger = require('../utils/logger');
+const _hifzRepository_mod = require('../repositories/hifz.repository');
+
+
+const hifzRepository = _hifzRepository_mod?.default || _hifzRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class HifzService {
   /**

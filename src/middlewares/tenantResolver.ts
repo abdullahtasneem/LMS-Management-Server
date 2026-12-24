@@ -7,7 +7,9 @@ import { RESERVED_SUBDOMAINS, INSTITUTE_METADATA } from '../config/constants';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { resolveTenantFeatures } = require('../config/featureFlags');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const tenantRepository = require('../repositories/tenant.repository');
+const __tenantRepo_mod = require('../repositories/tenant.repository');
+const _tenantRepo = __tenantRepo_mod?.default || __tenantRepo_mod;
+const tenantRepository = _tenantRepo.default || _tenantRepo;
 import logger from '../utils/logger';
 
 function extractSubdomain(hostname: string, baseDomain: string): string | null {

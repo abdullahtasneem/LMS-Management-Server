@@ -6,7 +6,9 @@
  */
 
 const { prisma } = require('../config/database');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const SAFE_KEY_RE = /^[a-z][a-z0-9_]{1,40}$/;
 const ALLOWED_ENTITIES = new Set(['STUDENT', 'STAFF']);

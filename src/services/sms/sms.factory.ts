@@ -2,10 +2,19 @@
  * SMS Gateway Adapter Factory
  */
 
-const SslWirelessAdapter = require('./sslWireless.adapter');
-const BulkSmsBdAdapter = require('./bulkSmsBd.adapter');
-const GreenWebAdapter = require('./greenWeb.adapter');
-const SandboxSmsAdapter = require('./sandbox.adapter');
+const _SslWirelessAdapter_mod = require('./sslWireless.adapter');
+
+
+const SslWirelessAdapter = _SslWirelessAdapter_mod?.default || _SslWirelessAdapter_mod;
+const _BulkSmsBdAdapter_mod = require('./bulkSmsBd.adapter');
+
+const BulkSmsBdAdapter = _BulkSmsBdAdapter_mod?.default || _BulkSmsBdAdapter_mod;
+const _GreenWebAdapter_mod = require('./greenWeb.adapter');
+
+const GreenWebAdapter = _GreenWebAdapter_mod?.default || _GreenWebAdapter_mod;
+const _SandboxSmsAdapter_mod = require('./sandbox.adapter');
+
+const SandboxSmsAdapter = _SandboxSmsAdapter_mod?.default || _SandboxSmsAdapter_mod;
 
 class SmsFactory {
   static create(provider, config = {}) {

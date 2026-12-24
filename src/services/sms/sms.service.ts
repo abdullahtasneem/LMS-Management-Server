@@ -3,10 +3,17 @@
  * Orchestrates template rendering, SMS balance deduction, and gateway dispatching.
  */
 
-const SmsFactory = require('./sms.factory');
-const communicationRepository = require('../../repositories/communication.repository');
+const _SmsFactory_mod = require('./sms.factory');
+
+
+const SmsFactory = _SmsFactory_mod?.default || _SmsFactory_mod;
+const _communicationRepository_mod = require('../../repositories/communication.repository');
+
+const communicationRepository = _communicationRepository_mod?.default || _communicationRepository_mod;
 const { formatBdPhoneNumber, isValidBdPhoneNumber } = require('../../utils/phoneFormatter');
-const logger = require('../../utils/logger');
+const _logger_mod = require('../../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class SmsService {
   /**

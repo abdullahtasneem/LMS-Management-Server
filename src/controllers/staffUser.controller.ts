@@ -4,11 +4,20 @@
  * and status toggling for Institute Sub-Admins, Operators, and Staff.
  */
 
-const userRepository = require('../repositories/user.repository');
-const permissionRepository = require('../repositories/permission.repository');
-const permissionService = require('../services/permission.service');
+const _userRepository_mod = require('../repositories/user.repository');
+
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _permissionRepository_mod = require('../repositories/permission.repository');
+
+const permissionRepository = _permissionRepository_mod?.default || _permissionRepository_mod;
+const _permissionService_mod = require('../services/permission.service');
+
+const permissionService = _permissionService_mod?.default || _permissionService_mod;
 const { USER_ROLES } = require('../config/constants');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const SELECTABLE_ROLES = [
   {

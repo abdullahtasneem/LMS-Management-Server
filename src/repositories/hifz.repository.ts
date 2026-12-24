@@ -5,8 +5,12 @@
  */
 
 import BaseRepository from './base.repository';
-const studentRepository = require('./student.repository');
-const logger = require('../utils/logger');
+const _studentRepository_mod = require('./student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Initial seed Hifz logs
 const SEED_HIFZ_LOGS = [

@@ -4,12 +4,23 @@
  * fee structures, student waivers, and printable Thermal & A4 receipts.
  */
 
-const feeService = require('../services/fee.service');
-const feeLedgerService = require('../services/feeLedger.service');
-const studentRepository = require('../repositories/student.repository');
-const academicService = require('../services/academic.service');
+const _feeService_mod = require('../services/fee.service');
+
+
+const feeService = _feeService_mod?.default || _feeService_mod;
+const _feeLedgerService_mod = require('../services/feeLedger.service');
+
+const feeLedgerService = _feeLedgerService_mod?.default || _feeLedgerService_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
 const { formatCurrency, formatDate, toBanglaNumber } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class FeeController {
   // =========================================================================

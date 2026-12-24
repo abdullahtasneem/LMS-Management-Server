@@ -5,9 +5,15 @@
 
 const bcrypt = require('bcryptjs');
 const { prisma } = require('../config/database');
-const tenantRepository = require('../repositories/tenant.repository');
-const userRepository = require('../repositories/user.repository');
-const staffSyncService = require('./staffSync.service');
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _staffSyncService_mod = require('./staffSync.service');
+
+const staffSyncService = _staffSyncService_mod?.default || _staffSyncService_mod;
 const { resolveTenantFeatures } = require('../config/featureFlags');
 
 class TenantService {

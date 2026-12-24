@@ -9,8 +9,12 @@
 
 const express = require('express');
 const router = express.Router();
-const rolePortalController = require('../controllers/rolePortal.controller');
-const liveClassController = require('../controllers/liveClass.controller');
+const _rolePortalController_mod = require('../controllers/rolePortal.controller');
+
+const rolePortalController = _rolePortalController_mod?.default || _rolePortalController_mod;
+const _liveClassController_mod = require('../controllers/liveClass.controller');
+
+const liveClassController = _liveClassController_mod?.default || _liveClassController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 // ==========================================

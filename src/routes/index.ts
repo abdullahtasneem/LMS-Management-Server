@@ -3,64 +3,36 @@ import apiRoutes from './api.routes';
 import controlCenterRoutes from './controlCenter.routes';
 import gatepassRoutes from './gatepass.routes';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const dashboardRoutes = require('./dashboard.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const academicRoutes = require('./academic.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const examRoutes = require('./exam.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const authRoutes = require('./auth.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const superadminRoutes = require('./superadmin.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const studentRoutes = require('./student.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const attendanceRoutes = require('./attendance.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const hifzRoutes = require('./hifz.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const accountRoutes = require('./account.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const paymentRoutes = require('./payment.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const lmsRoutes = require('./lms.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const cmsAdminRoutes = require('./cmsAdmin.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const documentSettingsRoutes = require('./documentSettings.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const receiptSettingsRoutes = require('./receiptSettings.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const idCardRoutes = require('./idCard.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const permissionRoutes = require('./permission.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+const unwrap = (m: any) => (m && m.default ? m.default : m);
+const dashboardRoutes = unwrap(require('./dashboard.routes'));
+const academicRoutes = unwrap(require('./academic.routes'));
+const examRoutes = unwrap(require('./exam.routes'));
+const authRoutes = unwrap(require('./auth.routes'));
+const superadminRoutes = unwrap(require('./superadmin.routes'));
+const studentRoutes = unwrap(require('./student.routes'));
+const attendanceRoutes = unwrap(require('./attendance.routes'));
+const hifzRoutes = unwrap(require('./hifz.routes'));
+const accountRoutes = unwrap(require('./account.routes'));
+const paymentRoutes = unwrap(require('./payment.routes'));
+const lmsRoutes = unwrap(require('./lms.routes'));
+const cmsAdminRoutes = unwrap(require('./cmsAdmin.routes'));
+const documentSettingsRoutes = unwrap(require('./documentSettings.routes'));
+const receiptSettingsRoutes = unwrap(require('./receiptSettings.routes'));
+const idCardRoutes = unwrap(require('./idCard.routes'));
+const permissionRoutes = unwrap(require('./permission.routes'));
 const { requireModuleToggle } = require('../middlewares/attachTenantConfig');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const staffUserRoutes = require('./staffUser.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const hrRoutes = require('./hr.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const publicWebsiteRoutes = require('./publicWebsite.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const portalRoutes = require('./portal.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const verificationRoutes = require('./verification.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const notificationRoutes = require('./notification.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const excelRoutes = require('./excel.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const noticeRoutes = require('./notice.routes');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const liveClassController = require('../controllers/liveClass.controller');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+const staffUserRoutes = unwrap(require('./staffUser.routes'));
+const hrRoutes = unwrap(require('./hr.routes'));
+const publicWebsiteRoutes = unwrap(require('./publicWebsite.routes'));
+const portalRoutes = unwrap(require('./portal.routes'));
+const verificationRoutes = unwrap(require('./verification.routes'));
+const notificationRoutes = unwrap(require('./notification.routes'));
+const excelRoutes = unwrap(require('./excel.routes'));
+const noticeRoutes = unwrap(require('./notice.routes'));
+const liveClassController = unwrap(require('../controllers/liveClass.controller'));
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const gatePassController = require('../controllers/gatepass.controller');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const superAdminController = require('../controllers/superadmin.controller');
+const gatePassController = unwrap(require('../controllers/gatepass.controller'));
+const superAdminController = unwrap(require('../controllers/superadmin.controller'));
 
 const router = express.Router();
 
@@ -96,8 +68,7 @@ router.get('/login', (req: Request, res: Response) =>
   res.redirect('/auth/login' + (req.url.includes('?') ? '?' + req.url.split('?')[1] : ''))
 );
 router.post('/login', (req: Request, res: Response, next: NextFunction) => {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const authController = require('../controllers/auth.controller');
+  const authController = unwrap(require('../controllers/auth.controller'));
   return authController.login(req, res, next);
 });
 router.use('/auth', authRoutes);

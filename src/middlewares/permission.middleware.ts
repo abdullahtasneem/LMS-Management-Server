@@ -5,7 +5,8 @@
 
 import { Request, Response, NextFunction } from 'express';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const permissionService = require('../services/permission.service');
+const _permissionService_mod = require('../services/permission.service');
+const permissionService = _permissionService_mod?.default || _permissionService_mod;
 import { getRoleDashboardUrl } from './rbac.middleware';
 import { canAccessCmsSync } from './cmsAccess.middleware';
 import logger from '../utils/logger';

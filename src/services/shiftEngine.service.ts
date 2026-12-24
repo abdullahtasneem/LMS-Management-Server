@@ -9,10 +9,18 @@
  */
 
 const { prisma } = require('../config/database');
-const studentRepository = require('../repositories/student.repository');
-const hrRepository = require('../repositories/hr.repository');
-const attendanceRepository = require('../repositories/attendance.repository');
-const logger = require('../utils/logger');
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+const _attendanceRepository_mod = require('../repositories/attendance.repository');
+
+const attendanceRepository = _attendanceRepository_mod?.default || _attendanceRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function isDbDisabled() {
   return process.env.DB_DISABLED === 'true' || !prisma;

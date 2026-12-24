@@ -4,10 +4,19 @@
  * Supports Option A (New & Upcoming Only) and Option B (Update Current Unpaid Too)
  */
 
-const feeService = require('../services/fee.service');
-const academicService = require('../services/academic.service');
-const academicRepository = require('../repositories/academic.repository');
-const logger = require('../utils/logger');
+const _feeService_mod = require('../services/fee.service');
+
+
+const feeService = _feeService_mod?.default || _feeService_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class FeeStructureController {
   async index(req, res, next) {
@@ -202,7 +211,9 @@ class FeeStructureController {
 
   async updateFeeHeadBilling(req, res) {
     try {
-      const feeRepository = require('../repositories/fee.repository');
+      const _feeRepository_mod = require('../repositories/fee.repository');
+
+      const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
       const updated = await feeRepository.updateFeeHeadBilling(req.params.headId, req.body);
       return res.json({ success: true, feeHead: updated, message: 'ফি খাতের বিলিং ফ্রিকোয়েন্সি ও জরিমানা আপডেট হয়েছে।' });
     } catch (error) {

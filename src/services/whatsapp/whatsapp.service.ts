@@ -6,9 +6,14 @@
  * - Sandbox: Safe simulated dispatch for local testing & demonstrations
  */
 
-const communicationRepository = require('../../repositories/communication.repository');
+const _communicationRepository_mod = require('../../repositories/communication.repository');
+
+
+const communicationRepository = _communicationRepository_mod?.default || _communicationRepository_mod;
 const { formatBdPhoneNumber, isValidBdPhoneNumber } = require('../../utils/phoneFormatter');
-const logger = require('../../utils/logger');
+const _logger_mod = require('../../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 const https = require('https');
 const http = require('http');
 

@@ -7,7 +7,9 @@
  */
 
 require('dotenv').config();
-const feeLedgerService = require('../services/feeLedger.service');
+const _feeLedgerService_mod = require('../services/feeLedger.service');
+
+const feeLedgerService = _feeLedgerService_mod?.default || _feeLedgerService_mod;
 
 async function main() {
   const args = process.argv.slice(2);

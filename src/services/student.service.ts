@@ -4,14 +4,25 @@
  * auto-generates unique Student IDs, and produces verifiable Digital ID Cards & Testimonials with QR Codes.
  */
 
-const studentRepository = require('../repositories/student.repository');
-const academicRepository = require('../repositories/academic.repository');
-const userRepository = require('../repositories/user.repository');
-const documentSettingsRepository = require('../repositories/documentSettings.repository');
+const _studentRepository_mod = require('../repositories/student.repository');
+
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _documentSettingsRepository_mod = require('../repositories/documentSettings.repository');
+
+const documentSettingsRepository = _documentSettingsRepository_mod?.default || _documentSettingsRepository_mod;
 const { INSTITUTE_TYPES, INSTITUTE_METADATA } = require('../config/constants');
 const { qrService, generateQRCodeDataURI } = require('./qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class StudentService {
   /**
@@ -113,7 +124,9 @@ class StudentService {
     const feeConfigsData = input.feeConfigs || input.fee_configs;
     if (feeConfigsData) {
       try {
-        const feeService = require('./fee.service');
+        const _feeService_mod = require('./fee.service');
+
+        const feeService = _feeService_mod?.default || _feeService_mod;
         await feeService.saveStudentFeeConfigsBulk(tenantId, newStudent.id, feeConfigsData);
       } catch (err) {
         logger.warn(`Could not save initial fee configs for student ${newStudent.id}:`, err.message);
@@ -260,7 +273,9 @@ class StudentService {
     const feeConfigsData = input.feeConfigs || input.fee_configs;
     if (feeConfigsData) {
       try {
-        const feeService = require('./fee.service');
+        const _feeService_mod = require('./fee.service');
+
+        const feeService = _feeService_mod?.default || _feeService_mod;
         await feeService.saveStudentFeeConfigsBulk(tenantId, studentId, feeConfigsData);
       } catch (err) {
         logger.warn(`Could not update fee configs for student ${studentId}:`, err.message);
@@ -327,7 +342,9 @@ class StudentService {
     }
 
     try {
-      const feeService = require('./fee.service');
+      const _feeService_mod = require('./fee.service');
+
+      const feeService = _feeService_mod?.default || _feeService_mod;
       student.feeConfigs = await feeService.getStudentFeeConfigs(tenantId, studentId);
       student.feeCalculation = await feeService.calculateStudentPayable(tenantId, studentId);
     } catch (e) {

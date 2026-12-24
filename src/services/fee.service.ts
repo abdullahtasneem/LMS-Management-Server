@@ -4,12 +4,23 @@
  * waivers, auto late fees, manual cash collections, and receipt formatting.
  */
 
-const feeRepository = require('../repositories/fee.repository');
-const academicRepository = require('../repositories/academic.repository');
-const studentRepository = require('../repositories/student.repository');
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const { resolveStudentRecipientPhone } = require('../utils/phoneFormatter');
-const eventDispatcher = require('./eventDispatcher');
-const logger = require('../utils/logger');
+const _eventDispatcher_mod = require('./eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class FeeService {
   async listInvoices(tenantId, filters = {}) {

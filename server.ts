@@ -8,16 +8,15 @@ import cors from 'cors';
 import routes from './src/routes';
 import logger from './src/utils/logger';
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const tenantResolver = require('./src/middlewares/tenantResolver');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const i18nMiddleware = require('./src/middlewares/i18n.middleware');
+const unwrap = (m: any) => (m && m.default ? m.default : m);
+const tenantResolver = unwrap(require('./src/middlewares/tenantResolver'));
+const i18nMiddleware = unwrap(require('./src/middlewares/i18n.middleware'));
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { notFoundHandler, errorHandler } = require('./src/middlewares/errorHandler');
+const cronService = unwrap(require('./src/services/cron.service'));
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const cronService = require('./src/services/cron.service');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const passport = require('./src/config/passport');
+const _passport = require('./src/config/passport');
+const passport = _passport.default || _passport;
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { authMiddleware } = require('./src/middlewares/auth.middleware');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -30,8 +29,7 @@ const { subscriptionGuard } = require('./src/middlewares/subscriptionGuard.middl
 const { attachPermissionHelpers } = require('./src/middlewares/permission.middleware');
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const { toBanglaNumber, formatCurrency, formatDate } = require('./src/utils/helpers');
-// eslint-disable-next-line @typescript-eslint/no-var-requires
-const staffSyncService = require('./src/services/staffSync.service');
+const staffSyncService = unwrap(require('./src/services/staffSync.service'));
 
 const app = express();
 const PORT = process.env.PORT || 5000;

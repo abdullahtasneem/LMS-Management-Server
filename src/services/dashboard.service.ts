@@ -9,15 +9,30 @@
  * - Upcoming Exams & Live Notices list
  */
 
-const studentRepository = require('../repositories/student.repository');
-const attendanceRepository = require('../repositories/attendance.repository');
-const feeRepository = require('../repositories/fee.repository');
-const expenseRepository = require('../repositories/expense.repository');
-const payrollRepository = require('../repositories/payroll.repository');
-const cmsRepository = require('../repositories/cms.repository');
+const _studentRepository_mod = require('../repositories/student.repository');
+
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _attendanceRepository_mod = require('../repositories/attendance.repository');
+
+const attendanceRepository = _attendanceRepository_mod?.default || _attendanceRepository_mod;
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _expenseRepository_mod = require('../repositories/expense.repository');
+
+const expenseRepository = _expenseRepository_mod?.default || _expenseRepository_mod;
+const _payrollRepository_mod = require('../repositories/payroll.repository');
+
+const payrollRepository = _payrollRepository_mod?.default || _payrollRepository_mod;
+const _cmsRepository_mod = require('../repositories/cms.repository');
+
+const cmsRepository = _cmsRepository_mod?.default || _cmsRepository_mod;
 const { INSTITUTE_TYPES } = require('../config/constants');
 const { toBanglaNumber, formatCurrency, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class DashboardService {
   /**

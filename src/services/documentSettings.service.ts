@@ -4,10 +4,17 @@
  * document language resolution, and signature/seal embedding.
  */
 
-const documentSettingsRepository = require('../repositories/documentSettings.repository');
-const studentRepository = require('../repositories/student.repository');
+const _documentSettingsRepository_mod = require('../repositories/documentSettings.repository');
+
+
+const documentSettingsRepository = _documentSettingsRepository_mod?.default || _documentSettingsRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const { qrService } = require('./qrService');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Available ID Card Templates Catalog
 const ID_CARD_TEMPLATES = [

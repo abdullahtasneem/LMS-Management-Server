@@ -4,9 +4,13 @@
  */
 
 import BaseRepository from './base.repository';
-const studentRepository = require('./student.repository');
+const _studentRepository_mod = require('./student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const { prisma } = require('../config/database');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class AttendanceRepository extends BaseRepository {
   constructor() {
@@ -244,7 +248,9 @@ class AttendanceRepository extends BaseRepository {
     if (!student) {
       // Step 28: Check if punch belongs to a Teaching or Non-Teaching Staff Member
       try {
-        const hrRepo = require('./hr.repository');
+        const _hrRepo_mod = require('./hr.repository');
+
+        const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
         const staff = await hrRepo.findByDeviceCode(tenantId, userDeviceCode);
         if (staff) {
           logEntry.staffId = staff.id;

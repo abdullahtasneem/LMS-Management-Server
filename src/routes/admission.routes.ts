@@ -3,7 +3,9 @@ const router = express.Router();
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
-const admissionController = require('../controllers/admission.controller');
+const _admissionController_mod = require('../controllers/admission.controller');
+
+const admissionController = _admissionController_mod?.default || _admissionController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

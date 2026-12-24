@@ -5,7 +5,9 @@
 
 const express = require('express');
 const router = express.Router();
-const permissionController = require('../controllers/permission.controller');
+const _permissionController_mod = require('../controllers/permission.controller');
+
+const permissionController = _permissionController_mod?.default || _permissionController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

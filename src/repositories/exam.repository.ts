@@ -6,9 +6,13 @@
 
 const crypto = require('crypto');
 const { prisma } = require('../config/database');
-const gradingService = require('../services/gradingService');
+const _gradingService_mod = require('../services/gradingService');
+
+const gradingService = _gradingService_mod?.default || _gradingService_mod;
 const { toBanglaNumber } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const EXAM_PRESETS_BY_TYPE = {
   KINDERGARTEN_HIGH_SCHOOL: [
@@ -676,8 +680,13 @@ class ExamRepository {
   async calculateClassResults(tenantId, { examId, classId, sectionId = null, instituteType = null, tenantConfig = null, gradingModeOverride = null }) {
     await this.ensureTenantSeed(tenantId);
 
-    const studentRepository = require('./student.repository');
-    const academicRepository = require('./academic.repository');
+    const _studentRepository_mod = require('./student.repository');
+
+
+    const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+    const _academicRepository_mod = require('./academic.repository');
+
+    const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
     const effectiveConfig = tenantConfig || await gradingService.getTenantExamConfig({ id: tenantId, instituteType });
     const activeGradingMode = gradingModeOverride || effectiveConfig.gradingMode || (instituteType === 'QAWMI_MADRASA' ? 'MADRASA_DIVISION' : 'GPA_LETTER');
     const evalConfig = { ...effectiveConfig, gradingMode: activeGradingMode };

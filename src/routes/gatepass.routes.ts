@@ -2,7 +2,8 @@ import express, { Request, Response } from 'express';
 import institutePolicyService from '../services/institutePolicy.service';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const _gatePassCtrl = require('../controllers/gatepass.controller');
+const __gatePassCtrl_mod = require('../controllers/gatepass.controller');
+const _gatePassCtrl = __gatePassCtrl_mod?.default || __gatePassCtrl_mod;
 const gatePassController = _gatePassCtrl.default || _gatePassCtrl;
 
 const router = express.Router();

@@ -5,10 +5,17 @@
  * - Level 2: Role Permission Matrix (Institute Admin Role Privileges)
  */
 
-const permissionRepository = require('../repositories/permission.repository');
-const tenantRepository = require('../repositories/tenant.repository');
+const _permissionRepository_mod = require('../repositories/permission.repository');
+
+
+const permissionRepository = _permissionRepository_mod?.default || _permissionRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
 const { resolveTenantFeatures, FEATURE_FLAGS } = require('../config/featureFlags');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Mapping of permission prefixes to required Level-1 Tenant Features
 const PERMISSION_FEATURE_DEPENDENCIES = {

@@ -4,11 +4,18 @@
  * and Impersonate/Support login.
  */
 
-const tenantService = require('../services/tenant.service');
-const userRepository = require('../repositories/user.repository');
+const _tenantService_mod = require('../services/tenant.service');
+
+
+const tenantService = _tenantService_mod?.default || _tenantService_mod;
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
 const { INSTITUTE_METADATA } = require('../config/constants');
 const { resolveTenantFeatures } = require('../config/featureFlags');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class SuperAdminController {
   /**
@@ -624,11 +631,15 @@ class SuperAdminController {
           role: 'INSTITUTE_ADMIN',
           password,
         });
-        const staffSyncService = require('../services/staffSync.service');
+        const _staffSyncService_mod = require('../services/staffSync.service');
+
+        const staffSyncService = _staffSyncService_mod?.default || _staffSyncService_mod;
         await staffSyncService.ensureStaffForUser(admin, tenant);
       } else {
         await userRepository.updatePassword(admin.id, password);
-        const staffSyncService = require('../services/staffSync.service');
+        const _staffSyncService_mod = require('../services/staffSync.service');
+
+        const staffSyncService = _staffSyncService_mod?.default || _staffSyncService_mod;
         await staffSyncService.ensureStaffForUser(admin, tenant);
       }
 

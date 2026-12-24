@@ -2,8 +2,13 @@
  * Money Receipt Settings & Field Customizer Controller
  */
 
-const receiptSettingsService = require('../services/receiptSettings.service');
-const logger = require('../utils/logger');
+const _receiptSettingsService_mod = require('../services/receiptSettings.service');
+
+
+const receiptSettingsService = _receiptSettingsService_mod?.default || _receiptSettingsService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class ReceiptSettingsController {
   /**

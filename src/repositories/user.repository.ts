@@ -7,8 +7,12 @@
 const bcrypt = require('bcryptjs');
 const { prisma } = require('../config/database');
 const { USER_ROLES } = require('../config/constants');
-const tenantRepository = require('./tenant.repository');
-const logger = require('../utils/logger');
+const _tenantRepository_mod = require('./tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Generate initial demo bcrypt hashes
 const HASH_ADMIN = bcrypt.hashSync('admin123', 10);
@@ -557,7 +561,9 @@ class UserRepository {
 
     // Staff-First Guarantee: Simultaneously create Primary Institute Admin StaffMember profile
     try {
-      const staffSyncService = require('../services/staffSync.service');
+      const _staffSyncService_mod = require('../services/staffSync.service');
+
+      const staffSyncService = _staffSyncService_mod?.default || _staffSyncService_mod;
       await staffSyncService.ensureStaffForUser(adminUser, tenant);
     } catch (syncErr) {
       logger.debug('Onboarding staff sync warning:', syncErr.message);
@@ -755,7 +761,9 @@ class UserRepository {
 
     // Staff-First Architecture Guarantee: Always ensure linked StaffMember exists
     try {
-      const staffSyncService = require('../services/staffSync.service');
+      const _staffSyncService_mod = require('../services/staffSync.service');
+
+      const staffSyncService = _staffSyncService_mod?.default || _staffSyncService_mod;
       await staffSyncService.ensureStaffForUser(newUser);
     } catch (syncErr) {
       logger.debug('Staff sync hook warning:', syncErr.message);

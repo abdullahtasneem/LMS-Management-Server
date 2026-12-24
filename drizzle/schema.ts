@@ -236,7 +236,7 @@ export const subscriptionPlans = pgTable("subscription_plans", {
 	maxBranches: integer().default(1).notNull(),
 	maxTeachers: integer().default(30).notNull(),
 	// TODO: failed to parse database type 'InstituteType"[]'
-	allowedTypes: unknown("allowedTypes").array(),
+	allowedTypes: text("allowedTypes").array(),
 	features: jsonb().notNull(),
 	isActive: boolean().default(true).notNull(),
 	createdAt: timestamp({ precision: 3, mode: 'string' }).default(sql`CURRENT_TIMESTAMP`).notNull(),

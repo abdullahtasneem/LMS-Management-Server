@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const studentLeaveController = require('../controllers/studentLeave.controller');
+const _studentLeaveController_mod = require('../controllers/studentLeave.controller');
+
+const studentLeaveController = _studentLeaveController_mod?.default || _studentLeaveController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 const ALL_PORTAL_ROLES = ['SUPER_ADMIN', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'OFFICE_STAFF', 'ACCOUNTANT', 'LIBRARIAN', 'STAFF', 'TEACHER', 'STUDENT', 'PARENT', 'GUARDIAN'];

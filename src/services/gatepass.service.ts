@@ -3,16 +3,27 @@
  * Coordinates student lookup, 4-digit OTP dispatch via SMS/WhatsApp, and exit verification.
  */
 
-const gatePassRepository = require('../repositories/gatepass.repository');
-const studentRepository = require('../repositories/student.repository');
-const smsService = require('./sms/sms.service');
-const whatsappService = require('./whatsapp/whatsapp.service');
+const _gatePassRepository_mod = require('../repositories/gatepass.repository');
+
+
+const gatePassRepository = _gatePassRepository_mod?.default || _gatePassRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _smsService_mod = require('./sms/sms.service');
+
+const smsService = _smsService_mod?.default || _smsService_mod;
+const _whatsappService_mod = require('./whatsapp/whatsapp.service');
+
+const whatsappService = _whatsappService_mod?.default || _whatsappService_mod;
 const {
   extractRecipientDetails,
   resolveStudentRecipientPhone,
   isValidBdPhoneNumber,
 } = require('../utils/phoneFormatter');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class GatePassService {
   /**
@@ -36,7 +47,9 @@ class GatePassService {
     }
 
     if (reason === 'LEAVE' || reason === 'APPROVED_LEAVE') {
-      const studentLeaveService = require('./studentLeave.service');
+      const _studentLeaveService_mod = require('./studentLeave.service');
+
+      const studentLeaveService = _studentLeaveService_mod?.default || _studentLeaveService_mod;
       const hasApproved = await studentLeaveService.hasApprovedLeaveForStudent(tenantId, student.id, new Date());
       if (!hasApproved) {
         throw new Error('অনুমোদিত ছুটির আবেদন (APPROVED) ছাড়া ছুটি-ভিত্তিক গেট পাস ইস্যু করা যাবে না।');

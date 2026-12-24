@@ -3,8 +3,13 @@
  * Manages Institute Admin Role Permission Matrix UI & Save Actions
  */
 
-const permissionService = require('../services/permission.service');
-const logger = require('../utils/logger');
+const _permissionService_mod = require('../services/permission.service');
+
+
+const permissionService = _permissionService_mod?.default || _permissionService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class PermissionController {
   /**

@@ -1,7 +1,11 @@
 const express = require('express');
 const router = express.Router();
-const studentController = require('../controllers/student.controller');
-const excelController = require('../controllers/excel.controller');
+const _studentController_mod = require('../controllers/student.controller');
+
+const studentController = _studentController_mod?.default || _studentController_mod;
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
 const { uploadStudentPhoto } = require('../middlewares/upload.middleware');
 const { checkStudentQuota } = require('../middlewares/studentQuota.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');

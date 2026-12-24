@@ -5,9 +5,15 @@
 
 const express = require('express');
 const router = express.Router();
-const hrController = require('../controllers/hr.controller');
-const payrollController = require('../controllers/payroll.controller');
-const excelController = require('../controllers/excel.controller');
+const _hrController_mod = require('../controllers/hr.controller');
+
+const hrController = _hrController_mod?.default || _hrController_mod;
+const _payrollController_mod = require('../controllers/payroll.controller');
+
+const payrollController = _payrollController_mod?.default || _payrollController_mod;
+const _excelController_mod = require('../controllers/excel.controller');
+
+const excelController = _excelController_mod?.default || _excelController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

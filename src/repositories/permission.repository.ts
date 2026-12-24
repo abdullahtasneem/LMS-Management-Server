@@ -6,7 +6,9 @@
 
 import BaseRepository from './base.repository';
 const { prisma } = require('../config/database');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Complete Permission Definitions grouped by Functional Module
 const PERMISSION_MODULES = [

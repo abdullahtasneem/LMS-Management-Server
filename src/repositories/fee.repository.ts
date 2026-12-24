@@ -5,12 +5,18 @@
  */
 
 import BaseRepository from './base.repository';
-const studentRepository = require('./student.repository');
-const receiptSettingsRepository = require('./receiptSettings.repository');
+const _studentRepository_mod = require('./student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _receiptSettingsRepository_mod = require('./receiptSettings.repository');
+
+const receiptSettingsRepository = _receiptSettingsRepository_mod?.default || _receiptSettingsRepository_mod;
 const { resolveStudentRecipientPhone } = require('../utils/phoneFormatter');
 const { qrService, generateQRCodeDataURI } = require('../services/qrService');
 const { toBanglaNumber, formatCurrency, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Seed fee heads
 const SEED_FEE_HEADS = [

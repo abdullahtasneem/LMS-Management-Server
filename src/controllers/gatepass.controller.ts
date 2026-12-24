@@ -2,12 +2,21 @@
  * Digital OTP Gate Pass Controller
  */
 
-const gatePassService = require('../services/gatepass.service');
-const gatePassRepository = require('../repositories/gatepass.repository');
-const studentRepository = require('../repositories/student.repository');
+const _gatePassService_mod = require('../services/gatepass.service');
+
+
+const gatePassService = _gatePassService_mod?.default || _gatePassService_mod;
+const _gatePassRepository_mod = require('../repositories/gatepass.repository');
+
+const gatePassRepository = _gatePassRepository_mod?.default || _gatePassRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const { extractRecipientDetails } = require('../utils/phoneFormatter');
 const QRCode = require('qrcode');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class GatePassController {
   async index(req, res, next) {

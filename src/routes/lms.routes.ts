@@ -4,8 +4,14 @@
 
 const express = require('express');
 const router = express.Router();
-const lmsController = require('../controllers/lms.controller');
-const liveClassController = require('../controllers/liveClass.controller');
+const __lmsCtrl_mod = require('../controllers/lms.controller');
+
+const _lmsCtrl = __lmsCtrl_mod?.default || __lmsCtrl_mod;
+const lmsController = _lmsCtrl.default || _lmsCtrl;
+const __liveClassCtrl_mod = require('../controllers/liveClass.controller');
+
+const _liveClassCtrl = __liveClassCtrl_mod?.default || __liveClassCtrl_mod;
+const liveClassController = _liveClassCtrl.default || _liveClassCtrl;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 
 const educatorGuard = authorizeRoles('TEACHER', 'INSTITUTE_ADMIN', 'CO_ADMIN', 'SUPER_ADMIN');

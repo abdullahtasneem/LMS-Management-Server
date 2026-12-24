@@ -7,7 +7,9 @@
 
 const crypto = require('crypto');
 const { prisma } = require('../config/database');
-const routineRepo = require('./routine.repository');
+const _routineRepo_mod = require('./routine.repository');
+
+const routineRepo = _routineRepo_mod?.default || _routineRepo_mod;
 
 class SyllabusRepository {
   constructor() {

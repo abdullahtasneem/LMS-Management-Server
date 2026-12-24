@@ -5,10 +5,16 @@
  */
 
 import BaseRepository from './base.repository';
-const userRepository = require('./user.repository');
-const permissionRepository = require('./permission.repository');
+const _userRepository_mod = require('./user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _permissionRepository_mod = require('./permission.repository');
+
+const permissionRepository = _permissionRepository_mod?.default || _permissionRepository_mod;
 const bcrypt = require('bcryptjs');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Realistic seed staff catalog across institution types
 const SEED_STAFF_MEMBERS = [

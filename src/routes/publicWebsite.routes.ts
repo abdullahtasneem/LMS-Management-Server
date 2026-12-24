@@ -5,8 +5,14 @@
 
 const express = require('express');
 const router = express.Router();
-const cmsController = require('../controllers/cms.controller');
-const admissionController = require('../controllers/admission.controller');
+const __cmsCtrl_mod = require('../controllers/cms.controller');
+
+const _cmsCtrl = __cmsCtrl_mod?.default || __cmsCtrl_mod;
+const cmsController = _cmsCtrl.default || _cmsCtrl;
+const __admCtrl_mod = require('../controllers/admission.controller');
+
+const _admCtrl = __admCtrl_mod?.default || __admCtrl_mod;
+const admissionController = _admCtrl.default || _admCtrl;
 
 router.get('/', cmsController.publicHome);
 router.get('/notices', cmsController.publicNotices);

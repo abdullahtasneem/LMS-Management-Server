@@ -3,16 +3,37 @@
  * Powers both Admin Website Management (/settings/cms) and Public Website (/site)
  */
 
-const cmsRepository = require('../repositories/cms.repository');
-const studentRepository = require('../repositories/student.repository');
-const tenantRepository = require('../repositories/tenant.repository');
-const noticeService = require('../services/notice.service');
-const academicRepo = require('../repositories/academic.repository');
-const hrRepo = require('../repositories/hr.repository');
-const examRepo = require('../repositories/exam.repository');
-const routineRepo = require('../repositories/routine.repository');
-const admissionRepo = require('../repositories/admission.repository');
-const logger = require('../utils/logger');
+const _cmsRepository_mod = require('../repositories/cms.repository');
+
+
+const cmsRepository = _cmsRepository_mod?.default || _cmsRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _noticeService_mod = require('../services/notice.service');
+
+const noticeService = _noticeService_mod?.default || _noticeService_mod;
+const _academicRepo_mod = require('../repositories/academic.repository');
+
+const academicRepo = _academicRepo_mod?.default || _academicRepo_mod;
+const _hrRepo_mod = require('../repositories/hr.repository');
+
+const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
+const _examRepo_mod = require('../repositories/exam.repository');
+
+const examRepo = _examRepo_mod?.default || _examRepo_mod;
+const _routineRepo_mod = require('../repositories/routine.repository');
+
+const routineRepo = _routineRepo_mod?.default || _routineRepo_mod;
+const _admissionRepo_mod = require('../repositories/admission.repository');
+
+const admissionRepo = _admissionRepo_mod?.default || _admissionRepo_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 function assertTenantScope(req, res) {
   const user = req.user || (req.session && req.session.user);

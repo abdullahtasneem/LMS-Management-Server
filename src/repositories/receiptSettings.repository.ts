@@ -5,7 +5,9 @@
  */
 
 import BaseRepository from './base.repository';
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 // Seed/Default Receipt Configurations per Tenant
 const SEED_RECEIPT_SETTINGS = [

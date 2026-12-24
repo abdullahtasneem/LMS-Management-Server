@@ -8,7 +8,9 @@
 
 import { Request, Response, NextFunction } from 'express';
 // eslint-disable-next-line @typescript-eslint/no-var-requires
-const tenantConfigService = require('../services/tenantConfig.service');
+const __tenantConfigSvc_mod = require('../services/tenantConfig.service');
+const _tenantConfigSvc = __tenantConfigSvc_mod?.default || __tenantConfigSvc_mod;
+const tenantConfigService = _tenantConfigSvc.default || _tenantConfigSvc;
 import { buildSidebarMenu } from '../config/sidebarMenu';
 import logger from '../utils/logger';
 

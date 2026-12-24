@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const communicationController = require('../controllers/communication.controller');
+const _communicationController_mod = require('../controllers/communication.controller');
+
+const communicationController = _communicationController_mod?.default || _communicationController_mod;
 const { authorizeRoles } = require('../middlewares/rbac.middleware');
 const { checkPermission } = require('../middlewares/permission.middleware');
 

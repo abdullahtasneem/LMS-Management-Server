@@ -4,12 +4,13 @@
  * Institute Onboarding Registration, and Password Reset.
  */
 
+const unwrap = (m: any) => (m && m.default ? m.default : m);
 const jwt = require('jsonwebtoken');
-const userRepository = require('../repositories/user.repository');
-const hrRepository = require('../repositories/hr.repository');
+const userRepository = unwrap(require('../repositories/user.repository'));
+const hrRepository = unwrap(require('../repositories/hr.repository'));
 const { ACCESS_REVOKED_MSG } = require('../middlewares/auth.middleware');
 const { getRoleDashboardUrl } = require('../middlewares/rbac.middleware');
-const logger = require('../utils/logger');
+const logger = unwrap(require('../utils/logger'));
 
 const JWT_SECRET = process.env.JWT_SECRET || 'rizex-jwt-token-secret-production-grade-salt-key';
 

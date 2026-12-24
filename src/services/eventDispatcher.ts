@@ -3,18 +3,31 @@
  * Dispatches structured events asynchronously across SMS, WhatsApp, and n8n webhooks.
  */
 
-const smsService = require('./sms/sms.service');
-const whatsAppService = require('./whatsapp/whatsapp.service');
-const n8nWebhookService = require('./webhook/n8nWebhook.service');
-const tenantRepository = require('../repositories/tenant.repository');
-const studentRepository = require('../repositories/student.repository');
+const _smsService_mod = require('./sms/sms.service');
+
+
+const smsService = _smsService_mod?.default || _smsService_mod;
+const _whatsAppService_mod = require('./whatsapp/whatsapp.service');
+
+const whatsAppService = _whatsAppService_mod?.default || _whatsAppService_mod;
+const _n8nWebhookService_mod = require('./webhook/n8nWebhook.service');
+
+const n8nWebhookService = _n8nWebhookService_mod?.default || _n8nWebhookService_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
 const {
   formatBdPhoneNumber,
   isValidBdPhoneNumber,
   resolveStudentRecipientPhone,
   extractRecipientDetails,
 } = require('../utils/phoneFormatter');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class EventDispatcher {
   /**

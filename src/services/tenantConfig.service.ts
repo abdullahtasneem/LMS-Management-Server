@@ -5,8 +5,12 @@
  */
 
 const { prisma } = require('../config/database');
-const gradingService = require('./gradingService');
-const logger = require('../utils/logger');
+const _gradingService_mod = require('./gradingService');
+
+const gradingService = _gradingService_mod?.default || _gradingService_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const configCache = new Map();
 const memoryConfigs = new Map();

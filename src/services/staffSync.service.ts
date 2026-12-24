@@ -6,10 +6,18 @@
  */
 
 const { prisma } = require('../config/database');
-const userRepository = require('../repositories/user.repository');
-const hrRepository = require('../repositories/hr.repository');
-const tenantRepository = require('../repositories/tenant.repository');
-const logger = require('../utils/logger');
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _hrRepository_mod = require('../repositories/hr.repository');
+
+const hrRepository = _hrRepository_mod?.default || _hrRepository_mod;
+const _tenantRepository_mod = require('../repositories/tenant.repository');
+
+const tenantRepository = _tenantRepository_mod?.default || _tenantRepository_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 const INTERNAL_STAFF_ROLES = [
   'INSTITUTE_ADMIN',

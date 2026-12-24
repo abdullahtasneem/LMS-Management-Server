@@ -4,13 +4,28 @@
  * strict class/section enrollment matching, and targeted notifications.
  */
 
-const liveClassRepository = require('../repositories/liveClass.repository');
-const notificationRepository = require('../repositories/notification.repository');
-const academicRepository = require('../repositories/academic.repository');
-const studentRepository = require('../repositories/student.repository');
-const userRepository = require('../repositories/user.repository');
-const eventDispatcher = require('./eventDispatcher');
-const logger = require('../utils/logger');
+const _liveClassRepository_mod = require('../repositories/liveClass.repository');
+
+
+const liveClassRepository = _liveClassRepository_mod?.default || _liveClassRepository_mod;
+const _notificationRepository_mod = require('../repositories/notification.repository');
+
+const notificationRepository = _notificationRepository_mod?.default || _notificationRepository_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _studentRepository_mod = require('../repositories/student.repository');
+
+const studentRepository = _studentRepository_mod?.default || _studentRepository_mod;
+const _userRepository_mod = require('../repositories/user.repository');
+
+const userRepository = _userRepository_mod?.default || _userRepository_mod;
+const _eventDispatcher_mod = require('./eventDispatcher');
+
+const eventDispatcher = _eventDispatcher_mod?.default || _eventDispatcher_mod;
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class LiveClassService {
   /**

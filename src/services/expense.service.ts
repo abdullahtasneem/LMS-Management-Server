@@ -4,11 +4,20 @@
  * and institutional P&L / Balance Sheet analytics.
  */
 
-const expenseRepository = require('../repositories/expense.repository');
-const feeRepository = require('../repositories/fee.repository');
-const noticeRepository = require('../repositories/notice.repository');
+const _expenseRepository_mod = require('../repositories/expense.repository');
+
+
+const expenseRepository = _expenseRepository_mod?.default || _expenseRepository_mod;
+const _feeRepository_mod = require('../repositories/fee.repository');
+
+const feeRepository = _feeRepository_mod?.default || _feeRepository_mod;
+const _noticeRepository_mod = require('../repositories/notice.repository');
+
+const noticeRepository = _noticeRepository_mod?.default || _noticeRepository_mod;
 const { generateQRCodeDataURI } = require('./qrService');
-const logger = require('../utils/logger');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
 
 class ExpenseService {
   async getCategories(tenantId, options = {}) {

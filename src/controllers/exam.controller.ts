@@ -4,16 +4,33 @@
  * Admit Cards, Seat Plans, Marks Entry, Tabulation, and Marksheets.
  */
 
-const examService = require('../services/exam.service');
-const academicService = require('../services/academic.service');
-const academicRepository = require('../repositories/academic.repository');
-const gradingService = require('../services/gradingService');
-const documentSettingsRepository = require('../repositories/documentSettings.repository');
+const _examService_mod = require('../services/exam.service');
+
+
+const examService = _examService_mod?.default || _examService_mod;
+const _academicService_mod = require('../services/academic.service');
+
+const academicService = _academicService_mod?.default || _academicService_mod;
+const _academicRepository_mod = require('../repositories/academic.repository');
+
+const academicRepository = _academicRepository_mod?.default || _academicRepository_mod;
+const _gradingService_mod = require('../services/gradingService');
+
+const gradingService = _gradingService_mod?.default || _gradingService_mod;
+const _documentSettingsRepository_mod = require('../repositories/documentSettings.repository');
+
+const documentSettingsRepository = _documentSettingsRepository_mod?.default || _documentSettingsRepository_mod;
 const { generateQRCodeDataURI } = require('../services/qrService');
 const { toBanglaNumber, formatDate } = require('../utils/helpers');
-const logger = require('../utils/logger');
-const seatPlanService = require('../services/seatPlan.service');
-const hrRepo = require('../repositories/hr.repository');
+const _logger_mod = require('../utils/logger');
+
+const logger = _logger_mod?.default || _logger_mod;
+const _seatPlanService_mod = require('../services/seatPlan.service');
+
+const seatPlanService = _seatPlanService_mod?.default || _seatPlanService_mod;
+const _hrRepo_mod = require('../repositories/hr.repository');
+
+const hrRepo = _hrRepo_mod?.default || _hrRepo_mod;
 const { getGuardianStudents, isStudentOwnedByGuardian } = require('../services/guardianScope.service');
 
 function wantsJson(req) {
